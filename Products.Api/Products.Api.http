@@ -1,0 +1,19 @@
+@baseUrl = http://localhost:5090
+
+### Create a product
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Desk Lamp",
+  "price": 19.95
+}
+
+### Get a product (use the ID returned by the POST)
+GET {{baseUrl}}/api/products/1
+
+### Get a missing product
+GET {{baseUrl}}/api/products/0
+
+### Read the development OpenAPI document
+GET {{baseUrl}}/openapi/v1.json

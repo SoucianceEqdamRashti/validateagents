@@ -1,0 +1,26 @@
+name: Bicep documentation
+
+on:
+  pull_request:
+    paths:
+      - '**/*.bicep'
+      - '**/bicepconfig.json'
+      - 'infra/**'
+      - '.github/workflows/bicep-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bicep-docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Bicep CLI
+        run: az bicep install --version v0.49.2
+      - name: Check generated documentation
+        shell: pwsh
+        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep -BicepPath (Join-Path $HOME '.azure/bin/bicep') -Check

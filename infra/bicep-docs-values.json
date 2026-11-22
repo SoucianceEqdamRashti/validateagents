@@ -1,0 +1,5 @@
+{
+  "title": "Products API infrastructure",
+  "appUrl": "Public HTTPS URL for the Products API.",
+  "postgresHost": "Fully qualified hostname of the PostgreSQL Flexible Server."
+}

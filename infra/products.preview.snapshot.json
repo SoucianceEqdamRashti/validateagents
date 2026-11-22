@@ -1,0 +1,421 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "vnet-products-dev",
+      "apiVersion": "2025-05-01",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "ipAllocations": null,
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.42.0.0/16"
+          ],
+          "ipamPoolPrefixAllocations": null
+        },
+        "bgpCommunities": null,
+        "ddosProtectionPlan": null,
+        "dhcpOptions": null,
+        "enableDdosProtection": false,
+        "encryption": null,
+        "flowTimeoutInMinutes": null,
+        "enableVmProtection": null,
+        "privateEndpointVNetPolicies": "Disabled"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/app-service",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet-products-dev/app-service",
+      "apiVersion": "2025-05-01",
+      "properties": {
+        "serviceEndpoints": [],
+        "addressPrefix": "10.42.0.0/26",
+        "addressPrefixes": null,
+        "ipamPoolPrefixAllocations": null,
+        "ipAllocations": null,
+        "serviceGateway": null,
+        "networkSecurityGroup": null,
+        "routeTable": null,
+        "natGateway": null,
+        "delegations": [
+          {
+            "name": "Microsoft.Web/serverFarms",
+            "properties": {
+              "serviceName": "Microsoft.Web/serverFarms"
+            }
+          }
+        ],
+        "privateEndpointNetworkPolicies": null,
+        "privateLinkServiceNetworkPolicies": null,
+        "applicationGatewayIPConfigurations": null,
+        "serviceEndpointPolicies": null,
+        "defaultOutboundAccess": null,
+        "sharingScope": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/postgresql",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet-products-dev/postgresql",
+      "apiVersion": "2025-05-01",
+      "properties": {
+        "serviceEndpoints": [],
+        "addressPrefix": "10.42.1.0/27",
+        "addressPrefixes": null,
+        "ipamPoolPrefixAllocations": null,
+        "ipAllocations": null,
+        "serviceGateway": null,
+        "networkSecurityGroup": null,
+        "routeTable": null,
+        "natGateway": null,
+        "delegations": [
+          {
+            "name": "Microsoft.DBforPostgreSQL/flexibleServers",
+            "properties": {
+              "serviceName": "Microsoft.DBforPostgreSQL/flexibleServers"
+            }
+          }
+        ],
+        "privateEndpointNetworkPolicies": null,
+        "privateLinkServiceNetworkPolicies": null,
+        "applicationGatewayIPConfigurations": null,
+        "serviceEndpointPolicies": null,
+        "defaultOutboundAccess": null,
+        "sharingScope": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-dev-5xx5rdx2.private.postgres.database.azure.com",
+      "type": "Microsoft.Network/privateDnsZones",
+      "name": "products-dev-5xx5rdx2.private.postgres.database.azure.com",
+      "apiVersion": "2020-06-01",
+      "location": "global",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-dev-5xx5rdx2.private.postgres.database.azure.com/virtualNetworkLinks/products",
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "name": "products-dev-5xx5rdx2.private.postgres.database.azure.com/products",
+      "apiVersion": "2024-06-01",
+      "location": "global",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "registrationEnabled": false,
+        "virtualNetwork": {
+          "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev"
+        },
+        "resolutionPolicy": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "name": "psql-products-dev-5xx5rdx2",
+      "apiVersion": "2026-01-01-preview",
+      "location": "swedencentral",
+      "sku": {
+        "name": "Standard_B1ms",
+        "tier": "Burstable"
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "administratorLogin": "productsadmin",
+        "administratorLoginPassword": "[parameters('postgresPassword')]",
+        "authConfig": {
+          "activeDirectoryAuth": "Disabled",
+          "passwordAuth": "Enabled"
+        },
+        "availabilityZone": null,
+        "highAvailability": {
+          "mode": "Disabled",
+          "standbyAvailabilityZone": null
+        },
+        "backup": {
+          "backupRetentionDays": 7,
+          "geoRedundantBackup": "Disabled"
+        },
+        "createMode": "Default",
+        "dataEncryption": null,
+        "maintenanceWindow": {
+          "customWindow": "Enabled",
+          "dayOfWeek": 0,
+          "startHour": 1,
+          "startMinute": 0
+        },
+        "network": {
+          "delegatedSubnetResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/postgresql",
+          "privateDnsZoneArmResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-dev-5xx5rdx2.private.postgres.database.azure.com",
+          "publicNetworkAccess": "Disabled"
+        },
+        "pointInTimeUTC": null,
+        "replica": null,
+        "replicationRole": "None",
+        "sourceServerResourceId": null,
+        "storage": {
+          "storageSizeGB": 32,
+          "autoGrow": null,
+          "type": null,
+          "tier": null,
+          "iops": null,
+          "throughput": null
+        },
+        "version": "17"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2/databases/products",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
+      "name": "psql-products-dev-5xx5rdx2/products",
+      "apiVersion": "2026-01-01-preview",
+      "properties": {
+        "collation": null,
+        "charset": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-dev",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {}
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2",
+      "type": "Microsoft.KeyVault/vaults",
+      "name": "kv-prodapi-dev-5xx5rdx2",
+      "apiVersion": "2026-02-01",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "enabledForDeployment": false,
+        "enabledForTemplateDeployment": false,
+        "enabledForDiskEncryption": false,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 90,
+        "enableRbacAuthorization": true,
+        "createMode": "default",
+        "enablePurgeProtection": true,
+        "tenantId": "[tenant().tenantId]",
+        "accessPolicies": [],
+        "sku": {
+          "name": "standard",
+          "family": "A"
+        },
+        "networkAcls": null,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string",
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "name": "kv-prodapi-dev-5xx5rdx2/products-connection-string",
+      "apiVersion": "2026-02-01",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "contentType": null,
+        "attributes": {
+          "enabled": true,
+          "exp": null,
+          "nbf": null
+        },
+        "value": "[format('Host={0};Database={1};Username={2};Password=\"{3}\";SSL Mode=VerifyFull', null(), 'products', 'productsadmin', replace(parameters('postgresPassword'), '\"', '\"\"'))]"
+      }
+    },
+    {
+      "id": "[extensionResourceId('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', 'Microsoft.Authorization/roleAssignments', coalesce(null(), guid('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId, '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6')))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "[coalesce(null(), guid('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId, '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6'))]",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
+        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId]",
+        "description": null,
+        "principalType": "ServicePrincipal",
+        "condition": null,
+        "conditionVersion": null,
+        "delegatedManagedIdentityResourceId": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
+      "type": "Microsoft.Web/serverfarms",
+      "name": "asp-products-dev",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "sku": {
+        "name": "B1",
+        "capacity": 1
+      },
+      "kind": "linux",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "workerTierName": null,
+        "hostingEnvironmentProfile": null,
+        "perSiteScaling": false,
+        "maximumElasticWorkerCount": 1,
+        "elasticScaleEnabled": false,
+        "reserved": true,
+        "targetWorkerCount": 0,
+        "targetWorkerSizeId": 0,
+        "zoneRedundant": false,
+        "hyperV": null,
+        "isCustomMode": false,
+        "network": null,
+        "rdpEnabled": null,
+        "installScripts": null,
+        "planDefaultIdentity": null,
+        "registryAdapters": null,
+        "storageMounts": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2",
+      "type": "Microsoft.Web/sites",
+      "name": "app-products-dev-5xx5rdx2",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "kind": "app,linux",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev": {}
+        }
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "managedEnvironmentId": null,
+        "serverFarmId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
+        "clientAffinityEnabled": false,
+        "clientAffinityProxyEnabled": true,
+        "clientAffinityPartitioningEnabled": false,
+        "httpsOnly": true,
+        "hostingEnvironmentProfile": null,
+        "storageAccountRequired": false,
+        "keyVaultReferenceIdentity": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev",
+        "virtualNetworkSubnetId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/app-service",
+        "siteConfig": {
+          "linuxFxVersion": "DOTNETCORE|10.0",
+          "alwaysOn": true,
+          "minTlsVersion": "1.2",
+          "scmMinTlsVersion": "1.2",
+          "ftpsState": "Disabled"
+        },
+        "functionAppConfig": null,
+        "clientCertEnabled": false,
+        "clientCertExclusionPaths": null,
+        "clientCertMode": "Optional",
+        "cloningInfo": null,
+        "containerSize": null,
+        "dailyMemoryTimeQuota": null,
+        "enabled": true,
+        "hostNameSslStates": null,
+        "hyperV": false,
+        "redundancyMode": "None",
+        "publicNetworkAccess": "Enabled",
+        "scmSiteAlsoStopped": false,
+        "endToEndEncryptionEnabled": null,
+        "dnsConfiguration": null,
+        "autoGeneratedDomainNameLabelScope": null,
+        "outboundVnetRouting": null,
+        "sshEnabled": null,
+        "daprConfig": null,
+        "ipMode": null,
+        "resourceConfig": null,
+        "workloadProfileName": null,
+        "hostNamesDisabled": null,
+        "reserved": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings",
+      "type": "Microsoft.Web/sites/config",
+      "name": "app-products-dev-5xx5rdx2/appsettings",
+      "apiVersion": "2025-03-01",
+      "properties": "[union(list('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings', '2023-12-01').properties, createObject('ConnectionStrings__Products', format('@Microsoft.KeyVault(SecretUri={0})', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', '2026-02-01').secretUri)), createObject(), createObject())]"
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/basicPublishingCredentialsPolicies/scm",
+      "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies",
+      "name": "app-products-dev-5xx5rdx2/scm",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "properties": {
+        "allow": false
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/basicPublishingCredentialsPolicies/ftp",
+      "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies",
+      "name": "app-products-dev-5xx5rdx2/ftp",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "properties": {
+        "allow": false
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {
+    "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
+    "postgresHost": null
+  }
+}

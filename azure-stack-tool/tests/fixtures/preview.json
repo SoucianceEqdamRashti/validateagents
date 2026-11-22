@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "provisioningState": "succeeded",
+    "changes": {
+      "resourceChanges": [
+        {"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/orders/slots/staging","changeType":"create","changeCertainty":"definite"},
+        {"id":"/subscriptions/s/resourceGroups/b/providers/Microsoft.Web/sites/orders/slots/staging","changeType":"modify","changeCertainty":"definite","resourceConfigurationChanges":{"delta":[{"path":"properties.enabled","changeType":"modify","before":false,"after":true}]}},
+        {"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/old","changeType":"delete"},
+        {"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/keep","changeType":"detach"},
+        {"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/stable","changeType":"noChange"},
+        {"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/redeploy","changeType":"deploy"}
+      ]
+    }
+  }
+}

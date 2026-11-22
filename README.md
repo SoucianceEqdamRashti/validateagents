@@ -1,0 +1,24 @@
+# Products API
+
+Run from this directory with a .NET SDK that supports targeting .NET 10 and the ASP.NET Core 10 runtime. Set the `ConnectionStrings__Products` environment variable to a PostgreSQL connection string before starting the API. The configured database user needs permission to apply EF Core migrations at startup.
+
+```powershell
+dotnet run --project Products.Api
+```
+
+The development server listens at http://localhost:5090. The requests in [Products.Api.http](Products.Api/Products.Api.http) exercise both endpoints and the OpenAPI document.
+
+| Method and route | Behavior |
+| --- | --- |
+| `POST /api/products` | Accepts a JSON body with `name` and `price`. Returns `201 Created` with the product and its `Location`. Invalid input returns `400 Bad Request`. |
+| `GET /api/products/{id}` | Returns the product with `200 OK` or returns `404 Not Found`. |
+
+Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
+
+The initial migration creates the Products schema in PostgreSQL. Existing SQLite data requires a separate data transfer.
+
+Run the integration tests with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. Each test starts and disposes its own PostgreSQL 17 container. The restart test starts two API hosts against the same container and checks that the initial migration was applied.
+
+## Continuous integration
+
+[Main CI](.github/workflows/ci.yml) runs on every push to `main` and supports manual runs. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context. Live Azure preview and release steps are reserved for a future approval-gated workflow.

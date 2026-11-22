@@ -1,0 +1,10 @@
+{
+  "properties": {
+    "provisioningState": "failed",
+    "deploymentId": "/subscriptions/s/resourceGroups/a/providers/Microsoft.Resources/deployments/orders",
+    "correlationId": "example-failed-correlation",
+    "deletedResources": [{"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/old"}],
+    "detachedResources": [{"id":"/subscriptions/s/resourceGroups/a/providers/Microsoft.Web/sites/keep"}],
+    "failedResources": [{"id":"/subscriptions/s/resourceGroups/b/providers/Microsoft.Web/sites/orders/slots/staging","error":{"code":"Conflict","message":"Example failure"}}]
+  }
+}
