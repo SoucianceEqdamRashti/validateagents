@@ -22,3 +22,5 @@ Run the integration tests with `dotnet test Products.slnx` while a Linux Docker 
 ## Continuous integration
 
 [Main CI](.github/workflows/ci.yml) runs on every push to `main` and supports manual runs. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context. Live Azure preview and release steps are reserved for a future approval-gated workflow.
+
+Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
