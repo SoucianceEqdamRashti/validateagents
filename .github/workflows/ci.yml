@@ -36,7 +36,7 @@ jobs:
         with:
           reports: 'TestResults/**/coverage.cobertura.xml'
           targetdir: TestResults/coverage-report
-          reporttypes: 'Html;MarkdownSummaryGithub'
+          reporttypes: 'Html;MarkdownSummaryGithub;Badges'
       - name: Show coverage in the run summary
         run: |
           test -s TestResults/coverage-report/index.html
@@ -84,6 +84,52 @@ jobs:
       - name: Check generated Bicep documentation
         shell: pwsh
         run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep -NoRestore -Check
+
+  coverage-badge:
+    name: Update API coverage badge
+    needs: [application, infrastructure]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: publish-coverage-badge
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Publish SVG to the coverage-badge branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit exists; keeping the current coverage badge."
+            exit 0
+          fi
+
+          report_dir="$(mktemp -d)"
+          gh run download "$GITHUB_RUN_ID" --name api-coverage-html --dir "$report_dir"
+          test -s "$report_dir/badge_linecoverage.svg"
+
+          badge_ref="$(git ls-remote origin refs/heads/coverage-badge)"
+          if [[ -n "$badge_ref" ]]; then
+            git fetch --depth=1 origin refs/heads/coverage-badge
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan coverage-badge
+          fi
+
+          cp "$report_dir/badge_linecoverage.svg" badge_linecoverage.svg
+          git add -- badge_linecoverage.svg
+          if git diff --cached --quiet; then
+            echo "Coverage badge is already current."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update API coverage badge for ${GITHUB_SHA:0:7}"
+          git push origin HEAD:refs/heads/coverage-badge
 
   # Future infrastructure release job (needs both CI jobs).
   # After Azure OIDC sign-in, populate $deploymentInputs with the target and parameters.
