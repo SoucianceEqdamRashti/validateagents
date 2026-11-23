@@ -107,19 +107,6 @@
               </td>
             </tr>
 
-            <tr>
-              <th scope="row"><code>postgresPassword</code></th>
-              <td><code>string</code></td>
-              <td>Yes</td>
-              <td>
-                PostgreSQL administrator password. Supply it from an existing Key Vault in a Bicep parameter file.
-                
-                
-                
-                <span class="detail">Secure parameter</span>
-              </td>
-            </tr>
-
           </tbody>
         </table>
       </div>
@@ -132,15 +119,33 @@
           <tbody>
 
             <tr>
+              <th scope="row"><code>appName</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
+            </tr>
+
+            <tr>
               <th scope="row"><code>appUrl</code></th>
               <td><code>string</code></td>
               <td>Public HTTPS URL for the Products API.</td>
             </tr>
 
             <tr>
+              <th scope="row"><code>databaseBootstrapName</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
+            </tr>
+
+            <tr>
               <th scope="row"><code>postgresHost</code></th>
               <td><code>string</code></td>
               <td>Fully qualified hostname of the PostgreSQL Flexible Server.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>workbookResourceId</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
             </tr>
 
           </tbody>
@@ -158,12 +163,6 @@
               <th scope="row"><code>app</code></th>
               <td><code>br/public:avm/res/web/site:0.24.0</code></td>
               <td>This module deploys a Web or Function App.</td>
-            </tr>
-
-            <tr>
-              <th scope="row"><code>connectionString</code></th>
-              <td><code>br/public:avm/res/key-vault/vault/secret:0.1.2</code></td>
-              <td>This module deploys a Key Vault Secret.</td>
             </tr>
 
             <tr>
@@ -197,9 +196,9 @@
             </tr>
 
             <tr>
-              <th scope="row"><code>vault</code></th>
-              <td><code>br/public:avm/res/key-vault/vault:0.14.3</code></td>
-              <td>This module deploys a Key Vault.</td>
+              <th scope="row"><code>workbook</code></th>
+              <td><code>./workbook.bicep</code></td>
+              <td></td>
             </tr>
 
           </tbody>

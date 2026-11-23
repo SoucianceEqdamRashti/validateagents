@@ -1,0 +1,145 @@
+name: Release Products to Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_plan_hash:
+        description: Leave blank to preview. Enter the reviewed plan hash to release.
+        type: string
+        required: false
+      allow_unmanage:
+        description: Acknowledge resource detachments or uncertain changes in the reviewed plan.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: products-azure-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: azure-products
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
+      PRODUCTS_ENVIRONMENT: ${{ vars.PRODUCTS_ENVIRONMENT }}
+      PRODUCTS_OWNER: ${{ vars.PRODUCTS_OWNER }}
+      PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3ced7 # v5.2.0
+        if: inputs.approved_plan_hash != ''
+        with:
+          global-json-file: global.json
+      - name: Test and package the API
+        if: inputs.approved_plan_hash != ''
+        run: |
+          dotnet test Products.slnx --configuration Release
+          dotnet publish Products.Api/Products.Api.csproj --configuration Release --output "$RUNNER_TEMP/products"
+          (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
+      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Compile the release template
+        run: |
+          az bicep install --version v0.49.2
+          "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
+      - name: Preview or deploy the reviewed Azure stack
+        shell: pwsh
+        env:
+          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
+          ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parameters = [ordered]@{
+            environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
+            owner = @{ value = $env:PRODUCTS_OWNER }
+            costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
+          }
+          $parameterFile = Join-Path $env:RUNNER_TEMP 'products.parameters.json'
+          [ordered]@{
+            '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
+            contentVersion = '1.0.0.0'
+            parameters = $parameters
+          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $parameterFile -Encoding utf8
+
+          $deploymentInputs = @{
+            Scope = 'group'
+            Subscription = $env:SUBSCRIPTION_ID
+            ResourceGroup = $env:RESOURCE_GROUP
+            StackName = $env:STACK_NAME
+            TemplateFile = Join-Path $env:RUNNER_TEMP 'products.arm.json'
+            ParameterFile = $parameterFile
+            OutputDirectory = Join-Path $env:RUNNER_TEMP 'products-stack'
+            Markdown = $true
+            AllowUnmanage = $env:ALLOW_UNMANAGE -eq 'true'
+          }
+          if ($env:APPROVED_PLAN_HASH) {
+            $deploymentInputs.ApprovedPlanHash = $env:APPROVED_PLAN_HASH
+          } else {
+            $deploymentInputs.WhatIfOnly = $true
+          }
+          Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
+          $report = Invoke-StackWorkflow @deploymentInputs
+          if ($report.PlanHash) {
+            "Azure stack plan hash: **$($report.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
+          }
+          if ($report.ExitCode -ne 0) {
+            throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
+          }
+          if ($env:APPROVED_PLAN_HASH) {
+            $outputs = az rest --method get --url "https://management.azure.com$($report.Deployment.DeploymentId)?api-version=2022-09-01" --query properties.outputs --output json | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value) {
+              throw 'Could not resolve the deployed App Service and PostgreSQL bootstrap outputs.'
+            }
+            "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
+            "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
+            "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
+            "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
+          }
+      - name: Retain the stack preview and results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-stack
+          path: ${{ runner.temp }}/products-stack/*/summary.md
+          if-no-files-found: ignore
+      - name: Wait for the private PostgreSQL role bootstrap
+        if: inputs.approved_plan_hash != ''
+        run: |
+          for attempt in {1..90}; do
+            status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
+              --query 'containers[0].instanceView.currentState' --output json)
+            if [[ $(jq -r .state <<< "$status") == Terminated ]]; then
+              if [[ $(jq -r .exitCode <<< "$status") == 0 ]]; then
+                exit 0
+              fi
+              echo "::error::PostgreSQL bootstrap failed. Review the container logs in Azure."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
+          exit 1
+      - name: Deploy and verify PostgreSQL-backed readiness
+        if: inputs.approved_plan_hash != ''
+        run: |
+          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
+            --src-path "$RUNNER_TEMP/products.zip" --type zip
+          health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
+            --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
+          test "$health" = Healthy

@@ -1,0 +1,60 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-github-release",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "ManagedBy": "Bicep"
+      },
+      "properties": {}
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release/federatedIdentityCredentials/github-release",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+      "name": "id-products-github-release/github-release",
+      "apiVersion": "2024-11-30",
+      "properties": {
+        "audiences": [
+          "api://AzureADTokenExchange"
+        ],
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject": "repo:SoucianceEqdamRashti/validateagents:environment:azure-products"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Authorization/roleAssignments/fc6bd94b-9240-5b36-b8ce-dca1558b8c5f",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "fc6bd94b-9240-5b36-b8ce-dca1558b8c5f",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
+        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Authorization/roleAssignments/ef3c73c3-3920-5f09-acba-3c3d77a18e7c",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "ef3c73c3-3920-5f09-acba-3c3d77a18e7c",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/f58310d9-a9f6-439a-9e8d-f62e7b41a168",
+        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').principalId]",
+        "principalType": "ServicePrincipal",
+        "conditionVersion": "2.0",
+        "condition": "(\n  (!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR\n  (\n    @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {3913510d-42f4-4e42-8a64-420c390055eb}\n    AND @Request[Microsoft.Authorization/roleAssignments:PrincipalType] ForAnyOfAnyValues:StringEqualsIgnoreCase {'ServicePrincipal'}\n  )\n)\nAND\n(\n  (!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR\n  (\n    @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {3913510d-42f4-4e42-8a64-420c390055eb}\n    AND @Resource[Microsoft.Authorization/roleAssignments:PrincipalType] ForAnyOfAnyValues:StringEqualsIgnoreCase {'ServicePrincipal'}\n  )\n)\n"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {
+    "tenantId": "[tenant().tenantId]",
+    "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').principalId]",
+    "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').clientId]",
+    "subscriptionId": "aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e"
+  }
+}

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>github-oidc</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f7fb; color: #162842; font: 1rem/1.55 system-ui, sans-serif; }
+    header { background: #102948; color: white; padding: 2.5rem 0; }
+    header p { margin: .65rem 0 0; color: #dce9f9; }
+    .wrap { width: min(72rem, 100% - 2rem); margin-inline: auto; }
+    h1, h2 { line-height: 1.15; margin: 0; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3rem); }
+    h2 { font-size: 1.35rem; margin-bottom: .85rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; padding: 1rem 0; }
+    a { color: #145697; text-underline-offset: .15em; }
+    header a { color: #dce9f9; }
+    section { background: white; border: 1px solid #d9e3ef; border-radius: .6rem; margin: 0 0 1rem; padding: 1.25rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { border-bottom: 1px solid #d9e3ef; padding: .65rem .75rem; vertical-align: top; }
+    thead th { background: #eaf1fa; }
+    tbody th { font-weight: 600; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    .detail { display: block; color: #415770; margin-top: .2rem; }
+    footer { padding: .5rem 0 2rem; }
+    @media print {
+      body, header, section { background: white; color: black; }
+      header p, header a { color: black; }
+      nav { display: none; }
+      tr { break-inside: avoid; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>github-oidc</h1>
+      
+      <p>Deployment scope <code>resourceGroup</code> · Source <a href="./main.bicep"><code>main.bicep</code></a></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Report sections">
+      <a href="#parameters">Parameters</a>
+      <a href="#outputs">Outputs</a>
+      <a href="#modules">Modules</a>
+    </nav>
+    <section aria-labelledby="parameters">
+      <h2 id="parameters">Parameters</h2>
+      <div class="table-wrap">
+        <table aria-labelledby="parameters">
+          <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description and constraints</th></tr></thead>
+          <tbody>
+
+            <tr>
+              <th scope="row"><code>githubEnvironment</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                Protected GitHub environment used by the Azure release job.
+                <span class="detail">Default <code>&#39;azure-products&#39;</code></span>
+                
+                <span class="detail">Minimum length 1</span>
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>githubOwner</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                GitHub repository owner as it appears in the OIDC subject.
+                <span class="detail">Default <code>&#39;SoucianceEqdamRashti&#39;</code></span>
+                
+                <span class="detail">Minimum length 1</span>
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>githubRepository</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                GitHub repository name as it appears in the OIDC subject.
+                <span class="detail">Default <code>&#39;validateagents&#39;</code></span>
+                
+                <span class="detail">Minimum length 1</span>
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>identityName</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                Name of the dedicated user-assigned managed identity used by GitHub Actions.
+                <span class="detail">Default <code>&#39;id-products-github-release&#39;</code></span>
+                
+                <span class="detail">Minimum length 3</span>
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>location</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                Region of the GitHub release identity.
+                <span class="detail">Default <code>resourceGroup().location</code></span>
+                
+                
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>tags</code></th>
+              <td><code>object</code></td>
+              <td>No</td>
+              <td>
+                Additional tags for the GitHub release identity.
+                <span class="detail">Default <code>{}</code></span>
+                
+                
+                
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="outputs">
+      <h2 id="outputs">Outputs</h2>
+      <div class="table-wrap">
+        <table aria-labelledby="outputs">
+          <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+
+            <tr>
+              <th scope="row"><code>clientId</code></th>
+              <td><code>string</code></td>
+              <td>The GitHub environment AZURE_CLIENT_ID value.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>principalId</code></th>
+              <td><code>string</code></td>
+              <td>Object ID of the GitHub release managed identity.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>subscriptionId</code></th>
+              <td><code>string</code></td>
+              <td>The GitHub environment AZURE_SUBSCRIPTION_ID value.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>tenantId</code></th>
+              <td><code>string</code></td>
+              <td>The GitHub environment AZURE_TENANT_ID value.</td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="modules">
+      <h2 id="modules">Referenced modules</h2>
+      <div class="table-wrap">
+        <table aria-labelledby="modules">
+          <thead><tr><th scope="col">Symbolic name</th><th scope="col">Reference and version</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+
+            <tr>
+              <th scope="row"><code>releaseIdentity</code></th>
+              <td><code>br/public:avm/res/managed-identity/user-assigned-identity:0.6.0</code></td>
+              <td>This module deploys a User Assigned Identity.</td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <footer>See the <a href="./bicep_readme.md">generated Markdown reference</a>.</footer>
+  </main>
+</body>
+</html>

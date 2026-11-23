@@ -1,6 +1,131 @@
 {
   "predictedResources": [
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/publicIPAddresses/pip-products-bootstrap-dev",
+      "type": "Microsoft.Network/publicIPAddresses",
+      "name": "pip-products-bootstrap-dev",
+      "apiVersion": "2024-05-01",
+      "location": "swedencentral",
+      "sku": {
+        "name": "Standard"
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/natGateways/nat-products-bootstrap-dev",
+      "type": "Microsoft.Network/natGateways",
+      "name": "nat-products-bootstrap-dev",
+      "apiVersion": "2024-05-01",
+      "location": "swedencentral",
+      "sku": {
+        "name": "Standard"
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "publicIpAddresses": [
+          {
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/publicIPAddresses/pip-products-bootstrap-dev"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "name": "log-products-dev-5xx5rdx2",
+      "apiVersion": "2023-09-01",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30,
+        "features": {
+          "enableLogAccessUsingOnlyResourcePermissions": true
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2",
+      "type": "Microsoft.Insights/components",
+      "name": "appi-products-dev-5xx5rdx2",
+      "apiVersion": "2020-02-02",
+      "location": "swedencentral",
+      "kind": "web",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "Application_Type": "web",
+        "WorkspaceResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+        "DisableLocalAuth": true
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
+      "type": "Microsoft.Web/serverfarms",
+      "name": "asp-products-dev",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "sku": {
+        "name": "B1",
+        "capacity": 1
+      },
+      "kind": "linux",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "workerTierName": null,
+        "hostingEnvironmentProfile": null,
+        "perSiteScaling": false,
+        "maximumElasticWorkerCount": 1,
+        "elasticScaleEnabled": false,
+        "reserved": true,
+        "targetWorkerCount": 0,
+        "targetWorkerSizeId": 0,
+        "zoneRedundant": false,
+        "hyperV": null,
+        "isCustomMode": false,
+        "network": null,
+        "rdpEnabled": null,
+        "installScripts": null,
+        "planDefaultIdentity": null,
+        "registryAdapters": null,
+        "storageMounts": null
+      }
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev",
       "type": "Microsoft.Network/virtualNetworks",
       "name": "vnet-products-dev",
@@ -94,6 +219,54 @@
       }
     },
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet-products-dev/database-bootstrap",
+      "apiVersion": "2025-05-01",
+      "properties": {
+        "serviceEndpoints": [],
+        "addressPrefix": "10.42.2.0/24",
+        "addressPrefixes": null,
+        "ipamPoolPrefixAllocations": null,
+        "ipAllocations": null,
+        "serviceGateway": null,
+        "networkSecurityGroup": null,
+        "routeTable": null,
+        "natGateway": {
+          "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/natGateways/nat-products-bootstrap-dev"
+        },
+        "delegations": [
+          {
+            "name": "Microsoft.ContainerInstance/containerGroups",
+            "properties": {
+              "serviceName": "Microsoft.ContainerInstance/containerGroups"
+            }
+          }
+        ],
+        "privateEndpointNetworkPolicies": null,
+        "privateLinkServiceNetworkPolicies": null,
+        "applicationGatewayIPConfigurations": null,
+        "serviceEndpointPolicies": null,
+        "defaultOutboundAccess": null,
+        "sharingScope": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-bootstrap-dev",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {}
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-dev-5xx5rdx2.private.postgres.database.azure.com",
       "type": "Microsoft.Network/privateDnsZones",
       "name": "products-dev-5xx5rdx2.private.postgres.database.azure.com",
@@ -146,11 +319,12 @@
         "CostCenter": "preview-cost-center"
       },
       "properties": {
-        "administratorLogin": "productsadmin",
-        "administratorLoginPassword": "[parameters('postgresPassword')]",
+        "administratorLogin": null,
+        "administratorLoginPassword": null,
         "authConfig": {
-          "activeDirectoryAuth": "Disabled",
-          "passwordAuth": "Enabled"
+          "activeDirectoryAuth": "Enabled",
+          "passwordAuth": "Disabled",
+          "tenantId": "[tenant().tenantId]"
         },
         "availabilityZone": null,
         "highAvailability": {
@@ -190,135 +364,42 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2/databases/products",
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "name": "psql-products-dev-5xx5rdx2/products",
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2/providers/Microsoft.Insights/diagnosticSettings/products-workspace",
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "name": "products-workspace",
+      "apiVersion": "2021-05-01-preview",
+      "properties": {
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": true,
+            "timeGrain": null
+          }
+        ],
+        "logs": [
+          {
+            "categoryGroup": null,
+            "category": "PostgreSQLLogs",
+            "enabled": true
+          }
+        ],
+        "storageAccountId": null,
+        "workspaceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+        "eventHubAuthorizationRuleId": null,
+        "eventHubName": null,
+        "marketplacePartnerId": null,
+        "logAnalyticsDestinationType": "Dedicated"
+      }
+    },
+    {
+      "id": "[resourceId('aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e', 'rg-products-snapshot', 'Microsoft.DBforPostgreSQL/flexibleServers/administrators', filter(split(format('{0}/{1}', 'psql-products-dev-5xx5rdx2', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2024-11-30').principalId), '/'), lambda('x', not(empty(lambdaVariables('x')))))[0], filter(split(format('{0}/{1}', 'psql-products-dev-5xx5rdx2', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2024-11-30').principalId), '/'), lambda('x', not(empty(lambdaVariables('x')))))[1])]",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/administrators",
+      "name": "[format('{0}/{1}', 'psql-products-dev-5xx5rdx2', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2024-11-30').principalId)]",
       "apiVersion": "2026-01-01-preview",
       "properties": {
-        "collation": null,
-        "charset": null
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev",
-      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
-      "name": "id-products-dev",
-      "apiVersion": "2024-11-30",
-      "location": "swedencentral",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {}
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2",
-      "type": "Microsoft.KeyVault/vaults",
-      "name": "kv-prodapi-dev-5xx5rdx2",
-      "apiVersion": "2026-02-01",
-      "location": "swedencentral",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {
-        "enabledForDeployment": false,
-        "enabledForTemplateDeployment": false,
-        "enabledForDiskEncryption": false,
-        "enableSoftDelete": true,
-        "softDeleteRetentionInDays": 90,
-        "enableRbacAuthorization": true,
-        "createMode": "default",
-        "enablePurgeProtection": true,
-        "tenantId": "[tenant().tenantId]",
-        "accessPolicies": [],
-        "sku": {
-          "name": "standard",
-          "family": "A"
-        },
-        "networkAcls": null,
-        "publicNetworkAccess": "Enabled"
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string",
-      "type": "Microsoft.KeyVault/vaults/secrets",
-      "name": "kv-prodapi-dev-5xx5rdx2/products-connection-string",
-      "apiVersion": "2026-02-01",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {
-        "contentType": null,
-        "attributes": {
-          "enabled": true,
-          "exp": null,
-          "nbf": null
-        },
-        "value": "[format('Host={0};Database={1};Username={2};Password=\"{3}\";SSL Mode=VerifyFull', null(), 'products', 'productsadmin', replace(parameters('postgresPassword'), '\"', '\"\"'))]"
-      }
-    },
-    {
-      "id": "[extensionResourceId('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', 'Microsoft.Authorization/roleAssignments', coalesce(null(), guid('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId, '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6')))]",
-      "type": "Microsoft.Authorization/roleAssignments",
-      "name": "[coalesce(null(), guid('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId, '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6'))]",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
-        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev', '2024-11-30').principalId]",
-        "description": null,
+        "principalName": "id-products-bootstrap-dev",
         "principalType": "ServicePrincipal",
-        "condition": null,
-        "conditionVersion": null,
-        "delegatedManagedIdentityResourceId": null
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
-      "type": "Microsoft.Web/serverfarms",
-      "name": "asp-products-dev",
-      "apiVersion": "2025-03-01",
-      "location": "swedencentral",
-      "sku": {
-        "name": "B1",
-        "capacity": 1
-      },
-      "kind": "linux",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {
-        "workerTierName": null,
-        "hostingEnvironmentProfile": null,
-        "perSiteScaling": false,
-        "maximumElasticWorkerCount": 1,
-        "elasticScaleEnabled": false,
-        "reserved": true,
-        "targetWorkerCount": 0,
-        "targetWorkerSizeId": 0,
-        "zoneRedundant": false,
-        "hyperV": null,
-        "isCustomMode": false,
-        "network": null,
-        "rdpEnabled": null,
-        "installScripts": null,
-        "planDefaultIdentity": null,
-        "registryAdapters": null,
-        "storageMounts": null
+        "tenantId": "[tenant().tenantId]"
       }
     },
     {
@@ -329,10 +410,8 @@
       "location": "swedencentral",
       "kind": "app,linux",
       "identity": {
-        "type": "UserAssigned",
-        "userAssignedIdentities": {
-          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev": {}
-        }
+        "type": "SystemAssigned",
+        "userAssignedIdentities": null
       },
       "tags": {
         "Workload": "Products API",
@@ -350,14 +429,15 @@
         "httpsOnly": true,
         "hostingEnvironmentProfile": null,
         "storageAccountRequired": false,
-        "keyVaultReferenceIdentity": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-dev",
+        "keyVaultReferenceIdentity": null,
         "virtualNetworkSubnetId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/app-service",
         "siteConfig": {
           "linuxFxVersion": "DOTNETCORE|10.0",
           "alwaysOn": true,
           "minTlsVersion": "1.2",
           "scmMinTlsVersion": "1.2",
-          "ftpsState": "Disabled"
+          "ftpsState": "Disabled",
+          "healthCheckPath": "/health"
         },
         "functionAppConfig": null,
         "clientCertEnabled": false,
@@ -386,11 +466,49 @@
       }
     },
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/providers/Microsoft.Insights/diagnosticSettings/products-workspace",
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "name": "products-workspace",
+      "apiVersion": "2021-05-01-preview",
+      "properties": {
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": true,
+            "timeGrain": null
+          }
+        ],
+        "logs": [
+          {
+            "categoryGroup": null,
+            "category": "AppServiceConsoleLogs",
+            "enabled": true
+          },
+          {
+            "categoryGroup": null,
+            "category": "AppServicePlatformLogs",
+            "enabled": true
+          },
+          {
+            "categoryGroup": null,
+            "category": "AppServiceHTTPLogs",
+            "enabled": true
+          }
+        ],
+        "storageAccountId": null,
+        "workspaceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+        "eventHubAuthorizationRuleId": null,
+        "eventHubName": null,
+        "marketplacePartnerId": null,
+        "logAnalyticsDestinationType": "Dedicated"
+      }
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings",
       "type": "Microsoft.Web/sites/config",
       "name": "app-products-dev-5xx5rdx2/appsettings",
       "apiVersion": "2025-03-01",
-      "properties": "[union(list('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings', '2023-12-01').properties, createObject('ConnectionStrings__Products', format('@Microsoft.KeyVault(SecretUri={0})', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.KeyVault/vaults/kv-prodapi-dev-5xx5rdx2/secrets/products-connection-string', '2026-02-01').secretUri)), createObject(), createObject())]"
+      "properties": "[union(list('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings', '2023-12-01').properties, createObject('ConnectionStrings__Products', 'Host=;Database=products;Username=app-products-dev-5xx5rdx2;SSL Mode=VerifyFull', 'Database__UseManagedIdentity', 'true', 'APPLICATIONINSIGHTS_CONNECTION_STRING', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2', '2020-02-02').ConnectionString), createObject(), createObject())]"
     },
     {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/basicPublishingCredentialsPolicies/scm",
@@ -411,11 +529,129 @@
       "properties": {
         "allow": false
       }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2/providers/Microsoft.Authorization/roleAssignments/ec192f16-705c-5b65-a8cc-bdbc2c308f7e",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "ec192f16-705c-5b65-a8cc-bdbc2c308f7e",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/3913510d-42f4-4e42-8a64-420c390055eb",
+        "principalId": null,
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ContainerInstance/containerGroups/aci-products-bootstrap-dev",
+      "type": "Microsoft.ContainerInstance/containerGroups",
+      "name": "aci-products-bootstrap-dev",
+      "apiVersion": "2023-05-01",
+      "location": "swedencentral",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev": {}
+        }
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "osType": "Linux",
+        "restartPolicy": "Never",
+        "subnetIds": [
+          {
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap"
+          }
+        ],
+        "dnsConfig": {
+          "nameServers": [
+            "168.63.129.16"
+          ]
+        },
+        "containers": [
+          {
+            "name": "postgres-role",
+            "properties": {
+              "image": "docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f",
+              "command": [
+                "/bin/sh",
+                "-c",
+                "set -eu\n\nexport PGSSLMODE=verify-full\nexport PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt\nexport PGCONNECT_TIMEOUT=10\n\nfor attempt in $(seq 1 30); do\n    token_response=$(wget -q -O - --timeout=5 --header=Metadata:true \\\n        \"http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fossrdbms-aad.database.windows.net&client_id=$BOOTSTRAP_CLIENT_ID\") || token_response=\n    PGPASSWORD=$(printf '%s' \"$token_response\" | sed -n 's/.*\"access_token\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p')\n    export PGPASSWORD\n    if [ -n \"$PGPASSWORD\" ] && psql -X -At -d postgres -c 'SELECT 1' >/dev/null 2>&1; then\n        break\n    fi\n    if [ \"$attempt\" -eq 30 ]; then\n        printf '%s\\n' 'Could not connect to PostgreSQL as the bootstrap identity.' >&2\n        exit 1\n    fi\n    sleep 10\ndone\n\npsql -X -v ON_ERROR_STOP=1 -d postgres -v role=\"$APP_ROLE\" -v oid=\"$APP_OBJECT_ID\" \\\n    -v tenant=\"$APP_TENANT_ID\" -v db=\"$PRODUCTS_DB\" <<'SQL'\nSELECT pg_advisory_lock(hashtext('products-database-bootstrap'));\n\nSELECT (NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role')) AS create_role \\gset\n\\if :create_role\nSELECT pg_catalog.pgaadauth_create_principal_with_oid(:'role', :'oid', 'service', false, false);\n\\endif\n\nSELECT EXISTS (\n    SELECT FROM pg_catalog.pgaadauth_list_principals(false)\n    WHERE rolename = :'role' AND objectid::text = :'oid'\n      AND tenantid::text = :'tenant' AND principaltype = 'service' AND isadmin = 0\n) AS expected_identity \\gset\n\\if :expected_identity\n\\else\n    \\echo App role is linked to an unexpected identity or has administrator rights.\n    SELECT 1 / 0;\n\\endif\n\nSELECT format('CREATE DATABASE %I', :'db')\nWHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')\n\\gexec\nGRANT CONNECT ON DATABASE :\"db\" TO :\"role\";\n\\connect :db\nGRANT USAGE, CREATE ON SCHEMA public TO :\"role\";\n\nSELECT EXISTS (\n    SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n    WHERE n.nspname = 'public' AND c.relname IN ('Products', '__EFMigrationsHistory')\n      AND pg_get_userbyid(c.relowner) <> :'role'\n) AS legacy_tables \\gset\n\\if :legacy_tables\n    \\echo Existing application tables require a reviewed ownership handover to the managed identity.\n    SELECT 1 / 0;\n\\endif\nSQL\nprintf '%s\\n' 'PostgreSQL workload identity is ready.'\n"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "PGHOST",
+                  "value": null
+                },
+                {
+                  "name": "PGUSER",
+                  "value": "id-products-bootstrap-dev"
+                },
+                {
+                  "name": "BOOTSTRAP_CLIENT_ID",
+                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2024-11-30').clientId]"
+                },
+                {
+                  "name": "PRODUCTS_DB",
+                  "value": "products"
+                },
+                {
+                  "name": "APP_ROLE",
+                  "value": "app-products-dev-5xx5rdx2"
+                },
+                {
+                  "name": "APP_OBJECT_ID",
+                  "value": null
+                },
+                {
+                  "name": "APP_TENANT_ID",
+                  "value": "[tenant().tenantId]"
+                }
+              ],
+              "resources": {
+                "requests": {
+                  "cpu": 1,
+                  "memoryInGB": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/workbooks/6ce5fe7f-4093-5157-83da-92653d24a48e",
+      "type": "Microsoft.Insights/workbooks",
+      "name": "6ce5fe7f-4093-5157-83da-92653d24a48e",
+      "apiVersion": "2023-06-01",
+      "location": "swedencentral",
+      "kind": "shared",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "displayName": "Products workload health (dev)",
+        "category": "workbook",
+        "sourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+        "serializedData": "{\"version\":\"Notebook/1.0\",\"items\":[{\"type\":3,\"name\":\"App Service health checks\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"App Service health checks\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Average:real)[]), AzureMetrics | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2' and MetricName =~ 'HealthCheckStatus' | summarize HealthCheckStatus = avg(Average) by bin(TimeGenerated, 15m) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"App Service HTTP server errors\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"App Service HTTP server errors\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Total:real)[]), AzureMetrics | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2' and MetricName =~ 'Http5xx' | summarize Http5xx = sum(Total) by bin(TimeGenerated, 15m) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"API requests and failures\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"API requests and failures\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ItemCount:int, Success:bool)[]), AppRequests | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2' | summarize Requests = sum(ItemCount), Failures = sumif(ItemCount, Success == false) by bin(TimeGenerated, 15m) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"API p95 response time (ms)\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"API p95 response time (ms)\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, DurationMs:real, ItemCount:int)[]), AppRequests | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2' | summarize P95DurationMs = percentilew(DurationMs, ItemCount, 95) by bin(TimeGenerated, 15m) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"Recent API exceptions and errors\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"Recent API exceptions and errors\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, SeverityLevel:int, OuterMessage:string, Message:string, OperationName:string, OperationId:string)[]), AppExceptions, AppTraces | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2' | where Type == 'AppExceptions' or SeverityLevel >= 3 | project TimeGenerated, Type, OperationName, SeverityLevel, Message = coalesce(OuterMessage, Message), OperationId | top 100 by TimeGenerated desc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"table\"}},{\"type\":3,\"name\":\"App Service startup and platform logs\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"App Service startup and platform logs\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, Level:string, OperationName:string, ResultDescription:string, Message:string)[]), AppServiceConsoleLogs, AppServicePlatformLogs | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2' | project TimeGenerated, Type, Level, OperationName, Message = coalesce(ResultDescription, Message) | top 100 by TimeGenerated desc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"table\"}},{\"type\":3,\"name\":\"Recent App Service HTTP server errors\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"Recent App Service HTTP server errors\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ScStatus:int, CsMethod:string, CsUriStem:string, TimeTaken:int)[]), AppServiceHTTPLogs | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2' and ScStatus between (500 .. 599) | project TimeGenerated, StatusCode = ScStatus, Method = CsMethod, Path = CsUriStem, DurationMs = TimeTaken | top 100 by TimeGenerated desc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"table\"}},{\"type\":3,\"name\":\"PostgreSQL CPU, memory and storage\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"PostgreSQL CPU, memory and storage\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Maximum:real)[]), AzureMetrics | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2' and MetricName in~ ('cpu_percent', 'memory_percent', 'storage_percent') | summarize PeakPercent = max(Maximum) by MetricName, bin(TimeGenerated, 15m) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"PostgreSQL active and failed connections\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"PostgreSQL active and failed connections\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Maximum:real, Total:real)[]), AzureMetrics | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2' and MetricName in~ ('active_connections', 'connections_failed') | summarize FailedTotal = sum(Total), ActivePeak = max(Maximum) by MetricName, bin(TimeGenerated, 15m) | project TimeGenerated, MetricName, Connections = iff(MetricName =~ 'connections_failed', FailedTotal, ActivePeak) | order by TimeGenerated asc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"timechart\"}},{\"type\":3,\"name\":\"PostgreSQL errors and warnings\",\"content\":{\"version\":\"KqlItem/1.0\",\"title\":\"PostgreSQL errors and warnings\",\"query\":\"union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ErrorLevel:string, SqlErrorCode:string, Message:string)[]), PGSQLServerLogs | where _ResourceId =~ '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-5xx5rdx2' and ErrorLevel in~ ('ERROR', 'FATAL', 'PANIC', 'WARNING') | project TimeGenerated, Severity = ErrorLevel, SqlErrorCode, Message | top 100 by TimeGenerated desc\",\"size\":1,\"timeContext\":{\"durationMs\":86400000},\"queryType\":0,\"resourceType\":\"microsoft.operationalinsights/workspaces\",\"crossComponentResources\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"],\"visualization\":\"table\"}}],\"fallbackResourceIds\":[\"/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2\"]}"
+      }
     }
   ],
   "diagnostics": [],
   "outputs": {
+    "workbookResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/workbooks/6ce5fe7f-4093-5157-83da-92653d24a48e",
+    "postgresHost": null,
+    "appName": "app-products-dev-5xx5rdx2",
     "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
-    "postgresHost": null
+    "databaseBootstrapName": "aci-products-bootstrap-dev"
   }
 }

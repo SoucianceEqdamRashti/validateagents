@@ -23,13 +23,11 @@ param owner string
 @minLength(1)
 param costCenter string
 
-@description('PostgreSQL administrator password. Supply it from an existing Key Vault in a Bicep parameter file.')
-@secure()
-param postgresPassword string
-
 var suffix = '${environmentName}-${take(uniqueString(resourceGroup().id), 8)}'
 var databaseName = 'products'
-var databaseUser = 'productsadmin'
+var appName = 'app-products-${suffix}'
+var postgresName = 'psql-products-${suffix}'
+var bootstrapIdentityName = 'id-products-bootstrap-${environmentName}'
 var tags = {
   Workload: 'Products API'
   Environment: environmentName
@@ -57,6 +55,12 @@ module network 'br/public:avm/res/network/virtual-network:0.10.2' = {
         addressPrefix: '10.42.1.0/27'
         delegation: 'Microsoft.DBforPostgreSQL/flexibleServers'
       }
+      {
+        name: 'database-bootstrap'
+        addressPrefix: '10.42.2.0/24'
+        delegation: 'Microsoft.ContainerInstance/containerGroups'
+        natGatewayResourceId: bootstrapNat.id
+      }
     ]
   }
 }
@@ -81,7 +85,7 @@ module postgresDns 'br/public:avm/res/network/private-dns-zone:0.8.1' = {
 module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = {
   name: 'products-postgres'
   params: {
-    name: 'psql-products-${suffix}'
+    name: postgresName
     location: location
     tags: tags
     enableTelemetry: false
@@ -92,20 +96,30 @@ module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = 
     geoRedundantBackup: 'Disabled'
     storageSizeGB: 32
     version: '17'
-    administratorLogin: databaseUser
-    administratorLoginPassword: postgresPassword
     authConfig: {
-      activeDirectoryAuth: 'Disabled'
-      passwordAuth: 'Enabled'
+      activeDirectoryAuth: 'Enabled'
+      passwordAuth: 'Disabled'
+      tenantId: tenant().tenantId
     }
+    administrators: [
+      {
+        objectId: identity.outputs.principalId
+        principalName: identity.outputs.name
+        principalType: 'ServicePrincipal'
+      }
+    ]
     delegatedSubnetResourceId: '${network.outputs.resourceId}/subnets/postgresql'
     privateDnsZoneArmResourceId: postgresDns.outputs.resourceId
     publicNetworkAccess: 'Disabled'
     serverThreatProtection: 'Disabled'
     enableAdvancedThreatProtection: false
-    databases: [
+    diagnosticSettings: [
       {
-        name: databaseName
+        name: 'products-workspace'
+        workspaceResourceId: workspace.id
+        logAnalyticsDestinationType: 'Dedicated'
+        logCategoriesAndGroups: [{ category: 'PostgreSQLLogs' }]
+        metricCategories: [{ category: 'AllMetrics' }]
       }
     ]
   }
@@ -114,43 +128,28 @@ module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = 
 module identity 'br/public:avm/res/managed-identity/user-assigned-identity:0.6.0' = {
   name: 'products-identity'
   params: {
-    name: 'id-products-${environmentName}'
+    name: bootstrapIdentityName
     location: location
     tags: tags
     enableTelemetry: false
   }
 }
 
-module vault 'br/public:avm/res/key-vault/vault:0.14.3' = {
-  name: 'products-vault'
-  params: {
-    name: 'kv-prodapi-${suffix}'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    sku: 'standard'
-    enableVaultForDeployment: false
-    enableVaultForTemplateDeployment: false
-    enableVaultForDiskEncryption: false
-    publicNetworkAccess: 'Enabled'
-  }
+resource bootstrapOutboundIp 'Microsoft.Network/publicIPAddresses@2024-05-01' = {
+  name: 'pip-products-bootstrap-${environmentName}'
+  location: location
+  tags: tags
+  sku: { name: 'Standard' }
+  properties: { publicIPAllocationMethod: 'Static' }
 }
 
-module connectionString 'br/public:avm/res/key-vault/vault/secret:0.1.2' = {
-  name: 'products-connection-string'
-  params: {
-    keyVaultName: vault.outputs.name
-    name: 'products-connection-string'
-    tags: tags
-    enableTelemetry: false
-    value: 'Host=${postgres.outputs.fqdn!};Database=${databaseName};Username=${databaseUser};Password="${replace(postgresPassword, '"', '""')}";SSL Mode=VerifyFull'
-    roleAssignments: [
-      {
-        roleDefinitionIdOrName: 'Key Vault Secrets User'
-        principalId: identity.outputs.principalId
-        principalType: 'ServicePrincipal'
-      }
-    ]
+resource bootstrapNat 'Microsoft.Network/natGateways@2024-05-01' = {
+  name: 'nat-products-bootstrap-${environmentName}'
+  location: location
+  tags: tags
+  sku: { name: 'Standard' }
+  properties: {
+    publicIpAddresses: [{ id: bootstrapOutboundIp.id }]
   }
 }
 
@@ -171,7 +170,7 @@ module plan 'br/public:avm/res/web/serverfarm:0.7.1' = {
 module app 'br/public:avm/res/web/site:0.24.0' = {
   name: 'products-app'
   params: {
-    name: 'app-products-${suffix}'
+    name: appName
     location: location
     tags: tags
     enableTelemetry: false
@@ -181,22 +180,37 @@ module app 'br/public:avm/res/web/site:0.24.0' = {
     publicNetworkAccess: 'Enabled'
     httpsOnly: true
     clientAffinityEnabled: false
+    diagnosticSettings: [
+      {
+        name: 'products-workspace'
+        workspaceResourceId: workspace.id
+        logAnalyticsDestinationType: 'Dedicated'
+        logCategoriesAndGroups: [
+          { category: 'AppServiceConsoleLogs' }
+          { category: 'AppServicePlatformLogs' }
+          { category: 'AppServiceHTTPLogs' }
+        ]
+        metricCategories: [{ category: 'AllMetrics' }]
+      }
+    ]
     managedIdentities: {
-      userAssignedResourceIds: [identity.outputs.resourceId]
+      systemAssigned: true
     }
-    keyVaultAccessIdentityResourceId: identity.outputs.resourceId
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
       alwaysOn: true
       minTlsVersion: '1.2'
       scmMinTlsVersion: '1.2'
       ftpsState: 'Disabled'
+      healthCheckPath: '/health'
     }
     configs: [
       {
         name: 'appsettings'
         properties: {
-          ConnectionStrings__Products: '@Microsoft.KeyVault(SecretUri=${connectionString.outputs.secretUri})'
+          ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${databaseName};Username=${appName};SSL Mode=VerifyFull'
+          Database__UseManagedIdentity: 'true'
+          APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.properties.ConnectionString
         }
       }
     ]
@@ -213,5 +227,89 @@ module app 'br/public:avm/res/web/site:0.24.0' = {
   }
 }
 
+resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: 'log-products-${suffix}'
+  location: location
+  tags: tags
+  properties: {
+    sku: { name: 'PerGB2018' }
+    retentionInDays: 30
+    features: { enableLogAccessUsingOnlyResourcePermissions: true }
+  }
+}
+
+resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
+  name: 'appi-products-${suffix}'
+  location: location
+  kind: 'web'
+  tags: tags
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: workspace.id
+    DisableLocalAuth: true
+  }
+}
+
+resource insightsPublisher 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: appInsights
+  name: guid(appInsights.id, appName, 'Monitoring Metrics Publisher')
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')
+    principalId: app.outputs.systemAssignedMIPrincipalId!
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource databaseBootstrap 'Microsoft.ContainerInstance/containerGroups@2023-05-01' = {
+  name: 'aci-products-bootstrap-${environmentName}'
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: { '${resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', bootstrapIdentityName)}': {} }
+  }
+  properties: {
+    osType: 'Linux'
+    restartPolicy: 'Never'
+    subnetIds: [{ id: '${network.outputs.resourceId}/subnets/database-bootstrap' }]
+    dnsConfig: { nameServers: ['168.63.129.16'] }
+    containers: [
+      {
+        name: 'postgres-role'
+        properties: {
+          image: 'docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f'
+          command: ['/bin/sh', '-c', replace(loadTextContent('./bootstrap.sh'), '\r\n', '\n')]
+          environmentVariables: [
+            { name: 'PGHOST', value: postgres.outputs.fqdn! }
+            { name: 'PGUSER', value: identity.outputs.name }
+            { name: 'BOOTSTRAP_CLIENT_ID', value: identity.outputs.clientId }
+            { name: 'PRODUCTS_DB', value: databaseName }
+            { name: 'APP_ROLE', value: appName }
+            { name: 'APP_OBJECT_ID', value: app.outputs.systemAssignedMIPrincipalId! }
+            { name: 'APP_TENANT_ID', value: tenant().tenantId }
+          ]
+          resources: { requests: { cpu: 1, memoryInGB: 1 } }
+        }
+      }
+    ]
+  }
+}
+
+module workbook './workbook.bicep' = {
+  name: 'products-workbook'
+  params: {
+    environmentName: environmentName
+    location: location
+    tags: tags
+    workspaceResourceId: workspace.id
+    appResourceId: app.outputs.resourceId
+    postgresResourceId: postgres.outputs.resourceId
+    insightsResourceId: appInsights.id
+  }
+}
+
 output appUrl string = 'https://${app.outputs.defaultHostname}'
+output appName string = app.outputs.name
 output postgresHost string = postgres.outputs.fqdn!
+output workbookResourceId string = workbook.outputs.resourceId
+output databaseBootstrapName string = databaseBootstrap.name

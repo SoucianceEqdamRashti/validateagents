@@ -1,0 +1,52 @@
+[
+  {
+    "title": "App Service health checks",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Average:real)[]), AzureMetrics | where _ResourceId =~ '{AppId}' and MetricName =~ 'HealthCheckStatus' | summarize HealthCheckStatus = avg(Average) by bin(TimeGenerated, 15m) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "App Service HTTP server errors",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Total:real)[]), AzureMetrics | where _ResourceId =~ '{AppId}' and MetricName =~ 'Http5xx' | summarize Http5xx = sum(Total) by bin(TimeGenerated, 15m) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "API requests and failures",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ItemCount:int, Success:bool)[]), AppRequests | where _ResourceId =~ '{InsightsId}' | summarize Requests = sum(ItemCount), Failures = sumif(ItemCount, Success == false) by bin(TimeGenerated, 15m) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "API p95 response time (ms)",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, DurationMs:real, ItemCount:int)[]), AppRequests | where _ResourceId =~ '{InsightsId}' | summarize P95DurationMs = percentilew(DurationMs, ItemCount, 95) by bin(TimeGenerated, 15m) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "Recent API exceptions and errors",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, SeverityLevel:int, OuterMessage:string, Message:string, OperationName:string, OperationId:string)[]), AppExceptions, AppTraces | where _ResourceId =~ '{InsightsId}' | where Type == 'AppExceptions' or SeverityLevel >= 3 | project TimeGenerated, Type, OperationName, SeverityLevel, Message = coalesce(OuterMessage, Message), OperationId | top 100 by TimeGenerated desc",
+    "visualization": "table"
+  },
+  {
+    "title": "App Service startup and platform logs",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, Level:string, OperationName:string, ResultDescription:string, Message:string)[]), AppServiceConsoleLogs, AppServicePlatformLogs | where _ResourceId =~ '{AppId}' | project TimeGenerated, Type, Level, OperationName, Message = coalesce(ResultDescription, Message) | top 100 by TimeGenerated desc",
+    "visualization": "table"
+  },
+  {
+    "title": "Recent App Service HTTP server errors",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ScStatus:int, CsMethod:string, CsUriStem:string, TimeTaken:int)[]), AppServiceHTTPLogs | where _ResourceId =~ '{AppId}' and ScStatus between (500 .. 599) | project TimeGenerated, StatusCode = ScStatus, Method = CsMethod, Path = CsUriStem, DurationMs = TimeTaken | top 100 by TimeGenerated desc",
+    "visualization": "table"
+  },
+  {
+    "title": "PostgreSQL CPU, memory and storage",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Maximum:real)[]), AzureMetrics | where _ResourceId =~ '{PostgresId}' and MetricName in~ ('cpu_percent', 'memory_percent', 'storage_percent') | summarize PeakPercent = max(Maximum) by MetricName, bin(TimeGenerated, 15m) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "PostgreSQL active and failed connections",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, MetricName:string, Maximum:real, Total:real)[]), AzureMetrics | where _ResourceId =~ '{PostgresId}' and MetricName in~ ('active_connections', 'connections_failed') | summarize FailedTotal = sum(Total), ActivePeak = max(Maximum) by MetricName, bin(TimeGenerated, 15m) | project TimeGenerated, MetricName, Connections = iff(MetricName =~ 'connections_failed', FailedTotal, ActivePeak) | order by TimeGenerated asc",
+    "visualization": "timechart"
+  },
+  {
+    "title": "PostgreSQL errors and warnings",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, ErrorLevel:string, SqlErrorCode:string, Message:string)[]), PGSQLServerLogs | where _ResourceId =~ '{PostgresId}' and ErrorLevel in~ ('ERROR', 'FATAL', 'PANIC', 'WARNING') | project TimeGenerated, Severity = ErrorLevel, SqlErrorCode, Message | top 100 by TimeGenerated desc",
+    "visualization": "table"
+  }
+]

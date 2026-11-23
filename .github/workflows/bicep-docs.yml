@@ -23,4 +23,4 @@ jobs:
         run: az bicep install --version v0.49.2
       - name: Check generated documentation
         shell: pwsh
-        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep -BicepPath (Join-Path $HOME '.azure/bin/bicep') -Check
+        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep,./infra/github-oidc/main.bicep -BicepPath (Join-Path $HOME '.azure/bin/bicep') -Check

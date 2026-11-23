@@ -16,6 +16,7 @@ The development server listens at http://localhost:5090. The requests in [Produc
 | --- | --- |
 | `POST /api/products` | Accepts a JSON body with `name` and `price`. Returns `201 Created` with the product and its `Location`. Invalid input returns `400 Bad Request`. |
 | `GET /api/products/{id}` | Returns the product with `200 OK` or returns `404 Not Found`. |
+| `GET /health` | Returns `200 OK` when the application can query PostgreSQL, or `503 Service Unavailable` when the database check fails. |
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
 
@@ -25,8 +26,12 @@ Run the integration tests with `dotnet test Products.slnx` while a Linux Docker 
 
 ## Continuous integration
 
-[Main CI](.github/workflows/ci.yml) runs on every push to `main` and supports manual runs. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context. Live Azure preview and release steps are reserved for a future approval-gated workflow.
+[Main CI](.github/workflows/ci.yml) runs on every push to `main` and supports manual runs. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context.
 
 Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
+
+## Azure release
+
+The [release workflow](.github/workflows/release.yml) runs manually on `main`. It uses GitHub OIDC to preview or deploy the workload stack. An approved release also tests and publishes the API, then calls the PostgreSQL-backed health endpoint. See the [infrastructure setup](infra/README.md) for release configuration and the Azure Monitor workbook.

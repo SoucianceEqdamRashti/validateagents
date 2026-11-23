@@ -4,13 +4,39 @@
 
 The template uses an App Service Basic B1 plan and a burstable PostgreSQL B1ms server with 32 GiB of storage. PostgreSQL uses a single zone and local backup redundancy. Supply the workload owner and cost center at deployment time. The location defaults to the resource group's location.
 
-## Credentials and application startup
+## Database authentication
 
-Supply `postgresPassword` through `az.getSecret(subscriptionId, resourceGroupName, vaultName, secretName)` in a deployment-specific Bicep parameter file. The existing source vault must allow ARM template deployment, and the deployment identity needs permission to retrieve its secret for deployment. The deployment identity also needs permission to create role assignments on the workload vault's secret.
+App Service uses its system-assigned managed identity to acquire Microsoft Entra access tokens for PostgreSQL. Npgsql renews these tokens for the connection pool. The application's PostgreSQL role needs rights on the application database because EF Core applies migrations during startup.
 
-The workload vault stores the full connection string. App Service reads it through its user-assigned managed identity, which has Secrets User access scoped to that secret. The vault uses its public endpoint with Azure RBAC. PostgreSQL uses private access. The API uses the PostgreSQL administrator login because its current startup applies EF Core migrations.
+PostgreSQL accepts Microsoft Entra authentication only. A one-shot Azure Container Instance in a dedicated delegated subnet uses a separate user-assigned identity as the PostgreSQL Entra administrator. It registers the App Service principal by object ID, creates the `products` database if needed, and grants the app connection and schema-creation rights. The App Service is a regular database role and owns the tables it creates. The bootstrap subnet uses a NAT gateway for outbound connectivity.
 
-Publishing the API binaries is separate from provisioning. Publish after the App Service Key Vault reference resolves.
+For an existing password-based deployment, arrange a maintenance window and transfer table ownership before cutover. Enable the App Service system-assigned identity and add an Entra PostgreSQL administrator while keeping password access during the handover. From a client on the private network, register the app object ID under its App Service name as a regular PostgreSQL role. Have the existing database owner transfer `public."Products"` and `public."__EFMigrationsHistory"` to that role. PostgreSQL requires the operator to be able to assume the new owner role and the new owner to have `CREATE` on the schema. The bootstrap validates the existing table ownership when the release switches to Entra-only authentication.
+
+Azure applies PostgreSQL authentication and App Service settings before publishing the new API package. If publishing fails after the stack succeeds, finish publishing the managed-identity build and confirm `/health`. The stack's default detach policy leaves previously managed resources intact for review and cleanup.
+
+## GitHub Actions release
+
+Run the [GitHub OIDC bootstrap](github-oidc/README.md) once before the first release to create the deployment identity and its Azure access.
+
+Configure a protected GitHub environment named `azure-products` with required reviewers and access restricted to `main`. Use the bootstrap deployment outputs for the Azure login variables.
+
+Set these variables in the GitHub environment.
+
+| Variable | Value |
+| --- | --- |
+| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Bootstrap outputs `clientId`, `tenantId`, and `subscriptionId`. |
+| `AZURE_RESOURCE_GROUP` | Existing workload resource group. |
+| `AZURE_STACK_NAME` | Name of the Products deployment stack. Reuse the existing stack name for an upgrade. |
+| `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
+| `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
+
+1. Dispatch [Release Products to Azure](../.github/workflows/release.yml) with a blank plan hash.
+2. Review the plan summary and Azure what-if result. If the plan contains detaches or uncertain changes, review them before setting the acknowledgement input.
+3. Dispatch from the same commit with the reviewed plan hash. The workflow tests and packages the API, validates the hash against a fresh preview, deploys the stack, waits for database bootstrap, publishes the API, and requires a `Healthy` response from `/health`.
+
+## Workload workbook
+
+Open **Azure Monitor → Workbooks** and select **Products workload health** in the workload resource group. The workbook shows App Service health and HTTP 5xx responses, API traffic and latency, exceptions and startup logs, and PostgreSQL capacity, connections, and errors. App Service sends Application Insights telemetry using its managed identity. Workbook viewers need read access to the workbook and its monitoring data. Azure Monitor can take time to ingest logs and metrics after a new deployment.
 
 ## Local validation
 

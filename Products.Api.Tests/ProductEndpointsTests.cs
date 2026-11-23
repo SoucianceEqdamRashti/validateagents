@@ -28,6 +28,16 @@ public abstract class ProductEndpointTest : IAsyncLifetime
 public sealed class ProductPersistenceTests : ProductEndpointTest
 {
     [Fact]
+    public async Task Health_returns_ok_when_postgres_is_available()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Create_returns_location_and_product_can_be_read_after_restart()
     {
         var cancellationToken = TestContext.Current.CancellationToken;

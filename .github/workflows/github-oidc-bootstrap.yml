@@ -1,0 +1,76 @@
+name: Bootstrap GitHub Azure OIDC
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_plan_hash:
+        description: Leave blank to preview. Enter the reviewed plan hash to deploy.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: products-github-oidc-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: azure-oidc-bootstrap
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_BOOTSTRAP_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Compile the bootstrap template
+        run: |
+          az bicep install --version v0.49.2
+          "$HOME/.azure/bin/bicep" build infra/github-oidc/main.bicep --outfile "$RUNNER_TEMP/github-oidc.arm.json"
+      - name: Preview or deploy the reviewed bootstrap stack
+        shell: pwsh
+        env:
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stackInputs = @{
+            Scope = 'group'
+            Subscription = $env:SUBSCRIPTION_ID
+            ResourceGroup = $env:RESOURCE_GROUP
+            StackName = 'products-github-oidc'
+            TemplateFile = Join-Path $env:RUNNER_TEMP 'github-oidc.arm.json'
+            OutputDirectory = Join-Path $env:RUNNER_TEMP 'github-oidc-stack'
+            Markdown = $true
+          }
+          if ($env:APPROVED_PLAN_HASH) {
+            $stackInputs.ApprovedPlanHash = $env:APPROVED_PLAN_HASH
+          } else {
+            $stackInputs.WhatIfOnly = $true
+          }
+          Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
+          $report = Invoke-StackWorkflow @stackInputs
+          if ($report.PlanHash) {
+            "Azure bootstrap plan hash: **$($report.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
+          }
+          if ($report.ExitCode -ne 0) {
+            throw "Azure bootstrap failed with status $($report.Status). $($report.Error)"
+          }
+      - name: Retain the bootstrap summary
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: github-oidc-stack
+          path: ${{ runner.temp }}/github-oidc-stack/*/summary.md
+          if-no-files-found: ignore

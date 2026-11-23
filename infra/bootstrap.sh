@@ -1,0 +1,59 @@
+set -eu
+
+export PGSSLMODE=verify-full
+export PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
+export PGCONNECT_TIMEOUT=10
+
+for attempt in $(seq 1 30); do
+    token_response=$(wget -q -O - --timeout=5 --header=Metadata:true \
+        "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fossrdbms-aad.database.windows.net&client_id=$BOOTSTRAP_CLIENT_ID") || token_response=
+    PGPASSWORD=$(printf '%s' "$token_response" | sed -n 's/.*"access_token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+    export PGPASSWORD
+    if [ -n "$PGPASSWORD" ] && psql -X -At -d postgres -c 'SELECT 1' >/dev/null 2>&1; then
+        break
+    fi
+    if [ "$attempt" -eq 30 ]; then
+        printf '%s\n' 'Could not connect to PostgreSQL as the bootstrap identity.' >&2
+        exit 1
+    fi
+    sleep 10
+done
+
+psql -X -v ON_ERROR_STOP=1 -d postgres -v role="$APP_ROLE" -v oid="$APP_OBJECT_ID" \
+    -v tenant="$APP_TENANT_ID" -v db="$PRODUCTS_DB" <<'SQL'
+SELECT pg_advisory_lock(hashtext('products-database-bootstrap'));
+
+SELECT (NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role')) AS create_role \gset
+\if :create_role
+SELECT pg_catalog.pgaadauth_create_principal_with_oid(:'role', :'oid', 'service', false, false);
+\endif
+
+SELECT EXISTS (
+    SELECT FROM pg_catalog.pgaadauth_list_principals(false)
+    WHERE rolename = :'role' AND objectid::text = :'oid'
+      AND tenantid::text = :'tenant' AND principaltype = 'service' AND isadmin = 0
+) AS expected_identity \gset
+\if :expected_identity
+\else
+    \echo App role is linked to an unexpected identity or has administrator rights.
+    SELECT 1 / 0;
+\endif
+
+SELECT format('CREATE DATABASE %I', :'db')
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')
+\gexec
+GRANT CONNECT ON DATABASE :"db" TO :"role";
+\connect :db
+GRANT USAGE, CREATE ON SCHEMA public TO :"role";
+
+SELECT EXISTS (
+    SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname IN ('Products', '__EFMigrationsHistory')
+      AND pg_get_userbyid(c.relowner) <> :'role'
+) AS legacy_tables \gset
+\if :legacy_tables
+    \echo Existing application tables require a reviewed ownership handover to the managed identity.
+    SELECT 1 / 0;
+\endif
+SQL
+printf '%s\n' 'PostgreSQL workload identity is ready.'

@@ -66,9 +66,15 @@ jobs:
           bicep restore infra/main.bicep
           bicep lint infra/main.bicep --no-restore
           bicep build infra/main.bicep --no-restore --stdout > /dev/null
+          bicep restore infra/github-oidc/main.bicep
+          bicep lint infra/github-oidc/main.bicep --no-restore
+          bicep build infra/github-oidc/main.bicep --no-restore --stdout > /dev/null
       - name: Validate the checked-in Bicep snapshot
         run: |
           bicep snapshot infra/products.preview.bicepparam --mode validate \
+            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
+            --resource-group rg-products-snapshot --location swedencentral
+          bicep snapshot infra/github-oidc/bootstrap.preview.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
       - name: Run mocked infrastructure workflow tests
@@ -83,7 +89,7 @@ jobs:
           Invoke-Pester -Configuration $config
       - name: Check generated Bicep documentation
         shell: pwsh
-        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep -NoRestore -Check
+        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep,./infra/github-oidc/main.bicep -NoRestore -Check
 
   coverage-badge:
     name: Update API coverage badge
@@ -130,18 +136,3 @@ jobs:
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -m "Update API coverage badge for ${GITHUB_SHA:0:7}"
           git push origin HEAD:refs/heads/coverage-badge
-
-  # Future infrastructure release job (needs both CI jobs).
-  # After Azure OIDC sign-in, populate $deploymentInputs with the target and parameters.
-  # - name: Preview the Azure stack
-  #   shell: pwsh
-  #   run: ./azure-stack-tool/scripts/Invoke-StackWorkflow.ps1 @deploymentInputs -WhatIfOnly
-  # Start deployment only after the exact plan has been approved in a protected environment.
-  # - name: Deploy the approved Azure stack
-  #   shell: pwsh
-  #   run: ./azure-stack-tool/scripts/Invoke-StackWorkflow.ps1 @deploymentInputs -ApprovedPlanHash $approvedPlanHash
-  #
-  # Future application release job (needs the successful infrastructure release).
-  # - name: Publish the API package
-  #   run: dotnet publish Products.Api/Products.Api.csproj --configuration Release --output publish
-  # Deploy the package to the target App Service after configuring Azure OIDC.
