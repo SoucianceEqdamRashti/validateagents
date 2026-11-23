@@ -30,8 +30,10 @@ SELECT pg_catalog.pgaadauth_create_principal_with_oid(:'role', :'oid', 'service'
 
 SELECT EXISTS (
     SELECT FROM pg_catalog.pgaadauth_list_principals(false)
-    WHERE rolename = :'role' AND objectid::text = :'oid'
-      AND tenantid::text = :'tenant' AND principaltype = 'service' AND isadmin = 0
+        AS principal(role_name, principal_type, object_id, tenant_id, is_mfa, is_admin)
+    WHERE role_name = :'role' AND object_id::text = :'oid'
+      AND tenant_id::text = :'tenant' AND principal_type = 'service'
+      AND is_admin::text IN ('0', 'false')
 ) AS expected_identity \gset
 \if :expected_identity
 \else
