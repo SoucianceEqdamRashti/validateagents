@@ -18,7 +18,7 @@ Azure applies PostgreSQL authentication and App Service settings before publishi
 
 Run the [GitHub OIDC bootstrap](github-oidc/README.md) once before the first release to create the deployment identity and its Azure access.
 
-Configure a protected GitHub environment named `azure-products` with required reviewers and access restricted to `main`. Use the bootstrap deployment outputs for the Azure login variables.
+Configure the `azure-products` GitHub environment with access restricted to `main`. Use the bootstrap deployment outputs for the Azure login variables.
 
 Set these variables in the GitHub environment.
 
@@ -30,9 +30,9 @@ Set these variables in the GitHub environment.
 | `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
 | `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
 
-1. Dispatch [Release Products to Azure](../.github/workflows/release.yml) with a blank plan hash.
-2. Review the plan summary and Azure what-if result. If the plan contains detaches or uncertain changes, review them before setting the acknowledgement input.
-3. Dispatch from the same commit with the reviewed plan hash. The workflow tests and packages the API, validates the hash against a fresh preview, deploys the stack, waits for database bootstrap, publishes the API, and requires a `Healthy` response from `/health`.
+1. Push to `main`. [Release Products to Azure](../.github/workflows/release.yml) runs what-if automatically. To refresh a preview, dispatch the workflow with the plan hash blank.
+2. Review the plan artifact. Copy the plan hash and full commit SHA from the run summary. Review any detaches or uncertain changes before setting the acknowledgement input.
+3. Manually run the workflow on `main` with the reviewed `approved_plan_hash` and `approved_commit`. If `main` advanced or the plan changed, review a fresh preview. The approved run deploys the stack, waits for database bootstrap, publishes the API, verifies `/health`, and checks fresh workbook telemetry.
 
 ## Workload workbook
 

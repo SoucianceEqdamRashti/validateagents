@@ -34,7 +34,7 @@ The API badge shows line coverage from the latest successful `main` run that pub
 
 ## Azure release
 
-The [release workflow](.github/workflows/release.yml) runs manually on `main`. It uses GitHub OIDC to preview or deploy the workload stack. An approved release tests and publishes the API, then verifies that `/health` can query PostgreSQL.
+Every push to `main` runs an Azure what-if through the [release workflow](.github/workflows/release.yml). Review the plan artifact and copy the plan hash and full commit SHA from the run summary. To approve deployment, manually run **Release Products to Azure** on `main` with both values. The workflow checks the commit SHA and compares the approved hash with a fresh Azure preview before deploying. An approved release tests and publishes the API, then verifies that `/health` can query PostgreSQL.
 
 After readiness passes, the workflow sends a read-only Products API request and runs the deployed Azure Monitor workbook's API request, PostgreSQL capacity, and PostgreSQL connection queries. Each query uses the workbook's Log Analytics workspace and a time range starting just before the probe. The verifier retries empty panes every 30 seconds for up to 30 attempts. If a pane stays empty, the verification step fails and names the missing signals. See the [infrastructure setup](infra/README.md) for release configuration and the workbook.
 
