@@ -1,0 +1,69 @@
+#Requires -Version 7.0
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][uri]$AppUrl,
+    [Parameter(Mandatory)][string]$WorkbookResourceId,
+    [ValidateRange(1, 60)][int]$MaxAttempts = 30,
+    [ValidateRange(1, 60)][int]$RetryDelaySeconds = 30
+)
+
+$ErrorActionPreference = 'Stop'
+
+function Get-AzureToken([string]$Resource) {
+    $token = az account get-access-token --resource $Resource --query accessToken --output tsv
+    if ($LASTEXITCODE -ne 0 -or !$token) { throw "Could not authenticate to $Resource." }
+    return $token
+}
+
+$armHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://management.azure.com/')" }
+$workbook = Invoke-RestMethod -Headers $armHeaders -TimeoutSec 20 `
+    -Uri "https://management.azure.com${WorkbookResourceId}?api-version=2023-06-01&canFetchContent=true"
+$workspaceId = $workbook.properties.sourceId
+if (!$workspaceId -or !$workbook.properties.serializedData) {
+    throw 'The deployed workbook is missing its Log Analytics workspace or query definition.'
+}
+$workspace = Invoke-RestMethod -Headers $armHeaders -TimeoutSec 20 `
+    -Uri "https://management.azure.com${workspaceId}?api-version=2023-09-01"
+$workspaceCustomerId = $workspace.properties.customerId
+if (!$workspaceCustomerId) { throw 'Could not resolve the workbook workspace ID.' }
+
+$definition = $workbook.properties.serializedData | ConvertFrom-Json -Depth 100
+$paneTitles = 'API requests and failures', 'PostgreSQL CPU, memory and storage', 'PostgreSQL active and failed connections'
+$panes = foreach ($title in $paneTitles) {
+    $pane = $definition.items | Where-Object { $_.content.title -eq $title }
+    if (@($pane).Count -ne 1 -or !$pane.content.query -or
+        @($pane.content.crossComponentResources).Count -ne 1 -or $workspaceId -notin $pane.content.crossComponentResources) {
+        throw "Expected one workbook query targeting the deployed workspace for '$title'."
+    }
+    $pane.content
+}
+
+$logHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://api.loganalytics.io')" }
+$queryUri = "https://api.loganalytics.io/v1/workspaces/$workspaceCustomerId/query"
+$started = [DateTimeOffset]::UtcNow.ToString('o')
+$probeUri = "$($AppUrl.AbsoluteUri.TrimEnd('/'))/api/products/-1"
+$probe = Invoke-WebRequest -Uri $probeUri -TimeoutSec 15 -SkipHttpErrorCheck
+if ($probe.StatusCode -notin 200, 404) {
+    throw "Products API telemetry probe returned HTTP $($probe.StatusCode)."
+}
+Write-Host "Products API probe returned HTTP $($probe.StatusCode). Looking for records generated from $started."
+
+for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+    $timeRange = "$started/$([DateTimeOffset]::UtcNow.ToString('o'))"
+    $missing = @(foreach ($pane in $panes) {
+        $body = @{ query = $pane.query; timespan = $timeRange } | ConvertTo-Json -Compress
+        $result = Invoke-RestMethod -Uri $queryUri -Method Post -Headers $logHeaders `
+            -ContentType 'application/json' -Body $body -TimeoutSec 20
+        if (!$result.tables) { throw "Log Analytics returned no query result for '$($pane.title)'." }
+        $rowCount = $result.tables[0].rows.Count
+        Write-Host "Attempt $attempt. '$($pane.title)' returned $rowCount row(s)."
+        if (!$rowCount) { $pane.title }
+    })
+    if (!$missing.Count) {
+        Write-Host 'Fresh API and PostgreSQL telemetry verified in the deployed workbook queries.'
+        return
+    }
+    if ($attempt -lt $MaxAttempts) { Start-Sleep -Seconds $RetryDelaySeconds }
+}
+
+throw "No fresh telemetry in the following workbook panes after $MaxAttempts attempts: $($missing -join ', ')."

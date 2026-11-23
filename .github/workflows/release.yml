@@ -126,12 +126,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $deployment = az rest --method get --url "https://management.azure.com$($env:PRODUCTS_DEPLOYMENT_ID)?api-version=2022-09-01" --query properties --output json | ConvertFrom-Json
           $outputs = $deployment.outputs
-          if ($LASTEXITCODE -ne 0 -or $deployment.provisioningState -ne 'Succeeded' -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value) {
+          if ($LASTEXITCODE -ne 0 -or $deployment.provisioningState -ne 'Succeeded' -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value -or !$outputs.workbookResourceId.value) {
             throw 'Could not resolve the App Service and PostgreSQL bootstrap outputs from a successful deployment.'
           }
           "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
           "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
           "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
+          "PRODUCTS_WORKBOOK_ID=$($outputs.workbookResourceId.value)" >> $env:GITHUB_ENV
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
         if: inputs.approved_plan_hash != ''
@@ -158,3 +159,8 @@ jobs:
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
           test "$health" = Healthy
+      - name: Verify fresh API and PostgreSQL workbook telemetry
+        if: inputs.approved_plan_hash != ''
+        timeout-minutes: 20
+        shell: pwsh
+        run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID

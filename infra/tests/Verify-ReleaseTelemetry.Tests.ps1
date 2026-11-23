@@ -1,0 +1,48 @@
+BeforeAll {
+    $scriptPath = Join-Path $PSScriptRoot '../Verify-ReleaseTelemetry.ps1'
+    $workspaceId = '/subscriptions/sub/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/products'
+    $workbookId = '/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Insights/workbooks/products'
+    $paneTitles = 'API requests and failures', 'PostgreSQL CPU, memory and storage', 'PostgreSQL active and failed connections'
+    function az {
+        $global:LASTEXITCODE = 0
+        'mock-token'
+    }
+}
+
+Describe 'Post-release workbook telemetry' {
+    BeforeEach {
+        $queryState = @{ Calls = 0; Starts = [System.Collections.Generic.List[string]]::new() }
+        Mock Start-Sleep {}
+        Mock Invoke-WebRequest { @{ StatusCode = 404 } }
+        Mock Invoke-RestMethod {
+            $items = foreach ($title in $paneTitles) {
+                @{ content = @{ title = $title; query = $title; crossComponentResources = @($workspaceId) } }
+            }
+            @{ properties = @{ sourceId = $workspaceId; serializedData = (@{ items = @($items) } | ConvertTo-Json -Depth 5) } }
+        } -ParameterFilter { $Uri -like '*/workbooks/*' }
+        Mock Invoke-RestMethod {
+            @{ properties = @{ customerId = '00000000-0000-0000-0000-000000000001' } }
+        } -ParameterFilter { $Uri -like '*management.azure.com*/workspaces/*' }
+        Mock Invoke-RestMethod {
+            $queryState.Calls++
+            $queryState.Starts.Add((($Body | ConvertFrom-Json).timespan -split '/')[0])
+            if ($queryState.Calls -le 3) { return @{ tables = @(@{ rows = @() }) } }
+            @{ tables = @(@{ rows = @(@('observed')) }) }
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+    }
+
+    It 'retries empty panes and uses a fixed freshness start for every query' {
+        & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1
+        Should -Invoke Invoke-WebRequest -Exactly 1 -ParameterFilter { "$Uri" -eq 'https://products.example/api/products/-1' }
+        Should -Invoke Start-Sleep -Exactly 1
+        Should -Invoke Invoke-RestMethod -Exactly 6 -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+        $queryState.Calls | Should -Be 6
+        @($queryState.Starts | Sort-Object -Unique).Count | Should -Be 1
+        ([DateTimeOffset]$queryState.Starts[0]) | Should -BeGreaterThan ([DateTimeOffset]::UtcNow.AddMinutes(-1))
+    }
+
+    It 'fails when an expected pane remains empty' {
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 1 } |
+            Should -Throw '*No fresh telemetry*'
+    }
+}
