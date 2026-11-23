@@ -11,6 +11,10 @@ on:
         description: Acknowledge resource detachments or uncertain changes in the reviewed plan.
         type: boolean
         default: false
+      resume_deployment:
+        description: Publish the API after an already successful Azure deployment. Enter its ARM deployment name.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -40,11 +44,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
-        if: inputs.approved_plan_hash != ''
+        if: inputs.approved_plan_hash != '' || inputs.resume_deployment != ''
         with:
           global-json-file: global.json
       - name: Test and package the API
-        if: inputs.approved_plan_hash != ''
+        if: inputs.approved_plan_hash != '' || inputs.resume_deployment != ''
         run: |
           dotnet test Products.slnx --configuration Release
           dotnet publish Products.Api/Products.Api.csproj --configuration Release --output "$RUNNER_TEMP/products"
@@ -55,10 +59,12 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Compile the release template
+        if: inputs.resume_deployment == ''
         run: |
           az bicep install --version v0.49.2
           "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
       - name: Preview or deploy the reviewed Azure stack
+        if: inputs.resume_deployment == ''
         shell: pwsh
         env:
           APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
@@ -110,14 +116,7 @@ jobs:
             throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
           }
           if ($env:APPROVED_PLAN_HASH) {
-            $outputs = az rest --method get --url "https://management.azure.com$($report.Deployment.DeploymentId)?api-version=2022-09-01" --query properties.outputs --output json | ConvertFrom-Json
-            if ($LASTEXITCODE -ne 0 -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value) {
-              throw 'Could not resolve the deployed App Service and PostgreSQL bootstrap outputs.'
-            }
-            "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
-            "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
-            "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
-            "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
+            "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
           }
       - name: Retain the stack preview and results
         if: always()
@@ -126,8 +125,43 @@ jobs:
           name: products-stack
           path: ${{ runner.temp }}/products-stack/*/summary.md
           if-no-files-found: ignore
+      - name: Verify the existing stack before resuming publication
+        if: inputs.resume_deployment != ''
+        shell: pwsh
+        env:
+          RESUME_DEPLOYMENT: ${{ inputs.resume_deployment }}
+          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
+          ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:APPROVED_PLAN_HASH -or $env:ALLOW_UNMANAGE -eq 'true' -or $env:RESUME_DEPLOYMENT -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') {
+            throw 'Resume requires a valid deployment name and cannot be combined with infrastructure deployment inputs.'
+          }
+          $stack = az stack group show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $env:STACK_NAME --output json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $stack.provisioningState -ne 'Succeeded' -or $stack.failedResources -or $stack.deletedResources -or $stack.detachedResources) {
+            throw 'Resume requires a successful stack with no failed, deleted, or detached resources.'
+          }
+          $expected = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/providers/Microsoft.Resources/deployments/$env:RESUME_DEPLOYMENT"
+          if ($stack.deploymentId -ne $expected) {
+            throw 'The requested deployment is not the current deployment of this stack.'
+          }
+          "PRODUCTS_DEPLOYMENT_ID=$expected" >> $env:GITHUB_ENV
+      - name: Resolve the successful deployment outputs
+        if: inputs.approved_plan_hash != '' || inputs.resume_deployment != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $deployment = az rest --method get --url "https://management.azure.com$($env:PRODUCTS_DEPLOYMENT_ID)?api-version=2022-09-01" --query properties --output json | ConvertFrom-Json
+          $outputs = $deployment.outputs
+          if ($LASTEXITCODE -ne 0 -or $deployment.provisioningState -ne 'Succeeded' -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value) {
+            throw 'Could not resolve the App Service and PostgreSQL bootstrap outputs from a successful deployment.'
+          }
+          "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
+          "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
+          "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
+          "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
-        if: inputs.approved_plan_hash != ''
+        if: inputs.approved_plan_hash != '' || inputs.resume_deployment != ''
         run: |
           for attempt in {1..90}; do
             status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
@@ -144,7 +178,7 @@ jobs:
           echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
           exit 1
       - name: Deploy and verify PostgreSQL-backed readiness
-        if: inputs.approved_plan_hash != ''
+        if: inputs.approved_plan_hash != '' || inputs.resume_deployment != ''
         run: |
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$RUNNER_TEMP/products.zip" --type zip
