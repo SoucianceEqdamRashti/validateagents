@@ -4,3 +4,7 @@ For Bicep infrastructure workflows involving Azure Deployment Stacks, use the pr
 
 When a Bicep deployment entrypoint or a Bicep dependency changes, use the `bicep-docs` skill and regenerate the affected Markdown and HTML with `./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep` before delivery. The script also works directly in PowerShell 7 with Bicep CLI 0.49.2. When adding an entrypoint, add it to the CI check as well.
 
+## Code Review Rules
+
+- Flag any release path that can mutate Azure or publish the API without explicit approval of the Azure what-if for the exact commit being deployed. The deployment must recompute the plan and stop if its hash differs from the approved hash. Check new triggers, fallback paths, and retries for bypasses.
+- Flag changes that can detach or delete a resource intended to remain managed by the stack. Check resource names, scopes, conditional modules, and unmanage settings. Treat skipped nested deployments and unresolved what-if entries as inconclusive. Require a corrected preview before approval and explicit authorization for any intentional removal, with the full resource IDs in the plan.
