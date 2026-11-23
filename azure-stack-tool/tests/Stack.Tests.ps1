@@ -101,6 +101,21 @@ Describe 'Workflow' {
         $report.ExitCode | Should -Be 3
         $report.Deployment.ExitCode | Should -Be 7
     }
+    It 'suppresses Azure CLI confirmation text when updating an approved stack' {
+        Mock Invoke-AzNative -ModuleName AzureStackTool {
+            $json = '{"provisioningState":"Succeeded"}'
+            if ($Arguments -notcontains '--yes') {
+                $json = "The Deployment stack already exists.`n$json"
+            }
+            @{ ExitCode = 0; Stdout = $json; Stderr = '' }
+        } -ParameterFilter { $Arguments[0] -eq 'stack' -and $Arguments[2] -eq 'create' }
+
+        $previewReport = Invoke-StackWorkflow @settings -WhatIfOnly
+        $report = Invoke-StackWorkflow @settings -ApprovedPlanHash $previewReport.PlanHash
+
+        $report.Status | Should -Be 'Reconciled'
+        $report.Deployment.Error | Should -BeNullOrEmpty
+    }
     It 'lists correlated operations and reconciles a partial deployment' {
         $before = Get-Content "$PSScriptRoot/fixtures/preview.json" -Raw
         $partial = Get-Content "$PSScriptRoot/fixtures/partial-deployment.json" -Raw

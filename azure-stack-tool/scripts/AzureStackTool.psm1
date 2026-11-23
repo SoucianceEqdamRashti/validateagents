@@ -389,7 +389,8 @@ function Invoke-StackWorkflow {
 
         $report.ExitCode = 3
         $report.Status = 'DeploymentFailed'
-        $deployment = Invoke-AzJson (@('stack',$Scope,'create','--name',$StackName) + $common) (Join-Path $directory 'deployment')
+        # The workflow has approved the plan. Suppress the CLI confirmation preamble on stdout.
+        $deployment = Invoke-AzJson (@('stack',$Scope,'create','--name',$StackName,'--yes') + $common) (Join-Path $directory 'deployment')
         $stack = $deployment.Data.properties ?? $deployment.Data
         $report.Deployment = [ordered]@{
             ExitCode = $deployment.ExitCode; Error = $deployment.Error; Status = $stack.provisioningState
