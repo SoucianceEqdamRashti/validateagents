@@ -159,6 +159,13 @@ jobs:
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
           test "$health" = Healthy
+      - name: Refresh Azure OIDC login for telemetry verification
+        if: inputs.approved_plan_hash != ''
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Verify fresh API and PostgreSQL workbook telemetry
         if: inputs.approved_plan_hash != ''
         timeout-minutes: 20
