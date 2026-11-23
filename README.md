@@ -40,7 +40,7 @@ After readiness passes, the workflow sends a read-only Products API request and 
 
 ### Deployment findings
 
-The [verified release](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45223160155) reconciled all 23 managed resources, published the API in the same run, and returned `200 Healthy` with PostgreSQL password authentication disabled.
+The [verified end-to-end release](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45237902992) reconciled all 23 managed resources, published the API, and passed the PostgreSQL-backed `/health` check. The workflow refreshed its Azure OIDC login successfully before telemetry verification. On attempt 10, the deployed workbook returned fresh data in all three checked panes for API requests and failures, PostgreSQL capacity, and PostgreSQL connections.
 
 | Issue and action that exposed it | Finding and consequence | Carry forward |
 | --- | --- | --- |
