@@ -45,10 +45,10 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
-      "type": "Microsoft.OperationalInsights/workspaces",
-      "name": "log-products-dev-5xx5rdx2",
-      "apiVersion": "2023-09-01",
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-bootstrap-dev",
+      "apiVersion": "2024-11-30",
       "location": "swedencentral",
       "tags": {
         "Workload": "Products API",
@@ -57,73 +57,7 @@
         "Owner": "preview-owner",
         "CostCenter": "preview-cost-center"
       },
-      "properties": {
-        "sku": {
-          "name": "PerGB2018"
-        },
-        "retentionInDays": 30,
-        "features": {
-          "enableLogAccessUsingOnlyResourcePermissions": true
-        }
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2",
-      "type": "Microsoft.Insights/components",
-      "name": "appi-products-dev-5xx5rdx2",
-      "apiVersion": "2020-02-02",
-      "location": "swedencentral",
-      "kind": "web",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {
-        "Application_Type": "web",
-        "WorkspaceResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
-        "DisableLocalAuth": true
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
-      "type": "Microsoft.Web/serverfarms",
-      "name": "asp-products-dev",
-      "apiVersion": "2025-03-01",
-      "location": "swedencentral",
-      "sku": {
-        "name": "B1",
-        "capacity": 1
-      },
-      "kind": "linux",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {
-        "workerTierName": null,
-        "hostingEnvironmentProfile": null,
-        "perSiteScaling": false,
-        "maximumElasticWorkerCount": 1,
-        "elasticScaleEnabled": false,
-        "reserved": true,
-        "targetWorkerCount": 0,
-        "targetWorkerSizeId": 0,
-        "zoneRedundant": false,
-        "hyperV": null,
-        "isCustomMode": false,
-        "network": null,
-        "rdpEnabled": null,
-        "installScripts": null,
-        "planDefaultIdentity": null,
-        "registryAdapters": null,
-        "storageMounts": null
-      }
+      "properties": {}
     },
     {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev",
@@ -252,21 +186,6 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev",
-      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
-      "name": "id-products-bootstrap-dev",
-      "apiVersion": "2024-11-30",
-      "location": "swedencentral",
-      "tags": {
-        "Workload": "Products API",
-        "Environment": "dev",
-        "ManagedBy": "Bicep",
-        "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
-      },
-      "properties": {}
-    },
-    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-dev-5xx5rdx2.private.postgres.database.azure.com",
       "type": "Microsoft.Network/privateDnsZones",
       "name": "products-dev-5xx5rdx2.private.postgres.database.azure.com",
@@ -299,6 +218,29 @@
           "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev"
         },
         "resolutionPolicy": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "name": "log-products-dev-5xx5rdx2",
+      "apiVersion": "2023-09-01",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30,
+        "features": {
+          "enableLogAccessUsingOnlyResourcePermissions": true
+        }
       }
     },
     {
@@ -403,6 +345,64 @@
       }
     },
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2",
+      "type": "Microsoft.Insights/components",
+      "name": "appi-products-dev-5xx5rdx2",
+      "apiVersion": "2020-02-02",
+      "location": "swedencentral",
+      "kind": "web",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "Application_Type": "web",
+        "WorkspaceResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.OperationalInsights/workspaces/log-products-dev-5xx5rdx2",
+        "DisableLocalAuth": true
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/serverfarms/asp-products-dev",
+      "type": "Microsoft.Web/serverfarms",
+      "name": "asp-products-dev",
+      "apiVersion": "2025-03-01",
+      "location": "swedencentral",
+      "sku": {
+        "name": "B1",
+        "capacity": 1
+      },
+      "kind": "linux",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "ManagedBy": "Bicep",
+        "Owner": "preview-owner",
+        "CostCenter": "preview-cost-center"
+      },
+      "properties": {
+        "workerTierName": null,
+        "hostingEnvironmentProfile": null,
+        "perSiteScaling": false,
+        "maximumElasticWorkerCount": 1,
+        "elasticScaleEnabled": false,
+        "reserved": true,
+        "targetWorkerCount": 0,
+        "targetWorkerSizeId": 0,
+        "zoneRedundant": false,
+        "hyperV": null,
+        "isCustomMode": false,
+        "network": null,
+        "rdpEnabled": null,
+        "installScripts": null,
+        "planDefaultIdentity": null,
+        "registryAdapters": null,
+        "storageMounts": null
+      }
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2",
       "type": "Microsoft.Web/sites",
       "name": "app-products-dev-5xx5rdx2",
@@ -504,13 +504,6 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings",
-      "type": "Microsoft.Web/sites/config",
-      "name": "app-products-dev-5xx5rdx2/appsettings",
-      "apiVersion": "2025-03-01",
-      "properties": "[union(list('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings', '2023-12-01').properties, createObject('ConnectionStrings__Products', 'Host=;Database=products;Username=app-products-dev-5xx5rdx2;SSL Mode=VerifyFull', 'Database__UseManagedIdentity', 'true', 'APPLICATIONINSIGHTS_CONNECTION_STRING', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2', '2020-02-02').ConnectionString), createObject(), createObject())]"
-    },
-    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/basicPublishingCredentialsPolicies/scm",
       "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies",
       "name": "app-products-dev-5xx5rdx2/scm",
@@ -528,6 +521,17 @@
       "location": "swedencentral",
       "properties": {
         "allow": false
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/config/appsettings",
+      "type": "Microsoft.Web/sites/config",
+      "name": "app-products-dev-5xx5rdx2/appsettings",
+      "apiVersion": "2024-11-01",
+      "properties": {
+        "ConnectionStrings__Products": "Host=;Database=products;Username=app-products-dev-5xx5rdx2;SSL Mode=VerifyFull",
+        "Database__UseManagedIdentity": "true",
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2', '2020-02-02').ConnectionString]"
       }
     },
     {
@@ -648,10 +652,10 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "appName": "app-products-dev-5xx5rdx2",
     "databaseBootstrapName": "aci-products-bootstrap-dev",
     "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
     "workbookResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/workbooks/6ce5fe7f-4093-5157-83da-92653d24a48e",
-    "postgresHost": null
+    "postgresHost": null,
+    "appName": "app-products-dev-5xx5rdx2"
   }
 }

@@ -70,6 +70,14 @@ jobs:
             owner = @{ value = $env:PRODUCTS_OWNER }
             costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
           }
+          $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
+          $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not discover the database bootstrap identity.' }
+          $bootstrapIdentity = $identities | Where-Object name -EQ $identityName
+          if ($bootstrapIdentity) {
+            if (!$bootstrapIdentity.principalId) { throw 'The database bootstrap identity has no object ID.' }
+            $parameters.bootstrapPrincipalId = @{ value = $bootstrapIdentity.principalId }
+          }
           $parameterFile = Join-Path $env:RUNNER_TEMP 'products.parameters.json'
           [ordered]@{
             '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'

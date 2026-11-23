@@ -23,11 +23,18 @@ param owner string
 @minLength(1)
 param costCenter string
 
+@description('Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID.')
+param bootstrapPrincipalId string = ''
+
 var suffix = '${environmentName}-${take(uniqueString(resourceGroup().id), 8)}'
 var databaseName = 'products'
 var appName = 'app-products-${suffix}'
 var postgresName = 'psql-products-${suffix}'
 var bootstrapIdentityName = 'id-products-bootstrap-${environmentName}'
+var networkName = 'vnet-products-${environmentName}'
+var networkId = resourceId('Microsoft.Network/virtualNetworks', networkName)
+var postgresDnsName = 'products-${suffix}.private.postgres.database.azure.com'
+var planName = 'asp-products-${environmentName}'
 var tags = {
   Workload: 'Products API'
   Environment: environmentName
@@ -39,7 +46,7 @@ var tags = {
 module network 'br/public:avm/res/network/virtual-network:0.10.2' = {
   name: 'products-network'
   params: {
-    name: 'vnet-products-${environmentName}'
+    name: networkName
     location: location
     tags: tags
     enableTelemetry: false
@@ -67,14 +74,15 @@ module network 'br/public:avm/res/network/virtual-network:0.10.2' = {
 
 module postgresDns 'br/public:avm/res/network/private-dns-zone:0.8.1' = {
   name: 'products-postgres-dns'
+  dependsOn: [network]
   params: {
-    name: 'products-${suffix}.private.postgres.database.azure.com'
+    name: postgresDnsName
     tags: tags
     enableTelemetry: false
     virtualNetworkLinks: [
       {
         name: 'products'
-        virtualNetworkResourceId: network.outputs.resourceId
+        virtualNetworkResourceId: networkId
         registrationEnabled: false
         tags: tags
       }
@@ -84,6 +92,7 @@ module postgresDns 'br/public:avm/res/network/private-dns-zone:0.8.1' = {
 
 module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = {
   name: 'products-postgres'
+  dependsOn: [postgresDns]
   params: {
     name: postgresName
     location: location
@@ -103,13 +112,13 @@ module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = 
     }
     administrators: [
       {
-        objectId: identity.outputs.principalId
-        principalName: identity.outputs.name
+        objectId: empty(bootstrapPrincipalId) ? identity.outputs.principalId : bootstrapPrincipalId
+        principalName: bootstrapIdentityName
         principalType: 'ServicePrincipal'
       }
     ]
-    delegatedSubnetResourceId: '${network.outputs.resourceId}/subnets/postgresql'
-    privateDnsZoneArmResourceId: postgresDns.outputs.resourceId
+    delegatedSubnetResourceId: '${networkId}/subnets/postgresql'
+    privateDnsZoneArmResourceId: resourceId('Microsoft.Network/privateDnsZones', postgresDnsName)
     publicNetworkAccess: 'Disabled'
     serverThreatProtection: 'Disabled'
     enableAdvancedThreatProtection: false
@@ -156,7 +165,7 @@ resource bootstrapNat 'Microsoft.Network/natGateways@2024-05-01' = {
 module plan 'br/public:avm/res/web/serverfarm:0.7.1' = {
   name: 'products-plan'
   params: {
-    name: 'asp-products-${environmentName}'
+    name: planName
     location: location
     tags: tags
     enableTelemetry: false
@@ -169,14 +178,15 @@ module plan 'br/public:avm/res/web/serverfarm:0.7.1' = {
 
 module app 'br/public:avm/res/web/site:0.24.0' = {
   name: 'products-app'
+  dependsOn: [network, plan]
   params: {
     name: appName
     location: location
     tags: tags
     enableTelemetry: false
     kind: 'app,linux'
-    serverFarmResourceId: plan.outputs.resourceId
-    virtualNetworkSubnetResourceId: '${network.outputs.resourceId}/subnets/app-service'
+    serverFarmResourceId: resourceId('Microsoft.Web/serverfarms', planName)
+    virtualNetworkSubnetResourceId: '${networkId}/subnets/app-service'
     publicNetworkAccess: 'Enabled'
     httpsOnly: true
     clientAffinityEnabled: false
@@ -204,16 +214,6 @@ module app 'br/public:avm/res/web/site:0.24.0' = {
       ftpsState: 'Disabled'
       healthCheckPath: '/health'
     }
-    configs: [
-      {
-        name: 'appsettings'
-        properties: {
-          ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${databaseName};Username=${appName};SSL Mode=VerifyFull'
-          Database__UseManagedIdentity: 'true'
-          APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.properties.ConnectionString
-        }
-      }
-    ]
     basicPublishingCredentialsPolicies: [
       {
         name: 'scm'
@@ -224,6 +224,21 @@ module app 'br/public:avm/res/web/site:0.24.0' = {
         allow: false
       }
     ]
+  }
+}
+
+resource appSite 'Microsoft.Web/sites@2024-11-01' existing = {
+  name: appName
+}
+
+resource appSettings 'Microsoft.Web/sites/config@2024-11-01' = {
+  parent: appSite
+  name: 'appsettings'
+  dependsOn: [app]
+  properties: {
+    ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${databaseName};Username=${appName};SSL Mode=VerifyFull'
+    Database__UseManagedIdentity: 'true'
+    APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.properties.ConnectionString
   }
 }
 
@@ -297,13 +312,14 @@ resource databaseBootstrap 'Microsoft.ContainerInstance/containerGroups@2023-05-
 
 module workbook './workbook.bicep' = {
   name: 'products-workbook'
+  dependsOn: [app, postgres]
   params: {
     environmentName: environmentName
     location: location
     tags: tags
     workspaceResourceId: workspace.id
-    appResourceId: app.outputs.resourceId
-    postgresResourceId: postgres.outputs.resourceId
+    appResourceId: appSite.id
+    postgresResourceId: resourceId('Microsoft.DBforPostgreSQL/flexibleServers', postgresName)
     insightsResourceId: appInsights.id
   }
 }

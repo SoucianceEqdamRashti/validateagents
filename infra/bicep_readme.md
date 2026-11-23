@@ -17,15 +17,22 @@
 | `Microsoft.Network/natGateways@2024-05-01` | No |
 | `Microsoft.Network/publicIPAddresses@2024-05-01` | No |
 | `Microsoft.OperationalInsights/workspaces@2023-09-01` | No |
+| `Microsoft.Web/sites/config@2024-11-01` | No |
+| `Microsoft.Web/sites@2024-11-01` | Yes |
 
 ## Parameters
 
 | Name | Type | Required | Description |
 | :-- | :-- | :-- | :-- |
+| `bootstrapPrincipalId` | `string` | No | Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID. |
 | `costCenter` | `string` | Yes | Cost center for the workload. |
 | `environmentName` | `string` | No | Environment used in resource names and tags. |
 | `location` | `string` | No | Azure region for the workload resources. |
 | `owner` | `string` | Yes | Owner responsible for the workload. |
+
+### `bootstrapPrincipalId`
+
+- Default value: `''`
 
 ### `costCenter`
 
