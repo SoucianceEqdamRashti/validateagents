@@ -12,9 +12,17 @@ param identityName string = 'id-products-github-release'
 @minLength(1)
 param githubOwner string = 'SoucianceEqdamRashti'
 
+@description('Immutable GitHub repository owner ID in the OIDC subject.')
+@minLength(1)
+param githubOwnerId string = '6192200'
+
 @description('GitHub repository name as it appears in the OIDC subject.')
 @minLength(1)
 param githubRepository string = 'validateagents'
+
+@description('Immutable GitHub repository ID in the OIDC subject.')
+@minLength(1)
+param githubRepositoryId string = '1467993735'
 
 @description('Protected GitHub environment used by the Azure release job.')
 @minLength(1)
@@ -26,7 +34,7 @@ param tags object = {}
 var contributorRoleId = 'b24988ac-6180-42a0-ab88-20f7382dd24c'
 var rbacAdministratorRoleId = 'f58310d9-a9f6-439a-9e8d-f62e7b41a168'
 var metricsPublisherRoleId = '3913510d-42f4-4e42-8a64-420c390055eb'
-var subject = 'repo:${githubOwner}/${githubRepository}:environment:${replace(githubEnvironment, ':', '%3A')}'
+var subject = 'repo:${githubOwner}@${githubOwnerId}/${githubRepository}@${githubRepositoryId}:environment:${replace(githubEnvironment, ':', '%3A')}'
 
 module releaseIdentity 'br/public:avm/res/managed-identity/user-assigned-identity:0.6.0' = {
   name: 'products-github-release-identity'

@@ -19,7 +19,9 @@
 | :-- | :-- | :-- | :-- |
 | `githubEnvironment` | `string` | No | Protected GitHub environment used by the Azure release job. |
 | `githubOwner` | `string` | No | GitHub repository owner as it appears in the OIDC subject. |
+| `githubOwnerId` | `string` | No | Immutable GitHub repository owner ID in the OIDC subject. |
 | `githubRepository` | `string` | No | GitHub repository name as it appears in the OIDC subject. |
+| `githubRepositoryId` | `string` | No | Immutable GitHub repository ID in the OIDC subject. |
 | `identityName` | `string` | No | Name of the dedicated user-assigned managed identity used by GitHub Actions. |
 | `location` | `string` | No | Region of the GitHub release identity. |
 | `tags` | `object` | No | Additional tags for the GitHub release identity. |
@@ -36,9 +38,21 @@
 
 - Min length: 1
 
+### `githubOwnerId`
+
+- Default value: `'6192200'`
+
+- Min length: 1
+
 ### `githubRepository`
 
 - Default value: `'validateagents'`
+
+- Min length: 1
+
+### `githubRepositoryId`
+
+- Default value: `'1467993735'`
 
 - Min length: 1
 

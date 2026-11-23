@@ -1,6 +1,6 @@
 # GitHub OIDC bootstrap
 
-This resource-group deployment creates a dedicated managed identity for the Products release workflow. Its federated credential trusts GitHub's default OIDC subject `repo:SoucianceEqdamRashti/validateagents:environment:azure-products`. Configure the `azure-products` GitHub environment to require reviewers and restrict releases to `main`.
+This resource-group deployment creates a dedicated managed identity for the Products release workflow. Its federated credential trusts the OIDC subject `repo:SoucianceEqdamRashti@6192200/validateagents@1467993735:environment:azure-products` presented by GitHub. Restrict the `azure-products` GitHub environment to `main` and enable required reviewers where the repository plan supports them.
 
 The identity receives Contributor in the target resource group for deployment stack previews and updates, resource creation, and App Service publishing. A separate conditional Role Based Access Control Administrator assignment permits creating and removing Monitoring Metrics Publisher assignments for service principals in the group. The release stack uses that permission to give the App Service identity access to send telemetry. Contributor can manage existing resources throughout the target resource group.
 
