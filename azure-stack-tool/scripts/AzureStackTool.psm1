@@ -158,11 +158,21 @@ function Compare-StackDeployment {
             $actual = 'Failed'
             $result = 'Failed'
         }
-        elseif ($record.Deleted -or $record.Detached -or $record.Created) {
+        elseif ($record.Deleted -or $record.Detached) {
             $actual, $matchingAction = if ($record.Deleted) { 'Deleted','Delete' }
-                elseif ($record.Detached) { 'Detached','Detach' }
-                else { 'Created','Create' }
+                else { 'Detached','Detach' }
             $result = if ($item.PlannedAction -eq $matchingAction) { 'Match' }
+                elseif ($item.PlannedAction -eq 'Uncertain') { 'Not Verified' }
+                else { 'Mismatch' }
+        }
+        elseif ($item.PlannedAction -in 'Create','Modify','Unchanged' -and $record.Managed -and
+            $record.PostAction -eq 'Unchanged' -and $record.PostCertainty -eq 'definite') {
+            $actual = 'Managed with no residual change'
+            $result = 'Match'
+        }
+        elseif ($record.Created) {
+            $actual = 'Created'
+            $result = if ($item.PlannedAction -eq 'Create') { 'Match' }
                 elseif ($item.PlannedAction -eq 'Uncertain') { 'Not Verified' }
                 else { 'Mismatch' }
         }
@@ -243,6 +253,11 @@ function Get-StackEvidence {
 
     $evidence = @{}
     $Stack = $Stack ?? @{}
+    foreach ($resource in $Stack.resources) {
+        if ($resource.id -and $resource.status -eq 'managed') {
+            $evidence[$resource.id] = @{ Managed = $true }
+        }
+    }
     $stackRecords = [ordered]@{ deletedResources = 'Deleted'; detachedResources = 'Detached'; failedResources = 'Failed' }
     foreach ($key in $stackRecords.Keys) {
         foreach ($resource in $Stack[$key]) {
@@ -415,7 +430,13 @@ function Invoke-StackWorkflow {
             }
             catch { $report.PostPreviewError = $_.Exception.Message }
         }
-        $reads = @($plan | Where-Object { $_.PlannedAction -eq 'Modify' -and !$evidence[$_.ResourceId].Failed })
+        $reads = @(foreach ($item in $plan) {
+            $record = $evidence[$item.ResourceId]
+            if ($item.PlannedAction -eq 'Modify' -and !$record.Failed -and
+                !($record.Managed -and $record.PostAction -eq 'Unchanged' -and $record.PostCertainty -eq 'definite')) {
+                $item
+            }
+        })
         for ($attempt = 1; $attempt -le $VerificationAttempts; $attempt++) {
             for ($i = 0; $i -lt $reads.Count; $i++) {
                 $item = $reads[$i]

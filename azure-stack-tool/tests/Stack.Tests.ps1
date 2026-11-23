@@ -48,6 +48,31 @@ Describe 'Reconciliation' {
         $evidence[$plan[1].ResourceId] = @{ Live = @{ properties = @{ enabled = $false } } }
         (Compare-StackDeployment @($plan[1]) $evidence).Result | Should -Be 'Mismatch'
     }
+
+    It 'verifies converged managed resources despite provider defaults or a Created response' {
+        $evidence = @{}
+        $evidence[$plan[1].ResourceId] = @{
+            Managed = $true; PostAction = 'Unchanged'; PostCertainty = 'definite'
+            Live = @{ properties = @{ enabled = $false } }
+        }
+        $evidence[$plan[4].ResourceId] = @{
+            Managed = $true; PostAction = 'Unchanged'; PostCertainty = 'definite'; Created = $true
+        }
+        $rows = @(Compare-StackDeployment @($plan[1], $plan[4]) $evidence)
+        $rows.Result -join ',' | Should -Be 'Match,Match'
+        $rows.Actual -join ',' | Should -Be 'Managed with no residual change,Managed with no residual change'
+    }
+
+    It 'does not accept convergence evidence for a detached, unmanaged, or uncertain resource' {
+        $id = $plan[1].ResourceId
+        $evidence = @{}
+        $evidence[$id] = @{ Managed = $true; PostAction = 'Unchanged'; PostCertainty = 'definite'; Detached = $true }
+        (Compare-StackDeployment @($plan[1]) $evidence).Result | Should -Be 'Mismatch'
+        $evidence[$id] = @{ PostAction = 'Unchanged'; PostCertainty = 'definite' }
+        (Compare-StackDeployment @($plan[1]) $evidence).Result | Should -Be 'Not Verified'
+        $evidence[$id] = @{ Managed = $true; PostAction = 'Unchanged'; PostCertainty = 'potential' }
+        (Compare-StackDeployment @($plan[1]) $evidence).Result | Should -Be 'Not Verified'
+    }
 }
 
 Describe 'Workflow' {
@@ -115,6 +140,25 @@ Describe 'Workflow' {
 
         $report.Status | Should -Be 'Reconciled'
         $report.Deployment.Error | Should -BeNullOrEmpty
+    }
+
+    It 'completes an update when the stack retains the resource and Azure reports no residual change' {
+        Mock Invoke-AzNative -ModuleName AzureStackTool {
+            @{ ExitCode = 0; Stdout = '{"changes":{"resourceChanges":[{"id":"/subscriptions/s/resourceGroups/rg/providers/Microsoft.Web/sites/app","changeType":"modify","changeCertainty":"definite"}]}}'; Stderr = '' }
+        } -ParameterFilter { $Arguments[0] -eq 'stack-whatif' -and @($Arguments -like 'preview-*').Count -gt 0 }
+        Mock Invoke-AzNative -ModuleName AzureStackTool {
+            @{ ExitCode = 0; Stdout = '{"changes":{"resourceChanges":[{"id":"/subscriptions/s/resourceGroups/rg/providers/Microsoft.Web/sites/app","changeType":"noChange","changeCertainty":"definite"}]}}'; Stderr = '' }
+        } -ParameterFilter { $Arguments[0] -eq 'stack-whatif' -and @($Arguments -like 'verify-*').Count -gt 0 }
+        Mock Invoke-AzNative -ModuleName AzureStackTool {
+            @{ ExitCode = 0; Stdout = '{"provisioningState":"Succeeded","resources":[{"id":"/subscriptions/s/resourceGroups/rg/providers/Microsoft.Web/sites/app","status":"managed"}]}'; Stderr = '' }
+        } -ParameterFilter { $Arguments[0] -eq 'stack' -and $Arguments[2] -eq 'create' }
+
+        $previewReport = Invoke-StackWorkflow @settings -WhatIfOnly
+        $report = Invoke-StackWorkflow @settings -ApprovedPlanHash $previewReport.PlanHash
+        $report.ExitCode | Should -Be 0
+        $report.Status | Should -Be 'Reconciled'
+        $report.Reconciliation.Actual | Should -Be 'Managed with no residual change'
+        Should -Invoke Invoke-AzNative -ModuleName AzureStackTool -Exactly 0 -ParameterFilter { $Arguments[0] -eq 'resource' }
     }
     It 'lists correlated operations and reconciles a partial deployment' {
         $before = Get-Content "$PSScriptRoot/fixtures/preview.json" -Raw
