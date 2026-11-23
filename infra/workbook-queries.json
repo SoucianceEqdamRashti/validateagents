@@ -26,7 +26,7 @@
   },
   {
     "title": "App Service startup and platform logs",
-    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, Level:string, OperationName:string, ResultDescription:string, Message:string)[]), AppServiceConsoleLogs, AppServicePlatformLogs | where _ResourceId =~ '{AppId}' | project TimeGenerated, Type, Level, OperationName, Message = coalesce(ResultDescription, Message) | top 100 by TimeGenerated desc",
+    "kql": "union isfuzzy=true (datatable(TimeGenerated:datetime, _ResourceId:string, Type:string, Level:string, OperationName:string, ResultDescription:string, Message:string)[]), AppServiceConsoleLogs, AppServicePlatformLogs | where _ResourceId =~ '{AppId}' | extend Message = coalesce(ResultDescription, Message) | where Message !in~ ('rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-ECC.pem', 'rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-RSA.pem', 'rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL') | where Level in~ ('Error', 'Critical', 'Fatal', 'Warning', 'Warn') or Message has_any ('error', 'exception', 'fail', 'failed', 'failure', 'fatal', 'panic', 'crash', 'crashed', 'timeout', 'unhealthy', 'warning') | project TimeGenerated, Type, Level, OperationName, Message | top 100 by TimeGenerated desc",
     "visualization": "table"
   },
   {
