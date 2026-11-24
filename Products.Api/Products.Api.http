@@ -1,5 +1,8 @@
 @baseUrl = http://localhost:5090
 
+### Get the API build commit
+GET {{baseUrl}}/version
+
 ### Create a product
 POST {{baseUrl}}/api/products
 Content-Type: application/json

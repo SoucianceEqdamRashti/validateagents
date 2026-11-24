@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 using Products.Api.Products;
+using Products.Api.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
 var managedIdentity = builder.Configuration.GetValue<bool>("Database:UseManagedIdentity")
@@ -49,6 +50,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapProducts();
+app.MapVersion();
 app.MapHealthChecks("/health").AllowAnonymous();
 
 await using (var scope = app.Services.CreateAsyncScope())

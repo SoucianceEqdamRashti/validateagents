@@ -61,8 +61,11 @@ jobs:
       - name: Test and package the API
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
         run: |
+          commit_sha=$(git rev-parse HEAD)
+          test "$commit_sha" = "$GITHUB_SHA"
           dotnet test Products.slnx --configuration Release
-          dotnet publish Products.Api/Products.Api.csproj --configuration Release --output "$RUNNER_TEMP/products"
+          dotnet publish Products.Api/Products.Api.csproj --configuration Release \
+            --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$commit_sha"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
       - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
         with:
@@ -178,6 +181,13 @@ jobs:
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
           test "$health" = Healthy
+      - name: Verify the published API commit
+        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        run: |
+          version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
+            --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
+          jq -e --arg sha "$GITHUB_SHA" '. == {commitSha: $sha}' <<< "$version"
+          echo "Live API commit **$GITHUB_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
       - name: Refresh Azure OIDC login for telemetry verification
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
         uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
