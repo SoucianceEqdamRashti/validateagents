@@ -30,9 +30,33 @@ Set these variables in the GitHub environment.
 | `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
 | `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
 
-1. Push to `main`. [Release Products to Azure](../.github/workflows/release.yml) runs what-if automatically. To refresh a preview, dispatch the workflow with the plan hash blank.
-2. Review the plan artifact. Copy the plan hash and full commit SHA from the run summary. Review any detaches or uncertain changes before setting the acknowledgement input.
-3. Manually run the workflow on `main` with the reviewed `approved_plan_hash` and `approved_commit`. If `main` advanced or the plan changed, review a fresh preview. The approved run deploys the stack, waits for database bootstrap, publishes the API, verifies `/health`, and checks fresh workbook telemetry.
+### Release sequence
+
+1. Confirm the repository, intended commit, Azure resource group, and stack. Check that you can open workflow runs, read their logs and artifacts, and dispatch a run when needed. For live checks outside GitHub, confirm Azure CLI access to the target subscription and permission to read the deployed workbook and query its Log Analytics workspace.
+2. Record the requested outcomes and their acceptance evidence before implementation. For substantial changes, have a requirements reviewer compare the original request and clarifications with the diff, test results, and live evidence before closing the release.
+3. Check CI for the candidate commit. Push or merge to `main` and wait for [Release Products to Azure](../.github/workflows/release.yml) to finish its automatic what-if. To refresh a preview, dispatch the workflow with the plan hash blank. Read the `products-stack` artifact and record the full preview commit, plan hash, and resource counts. A documentation-only change with no Azure changes needs no deployment.
+4. When a deployment is needed, present the plan and obtain approval. Dispatch the workflow on `main` with the reviewed `approved_plan_hash` and `approved_commit`. Set `allow_unmanage` only when the user explicitly approves the identified removals. The release validates the commit and recomputes the plan before applying.
+5. Verify the run for the approved commit. Check the stack deployment and reconciliation, PostgreSQL role bootstrap, API publish and database-backed `/health`, OIDC refresh, and the three fresh workbook queries. Record the run link, the last successful stage, and the evidence for each requested outcome. For a change to passwordless access, verify the deployed identity and PostgreSQL authentication configuration as well as live connectivity.
+
+### Recovery
+
+| Signal | Next action | Stop when |
+| --- | --- | --- |
+| GitHub or Azure access is missing | Restore the required access for the target repository or scope. Record any independent validation already completed. | Access works, or the missing permission is reported before taking dependent actions. |
+| The commit or plan hash changed, or what-if shows an unexpected delete, detach, or unresolved module | Inspect the full resource IDs and preview diagnostics. Correct unresolved inputs or dependencies and rerun what-if. | A definitive plan is available for the intended commit. Obtain fresh approval before applying it. |
+| Stack output parsing or reconciliation fails | Inspect the existing Azure deployment by ID and check its provisioning state, operations, and managed resource IDs. Compare with a fresh what-if. | The existing apply is verified or a genuine discrepancy is identified. Apply again only if needed and covered by approval of a fresh plan. |
+| The stack succeeded but bootstrap, publish, or readiness failed | Identify the last successful step and inspect the bootstrap container or App Service logs for the failing step. Verify live `/health` after recovery. | The step passes or the blocker is identified. The current GitHub workflow has no publish-only continuation. |
+| OIDC refresh or a workbook query returns an error | Inspect the login, federated subject, role scope, or query error. Once corrected, run the read-only verifier against the deployed app and workbook. | Authentication and queries succeed, or the remaining error is reported. |
+| The workbook query succeeds with zero fresh rows | Allow the verifier's 30 attempts with 30 seconds between attempts. | All three queries return fresh rows, or the verifier reports which signals are missing. |
+
+For a live verification without deployment, run the following from the solution directory in PowerShell 7. Use the App Service URL and workbook resource ID from the successful release outputs.
+
+```powershell
+Invoke-WebRequest -Uri "$($appUrl.TrimEnd('/'))/health" -TimeoutSec 30
+./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $appUrl -WorkbookResourceId $workbookResourceId
+```
+
+Expect HTTP 200 with `Healthy`, followed by fresh API requests, PostgreSQL capacity, and PostgreSQL connection results.
 
 ## Workload workbook
 
