@@ -1,0 +1,130 @@
+[
+  {
+    "id": "AUTH-01/create-product/comma-joined",
+    "endpoint": "create-product",
+    "credential": "comma-joined",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/duplicate",
+    "endpoint": "create-product",
+    "credential": "duplicate",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/empty",
+    "endpoint": "create-product",
+    "credential": "empty",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/malformed",
+    "endpoint": "create-product",
+    "credential": "malformed",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/missing",
+    "endpoint": "create-product",
+    "credential": "missing",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/unrecognized",
+    "endpoint": "create-product",
+    "credential": "unrecognized",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/create-product/valid",
+    "endpoint": "create-product",
+    "credential": "valid",
+    "status": 201,
+    "reachesHandler": true,
+    "createsProduct": true
+  },
+  {
+    "id": "AUTH-01/create-product/whitespace",
+    "endpoint": "create-product",
+    "credential": "whitespace",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/comma-joined",
+    "endpoint": "get-product",
+    "credential": "comma-joined",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/duplicate",
+    "endpoint": "get-product",
+    "credential": "duplicate",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/empty",
+    "endpoint": "get-product",
+    "credential": "empty",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/malformed",
+    "endpoint": "get-product",
+    "credential": "malformed",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/missing",
+    "endpoint": "get-product",
+    "credential": "missing",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/unrecognized",
+    "endpoint": "get-product",
+    "credential": "unrecognized",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/valid",
+    "endpoint": "get-product",
+    "credential": "valid",
+    "status": 200,
+    "reachesHandler": true,
+    "createsProduct": false
+  },
+  {
+    "id": "AUTH-01/get-product/whitespace",
+    "endpoint": "get-product",
+    "credential": "whitespace",
+    "status": 401,
+    "reachesHandler": false,
+    "createsProduct": false
+  }
+]

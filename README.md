@@ -21,6 +21,8 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
 
+Both Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](docs/requirements/AUTH-01.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
+
 The initial migration creates the Products schema in PostgreSQL. Existing SQLite data requires a separate data transfer.
 
 Run the integration tests with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. Each test starts and disposes its own PostgreSQL 17 container. The restart test starts two API hosts against the same container and checks that the initial migration was applied.
@@ -30,6 +32,8 @@ Run the integration tests with `dotnet test Products.slnx` while a Linux Docker 
 [Main CI](.github/workflows/ci.yml) runs on pull requests targeting `main`, on pushes to `main`, and on manual dispatch. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context.
 
 Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
+
+The application check also verifies AUTH-01 with TLC and the PostgreSQL integration suite. The summary shows one result per AUTH-01 scenario. The `auth-01-verification` artifact retains the available TLC log and .NET test report. [AUTH-01 verification commands](verification/auth-01/README.md)
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
 

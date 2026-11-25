@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Products.Api.Authentication;
 
 namespace Products.Api.Products;
 
@@ -7,16 +8,21 @@ internal static class ProductEndpoints
 {
     public static void MapProducts(this WebApplication app)
     {
-        var products = app.MapGroup("/api/products").WithTags("Products");
+        var products = app.MapGroup("/api/products")
+            .WithTags("Products")
+            .RequireAuthorization(ApiKeyAuthentication.Scheme)
+            .AddOpenApiOperationTransformer(ApiKeyAuthentication.DocumentRequirement);
 
         products.MapPost("", CreateProduct)
             .WithName(nameof(CreateProduct))
             .WithSummary("Create a product")
+            .Produces(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem();
 
         products.MapGet("/{id:int}", GetProductById)
             .WithName(nameof(GetProductById))
             .WithSummary("Get a product by ID")
+            .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 

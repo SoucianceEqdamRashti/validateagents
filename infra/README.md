@@ -29,6 +29,11 @@ Set these variables in the GitHub environment.
 | `AZURE_STACK_NAME` | Name of the Products deployment stack. Reuse the existing stack name for an upgrade. |
 | `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
 | `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
+| `PRODUCTS_API_KEY_HASHES` | JSON array of lowercase SHA-256 hex digests of active [AUTH-01](../docs/requirements/AUTH-01.md) caller keys, including the dedicated release telemetry key. |
+
+Generate a separate key per caller from 32 cryptographically random bytes and encode it as lowercase hex. Deliver the resulting 64 characters to each caller through a secret store. Compute SHA-256 over the ASCII text of each key and store its lowercase hex digest in `PRODUCTS_API_KEY_HASHES`. Store the plaintext release key as the `PRODUCTS_TELEMETRY_API_KEY` secret in the `azure-products` GitHub environment. The workflow checks that its digest is in the allowlist before an approved deployment can mutate Azure. The stack owns the indexed App Service digest settings and applies them as part of the reviewed plan.
+
+For rotation, include both digests in a reviewed release, move the caller to its new key, then remove the old digest in another reviewed release. For the telemetry caller, update the environment secret after the new digest is deployed and before removing the old digest. Removing the old digest and restarting the app revokes the old key.
 
 ### Release sequence
 
@@ -49,7 +54,7 @@ Set these variables in the GitHub environment.
 | OIDC refresh or a workbook query returns an error | Inspect the login, federated subject, role scope, or query error. Once corrected, run the read-only verifier against the deployed app and workbook. | Authentication and queries succeed, or the remaining error is reported. |
 | The workbook query succeeds with zero fresh rows | Allow the verifier's 30 attempts with 30 seconds between attempts. | All three queries return fresh rows, or the verifier reports which signals are missing. |
 
-For a live verification without deployment, run the following from the solution directory in PowerShell 7. Use the App Service URL and workbook resource ID from the successful release outputs.
+For a live verification without deployment, run the following from the solution directory in PowerShell 7. Use the App Service HTTPS URL and workbook resource ID from the successful release outputs. Supply an authorized caller key from the secret store in the process environment as `PRODUCTS_TELEMETRY_API_KEY`.
 
 ```powershell
 Invoke-WebRequest -Uri "$($appUrl.TrimEnd('/'))/health" -TimeoutSec 30

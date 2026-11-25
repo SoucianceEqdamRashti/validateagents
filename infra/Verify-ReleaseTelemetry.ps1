@@ -9,6 +9,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+if (!$AppUrl.IsAbsoluteUri -or $AppUrl.Scheme -ne 'https') {
+    throw 'The Products API telemetry probe requires an HTTPS URL.'
+}
+if ($env:PRODUCTS_TELEMETRY_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
+    throw 'Configure a valid Products telemetry API key before running the probe.'
+}
+
 function Get-AzureToken([string]$Resource) {
     $token = az account get-access-token --resource $Resource --query accessToken --output tsv
     if ($LASTEXITCODE -ne 0 -or !$token) { throw "Could not authenticate to $Resource." }
@@ -42,7 +49,13 @@ $logHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://api.loganalyt
 $queryUri = "https://api.loganalytics.io/v1/workspaces/$workspaceCustomerId/query"
 $started = [DateTimeOffset]::UtcNow.ToString('o')
 $probeUri = "$($AppUrl.AbsoluteUri.TrimEnd('/'))/api/products/-1"
-$probe = Invoke-WebRequest -Uri $probeUri -TimeoutSec 15 -SkipHttpErrorCheck
+try {
+    $probe = Invoke-WebRequest -Uri $probeUri -Headers @{ 'X-API-Key' = $env:PRODUCTS_TELEMETRY_API_KEY } `
+        -MaximumRedirection 0 -TimeoutSec 15 -SkipHttpErrorCheck
+}
+catch {
+    throw 'The HTTPS Products API telemetry probe could not complete.'
+}
 if ($probe.StatusCode -notin 200, 404) {
     throw "Products API telemetry probe returned HTTP $($probe.StatusCode)."
 }

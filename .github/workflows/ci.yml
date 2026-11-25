@@ -26,13 +26,50 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore Products.slnx
       - name: Build Release
+        id: build
         run: dotnet build Products.slnx --configuration Release --no-restore
+      - name: Check the AUTH-01 model and generated fixture
+        id: auth01_model
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./verification/auth-01/Invoke-Model.ps1
       - name: Run PostgreSQL integration tests with coverage
+        id: integration
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >
           dotnet test Products.slnx --configuration Release --no-build
           --settings Products.Api.Tests/coverage.runsettings
           --collect "XPlat Code Coverage"
+          --logger "trx;LogFileName=api.trx"
           --results-directory TestResults
+      - name: Report AUTH-01 verification
+        if: always()
+        shell: pwsh
+        env:
+          TLC_RESULT: ${{ steps.auth01_model.outputs.tlc || 'Did not run' }}
+          FIXTURE_RESULT: ${{ steps.auth01_model.outputs.fixture || (steps.auth01_model.outputs.tlc == 'Passed' && 'Failed') || 'Did not run' }}
+          INTEGRATION_RESULT: ${{ steps.integration.outcome || 'skipped' }}
+        run: |
+          $testedSha = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $testedSha -cne $env:GITHUB_SHA) { throw 'Could not verify the tested checkout SHA.' }
+          $evidence = @{
+            TestedSha = $testedSha
+            TrxPath = 'TestResults/api.trx'
+            SummaryPath = $env:GITHUB_STEP_SUMMARY
+            TlcResult = $env:TLC_RESULT
+            FixtureResult = $env:FIXTURE_RESULT
+            TestStepResult = $env:INTEGRATION_RESULT
+          }
+          ./verification/auth-01/Write-CheckSummary.ps1 @evidence
+      - name: Retain AUTH-01 verification evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: auth-01-verification
+          path: |
+            TestResults/auth-01/tlc.log
+            TestResults/api.trx
+          if-no-files-found: warn
       - name: Generate coverage reports
         uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # v5.5.11
         with:
