@@ -24,7 +24,7 @@ try {
     if ((Get-FileHash -LiteralPath $TlcJar).Hash -cne $expectedJarHash) {
         throw 'TLC jar does not match the pinned SHA-256.'
     }
-    $java = Get-Command java -CommandType Application
+    $java = Get-Command java -CommandType Application | Select-Object -First 1
 }
 catch {
     "TLC did not run. $($_.Exception.Message)" | Set-Content -LiteralPath $log
@@ -39,6 +39,10 @@ Push-Location $PSScriptRoot
 try {
     & $java.Source @tlcArguments 2>&1 | Tee-Object -FilePath $log
     $tlcExit = $LASTEXITCODE
+}
+catch {
+    "TLC could not complete. $($_.Exception.Message)" | Add-Content -LiteralPath $log
+    throw
 }
 finally {
     Pop-Location

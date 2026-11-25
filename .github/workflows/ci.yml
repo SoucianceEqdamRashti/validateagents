@@ -61,14 +61,19 @@ jobs:
             TestStepResult = $env:INTEGRATION_RESULT
           }
           ./verification/auth-01/Write-CheckSummary.ps1 @evidence
-      - name: Retain AUTH-01 verification evidence
+      - name: Retain the AUTH-01 TLC log
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: auth-01-verification
-          path: |
-            TestResults/auth-01/tlc.log
-            TestResults/api.trx
+          name: auth-01-tlc-log
+          path: TestResults/auth-01/tlc.log
+          if-no-files-found: warn
+      - name: Retain the AUTH-01 .NET test report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: auth-01-trx-report
+          path: TestResults/api.trx
           if-no-files-found: warn
       - name: Generate coverage reports
         uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # v5.5.11

@@ -20,4 +20,4 @@ The command downloads and verifies the pinned TLC jar. Use `-TlcJar <path>` with
 dotnet test Products.slnx --configuration Release --logger 'trx;LogFileName=api.trx' --results-directory TestResults
 ```
 
-The [Main CI application check](../../.github/workflows/ci.yml) reports the checked-out commit, model and test outcomes, and one row per approved scenario. A missing, skipped, duplicate, or failed result fails the check. The `auth-01-verification` artifact contains the available TLC log and .NET TRX report.
+The [Main CI application check](../../.github/workflows/ci.yml) reports the checked-out commit, model and test outcomes, and one row per approved scenario. A missing, skipped, duplicate, or failed result fails the check. The `auth-01-tlc-log` and `auth-01-trx-report` artifacts contain the available TLC log and .NET TRX report.

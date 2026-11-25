@@ -33,7 +33,7 @@ Run the integration tests with `dotnet test Products.slnx` while a Linux Docker 
 
 Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
 
-The application check also verifies AUTH-01 with TLC and the PostgreSQL integration suite. The summary shows one result per AUTH-01 scenario. The `auth-01-verification` artifact retains the available TLC log and .NET test report. [AUTH-01 verification commands](verification/auth-01/README.md)
+The application check also verifies AUTH-01 with TLC and the PostgreSQL integration suite. The summary shows one result per AUTH-01 scenario. The `auth-01-tlc-log` and `auth-01-trx-report` artifacts retain the available TLC log and .NET test report. [AUTH-01 verification commands](verification/auth-01/README.md)
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
 
