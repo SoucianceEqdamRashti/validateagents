@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "producer": "requirements",
+  "consumer": "primary",
+  "status": "pending",
+  "signoff": false,
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
+    "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
+    "engineering/verification/quality-gates.json": "f6e6e4b6e1a4e716ad377b946c46c6ec2c6be5283dd1047f7da06f002404c65a",
+    "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
+    "engineering/test-design/design-coverage.json": "4d24c4da5962c85aecddc9fd4540c40e486afff1dda16d49cdfe500ef367449d",
+    "engineering/verification/test-implementation.json": "4247fed1338ca3a3f9331a4b90ffa0ced027ac456e1098ae70872232b0b25eae",
+    "engineering/verification/implementation-fix.json": "359c6cc3a08c401998154b96e3bd8a52dddcfd002fbcd7a61604045e53b6f2ab",
+    "engineering/verification/implementation-mutations.json": "c1ecdb1a7a2ae90c2a1b8e9c48f3c5e49f478e9f20227a7813211a2ae1cd1f23",
+    "engineering/verification/security-review.json": "c848e2384818b71f26860eae11ae255483d2317388d12bf44f43745b6c555e6f"
+  },
+  "outputs": [
+    "engineering/verification/acceptance.json"
+  ],
+  "criteria": [
+    {
+      "evidence": "Stable projection, feasible four-way implementation cases, reproducible independent property and source review.",
+      "id": "AUTH-01-ACCESS",
+      "status": "verified"
+    },
+    {
+      "pending": "Deployed log export.",
+      "evidence": "Uniform HTTP challenge, local structured logs and two controlled challenge mutations.",
+      "id": "AUTH-01-CHALLENGE",
+      "status": "verified locally"
+    },
+    {
+      "evidence": "TLC order and isolation, real HTTP authorization before binding, and request observations for EF commands, rows and identity sequence.",
+      "id": "AUTH-01-ISOLATION",
+      "status": "verified"
+    },
+    {
+      "evidence": "201 with Location and one insert, 400 with no write, and authenticated binding RED/GREEN.",
+      "id": "AUTH-01-CREATE",
+      "status": "verified"
+    },
+    {
+      "evidence": "Seeded lookup and missing target, one protected read on admission and no writes.",
+      "id": "AUTH-01-LOOKUP",
+      "status": "verified"
+    },
+    {
+      "evidence": "Anonymous health with database running and down, version-only output, Development OpenAPI metadata and Production route absence.",
+      "id": "AUTH-01-PUBLIC",
+      "status": "verified"
+    },
+    {
+      "pending": "Deployed TLS, authenticated probe and log exports.",
+      "evidence": "Digest allowlist, exact format, fixed-time comparison, HTTPS infrastructure and dedicated release credential static review.",
+      "id": "AUTH-01-PROVISION",
+      "status": "verified in source and locally"
+    },
+    {
+      "pending": "Live App Service rotation.",
+      "evidence": "Overlapping keys, repeated digest membership, removal and restart against the same PostgreSQL database.",
+      "id": "AUTH-01-ROTATION",
+      "status": "verified locally"
+    },
+    {
+      "pending": "Hosted CI run.",
+      "evidence": "Byte-identical approved fixture, strict passing 16-ID TRX inventory, invalid-TRX rejection and generated-design check.",
+      "id": "AUTH-01-TRACE",
+      "status": "verified locally"
+    }
+  ],
+  "disposition": "Approved functionality is evidenced in the verified scope. The current policy approval and remaining direct mutation and external verification prevent unconditional acceptance.",
+  "gateEvidence": {
+    "formal": "Verified within recorded bounds. Independent acceptance rechecked the verdict and 13 model mutation logs.",
+    "design": "Verified. Independent generation reproduced the expected suite and complete feasible four-way coverage.",
+    "execution": "Verified locally. Independent acceptance checked all 36 final Release results and the RED/GREEN evidence.",
+    "implementationMutation": "97.14 percent in the measured scope. Raw mutation evidence hashes checked, 11 compiler-invalid and two independently reviewed equivalent edits excluded, one medium-priority survivor retained.",
+    "security": "Independent review verified local controls and documented deployment boundaries.",
+    "policy": "Pending approval."
+  },
+  "limitations": [
+    "The current quantitative scope covers the two Authentication source files.",
+    "AUTH-IM02 and AUTH-IM03 direct implementation mutation checks are unexecuted. Model mutations and genuine HTTP and PostgreSQL observations verify the underlying behaviors separately.",
+    "Baseline requirement and invariant coverage under the new stable identifier inventory was not measured."
+  ],
+  "blockers": [
+    "Root policy approval is pending.",
+    "Direct middleware and protected effect mutation evidence is incomplete.",
+    "Hosted CI and deployed TLS, telemetry, release probe and rotation evidence are pending."
+  ],
+  "assumptions": [
+    "The historical RED/GREEN snapshot and final additive test source are identified separately.",
+    "The local CI report check uses replay metadata and source hashes identify the working tree."
+  ]
+}

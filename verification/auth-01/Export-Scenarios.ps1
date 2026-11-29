@@ -8,11 +8,23 @@ $ErrorActionPreference = 'Stop'
 
 $expectedIds = & (Join-Path $PSScriptRoot 'Approved-Scenarios.ps1')
 $decisions = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
-$pattern = '^scenario = <<"(?<endpoint>[a-z-]+)", "(?<credential>[a-z-]+)", (?<status>[0-9]+), (?<reaches>TRUE|FALSE), (?<creates>TRUE|FALSE)>>$'
+$pattern = '^<<"(?<endpoint>[a-z-]+)", "(?<credential>[a-z-]+)", (?<status>[0-9]+), (?<reaches>TRUE|FALSE), (?<creates>TRUE|FALSE)>>$'
+$stateCount = 0
+$hasProjection = $false
 
 foreach ($line in Get-Content -LiteralPath $StateDump) {
-    if ($line -ceq '' -or $line -cmatch '^State [0-9]+:$') { continue }
-    if ($line -cnotmatch $pattern) { throw 'Unrecognized AUTH-01 TLC state dump format.' }
+    if ($line -cmatch '^State [0-9]+:$') {
+        if ($stateCount -gt 0 -and !$hasProjection) { throw 'TLC state has no scenario variable.' }
+        $stateCount++
+        $hasProjection = $false
+        continue
+    }
+    if ($line -cnotmatch '^(?:/\\ )?scenario = (?<projection>.*)$') { continue }
+    if ($stateCount -eq 0 -or $hasProjection) { throw 'Unexpected scenario variable in TLC state dump.' }
+    $hasProjection = $true
+    $projection = $Matches.projection
+    if ($projection -ceq '<<>>') { continue }
+    if ($projection -cnotmatch $pattern) { throw 'Unrecognized AUTH-01 TLC scenario projection.' }
 
     $endpoint = $Matches.endpoint
     $credential = $Matches.credential
@@ -21,7 +33,7 @@ foreach ($line in Get-Content -LiteralPath $StateDump) {
     if ($id -cnotin $expectedIds) {
         throw "TLC reached an unapproved scenario: $id."
     }
-    if ($status -eq 0) { continue }
+    if ($status -notin 200, 201, 401) { throw "Unexpected projected status for $id." }
 
     $outcome = [ordered]@{
         id = $id
@@ -44,6 +56,8 @@ foreach ($line in Get-Content -LiteralPath $StateDump) {
         $decisions.Add($id, $outcome)
     }
 }
+
+if ($stateCount -eq 0 -or !$hasProjection) { throw 'TLC dump has no complete state inventory.' }
 
 $scenarios = foreach ($id in $expectedIds) {
     if (!$decisions.ContainsKey($id)) { throw "TLC did not export $id." }

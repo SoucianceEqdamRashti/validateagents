@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "producer": "dotnet-security-tester",
+  "consumers": [
+    "primary",
+    "requirements"
+  ],
+  "status": "ready",
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
+    "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
+    "engineering/test-design/test-plan.json": "d6c7ca4b74c1ddc0c3deb3aacab86489d2b12f767633e17b42c3e432487dca71",
+    "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+    "Products.Api/Authentication/ApiKeyAuthentication.cs": "3356a143674f78ceaefd99b42dcd8915d556c0b1ee473ebac5ff4e44111a1cc8",
+    "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs": "bde46900874ccd2b5a0c6aca146b00bda0df45ab1b197b77dbe0df816bff63f8",
+    "Products.Api/Products/ProductEndpoints.cs": "4451c2217066219b480c699e5dbf22f3e2c9117ded6de10b2fe816163d343d03",
+    "Products.Api.Tests/ProductAuthenticationContractTests.cs": "55ea993a052f4d6d89d788ccb12e60b3c5634dff4f90908768490337ac9fee55",
+    "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "8b81ff5a25c8f2680713fcf71d13a88e6de86193e87d69de418a6adc201a7a85",
+    "Products.Api.Tests/ProductAuthenticationPropertyTests.cs": "f52f95e62eceac9fa4e89dced52d698eb8701ea14b2ba714cfd6dc623b1aefb7",
+    "infra/main.bicep": "93d8ecd7eca1fbff3430079c11add408a320baf0f41ec1f1c2e56ce96b717b1f",
+    ".github/workflows/release.yml": "18d882674f22a6e2c9f4ee4aa9e3d0cfd4d30b6ddcdeb7ad90606840e73c8fba",
+    "infra/Verify-ReleaseTelemetry.ps1": "3d5cd9f713016dd88b9ffee4d04649712d96d7c3ceecb2ac5654a2ada92951bb",
+    "TestResults/auth-refactor-log-green/api.trx": "3939160e8dc8c9746b8bf18f1c748c4cd14195e2418eb8c2364094adb2ae0442",
+    "Products.Api.Tests/ProductEndpointsTests.cs": "cd80065b7b27cbc87d530b03a759befddb44fb30be5c9bc51634808a410bb51d",
+    "engineering/verification/implementation-mutations.json": "c1ecdb1a7a2ae90c2a1b8e9c48f3c5e49f478e9f20227a7813211a2ae1cd1f23",
+    "TestResults/auth-refactor-openapi-equivalence/comparison.json": "76038a188eefaf6ca1969464bfef8b6c679f8af205b9e5821f30c473cc6df82d",
+    "TestResults/auth-refactor-repeated-digest/api.trx": "f61dbbcee4c6c5f0bae597e265f79bbe472b709f0143be2cd7c47b8af2b2aade",
+    "TestResults/auth-refactor-openapi-schema/api.trx": "3c27a0d25403ac79af999398066a9c722d6e7c214fbf695d26030de59da5930d"
+  },
+  "outputs": [
+    "engineering/verification/security-review.json"
+  ],
+  "scope": [
+    "AUTH-O12 independent source review",
+    "Authentication policy, digest checks, uniform challenge and protected effect assertions",
+    "Public paths, rotation, deployment configuration and binding fix",
+    "AUTH-O10 remediation recheck"
+  ],
+  "findings": [
+    {
+      "id": "SEC-01",
+      "severity": "high verification significance",
+      "kind": "test tooling",
+      "disposition": "closed with independent recompilation",
+      "evidence": "The independent runner detected the known control and produced a comparable corrected score. The raw VSTest instrumentation result remains unusable.",
+      "applicationVulnerability": false
+    },
+    {
+      "id": "SEC-02",
+      "severity": "low",
+      "kind": "local test coverage",
+      "disposition": "closed",
+      "evidence": "The updated test exercises six GET and POST denials, checks app-visible headers and captured log state and scopes for synthetic credential/reason markers, and compares authentication events with a positive challenge control. The independent reviewer matched source hashes and one passing focused result.",
+      "applicationVulnerability": false
+    }
+  ],
+  "reviewEvidence": [
+    "Both protected routes inherit the named API-key policy, authorization precedes request binding and protected effects, and failed credentials use a uniform bare challenge.",
+    "The handler checks one exact lowercase ASCII hexadecimal value, hashes exact ASCII text, compares the configured digests using FixedTimeEquals, and clears temporary plaintext bytes.",
+    "HTTP and PostgreSQL checks use live authorization, command observation, product rows and identity sequence with positive controls.",
+    "App Service provisioning maps indexed digests and HTTPS-only configuration. The release verifier checks the dedicated credential digest and uses HTTPS without redirects.",
+    "Development bad-request status now matches the approved contract, with confirmed RED/GREEN evidence in both environments.",
+    "The repeated-digest regression confirms shared access and exact read, row and sequence observations.",
+    "The OpenAPI regression additionally resolves the Product request and response schemas.",
+    "Candidates 25 and 28 generated the same complete OpenAPI document in the current app. Candidate 40 is a defense-in-depth survivor and remains in the mutation denominator."
+  ],
+  "assumptions": [
+    "OWASP ASVS and API2:2023 were review lenses.",
+    "The branch reviewed has the same source hashes as the supplied evidence."
+  ],
+  "limitations": [
+    "Review and local application tests cover application-visible headers and selected local logs. Proxy normalization, deployed TLS and Application Insights/AppServiceHTTPLogs export, cryptographic timing and entropy measurements, concurrent requests and live rotation are separate evidence.",
+    "Stryker automatic candidates are scoped to the two Authentication source files. Startup and persistence sequencing receive contract and model evidence."
+  ],
+  "blockers": [
+    "No live deployment verification in this work.",
+    "The named local security skill files are unavailable."
+  ],
+  "gateEvidence": {
+    "deployedVerification": "pending",
+    "localTelemetryRegression": "passed",
+    "independentReview": "passed",
+    "confirmedApplicationVulnerabilities": 0
+  },
+  "references": [
+    "https://asvs.owasp.org/",
+    "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/",
+    "https://github.com/stryker-mutator/stryker-net/issues/3920"
+  ]
+}

@@ -8,16 +8,18 @@ public sealed class VersionEndpointTests : ProductEndpointTest
     public async Task Version_returns_only_unknown_commit_sha_when_postgres_is_unavailable()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var factory = CreateFactory();
+        await using var factory = CreateFactory(configureApiKey: false);
         using var client = factory.CreateClient();
 
         await Database.StopAsync(cancellationToken);
         using var health = await client.GetAsync("/health", cancellationToken);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, health.StatusCode);
+        Assert.Empty(health.Headers.WwwAuthenticate);
 
         using var version = await client.GetAsync("/version", cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, version.StatusCode);
+        Assert.Empty(version.Headers.WwwAuthenticate);
         Assert.Equal("application/json", version.Content.Headers.ContentType?.MediaType);
         await using var body = await version.Content.ReadAsStreamAsync(cancellationToken);
         using var document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);

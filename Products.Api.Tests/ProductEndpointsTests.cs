@@ -4,7 +4,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -20,15 +22,38 @@ public abstract class ProductEndpointTest : IAsyncLifetime
     public ValueTask DisposeAsync() => Database.DisposeAsync();
 
     protected WebApplicationFactory<Program> CreateFactory(bool configureApiKey = true) =>
+        CreateFactory(configureApiKey ? [Digest(ApiKey)] : []);
+
+    protected static string Digest(string key) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(key)));
+
+    protected WebApplicationFactory<Program> CreateFactory(IReadOnlyList<string> hashes,
+        Action<ILoggingBuilder>? configureLogging = null, string environment = "Development") =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment(environment);
             builder.ConfigureAppConfiguration((_, configuration) =>
-                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                const string hashSection = "Authentication:ApiKey:KeyHashes";
+                var inherited = configuration.Build();
+                using var disposable = inherited as IDisposable;
+                var settings = inherited.GetSection(hashSection).GetChildren()
+                    .ToDictionary(child => child.Path, _ => (string?)null, StringComparer.OrdinalIgnoreCase);
+                for (var index = 0; index < hashes.Count; index++)
                 {
-                    ["ConnectionStrings:Products"] = Database.GetConnectionString(),
-                    ["Authentication:ApiKey:KeyHashes:0"] = configureApiKey
-                        ? Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(ApiKey)))
-                        : null
-                })));
+                    settings[$"{hashSection}:{index}"] = hashes[index];
+                }
+
+                settings["ConnectionStrings:Products"] = Database.GetConnectionString();
+                settings["Database:UseManagedIdentity"] = "false";
+                settings["APPLICATIONINSIGHTS_CONNECTION_STRING"] = null;
+                configuration.AddInMemoryCollection(settings);
+            });
+            if (configureLogging is not null)
+            {
+                builder.ConfigureLogging(configureLogging);
+            }
+        });
 
     protected HttpClient CreateAuthenticatedClient(WebApplicationFactory<Program> factory)
     {
@@ -123,13 +148,17 @@ public sealed class ProductOpenApiTests : ProductEndpointTest
     [Fact]
     public async Task OpenApi_documents_API_key_requirement_for_both_product_operations()
     {
-        await using var factory = CreateFactory();
+        await using var factory = CreateFactory(configureApiKey: false);
         using var client = factory.CreateClient();
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var body = await client.GetStreamAsync("/openapi/v1.json", cancellationToken);
+        using var response = await client.GetAsync("/openapi/v1.json", cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Empty(response.Headers.WwwAuthenticate);
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
         var root = document.RootElement;
-        var scheme = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("ApiKey");
+        var components = root.GetProperty("components");
+        var scheme = components.GetProperty("securitySchemes").GetProperty("ApiKey");
         Assert.Equal("apiKey", scheme.GetProperty("type").GetString());
         Assert.Equal("header", scheme.GetProperty("in").GetString());
         Assert.Equal("X-API-Key", scheme.GetProperty("name").GetString());
@@ -143,5 +172,18 @@ public sealed class ProductOpenApiTests : ProductEndpointTest
         Assert.True(lookup.GetProperty("security")[0].TryGetProperty("ApiKey", out _));
         Assert.False(root.TryGetProperty("security", out _));
         Assert.False(paths.GetProperty("/version").GetProperty("get").TryGetProperty("security", out _));
+
+        Assert.True(components.TryGetProperty("schemas", out var schemas), "Expected OpenAPI component schemas.");
+        AssertSchemaReference(create.GetProperty("requestBody"), "CreateProductRequest");
+        AssertSchemaReference(create.GetProperty("responses").GetProperty("201"), "ProductResponse");
+        AssertSchemaReference(lookup.GetProperty("responses").GetProperty("200"), "ProductResponse");
+
+        void AssertSchemaReference(JsonElement message, string schemaName)
+        {
+            var reference = message.GetProperty("content").GetProperty("application/json")
+                .GetProperty("schema").GetProperty("$ref").GetString();
+            Assert.Equal($"#/components/schemas/{schemaName}", reference);
+            Assert.True(schemas.TryGetProperty(schemaName, out _), $"Expected the {schemaName} reference to resolve.");
+        }
     }
 }

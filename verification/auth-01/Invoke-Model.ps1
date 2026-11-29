@@ -12,6 +12,7 @@ $log = Join-Path $results 'tlc.log'
 $stateDump = Join-Path $results 'states'
 $generatedFixture = Join-Path $results 'AUTH-01.json'
 $fixture = Join-Path $PSScriptRoot '../../Products.Api.Tests/Fixtures/AUTH-01.json'
+$modelDirectory = Join-Path $PSScriptRoot '../../engineering/models/auth-01'
 $expectedJarHash = '936A262061C914694DFD669A543BE24573C45D5AA0FF20A8B96B23D01E050E88'
 
 try {
@@ -35,7 +36,7 @@ $tlcArguments = @(
     '-XX:+UseParallelGC', '-Xmx512m', '-jar', $TlcJar, '-workers', '1',
     '-metadir', (Join-Path $results 'metadata'), '-dump', $stateDump, '-config', 'Auth01.cfg', 'Auth01.tla'
 )
-Push-Location $PSScriptRoot
+Push-Location $modelDirectory
 try {
     & $java.Source @tlcArguments 2>&1 | Tee-Object -FilePath $log
     $tlcExit = $LASTEXITCODE

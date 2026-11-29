@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "sequences": [
+    {
+      "id": "AUTH-S01",
+      "requirement": "AUTH-01-ROTATION",
+      "obligations": ["AUTH-O08", "AUTH-O12"],
+      "setup": "Two distinct runtime-generated ephemeral keys, a migrated isolated PostgreSQL fixture and one known product. Each host receives only the derived digests in the exact allowlist stated for that host.",
+      "steps": [
+        {"action": "Start a host allowing both A and B", "observe": "Host starts. No age check is part of configuration."},
+        {"action": "Use A and B individually on the same seeded lookup", "observe": "Each returns 200 and the seeded product."},
+        {"action": "Use A and B individually for valid creates", "observe": "Each returns 201 and Location and persists exactly one expected row."},
+        {"action": "Dispose the initial host and start a new host allowing only B against the same fixture", "observe": "Two distinct host lifetimes. Previously written rows remain present."},
+        {"action": "Use A individually on the lookup and with a valid-body create", "observe": "Uniform 401 both times. No Products command, row change or sequence change."},
+        {"action": "Use B individually again for lookup and valid create", "observe": "Lookup succeeds without mutation and valid create inserts one row."}
+      ]
+    },
+    {
+      "id": "AUTH-S02",
+      "requirement": "AUTH-01-ISOLATION",
+      "obligations": ["AUTH-O13"],
+      "steps": [
+        {"action": "Run TLC on bounded model with an enabled terminal self-loop and weak fairness", "observe": "Eventual completion and deadlock assessment pass."},
+        {"action": "Run separate termination-related model mutations", "observe": "Fairness-removal and terminal-self-loop-removal are each detected in their matching model checks."},
+        {"action": "Execute a finite authorized and denied HTTP request in the actual application", "observe": "Both complete and the expected per-request effects are observed. This does not assert scheduler fairness or indefinite system liveness."}
+      ]
+    },
+    {
+      "id": "AUTH-S03",
+      "requirement": "AUTH-01-PUBLIC",
+      "obligations": ["AUTH-O07"],
+      "steps": [
+        {"action": "Start host with an empty allowlist and reachable PostgreSQL", "observe": "Anonymous health is 200, anonymous version returns only commitSha, and protected route requests deny."},
+        {"action": "Stop PostgreSQL after application startup", "observe": "Anonymous health is 503 and anonymous version still returns only commitSha."},
+        {"action": "Observe anonymous OpenAPI under Development and Production host configurations", "observe": "Development document describes the Products authentication scheme. Production route is absent."}
+      ]
+    },
+    {
+      "id": "AUTH-S04",
+      "requirement": "AUTH-01-ISOLATION",
+      "obligations": ["AUTH-O04", "AUTH-O05"],
+      "steps": [
+        {"action": "Send the same invalid JSON without credentials and with one configured credential", "observe": "First response is a uniform 401 and the second is 400. Neither reaches a Products command or moves rows and sequence."},
+        {"action": "Send denied and authorized lookups targeting the same existing product", "observe": "Denied response executes zero Products reads. The authorized response executes exactly one Products read and returns the item. Neither writes."}
+      ]
+    }
+  ]
+}

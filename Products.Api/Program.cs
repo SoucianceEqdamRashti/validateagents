@@ -37,6 +37,8 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNEC
     builder.Services.AddOpenTelemetry().UseAzureMonitor(options => options.Credential = managedIdentity);
 }
 builder.Services.AddValidation();
+// Keep request binding failures as client errors in every environment.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddProblemDetails();
 builder.Services.AddApiKeyAuthentication();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer(ApiKeyAuthentication.DocumentScheme));

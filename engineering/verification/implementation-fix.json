@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "producer": "dotnet-coder",
+  "consumer": [
+    "primary",
+    "dotnet-security-tester",
+    "requirements"
+  ],
+  "status": "ready",
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
+    "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
+    "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+    "TestResults/auth-refactor-red/api.trx": "7b09e944a89793cd4d7898ace1c69f08ba32709228fe35ebc5536b22a05dfa10",
+    "TestResults/auth-refactor-green/api.trx": "5130459bd75841151975def90b25ca66124004ece8a9e9b9bf8554ffe672b883"
+  },
+  "outputs": [
+    "Products.Api/Program.cs",
+    "engineering/verification/implementation-fix.json"
+  ],
+  "requirementIds": [
+    "AUTH-01-CREATE",
+    "AUTH-01-ISOLATION"
+  ],
+  "defect": "ASP.NET Core 10 Development routing threw a client binding exception that the configured exception middleware surfaced as HTTP 500 after authentication. The approved invalid-input status is 400.",
+  "change": "Set RouteHandlerOptions.ThrowOnBadRequest to false so binding errors use their client status in every environment.",
+  "assumptions": [
+    "The approved invalid-input contract applies to malformed JSON as well as semantically invalid product input."
+  ],
+  "limitations": [
+    "Focused evidence covers current Development and Production app behavior. Application-wide Minimal API settings apply to future routes."
+  ],
+  "blockers": [],
+  "gateEvidence": {
+    "command": "dotnet test Products.slnx --configuration Release --no-build --filter 'FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding' --logger 'trx;LogFileName=api.trx' --results-directory <runDir>",
+    "tools": [
+      ".NET SDK 10.0.111",
+      "VSTest 18.0.2",
+      "xUnit v3",
+      "PostgreSQL 17 Testcontainers"
+    ],
+    "red": {
+      "passed": 1,
+      "skipped": 0,
+      "development": "400 expected, 500 observed",
+      "failed": 1,
+      "production": "400 observed"
+    },
+    "green": {
+      "passed": 2,
+      "skipped": 0,
+      "development": "400 observed",
+      "failed": 0,
+      "production": "400 observed"
+    },
+    "denied": "Both cases assert 401 before binding and zero protected commands."
+  },
+  "historicalTestSource": {
+    "path": "Products.Api.Tests/ProductAuthenticationContractTests.cs",
+    "sha256": "c9524063ae40cd1bb5bf3d117815e6888558f730da661712c9a87f8b216283be",
+    "scope": "Focused RED and GREEN source snapshot before later additive test coverage."
+  },
+  "finalTestSource": {
+    "path": "Products.Api.Tests/ProductAuthenticationContractTests.cs",
+    "sha256": "55ea993a052f4d6d89d788ccb12e60b3c5634dff4f90908768490337ac9fee55",
+    "evidence": "engineering/verification/test-implementation.json",
+    "trx": "TestResults/auth-refactor-full-openapi-schema/api.trx",
+    "trxSha256": "e781a923fd2608038e820b70a70e50f5303e84872b6aa1ebe85459c9743b5918"
+  }
+}

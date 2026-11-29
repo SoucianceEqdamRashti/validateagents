@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "producer": "primary",
+  "consumer": "requirements",
+  "status": "ready",
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
+    "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
+    "engineering/architecture/auth-01.json": "83cc8ab2d47ee13905c455a76b024c6d0b386473e552cafcd57e78e2d2cd755b",
+    "engineering/models/auth-01/manifest.json": "446e4727981d8120e6f755475b0b7b74e431f2ec79e6b2f942cae777e6b0d31c",
+    "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
+    "engineering/test-design/test-plan.json": "d6c7ca4b74c1ddc0c3deb3aacab86489d2b12f767633e17b42c3e432487dca71",
+    "engineering/test-design/design-coverage.json": "4d24c4da5962c85aecddc9fd4540c40e486afff1dda16d49cdfe500ef367449d",
+    "engineering/test-design/deterministic-cases.json": "4926686e5bd483669e517d58a0d0ba71979de11189efb2dd8eb20f94c32fa2c4",
+    "engineering/test-design/properties.json": "dd7c764dc6d4df6d814a8387fc357b3ac45541552c797366c0e154ed7b48b2d1",
+    "engineering/verification/test-implementation.json": "4247fed1338ca3a3f9331a4b90ffa0ced027ac456e1098ae70872232b0b25eae",
+    "engineering/verification/implementation-fix.json": "359c6cc3a08c401998154b96e3bd8a52dddcfd002fbcd7a61604045e53b6f2ab",
+    "engineering/verification/implementation-mutations.json": "c1ecdb1a7a2ae90c2a1b8e9c48f3c5e49f478e9f20227a7813211a2ae1cd1f23",
+    "engineering/verification/security-review.json": "c848e2384818b71f26860eae11ae255483d2317388d12bf44f43745b6c555e6f",
+    "TestResults/auth-refactor-before/baseline-wsl.trx": "1b8205b61688b28f221e618795bc583a5e68aebe7e5f3614078ac9443a529252",
+    "TestResults/auth-refactor-full-openapi-schema/api.trx": "e781a923fd2608038e820b70a70e50f5303e84872b6aa1ebe85459c9743b5918",
+    "TestResults/auth-refactor-ci-final/latest-local-summary.md": "375c8501a72c2b1e6f333e0d6aa56dbf0ae8dbe483664f881b0da184ce413013"
+  },
+  "outputs": [
+    "engineering/verification/quality-gates.json",
+    "engineering/verification/README.md"
+  ],
+  "coveragePolicy": {
+    "sha256": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "path": "coverage-policy.yaml",
+    "approval": "pending",
+    "criticalTargets": {
+      "strength": 4,
+      "mutationPercent": 95,
+      "propertySuccessful": 20000
+    }
+  },
+  "beforeAfter": {
+    "boundedRequests": {
+      "after": 10960,
+      "before": 16
+    },
+    "distinctModelStates": {
+      "after": 22000,
+      "before": 32
+    },
+    "safetyInvariants": {
+      "after": 7,
+      "before": 3
+    },
+    "temporalProperties": {
+      "after": 1,
+      "before": 1
+    },
+    "deadlockChecked": {
+      "after": true,
+      "before": false
+    },
+    "executedTests": {
+      "after": 36,
+      "before": 24
+    },
+    "approvedProjectionCases": {
+      "after": 16,
+      "before": 16
+    },
+    "deterministicAdditionalRequests": {
+      "after": 5776,
+      "before": 0
+    },
+    "fourWayCurrentDomain": {
+      "afterCovered": 26257,
+      "beforeCovered": 363,
+      "feasible": 26257
+    },
+    "propertyEvaluations": {
+      "requestsAfter": 40000,
+      "deniedAfter": 17920,
+      "authorizedAfter": 2080,
+      "after": 20000,
+      "discardsAfter": 0,
+      "before": 0,
+      "gamma": 296144285,
+      "seed": 1145655947
+    },
+    "controlledModelMutants": {
+      "afterDetected": 13,
+      "afterTotal": 13,
+      "before": 0
+    },
+    "implementationMutants": {
+      "scoredDenominator": 35,
+      "afterKilled": 34,
+      "beforePercent": 80,
+      "beforeKilled": 28,
+      "afterPercent": 97.1429
+    },
+    "demonstratedProductionDefects": [
+      "Authorized invalid JSON returned 500 in Development, contrary to the approved 400 invalid-input contract. Fixed and validated RED/GREEN."
+    ]
+  },
+  "gateEvidence": {
+    "formalVerification": {
+      "evidence": "engineering/verification/model-verification.json",
+      "status": "passed",
+      "requirements": [
+        "scope and bounds",
+        "independent invariants",
+        "weak fairness",
+        "safety",
+        "liveness",
+        "deadlock",
+        "critical model mutations",
+        "counterexample dispositions"
+      ]
+    },
+    "designCoverage": {
+      "transitions": "8/8",
+      "requirements": "9/9",
+      "evidence": "engineering/test-design/design-coverage.json",
+      "counterexamples": "13/13",
+      "status": "passed",
+      "fourWay": "26257/26257",
+      "modelObligations": "9/9",
+      "boundaries": "10/10"
+    },
+    "testExecution": {
+      "failed": 0,
+      "evidence": "TestResults/auth-refactor-full-openapi-schema/api.trx",
+      "skipped": 0,
+      "passed": 36,
+      "postgresqlEngine": "17, Testcontainers",
+      "runtimeObligations": "10/10",
+      "status": "passed"
+    },
+    "executedObligations": {
+      "security": "AUTH-O12 independent review",
+      "runtime": "AUTH-O01 through AUTH-O10",
+      "total": "13/13",
+      "formal": "AUTH-O13 TLC, model mutations and finite HTTP completion",
+      "ci": "AUTH-O11 local CI scripts and valid/invalid TRX checks",
+      "status": "passed in the verified local scope"
+    },
+    "tdd": {
+      "evidence": "engineering/verification/implementation-fix.json",
+      "status": "passed"
+    },
+    "property": {
+      "seededShrinkingImplemented": true,
+      "status": "passed",
+      "discards": 0,
+      "successful": 20000
+    },
+    "implementationMutation": {
+      "remaining": [
+        "Medium-priority temporary buffer clearing"
+      ],
+      "knownCriticalCandidates": "detected in measured scope",
+      "evidence": "engineering/verification/implementation-mutations.json",
+      "scorePercent": 97.1429,
+      "targetPercent": 95,
+      "status": "passed in measured source scope",
+      "directMutationByFamily": {
+        "AUTH-IM02": {
+          "existingEvidence": "TLC modeled authorization/binding order and the observed real denied/malformed HTTP path.",
+          "scope": "Direct middleware ordering and handler isolation mutations",
+          "status": "unexecuted"
+        },
+        "AUTH-IM03": {
+          "existingEvidence": "TLC protected effect mutations and real EF/PostgreSQL observations.",
+          "scope": "Direct mutations for protected read, row or identity sequence effects on denial",
+          "status": "unexecuted"
+        }
+      }
+    },
+    "independentSecurity": {
+      "evidence": "engineering/verification/security-review.json",
+      "status": "passed in local scope"
+    },
+    "ci": {
+      "evidence": "TestResults/auth-refactor-ci-final/latest-local-summary.md",
+      "status": "local checks passed",
+      "hosted": "pending",
+      "localReplay": "The summary parser was exercised locally with the repository base SHA metadata. Working-copy evidence is identified by the supplied SHA-256 hashes."
+    },
+    "buildAndFormat": {
+      "commands": [
+        "dotnet restore Products.slnx",
+        "dotnet build Products.slnx --configuration Release --no-restore",
+        "dotnet format Products.slnx --verify-no-changes --no-restore --include <changed C# files>",
+        "git diff --check"
+      ],
+      "errors": 0,
+      "status": "passed",
+      "wslSdk": "10.0.111",
+      "warnings": 0
+    },
+    "deployedTelemetryAndRotation": {
+      "status": "pending outside local environment",
+      "reason": "App Service and Application Insights were reviewed in source and configuration. Live evidence was unavailable in this workflow."
+    },
+    "approval": {
+      "status": "pending",
+      "reason": "The authoritative root policy records pending approval."
+    }
+  },
+  "assumptions": [
+    "The approved 400 invalid-input status applies to malformed JSON across environments.",
+    "The approved credential rules apply to values delivered by ordinary HTTP parsing.",
+    "Earlier killed candidates retain evidence because later test changes are additive and authentication sources stayed identical."
+  ],
+  "limitations": [
+    "Bounded model checking and local port-free HTTP tests are scoped claims.",
+    "Instrumented Stryker reports were unreliable with xUnit v3. Scores are from literal recompilation.",
+    "Direct middleware/storage fault edits fall outside the quantified authentication mutation source scope.",
+    "Named security and model-based test-design skill entry points and NIST ACTS were unavailable. Independent review and a deterministic equivalent generator were used.",
+    "Windows Docker connection was unavailable. Ubuntu WSL provided the real PostgreSQL Testcontainers runtime."
+  ],
+  "blockers": []
+}
