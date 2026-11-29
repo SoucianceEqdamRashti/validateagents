@@ -6,16 +6,21 @@
   "signoff": false,
   "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
   "inputs": {
-    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
     "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
     "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
-    "engineering/verification/quality-gates.json": "f6e6e4b6e1a4e716ad377b946c46c6ec2c6be5283dd1047f7da06f002404c65a",
+    "engineering/verification/quality-gates.json": "7aeccde6def8e97f4bd1d84c4e152a4cb6742925e617780137ea6613b031e157",
     "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
     "engineering/test-design/design-coverage.json": "4d24c4da5962c85aecddc9fd4540c40e486afff1dda16d49cdfe500ef367449d",
     "engineering/verification/test-implementation.json": "4247fed1338ca3a3f9331a4b90ffa0ced027ac456e1098ae70872232b0b25eae",
     "engineering/verification/implementation-fix.json": "359c6cc3a08c401998154b96e3bd8a52dddcfd002fbcd7a61604045e53b6f2ab",
     "engineering/verification/implementation-mutations.json": "c1ecdb1a7a2ae90c2a1b8e9c48f3c5e49f478e9f20227a7813211a2ae1cd1f23",
-    "engineering/verification/security-review.json": "c848e2384818b71f26860eae11ae255483d2317388d12bf44f43745b6c555e6f"
+    "engineering/verification/security-review.json": "c848e2384818b71f26860eae11ae255483d2317388d12bf44f43745b6c555e6f",
+    "engineering/verification/policy-approval.json": "3d77cf83a554bdf8453cf1808b4b8be959643fc82d3c38a99dc04217160ff4d9",
+    "engineering/verification/hosted-ci.json": "3d7cddd05d324b73fcadc5a0110e7a28ec25a989264dd537970757ff749aed30",
+    "engineering/verification/boundary-mutations.json": "1d34bf31ff6e05e914d4b206d2b835446ccc10d88416b2683e287bdd7b142ea4",
+    "engineering/verification/test-counts.json": "c3bb0ff801240168593e8b671e16b3de4f587a0e0d90daf6170c8314bdc4ab81",
+    "engineering/verification/stryker-mtp-counts.json": "95b1bdb52347d2115c8f3a76ca03635fecdee831094464a6ade364eecaa78fc3"
   },
   "outputs": [
     "engineering/verification/acceptance.json"
@@ -65,30 +70,42 @@
       "status": "verified locally"
     },
     {
-      "pending": "Hosted CI run.",
-      "evidence": "Byte-identical approved fixture, strict passing 16-ID TRX inventory, invalid-TRX rejection and generated-design check.",
+      "evidence": "Byte-identical approved fixture, passing 16-ID inventory, negative-report checks and successful hosted Main CI on the recorded commit.",
       "id": "AUTH-01-TRACE",
-      "status": "verified locally"
+      "status": "verified locally and in hosted CI"
     }
   ],
-  "disposition": "Approved functionality is evidenced in the verified scope. The current policy approval and remaining direct mutation and external verification prevent unconditional acceptance.",
+  "disposition": "Coverage policy is approved and hosted Main CI passed. Direct fail-closed controls passed their expected assertions. Full acceptance is pending for the remaining mutation scope and for deployment, which requires requester approval.",
   "gateEvidence": {
     "formal": "Verified within recorded bounds. Independent acceptance rechecked the verdict and 13 model mutation logs.",
     "design": "Verified. Independent generation reproduced the expected suite and complete feasible four-way coverage.",
     "execution": "Verified locally. Independent acceptance checked all 36 final Release results and the RED/GREEN evidence.",
     "implementationMutation": "97.14 percent in the measured scope. Raw mutation evidence hashes checked, 11 compiler-invalid and two independently reviewed equivalent edits excluded, one medium-priority survivor retained.",
     "security": "Independent review verified local controls and documented deployment boundaries.",
-    "policy": "Pending approval."
+    "policy": "Approved by the requester. Thresholds are unchanged.",
+    "hostedCI": "Passed on 19a474b6816ba1c284742382b976892bf2f85996. All 36 xUnit and 24 Pester cases passed.",
+    "directBoundaryMutations": "Four detected with expected failed assertions. Includes a harmless ordering marker, sanitized synthetic denial observer, extra admitted read and rolled-back admitted write. The operating authorization gate remained in place.",
+    "deployment": "Pending requester approval.",
+    "instrumentedStrykerMtp": {
+      "status": "verified within measured scope",
+      "mutantSessions": 34,
+      "caseExecutions": 1224,
+      "rawScorePercent": 91.1765,
+      "policyScorePercent": 96.875,
+      "targetPercent": 95,
+      "remainingSurvivorIds": [
+        40
+      ]
+    }
   },
   "limitations": [
-    "The current quantitative scope covers the two Authentication source files.",
-    "AUTH-IM02 and AUTH-IM03 direct implementation mutation checks are unexecuted. Model mutations and genuine HTTP and PostgreSQL observations verify the underlying behaviors separately.",
-    "Baseline requirement and invariant coverage under the new stable identifier inventory was not measured."
+    "The 97.14 percent score measures the two Authentication source files. Four follow-up controls are separate from that denominator.",
+    "The ordering and denial-observer mutations are safe observation controls. Direct storage mutations act only after admission.",
+    "Baseline requirements under the new stable identifier inventory were unmeasured."
   ],
   "blockers": [
-    "Root policy approval is pending.",
-    "Direct middleware and protected effect mutation evidence is incomplete.",
-    "Hosted CI and deployed TLS, telemetry, release probe and rotation evidence are pending."
+    "Deployment awaits requester approval. Deployed TLS, telemetry, release probe and rotation evidence are pending.",
+    "Actual protected storage operations after denial and endpoint binding before the operating authorization gate were outside the direct mutation scope."
   ],
   "assumptions": [
     "The historical RED/GREEN snapshot and final additive test source are identified separately.",

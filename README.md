@@ -37,6 +37,22 @@ The application check also verifies AUTH-01 with TLC and the PostgreSQL integrat
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
 
+## AUTH-01 test summary
+
+The recorded AUTH-01 verification through the Stryker MTP rerun contains **2,332 case executions** across xUnit and Pester. This includes repeated runs and deliberate failures from RED and mutation checks. The current suite contains 36 xUnit cases and 24 Pester cases. AUTH-01 added nine named xUnit methods, including one FsCheck property, for a net increase of eight methods and twelve cases.
+
+| Test type | Recorded evidence |
+| --- | --- |
+| ASP.NET Core and PostgreSQL integration tests | 1,075 xUnit executions from TRX reports. The final suite includes all 16 approved AUTH-01 scenarios. |
+| Infrastructure workflow tests | 24 hosted Pester cases passed. |
+| Instrumented implementation mutation tests | 1,224 xUnit executions across 34 full Stryker MTP sessions, plus nine focused executions. Stryker killed 31 of 34 mutants. The policy score was 96.875% after two reviewed equivalence exclusions. |
+| Direct implementation mutation checks | 109 candidate builds, with 86 executable and 23 compiler-rejected. Their recorded xUnit executions are included in the TRX subtotal. |
+| Bounded model and model mutations | 45 TLC runs, comprising seven unmutated checks and 38 mutant executions. The final model explored 22,000 distinct states and detected all 13 controlled model mutations. |
+| Property-based tests | 240,003 recorded FsCheck trials, including three intentional falsifications. FsCheck runs within xUnit. |
+| Deterministic model-based tests | 73,667 recorded HTTP requests across repeated matrix runs. The 5,776 distinct designed requests cover all 26,257 feasible four-way interactions. The matrix runs within xUnit. |
+
+The approved coverage policy sets a 95% mutation target. The verification report records the mutation scope, exact case counts, and remaining acceptance evidence. Deployment awaits explicit approval. [Verification report](engineering/verification/README.md) · [Count audit](engineering/verification/test-counts.json) · [Per-mutant counts](engineering/verification/stryker-mtp-counts.json) · [Verification branch CI](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/ci.yml?query=branch%3Acodex%2Fauth-01-verification-20261129)
+
 ## Azure release
 
 Every push to `main` runs an Azure what-if through the [release workflow](.github/workflows/release.yml). Review the plan artifact and copy the plan hash and full commit SHA from the run summary. To approve deployment, manually run **Release Products to Azure** on `main` with both values. The workflow checks the commit SHA and compares the approved hash with a fresh Azure preview before deploying. An approved release tests and publishes the API, then verifies that `/health` can query PostgreSQL and `/version` reports the approved commit.

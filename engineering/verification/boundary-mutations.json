@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "status": "verified with scoped controls",
+  "coveragePolicySha256": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+  "runner": "engineering/verification/run-auth-boundary-mutations.py",
+  "runnerSha256": "50b6d8adf0f64d4298d2a2f64258f2964bb4dc4a41a9ac6dad8b95ec4444b555",
+  "localEvidence": "TestResults/auth-followup-boundary-final/outcomes.json",
+  "localEvidenceSha256": "fbcc93956189db4651f66c78f69a0bc87f37e5cc48909363f3740fea0c7d454e",
+  "suite": {
+    "sourceSha256": {
+      "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+      "Products.Api/Products/ProductEndpoints.cs": "4451c2217066219b480c699e5dbf22f3e2c9117ded6de10b2fe816163d343d03",
+      "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+      "Products.Api.Tests/ProductAuthenticationTests.cs": "a5d34ee86b278f882b042062d03db61790d6435c12ed237eda8cfde69971db1d",
+      "Products.Api.Tests/ProductAuthenticationContractTests.cs": "55ea993a052f4d6d89d788ccb12e60b3c5634dff4f90908768490337ac9fee55"
+    },
+    "results": {
+      "original": {
+        "testFilter": "FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized|DisplayName~AUTH-01/get-product/valid|DisplayName~AUTH-01/get-product/missing|DisplayName~AUTH-01/create-product/valid|DisplayName~AUTH-01/create-product/missing",
+        "expectedFailure": null,
+        "trxSha256": "7461ea3d93bc31afd0b08fe460804a9bcb3e0f5601d105345c78d9324582ef8d",
+        "results": [
+          {
+            "name": "AUTH-01/get-product/missing(scenarioId: \"AUTH-01/get-product/missing\", endpoint: \"get-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Passed"
+          },
+          {
+            "name": "AUTH-01/create-product/missing(scenarioId: \"AUTH-01/create-product/missing\", endpoint: \"create-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Passed"
+          },
+          {
+            "name": "AUTH-01/create-product/valid(scenarioId: \"AUTH-01/create-product/valid\", endpoint: \"create-product\", credential: \"valid\", status: 201, reachesHandler: True, createsProduct: True)",
+            "outcome": "Passed"
+          },
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Production\")",
+            "outcome": "Passed"
+          },
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Development\")",
+            "outcome": "Passed"
+          },
+          {
+            "name": "AUTH-01/get-product/valid(scenarioId: \"AUTH-01/get-product/valid\", endpoint: \"get-product\", credential: \"valid\", status: 200, reachesHandler: True, createsProduct: False)",
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "markerAfter": {
+        "testFilter": "FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized",
+        "expectedFailure": null,
+        "trxSha256": "763df21a8e6507ca4c594eda53ae40a75e8f73faf45c89487d06bb9834ed3b69",
+        "results": [
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Production\")",
+            "outcome": "Passed"
+          },
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Development\")",
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "markerBefore": {
+        "testFilter": "FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized",
+        "expectedFailure": "Assert.Null()",
+        "trxSha256": "53ad76ac076c8711c0992e9dbec5f0e7b0daf87367d5fd8657b318ed55458325",
+        "results": [
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Development\")",
+            "outcome": "Failed"
+          },
+          {
+            "name": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding(environment: \"Production\")",
+            "outcome": "Failed"
+          }
+        ]
+      },
+      "denialObserver": {
+        "testFilter": "DisplayName~AUTH-01/get-product/missing|DisplayName~AUTH-01/create-product/missing",
+        "expectedFailure": "Assert.Equal()",
+        "trxSha256": "28eca28fc3c83dca1d5bbcae6dac694161df34beff562387b44342cbf72f29e9",
+        "results": [
+          {
+            "name": "AUTH-01/create-product/missing(scenarioId: \"AUTH-01/create-product/missing\", endpoint: \"create-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Failed"
+          },
+          {
+            "name": "AUTH-01/get-product/missing(scenarioId: \"AUTH-01/get-product/missing\", endpoint: \"get-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Failed"
+          }
+        ]
+      },
+      "extraAdmittedRead": {
+        "testFilter": "DisplayName~AUTH-01/get-product/valid|DisplayName~AUTH-01/get-product/missing",
+        "expectedFailure": "Assert.Equal()",
+        "trxSha256": "9c755e61c90a42cd98449fb6c867ab4285bd6d717ed4e459df26bd3d948471d5",
+        "results": [
+          {
+            "name": "AUTH-01/get-product/valid(scenarioId: \"AUTH-01/get-product/valid\", endpoint: \"get-product\", credential: \"valid\", status: 200, reachesHandler: True, createsProduct: False)",
+            "outcome": "Failed"
+          },
+          {
+            "name": "AUTH-01/get-product/missing(scenarioId: \"AUTH-01/get-product/missing\", endpoint: \"get-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "rolledBackAdmittedWrite": {
+        "testFilter": "DisplayName~AUTH-01/create-product/valid|DisplayName~AUTH-01/create-product/missing",
+        "expectedFailure": "Assert.Equal()",
+        "trxSha256": "3124c52751bca555731fe1c5e907773ffdce128fedbdc1dbcf3ccd644216c42d",
+        "results": [
+          {
+            "name": "AUTH-01/create-product/valid(scenarioId: \"AUTH-01/create-product/valid\", endpoint: \"create-product\", credential: \"valid\", status: 201, reachesHandler: True, createsProduct: True)",
+            "outcome": "Failed"
+          },
+          {
+            "name": "AUTH-01/create-product/missing(scenarioId: \"AUTH-01/create-product/missing\", endpoint: \"create-product\", credential: \"missing\", status: 401, reachesHandler: False, createsProduct: False)",
+            "outcome": "Passed"
+          }
+        ]
+      }
+    },
+    "scope": [
+      "The ordering mutant moves a harmless observation across the operating authorization gate.",
+      "The denial observer emits a synthetic event without making a database call.",
+      "Storage mutants affect admitted requests. Denied controls execute in the same mutant builds."
+    ]
+  },
+  "preliminaryEvidence": "TestResults/auth-followup-boundary/outcomes.json",
+  "detected": 4,
+  "dispositions": [
+    {
+      "result": "Ordering observer detected a harmless marker moved ahead of the real authorization gate. The same marker placed after authorization passed both environments.",
+      "id": "AUTH-IM02",
+      "limitation": "The mutation observes middleware placement. Endpoint binding remains protected."
+    },
+    {
+      "result": "Detected an extra admitted read, an admitted create that returned a response after rollback, and a synthetic command event on denied GET and POST. Denied regression cases passed with both admitted-effect changes.",
+      "id": "AUTH-IM03",
+      "limitation": "The synthetic denial check executes no database command. Mutations performing actual protected operations after denial remain unexecuted."
+    }
+  ],
+  "originalAndPlacementCasesPassed": 8,
+  "deniedControlsPassedInStorageMutants": 2
+}

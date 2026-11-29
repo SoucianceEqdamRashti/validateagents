@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "name": "Main CI",
+  "ref": "codex/auth-01-verification-20261129",
+  "commit": "19a474b6816ba1c284742382b976892bf2f85996",
+  "url": "https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/46312175123",
+  "runId": 46312175123,
+  "event": "workflow_dispatch",
+  "jobs": [
+    {
+      "name": "Build and test the API",
+      "result": "success"
+    },
+    {
+      "name": "Validate infrastructure and documentation",
+      "result": "success"
+    },
+    {
+      "name": "Update API coverage badge",
+      "result": "skipped"
+    }
+  ],
+  "xunit": {
+    "skipped": 0,
+    "passed": 36,
+    "failed": 0
+  },
+  "pester": {
+    "skipped": 0,
+    "passed": 24,
+    "failed": 0
+  },
+  "tlc": {
+    "distinctStates": 22000,
+    "result": "passed"
+  },
+  "artifacts": {
+    "TestResults/auth-followup-hosted/run.json": "d52cd2c6203dc3dd8da134acf25ad7508189874d9573e47a49b4833971c6820d",
+    "TestResults/auth-followup-hosted/auth-01-trx-report/api.trx": "f4b84bc5750c817a5713a2db3c23486fe58d5247a56c831161d1f3edf5451b8f",
+    "TestResults/auth-followup-hosted/auth-01-tlc-log/tlc.log": "2efa9ffc1d41c97bd52db6ff1c4eb970938c5896d42942078176079ddd3cdde3",
+    "TestResults/auth-followup-hosted/pester-counts.log": "0664b33aa3df1f7d94916b1d3f655584d4cf266f5032406fd5321d525c49f8e3"
+  },
+  "deployment": "pending requester approval"
+}

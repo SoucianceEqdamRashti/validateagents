@@ -6,13 +6,13 @@
   "status": "ready",
   "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
   "inputs": {
-    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
     "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
     "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
     "engineering/architecture/auth-01.json": "83cc8ab2d47ee13905c455a76b024c6d0b386473e552cafcd57e78e2d2cd755b",
     "engineering/models/auth-01/manifest.json": "446e4727981d8120e6f755475b0b7b74e431f2ec79e6b2f942cae777e6b0d31c",
     "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
-    "engineering/test-design/test-plan.json": "d6c7ca4b74c1ddc0c3deb3aacab86489d2b12f767633e17b42c3e432487dca71",
+    "engineering/test-design/test-plan.json": "6440a221da3d7c5a13235251a8ec933f08220aa9138564e21093371e196d4b62",
     "engineering/test-design/design-coverage.json": "4d24c4da5962c85aecddc9fd4540c40e486afff1dda16d49cdfe500ef367449d",
     "engineering/test-design/deterministic-cases.json": "4926686e5bd483669e517d58a0d0ba71979de11189efb2dd8eb20f94c32fa2c4",
     "engineering/test-design/properties.json": "dd7c764dc6d4df6d814a8387fc357b3ac45541552c797366c0e154ed7b48b2d1",
@@ -22,16 +22,21 @@
     "engineering/verification/security-review.json": "c848e2384818b71f26860eae11ae255483d2317388d12bf44f43745b6c555e6f",
     "TestResults/auth-refactor-before/baseline-wsl.trx": "1b8205b61688b28f221e618795bc583a5e68aebe7e5f3614078ac9443a529252",
     "TestResults/auth-refactor-full-openapi-schema/api.trx": "e781a923fd2608038e820b70a70e50f5303e84872b6aa1ebe85459c9743b5918",
-    "TestResults/auth-refactor-ci-final/latest-local-summary.md": "375c8501a72c2b1e6f333e0d6aa56dbf0ae8dbe483664f881b0da184ce413013"
+    "TestResults/auth-refactor-ci-final/latest-local-summary.md": "375c8501a72c2b1e6f333e0d6aa56dbf0ae8dbe483664f881b0da184ce413013",
+    "engineering/verification/policy-approval.json": "3d77cf83a554bdf8453cf1808b4b8be959643fc82d3c38a99dc04217160ff4d9",
+    "engineering/verification/hosted-ci.json": "3d7cddd05d324b73fcadc5a0110e7a28ec25a989264dd537970757ff749aed30",
+    "engineering/verification/boundary-mutations.json": "1d34bf31ff6e05e914d4b206d2b835446ccc10d88416b2683e287bdd7b142ea4",
+    "engineering/verification/test-counts.json": "c3bb0ff801240168593e8b671e16b3de4f587a0e0d90daf6170c8314bdc4ab81",
+    "engineering/verification/stryker-mtp-counts.json": "95b1bdb52347d2115c8f3a76ca03635fecdee831094464a6ade364eecaa78fc3"
   },
   "outputs": [
     "engineering/verification/quality-gates.json",
     "engineering/verification/README.md"
   ],
   "coveragePolicy": {
-    "sha256": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "sha256": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
     "path": "coverage-policy.yaml",
-    "approval": "pending",
+    "approval": "approved",
     "criticalTargets": {
       "strength": 4,
       "mutationPercent": 95,
@@ -165,15 +170,26 @@
       "status": "passed in measured source scope",
       "directMutationByFamily": {
         "AUTH-IM02": {
-          "existingEvidence": "TLC modeled authorization/binding order and the observed real denied/malformed HTTP path.",
-          "scope": "Direct middleware ordering and handler isolation mutations",
-          "status": "unexecuted"
+          "status": "verified with scoped controls",
+          "existingEvidence": "Ordering observer detected a harmless marker moved ahead of the real authorization gate. The same marker placed after authorization passed both environments.",
+          "limitation": "The mutation observes middleware placement. Endpoint binding remains protected.",
+          "evidence": "engineering/verification/boundary-mutations.json"
         },
         "AUTH-IM03": {
-          "existingEvidence": "TLC protected effect mutations and real EF/PostgreSQL observations.",
-          "scope": "Direct mutations for protected read, row or identity sequence effects on denial",
-          "status": "unexecuted"
+          "status": "verified with scoped controls",
+          "existingEvidence": "Detected an extra admitted read, an admitted create that returned a response after rollback, and a synthetic command event on denied GET and POST. Denied regression cases passed with both admitted-effect changes.",
+          "limitation": "The synthetic denial check executes no database command. Mutations performing actual protected operations after denial remain unexecuted.",
+          "evidence": "engineering/verification/boundary-mutations.json"
         }
+      },
+      "nativeMtp": {
+        "scope": "Two Products.Api Authentication files only",
+        "runtimeCasesPerMutant": 36,
+        "rawScore": 91.1765,
+        "policyScore": 96.875,
+        "threshold": 95,
+        "scoreStatus": "passed",
+        "perMutantCounts": "engineering/verification/stryker-mtp-counts.json"
       }
     },
     "independentSecurity": {
@@ -182,9 +198,10 @@
     },
     "ci": {
       "evidence": "TestResults/auth-refactor-ci-final/latest-local-summary.md",
-      "status": "local checks passed",
-      "hosted": "pending",
-      "localReplay": "The summary parser was exercised locally with the repository base SHA metadata. Working-copy evidence is identified by the supplied SHA-256 hashes."
+      "status": "passed",
+      "hosted": "passed",
+      "localReplay": "The summary parser was exercised locally with the repository base SHA metadata. Working-copy evidence is identified by the supplied SHA-256 hashes.",
+      "hostedEvidence": "engineering/verification/hosted-ci.json"
     },
     "buildAndFormat": {
       "commands": [
@@ -199,12 +216,12 @@
       "warnings": 0
     },
     "deployedTelemetryAndRotation": {
-      "status": "pending outside local environment",
+      "status": "pending requester deployment approval",
       "reason": "App Service and Application Insights were reviewed in source and configuration. Live evidence was unavailable in this workflow."
     },
     "approval": {
-      "status": "pending",
-      "reason": "The authoritative root policy records pending approval."
+      "evidence": "engineering/verification/policy-approval.json",
+      "status": "approved"
     }
   },
   "assumptions": [
