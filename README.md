@@ -88,3 +88,24 @@ The requirements agent set the acceptance checklist before implementation. The .
 The automatic Azure what-if reported 23 unchanged resources. The primary agent presented the commit, plan hash, and resource counts in chat and paused for explicit approval. The Azure infrastructure agent then ran the existing release workflow, which recomputed and matched the approved hash and reconciled all 23 resources. [Azure what-if](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45439022956) · [Deployment](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45449842934)
 
 Live `/version` returned HTTP 200 with only `commitSha` set to `084a714faee73eab3b5683b996c0ce577b7f7ebf`. Live `/health` returned `200 Healthy`, confirming PostgreSQL connectivity. The deployed workbook returned 2 fresh API request rows, 3 PostgreSQL capacity rows, and 1 PostgreSQL connection row. The requirements agent verified the release evidence against the checklist. [Live verification logs](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45449842934/job/138643577106)
+
+
+## What the AUTH-01 tests cover
+
+A standard `401`/`201` test tells you that **one denied key was rejected and one allowed key could create a product**. The AUTH-01 suite also checks which credentials are accepted, which stage handles the request, what happens in the database, and whether the tests catch changes that break those rules.
+
+| Dimension | States and behavior tested | What a basic `401`/`201` pair could miss |
+| --- | --- | --- |
+| Allowlist configuration | No keys, only key A, only key B, or both. Focused cases cover duplicate digests, unsupported digest formats, and restarting after key rotation. | An old key still works after removal, or a malformed configuration entry causes a valid key to stop working. |
+| Request header | Missing, empty, unknown, malformed, padded, joined, or repeated values, plus different casing of the header name. | The app accepts two values because one is valid, accepts a malformed key whose digest is configured, or rejects a lowercase header name. |
+| Endpoint and processing order | GET for an existing or missing product, POST with valid or invalid data, and malformed JSON with and without a key. Public health and version routes are checked separately. | A denied request gets `400` because JSON binding ran first, GET applies a different access rule from POST, or a public route starts requiring a key. |
+| Response and database effects | Denials have the expected `ApiKey` challenge and an empty body. Denied requests issue zero product database commands. Successful creates add the expected row and advance the ID sequence. | The response says `401` after a database operation already ran, or says `201` without the expected write. |
+
+### How the test types fit together
+
+- **Focused integration and model-scenario tests** exercise the ASP.NET Core pipeline and PostgreSQL with specific cases, including key rotation, authentication before JSON binding, and successful creation. The model fixture supplies explicit expected outcomes for its scenarios.
+- **The deterministic matrix** runs 5,776 fixed requests across the four allowlists. It varies the route, body or lookup target, header name, and header values. Each row has an expected HTTP status and database command count. Failures identify the allowlist and row.
+- **The FsCheck property test** samples 20,000 trials, each with a GET and a POST. It varies header casing, string length, character position, and repeated values. An independent rule predicts access for each trial. The test checks the responses, verifies that denials issue zero product database commands, and checks that storage stays unchanged across the run.
+- **Stryker checks whether the tests detect changes to the authentication code.** It changes that code in an isolated build and reruns the suite. The recorded run caught 31 of 34 runnable changes. One survivor removed temporary key-buffer clearing, which leaves HTTP responses and database state unchanged. That result shows a limit of what these tests observe.
+
+For example, send the same **valid product body** first with one allowed key, then with that key plus a second header value. The first request must return `201` and save a product. The second must return `401` and issue zero database commands. That comparison catches a bug where the app accepts any matching value in the header even if both tests in a basic `401`/`201` pair still pass.
