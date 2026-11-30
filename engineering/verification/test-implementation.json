@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "producer": "dotnet-tester",
+  "consumers": [
+    "primary",
+    "dotnet-coder",
+    "dotnet-security-tester"
+  ],
+  "status": "ready",
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "coveragePolicy": {
+    "path": "coverage-policy.yaml",
+    "sha256": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "approval": "pending"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "engineering/test-design/test-plan.json": "d6c7ca4b74c1ddc0c3deb3aacab86489d2b12f767633e17b42c3e432487dca71",
+    "engineering/test-design/deterministic-cases.json": "4926686e5bd483669e517d58a0d0ba71979de11189efb2dd8eb20f94c32fa2c4",
+    "engineering/test-design/properties.json": "dd7c764dc6d4df6d814a8387fc357b3ac45541552c797366c0e154ed7b48b2d1",
+    "engineering/test-design/sequences.json": "97c1775668846e4aa7f3981fe3fb8d4c4bd99fab518a1934f0d3887935ec2cf2",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
+  },
+  "outputs": [
+    "Products.Api.Tests/Products.Api.Tests.csproj",
+    "Products.Api.Tests/ProductAuthenticationTests.cs",
+    "Products.Api.Tests/ProductAuthenticationTestSupport.cs",
+    "Products.Api.Tests/ProductAuthenticationPropertyTests.cs",
+    "Products.Api.Tests/ProductAuthenticationContractTests.cs",
+    "Products.Api.Tests/ProductEndpointsTests.cs",
+    "Products.Api.Tests/VersionEndpointTests.cs",
+    "engineering/verification/test-implementation.json"
+  ],
+  "sourceHashes": {
+    "Products.Api.Tests/Products.Api.Tests.csproj": "849ecda442549df3518f1ba8a54fe0220e5ddae508c3825f44064dcbef8b2167",
+    "Products.Api.Tests/ProductAuthenticationTests.cs": "a5d34ee86b278f882b042062d03db61790d6435c12ed237eda8cfde69971db1d",
+    "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "8b81ff5a25c8f2680713fcf71d13a88e6de86193e87d69de418a6adc201a7a85",
+    "Products.Api.Tests/ProductAuthenticationPropertyTests.cs": "f52f95e62eceac9fa4e89dced52d698eb8701ea14b2ba714cfd6dc623b1aefb7",
+    "Products.Api.Tests/ProductAuthenticationContractTests.cs": "55ea993a052f4d6d89d788ccb12e60b3c5634dff4f90908768490337ac9fee55",
+    "Products.Api.Tests/ProductEndpointsTests.cs": "cd80065b7b27cbc87d530b03a759befddb44fb30be5c9bc51634808a410bb51d",
+    "Products.Api.Tests/VersionEndpointTests.cs": "b53a5470e163dc2cc74ac07c45ddc5953e915a055cfb4ce319fa7bb8464c2130"
+  },
+  "tools": {
+    "sdk": "10.0.111 (Ubuntu WSL)",
+    "testPlatform": "VSTest 18.0.2",
+    "framework": "xUnit v3 3.2.2",
+    "propertyFramework": "FsCheck 3.6.0",
+    "database": "postgres:17-alpine via Testcontainers.PostgreSql 4.17.0",
+    "coverageCollector": "coverlet.collector 6.0.4"
+  },
+  "obligationTests": {
+    "AUTH-O01": [
+      "ProductAuthenticationTests.Given_model_scenario_When_requesting_products_Then_HTTP_and_database_match"
+    ],
+    "AUTH-O02": [
+      "ProductAuthenticationMatrixTests.Given_a_bounded_allowlist_When_running_the_selected_rows_Then_outcomes_and_storage_match"
+    ],
+    "AUTH-O03": [
+      "ProductAuthenticationPropertyTests.Given_generated_parsed_headers_When_both_routes_run_Then_access_and_isolation_hold"
+    ],
+    "AUTH-O04": [
+      "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding"
+    ],
+    "AUTH-O05": [
+      "ProductAuthenticationTests.Given_model_scenario_When_requesting_products_Then_HTTP_and_database_match",
+      "ProductAuthenticationMatrixTests.Given_a_bounded_allowlist_When_running_the_selected_rows_Then_outcomes_and_storage_match"
+    ],
+    "AUTH-O06": [
+      "ProductValidationTests.Create_rejects_invalid_product",
+      "ProductLookupTests.Get_returns_problem_details_for_missing_product",
+      "ProductPersistenceTests.Create_returns_location_and_product_can_be_read_after_restart",
+      "ProductAuthenticationMatrixTests.Given_a_bounded_allowlist_When_running_the_selected_rows_Then_outcomes_and_storage_match"
+    ],
+    "AUTH-O07": [
+      "ProductAuthenticationContractTests.Given_empty_allowlist_When_calling_routes_Then_public_routes_stay_anonymous_and_products_deny",
+      "VersionEndpointTests.Version_returns_only_unknown_commit_sha_when_postgres_is_unavailable",
+      "ProductOpenApiTests.OpenApi_documents_API_key_requirement_for_both_product_operations"
+    ],
+    "AUTH-O08": [
+      "ProductAuthenticationContractTests.Given_overlapping_keys_When_restarting_with_the_new_digest_Then_only_the_new_key_remains_authorized"
+    ],
+    "AUTH-O09": [
+      "ProductAuthenticationContractTests.Given_mixed_digest_formats_When_requesting_products_Then_only_the_supported_digest_grants_access",
+      "ProductAuthenticationContractTests.Given_allowlisted_digests_for_invalid_credential_shapes_When_authorizing_Then_shape_still_matters",
+      "ProductAuthenticationContractTests.Given_empty_allowlist_When_calling_routes_Then_public_routes_stay_anonymous_and_products_deny",
+      "ProductAuthenticationContractTests.Given_repeated_configured_digest_When_using_its_key_Then_both_routes_remain_authorized"
+    ],
+    "AUTH-O10": [
+      "ProductAuthenticationContractTests.Given_denied_credentials_When_application_logs_requests_Then_logs_omit_credentials_and_reasons"
+    ]
+  },
+  "observations": {
+    "projection": {
+      "cases": 16,
+      "displayNames": "Original per-case AUTH-01 ID retained for CI."
+    },
+    "deterministic": {
+      "batches": 4,
+      "rowsPerBatch": 1444,
+      "passingRows": 5776,
+      "totalCases": 5776,
+      "firstRunTrx": "TestResults/auth-refactor-focused/api.trx"
+    },
+    "property": {
+      "id": "AUTH-P01",
+      "seed": 1145655947,
+      "gamma": 296144285,
+      "successfulEvaluations": 20000,
+      "httpRequests": 40000,
+      "discardedEvaluations": 0,
+      "authorized": 2080,
+      "denied": 17920,
+      "families": {
+        "missing": 1256,
+        "identity": 6210,
+        "text": 6296,
+        "paddedOrJoined": 2468,
+        "repeated": 3770
+      },
+      "firstRunTrx": "TestResults/auth-refactor-focused/api.trx"
+    }
+  },
+  "red": {
+    "status": "observed",
+    "obligation": "AUTH-O04",
+    "test": "ProductAuthenticationContractTests.Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding",
+    "filter": "FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding",
+    "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-red FullyQualifiedName~Given_invalid_json_When_create_is_denied_or_authorized_Then_authentication_precedes_binding",
+    "trx": "TestResults/auth-refactor-red/api.trx",
+    "sha256": "7b09e944a89793cd4d7898ace1c69f08ba32709228fe35ebc5536b22a05dfa10",
+    "exitCode": 1,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "failedCase": "Development, expected 400 Bad Request, received 500 Internal Server Error after valid authentication",
+    "passingControl": "Production, denied 401 and authorized 400, no EF commands or storage changes",
+    "environmentNote": "ASP.NET Core enables ThrowOnBadRequest by default in Development.",
+    "firstFocusedAttempt": {
+      "trx": "TestResults/auth-refactor-focused/api.trx",
+      "sha256": "0208f069599d76287f47fcb61a2e825fc94d81c4f807dee09091875247949f31",
+      "passed": 25,
+      "failed": 2,
+      "skipped": 0,
+      "fixtureOnlyFailure": "StringValues implicit null conversion in public route challenge assertion, corrected to use Count."
+    }
+  },
+  "assumptions": [
+    "Parsed header representations are set through the actual TestServer request context. Malformed input controls use the ordinary factory HTTP client.",
+    "The EF provider observes command attempts per serial request after startup migrations. Direct Npgsql snapshots are separate.",
+    "Random test credential text is ephemeral. Only symbolic properties, seeds, and case names are reported."
+  ],
+  "limitations": [
+    "Hosted CI, deployed telemetry and transport behavior beyond the parsed values lie outside this phase.",
+    "Mutation testing and independent review require their separate evidence."
+  ],
+  "blockers": [],
+  "gateEvidence": {
+    "requirementsPreserved": "passed",
+    "reportedRed": "passed",
+    "finalFocused": "passed",
+    "fullRelease": "passed",
+    "formalPolicyApproval": "pending",
+    "executedTestObligations": "10 of 10 passed",
+    "localDenialPrivacy": "passed",
+    "repeatedDigestMembership": "passed",
+    "openApiSchemaReferences": "passed"
+  },
+  "green": {
+    "focused": {
+      "trx": "TestResults/auth-refactor-focused-green/api.trx",
+      "sha256": "7162ae9bd6aa0e13cf2b50edc427834e02946fc6e6848fcf00da40891bd232c2",
+      "exitCode": 0,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "approvedResults": 16,
+      "matrixGroups": 4,
+      "propertyTests": 1,
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-focused-green FullyQualifiedName~Authentication"
+    },
+    "verifiedProductionSource": {
+      "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601"
+    },
+    "executedObligations": {
+      "pass": 10,
+      "applicable": 10
+    },
+    "realizedSequences": {
+      "AUTH-S01": "AUTH-O08",
+      "AUTH-S03": "AUTH-O07",
+      "AUTH-S04": [
+        "AUTH-O04",
+        "AUTH-O05"
+      ]
+    },
+    "securityRemediation": {
+      "id": "SEC-02",
+      "obligation": "AUTH-O10",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "TestResults/auth-refactor-log-green/api.trx",
+      "sha256": "3939160e8dc8c9746b8bf18f1c748c4cd14195e2418eb8c2364094adb2ae0442",
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-log-green FullyQualifiedName~Given_denied_credentials_When_application_logs_requests",
+      "cases": 6,
+      "checks": [
+        "All response header names and values and application logs omit test credentials and denial reasons.",
+        "Each GET or POST denial logs an observable challenge and matching authentication events across denial causes."
+      ],
+      "preRemediationSourceHashes": {
+        "Products.Api.Tests/ProductAuthenticationContractTests.cs": "c9524063ae40cd1bb5bf3d117815e6888558f730da661712c9a87f8b216283be",
+        "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "f3749b6e2bdea597f9eaf4c124460474377b06b6e2f22df950ed94ae78cc9cb4"
+      }
+    },
+    "preRemediationFull": {
+      "trx": "TestResults/auth-refactor-full/api.trx",
+      "sha256": "48fb94fcf181085bc163ae8a03397f39a20e19facbe990de13c5e7392cf8a580",
+      "exitCode": 0,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "approvedResults": 16,
+      "matrixGroups": 4,
+      "propertyTests": 1,
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-full",
+      "dotnetCommands": [
+        "dotnet restore Products.slnx",
+        "dotnet build Products.slnx --configuration Release --no-restore",
+        "dotnet test Products.slnx --configuration Release --no-build --settings Products.Api.Tests/coverage.runsettings --collect \"XPlat Code Coverage\" --logger \"trx;LogFileName=api.trx\" --results-directory <runDir>"
+      ]
+    },
+    "repeatedDigest": {
+      "obligation": "AUTH-O09",
+      "test": "ProductAuthenticationContractTests.Given_repeated_configured_digest_When_using_its_key_Then_both_routes_remain_authorized",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "TestResults/auth-refactor-repeated-digest/api.trx",
+      "sha256": "f61dbbcee4c6c5f0bae597e265f79bbe472b709f0143be2cd7c47b8af2b2aade",
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-repeated-digest FullyQualifiedName~Given_repeated_configured_digest_When_using_its_key_Then_both_routes_remain_authorized",
+      "priorSourceSha256": "37280136bf01267e0967591d40b66bf26fc2dc0c25c3afc835202c364e79bbff",
+      "assertion": "With two matching digest entries, authorized lookup reads the seeded product and authorized create adds its expected row and advances the identity sequence once."
+    },
+    "beforeRepeatedDigest": {
+      "trx": "TestResults/auth-refactor-full-sec02/api.trx",
+      "sha256": "25dff6c9f1479482d812569aaf7dba88c31326d840ba39b172dba7ae9a1644a4",
+      "exitCode": 0,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "approvedResults": 16,
+      "matrixGroups": 4,
+      "propertyTests": 1,
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-full-sec02",
+      "dotnetCommands": [
+        "dotnet restore Products.slnx",
+        "dotnet build Products.slnx --configuration Release --no-restore",
+        "dotnet test Products.slnx --configuration Release --no-build --settings Products.Api.Tests/coverage.runsettings --collect \"XPlat Code Coverage\" --logger \"trx;LogFileName=api.trx\" --results-directory <runDir>"
+      ],
+      "buildWarnings": 0,
+      "buildErrors": 0,
+      "coverage": {
+        "path": "TestResults/auth-refactor-full-sec02/66a997e7-2798-4601-a7e4-6e635df1769d/coverage.cobertura.xml",
+        "sha256": "340eae08c498a0fbff49bb2479cb7bd17b9cc4e3384ae2850b050edf774d1812",
+        "lineRate": "0.7167",
+        "branchRate": "0.4618",
+        "linesCovered": 372,
+        "linesValid": 519,
+        "branchesCovered": 121,
+        "branchesValid": 262
+      }
+    },
+    "openApiSchemaReferences": {
+      "obligation": "AUTH-O07",
+      "test": "ProductOpenApiTests.OpenApi_documents_API_key_requirement_for_both_product_operations",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "TestResults/auth-refactor-openapi-schema/api.trx",
+      "sha256": "3c27a0d25403ac79af999398066a9c722d6e7c214fbf695d26030de59da5930d",
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-openapi-schema FullyQualifiedName~OpenApi_documents_API_key_requirement_for_both_product_operations",
+      "priorSourceSha256": "e71623d3ba80b3b884b1bf220652c424d6c8ffc5a750d9bd9088557e03d61cff",
+      "projection": [
+        "Create request resolves to CreateProductRequest",
+        "Create HTTP 201 response resolves to ProductResponse",
+        "Lookup HTTP 200 response resolves to ProductResponse"
+      ]
+    },
+    "beforeOpenApiSchemaReferences": {
+      "trx": "TestResults/auth-refactor-full-final/api.trx",
+      "sha256": "8b0d055ba545750f0a105d5486d65ac0fbe56824eb27a5c48b205166216ba58f",
+      "exitCode": 0,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "approvedResults": 16,
+      "matrixGroups": 4,
+      "propertyTests": 1,
+      "priorTestsRetained": 35,
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-full-final",
+      "dotnetCommands": [
+        "dotnet restore Products.slnx",
+        "dotnet build Products.slnx --configuration Release --no-restore",
+        "dotnet test Products.slnx --configuration Release --no-build --settings Products.Api.Tests/coverage.runsettings --collect \"XPlat Code Coverage\" --logger \"trx;LogFileName=api.trx\" --results-directory <runDir>"
+      ],
+      "buildWarnings": 0,
+      "buildErrors": 0,
+      "coverage": {
+        "path": "TestResults/auth-refactor-full-final/b1fc4c96-8507-4601-ade1-f7b69956e0be/coverage.cobertura.xml",
+        "sha256": "b555b7ad498e69ea1bccd1ff94377f83ab0f6e6cbc8ae537cec39a2146e5542c",
+        "lineRate": "0.7167",
+        "branchRate": "0.4618",
+        "linesCovered": 372,
+        "linesValid": 519,
+        "branchesCovered": 121,
+        "branchesValid": 262
+      }
+    },
+    "full": {
+      "trx": "TestResults/auth-refactor-full-openapi-schema/api.trx",
+      "sha256": "e781a923fd2608038e820b70a70e50f5303e84872b6aa1ebe85459c9743b5918",
+      "exitCode": 0,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "approvedResults": 16,
+      "matrixGroups": 4,
+      "propertyTests": 1,
+      "priorTestsRetained": 36,
+      "command": "wsl -d Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src -- bash TestResults/auth-refactor-tests.sh auth-refactor-full-openapi-schema",
+      "dotnetCommands": [
+        "dotnet restore Products.slnx",
+        "dotnet build Products.slnx --configuration Release --no-restore",
+        "dotnet test Products.slnx --configuration Release --no-build --settings Products.Api.Tests/coverage.runsettings --collect \"XPlat Code Coverage\" --logger \"trx;LogFileName=api.trx\" --results-directory <runDir>"
+      ],
+      "buildWarnings": 0,
+      "buildErrors": 0,
+      "coverage": {
+        "path": "TestResults/auth-refactor-full-openapi-schema/e5001b6a-b42b-46a1-b55e-f7204b782d4d/coverage.cobertura.xml",
+        "sha256": "a07adb698d01eb33242d36f9ecdb454df6448fb86e5a276430d3143bca924b7e",
+        "lineRate": "0.7167",
+        "branchRate": "0.4618",
+        "linesCovered": 372,
+        "linesValid": 519,
+        "branchesCovered": 121,
+        "branchesValid": 262
+      }
+    }
+  }
+}

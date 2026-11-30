@@ -1,0 +1,111 @@
+{
+  "producer": "requirements",
+  "consumer": [
+    "primary",
+    "architect"
+  ],
+  "status": "ready",
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "inputs": {
+    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
+    "docs/requirements/AUTH-01-pr.md": "1077000f2d50dd5639f25f5d1a0213e232b8398b62da1cfa72553acdcc060184"
+  },
+  "outputs": [
+    "engineering/requirements/requirements.json"
+  ],
+  "requirements": [
+    {
+      "actor": "Products API caller",
+      "risk": "critical",
+      "expected": "Exactly one exact 64-character lowercase ASCII hexadecimal value authenticates only when its digest is allowlisted. The header name is case-insensitive.",
+      "prohibited": "All other header lists, including empty allowlist, must grant no access.",
+      "precondition": "Matched protected route with parsed header list and configured digest snapshot",
+      "id": "AUTH-01-ACCESS"
+    },
+    {
+      "actor": "Denied caller",
+      "risk": "high",
+      "expected": "401, one bare ApiKey challenge, empty body and absent Content-Type",
+      "prohibited": "Credential or denial reason in response or telemetry",
+      "precondition": "Matched protected route fails authentication",
+      "id": "AUTH-01-CHALLENGE"
+    },
+    {
+      "actor": "Denied caller",
+      "risk": "critical",
+      "expected": "Authorization precedes binding and execution",
+      "prohibited": "Handler access, Products read for GET, or any row or sequence change for POST",
+      "precondition": "Matched protected route fails authentication",
+      "id": "AUTH-01-ISOLATION"
+    },
+    {
+      "actor": "Authenticated caller",
+      "risk": "high",
+      "expected": "Valid body yields 201, one new row, the product and Location. Invalid input yields 400.",
+      "prohibited": "Product write on invalid input",
+      "precondition": "Matched create route",
+      "id": "AUTH-01-CREATE"
+    },
+    {
+      "actor": "Authenticated caller",
+      "risk": "high",
+      "expected": "200 with stored product or 404 for missing product",
+      "prohibited": "Any change to product data",
+      "precondition": "Matched lookup route",
+      "id": "AUTH-01-LOOKUP"
+    },
+    {
+      "actor": "Anonymous caller",
+      "risk": "high",
+      "expected": "Health reports readiness; version exposes only commitSha independent of the database; OpenAPI is Development-only and documents Products security. Empty allowlist preserves public access.",
+      "prohibited": "API key required for public operations",
+      "precondition": "Public route and applicable environment",
+      "id": "AUTH-01-PUBLIC"
+    },
+    {
+      "actor": "Operator",
+      "risk": "high",
+      "expected": "Managed settings contain digest array only, fixed-time digest comparison, HTTPS secret-store delivery, ephemeral CI keys and a dedicated release caller",
+      "prohibited": "Plaintext in configuration, repository, outputs, logs or artifacts",
+      "precondition": "Provisioning and release probe",
+      "id": "AUTH-01-PROVISION"
+    },
+    {
+      "actor": "Operator and key holder",
+      "risk": "high",
+      "expected": "Both keys have identical Products access during overlap and only the retained key works after restart",
+      "prohibited": "Automatic expiry or access with the removed digest after restart",
+      "precondition": "Old and new digests overlap, then old digest is removed and application restarts",
+      "id": "AUTH-01-ROTATION"
+    },
+    {
+      "actor": "CI reviewer",
+      "risk": "high",
+      "expected": "16 approved IDs and outcomes remain a model projection, fixture stays fresh, TRX has one passing result per ID, and CI reports checkout and retains evidence",
+      "prohibited": "Treat missing, skipped, duplicate or failed evidence as success",
+      "precondition": "Verification of a checkout",
+      "id": "AUTH-01-TRACE"
+    }
+  ],
+  "temporalExpectations": [
+    "Each matched request eventually completes its authentication decision in the bounded model.",
+    "A removed digest is revoked following restart."
+  ],
+  "failureSemantics": "Deny before protected binding or effects and issue the specified challenge.",
+  "assumptions": [
+    "Hash membership is symbolic in the model.",
+    "The contract applies to header values after ordinary HTTP parsing.",
+    "Live deployment is a separate evidence boundary."
+  ],
+  "limitations": [
+    "Current approved scope does not authorize business-rule changes."
+  ],
+  "blockers": [],
+  "openQuestions": [],
+  "gateEvidence": [
+    "AUTH-01 explicitly approved.",
+    "Root policy approval.status is pending.",
+    "Critical shared obligations use the existing 4-way, 20000 property evaluations and 95 percent mutation targets."
+  ]
+}

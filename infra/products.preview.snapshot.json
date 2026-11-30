@@ -531,7 +531,9 @@
       "properties": {
         "ConnectionStrings__Products": "Host=;Database=products;Username=app-products-dev-5xx5rdx2;SSL Mode=VerifyFull",
         "Database__UseManagedIdentity": "true",
-        "APPLICATIONINSIGHTS_CONNECTION_STRING": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2', '2020-02-02').ConnectionString]"
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/components/appi-products-dev-5xx5rdx2', '2020-02-02').ConnectionString]",
+        "Authentication__ApiKey__KeyHashes__0": "1111111111111111111111111111111111111111111111111111111111111111",
+        "Authentication__ApiKey__KeyHashes__1": "2222222222222222222222222222222222222222222222222222222222222222"
       }
     },
     {
@@ -652,8 +654,8 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
     "appName": "app-products-dev-5xx5rdx2",
+    "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
     "workbookResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/workbooks/6ce5fe7f-4093-5157-83da-92653d24a48e",
     "databaseBootstrapName": "aci-products-bootstrap-dev",
     "postgresHost": null

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "boundary": "Matched Products routes after ordinary HTTP header field parsing",
+  "factors": {
+    "endpoint": ["create-product", "get-product"],
+    "target": ["valid", "invalid", "present", "missing"],
+    "allowlist": ["none", "a", "b", "a+b"],
+    "fieldName": ["none", "canonical", "lowercase"],
+    "cardinality": [0, 1, 2],
+    "first": ["none", "hex64-a", "hex64-b", "hex64-other", "empty", "space-only", "non-hex64", "comma-joined", "hex1", "hex63", "hex65", "uppercase64", "non-ascii64", "tab-only", "leading-space", "trailing-space", "embedded-space64", "tab-padded", "semicolon-joined"],
+    "second": ["none", "hex64-a", "hex64-b", "hex64-other", "empty", "space-only", "non-hex64", "comma-joined", "hex1", "hex63", "hex65", "uppercase64", "non-ascii64", "tab-only", "leading-space", "trailing-space", "embedded-space64", "tab-padded", "semicolon-joined"]
+  },
+  "constraints": [
+    {"factor": "endpoint", "value": "create-product", "allowed": {"target": ["valid", "invalid"]}},
+    {"factor": "endpoint", "value": "get-product", "allowed": {"target": ["present", "missing"]}},
+    {"factor": "cardinality", "value": 0, "equals": {"fieldName": "none", "first": "none", "second": "none"}},
+    {"factor": "cardinality", "value": 1, "equals": {"second": "none"}, "excludes": {"fieldName": "none", "first": "none"}},
+    {"factor": "cardinality", "value": 2, "excludes": {"fieldName": "none", "first": "none", "second": "none"}}
+  ],
+  "tokens": {
+    "hex64-a": {"width": 64, "categories": ["lower-hex"], "digest": "a", "representative": "First ephemeral configured key identity"},
+    "hex64-b": {"width": 64, "categories": ["lower-hex"], "digest": "b", "representative": "Distinct second ephemeral configured key identity"},
+    "hex64-other": {"width": 64, "categories": ["lower-hex"], "digest": "other", "representative": "Distinct lowercase hexadecimal text outside both configured identities"},
+    "empty": {"width": 0, "categories": [], "digest": "other", "representative": "Present empty parsed value"},
+    "space-only": {"width": 3, "categories": ["space"], "digest": "other", "representative": "Three ASCII spaces"},
+    "non-hex64": {"width": 64, "categories": ["lower-hex", "non-hex"], "digest": "other", "representative": "Replace one lower hexadecimal character with an ASCII letter outside the hexadecimal alphabet"},
+    "comma-joined": {"width": 129, "categories": ["lower-hex", "comma"], "digest": "other", "representative": "Concatenate identities A and other with one comma in a single parsed value"},
+    "hex1": {"width": 1, "categories": ["lower-hex"], "digest": "other", "representative": "One lowercase hexadecimal character"},
+    "hex63": {"width": 63, "categories": ["lower-hex"], "digest": "other", "representative": "63 lowercase hexadecimal characters"},
+    "hex65": {"width": 65, "categories": ["lower-hex"], "digest": "other", "representative": "65 lowercase hexadecimal characters"},
+    "uppercase64": {"width": 64, "categories": ["lower-hex", "upper-hex"], "digest": "other", "representative": "One uppercase hexadecimal letter among otherwise lowercase hexadecimal characters"},
+    "non-ascii64": {"width": 64, "categories": ["lower-hex", "non-ascii"], "digest": "other", "representative": "Replace one ASCII character with one non-ASCII UTF-16 code unit"},
+    "tab-only": {"width": 1, "categories": ["tab"], "digest": "other", "representative": "One horizontal tab"},
+    "leading-space": {"width": 65, "categories": ["lower-hex", "space"], "digest": "other", "representative": "One leading ASCII space on identity A in the parsed value"},
+    "trailing-space": {"width": 65, "categories": ["lower-hex", "space"], "digest": "other", "representative": "One trailing ASCII space on identity A in the parsed value"},
+    "embedded-space64": {"width": 64, "categories": ["lower-hex", "space"], "digest": "other", "representative": "One embedded ASCII space among otherwise lowercase hexadecimal characters"},
+    "tab-padded": {"width": 65, "categories": ["lower-hex", "tab"], "digest": "other", "representative": "One horizontal tab adjoining identity A in the parsed value"},
+    "semicolon-joined": {"width": 129, "categories": ["lower-hex", "semicolon"], "digest": "other", "representative": "Concatenate identities A and other with one semicolon in a single parsed value"}
+  },
+  "approvedProjection": {
+    "allowlist": "a",
+    "fieldNameWhenPresent": "lowercase",
+    "defaultTargets": {"create-product": "valid", "get-product": "present"},
+    "profiles": {
+      "valid": ["hex64-a"],
+      "missing": [],
+      "unrecognized": ["hex64-other"],
+      "empty": ["empty"],
+      "whitespace": ["space-only"],
+      "malformed": ["non-hex64"],
+      "duplicate": ["hex64-a", "hex64-other"],
+      "comma-joined": ["comma-joined"]
+    }
+  },
+  "boundedCounts": {"tokens": 18, "headers": 685, "endpointTargets": 4, "allowlists": 4, "requests": 10960},
+  "oracle": {
+    "singletonByAllowlist": {"none": [], "a": ["hex64-a"], "b": ["hex64-b"], "a+b": ["hex64-a", "hex64-b"]},
+    "deniedStatus": 401,
+    "allowedStatusByTarget": {"valid": 201, "invalid": 400, "present": 200, "missing": 404}
+  },
+  "assumptions": [
+    "Header cardinality counts parsed values, not raw header lines. A zero count means the application header is absent. For a present header, canonical and lowercase spellings refer to the same case-insensitive dictionary entry.",
+    "The bound of two values represents repeated values while retaining both orders, including identical values. At least two values always violate the singleton requirement. Cardinalities greater than two remain an implementation property obligation.",
+    "A comma-joined field value is one parsed value containing a comma. Ordinary HTTP wire parsing can strip leading and trailing optional whitespace before this model begins. RFC 9110 section 5.5 defines that boundary.",
+    "The digest symbol is exact parsed text identity with collisions abstracted away. The two configured identifiers are distinct and each host has one immutable snapshot. The full domain includes empty, either single, and overlapping allowlists.",
+    "Token widths and character categories summarize representative parsed values rather than enumerating all character strings. Character positions, headers with parser-rejected control bytes, additional spellings, and wider cardinalities remain outside explicit TLC enumeration."
+  ]
+}

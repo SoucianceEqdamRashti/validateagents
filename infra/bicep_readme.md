@@ -24,11 +24,16 @@
 
 | Name | Type | Required | Description |
 | :-- | :-- | :-- | :-- |
+| `apiKeyHashes` | `array` | No | Lowercase SHA-256 hex digests of the Products API keys to allow. An empty array denies all Products API requests. |
 | `bootstrapPrincipalId` | `string` | No | Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID. |
 | `costCenter` | `string` | Yes | Cost center for the workload. |
 | `environmentName` | `string` | No | Environment used in resource names and tags. |
 | `location` | `string` | No | Azure region for the workload resources. |
 | `owner` | `string` | Yes | Owner responsible for the workload. |
+
+### `apiKeyHashes`
+
+- Default value: `[]`
 
 ### `bootstrapPrincipalId`
 

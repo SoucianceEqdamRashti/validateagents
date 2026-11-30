@@ -41,6 +41,7 @@ jobs:
       PRODUCTS_ENVIRONMENT: ${{ vars.PRODUCTS_ENVIRONMENT }}
       PRODUCTS_OWNER: ${{ vars.PRODUCTS_OWNER }}
       PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
+      PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
     steps:
       - name: Verify the approval targets this commit
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
@@ -76,6 +77,22 @@ jobs:
         run: |
           az bicep install --version v0.49.2
           "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
+      - name: Verify the release probe credentials
+        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        shell: pwsh
+        env:
+          PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
+        run: |
+          if ($env:PRODUCTS_TELEMETRY_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
+            throw 'Configure a valid Products telemetry API key before approving a release.'
+          }
+          $probeBytes = [Text.Encoding]::ASCII.GetBytes($env:PRODUCTS_TELEMETRY_API_KEY)
+          $probeDigest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($probeBytes)).ToLowerInvariant()
+          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
+          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
+          if ($hashes -isnot [array] -or $hashes -cnotcontains $probeDigest) {
+            throw 'The Products telemetry API key digest must be included in PRODUCTS_API_KEY_HASHES.'
+          }
       - name: Preview or deploy the reviewed Azure stack
         shell: pwsh
         env:
@@ -83,10 +100,18 @@ jobs:
           ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
         run: |
           $ErrorActionPreference = 'Stop'
+          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
+          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
+          if ($hashes -isnot [array] -or !$hashes.Count -or @($hashes | Where-Object {
+            $_ -isnot [string] -or $_ -cnotmatch '\A[0-9a-f]{64}\z'
+          }).Count) {
+            throw 'Configure PRODUCTS_API_KEY_HASHES with at least one lowercase SHA-256 hex digest.'
+          }
           $parameters = [ordered]@{
             environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
             owner = @{ value = $env:PRODUCTS_OWNER }
             costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
+            apiKeyHashes = @{ value = $hashes }
           }
           $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
           $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
@@ -199,4 +224,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
         timeout-minutes: 20
         shell: pwsh
+        env:
+          PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID

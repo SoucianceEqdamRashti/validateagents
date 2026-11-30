@@ -11,6 +11,8 @@ BeforeAll {
 
 Describe 'Post-release workbook telemetry' {
     BeforeEach {
+        $previousProbeKey = $env:PRODUCTS_TELEMETRY_API_KEY
+        $env:PRODUCTS_TELEMETRY_API_KEY = 'a' * 64
         $queryState = @{ Calls = 0; Starts = [System.Collections.Generic.List[string]]::new() }
         Mock Start-Sleep {}
         Mock Invoke-WebRequest { @{ StatusCode = 404 } }
@@ -31,9 +33,16 @@ Describe 'Post-release workbook telemetry' {
         } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
     }
 
+    AfterEach {
+        $env:PRODUCTS_TELEMETRY_API_KEY = $previousProbeKey
+    }
+
     It 'retries empty panes and uses a fixed freshness start for every query' {
         & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1
-        Should -Invoke Invoke-WebRequest -Exactly 1 -ParameterFilter { "$Uri" -eq 'https://products.example/api/products/-1' }
+        Should -Invoke Invoke-WebRequest -Exactly 1 -ParameterFilter {
+            "$Uri" -eq 'https://products.example/api/products/-1' -and $Headers -and
+                $Headers['X-API-Key'] -ceq ('a' * 64) -and $MaximumRedirection -eq 0
+        }
         Should -Invoke Start-Sleep -Exactly 1
         Should -Invoke Invoke-RestMethod -Exactly 6 -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
         $queryState.Calls | Should -Be 6
@@ -44,5 +53,20 @@ Describe 'Post-release workbook telemetry' {
     It 'fails when an expected pane remains empty' {
         { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 1 } |
             Should -Throw '*No fresh telemetry*'
+    }
+
+    It 'requires a well-formed probe key before making requests' {
+        Remove-Item Env:PRODUCTS_TELEMETRY_API_KEY
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId } |
+            Should -Throw '*telemetry API key*'
+        Should -Invoke Invoke-RestMethod -Exactly 0
+        Should -Invoke Invoke-WebRequest -Exactly 0
+    }
+
+    It 'rejects cleartext probe URLs before making requests' {
+        { & $scriptPath -AppUrl 'http://products.example' -WorkbookResourceId $workbookId } |
+            Should -Throw '*HTTPS*'
+        Should -Invoke Invoke-RestMethod -Exactly 0
+        Should -Invoke Invoke-WebRequest -Exactly 0
     }
 }

@@ -1,0 +1,443 @@
+{
+  "strength": 4,
+  "feasibleRows": 10960,
+  "selectedRows": 5776,
+  "requiredTuples": 26257,
+  "coveredTuples": 26257,
+  "coveragePercent": 100.0,
+  "byProjection": [
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "allowlist",
+        "fieldName"
+      ],
+      "required": 48,
+      "covered": 48,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "allowlist",
+        "cardinality"
+      ],
+      "required": 48,
+      "covered": 48,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "allowlist",
+        "first"
+      ],
+      "required": 304,
+      "covered": 304,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "allowlist",
+        "second"
+      ],
+      "required": 304,
+      "covered": 304,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "fieldName",
+        "cardinality"
+      ],
+      "required": 20,
+      "covered": 20,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "fieldName",
+        "first"
+      ],
+      "required": 148,
+      "covered": 148,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "fieldName",
+        "second"
+      ],
+      "required": 156,
+      "covered": 156,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "cardinality",
+        "first"
+      ],
+      "required": 148,
+      "covered": 148,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "cardinality",
+        "second"
+      ],
+      "required": 80,
+      "covered": 80,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "target",
+        "first",
+        "second"
+      ],
+      "required": 1372,
+      "covered": 1372,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "fieldName",
+        "cardinality"
+      ],
+      "required": 40,
+      "covered": 40,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "fieldName",
+        "first"
+      ],
+      "required": 296,
+      "covered": 296,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "fieldName",
+        "second"
+      ],
+      "required": 312,
+      "covered": 312,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "cardinality",
+        "first"
+      ],
+      "required": 296,
+      "covered": 296,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "cardinality",
+        "second"
+      ],
+      "required": 160,
+      "covered": 160,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "allowlist",
+        "first",
+        "second"
+      ],
+      "required": 2744,
+      "covered": 2744,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "fieldName",
+        "cardinality",
+        "first"
+      ],
+      "required": 146,
+      "covered": 146,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "fieldName",
+        "cardinality",
+        "second"
+      ],
+      "required": 78,
+      "covered": 78,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "fieldName",
+        "first",
+        "second"
+      ],
+      "required": 1370,
+      "covered": 1370,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "endpoint",
+        "cardinality",
+        "first",
+        "second"
+      ],
+      "required": 686,
+      "covered": 686,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "fieldName",
+        "cardinality"
+      ],
+      "required": 80,
+      "covered": 80,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "fieldName",
+        "first"
+      ],
+      "required": 592,
+      "covered": 592,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "fieldName",
+        "second"
+      ],
+      "required": 624,
+      "covered": 624,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "cardinality",
+        "first"
+      ],
+      "required": 592,
+      "covered": 592,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "cardinality",
+        "second"
+      ],
+      "required": 320,
+      "covered": 320,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "allowlist",
+        "first",
+        "second"
+      ],
+      "required": 5488,
+      "covered": 5488,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "fieldName",
+        "cardinality",
+        "first"
+      ],
+      "required": 292,
+      "covered": 292,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "fieldName",
+        "cardinality",
+        "second"
+      ],
+      "required": 156,
+      "covered": 156,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "fieldName",
+        "first",
+        "second"
+      ],
+      "required": 2740,
+      "covered": 2740,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "target",
+        "cardinality",
+        "first",
+        "second"
+      ],
+      "required": 1372,
+      "covered": 1372,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "allowlist",
+        "fieldName",
+        "cardinality",
+        "first"
+      ],
+      "required": 292,
+      "covered": 292,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "allowlist",
+        "fieldName",
+        "cardinality",
+        "second"
+      ],
+      "required": 156,
+      "covered": 156,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "allowlist",
+        "fieldName",
+        "first",
+        "second"
+      ],
+      "required": 2740,
+      "covered": 2740,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "allowlist",
+        "cardinality",
+        "first",
+        "second"
+      ],
+      "required": 1372,
+      "covered": 1372,
+      "missing": 0
+    },
+    {
+      "factors": [
+        "fieldName",
+        "cardinality",
+        "first",
+        "second"
+      ],
+      "required": 685,
+      "covered": 685,
+      "missing": 0
+    }
+  ],
+  "baselineApprovedRows": 16,
+  "baselineOnCurrentDomain": {
+    "coveredTuples": 363,
+    "requiredTuples": 26257,
+    "coveragePercent": 1.3825,
+    "interpretation": "Size of the old suite's symbolic projection in the new factor domain."
+  },
+  "approvedProjectionIds": [
+    "AUTH-01/create-product/comma-joined",
+    "AUTH-01/create-product/duplicate",
+    "AUTH-01/create-product/empty",
+    "AUTH-01/create-product/malformed",
+    "AUTH-01/create-product/missing",
+    "AUTH-01/create-product/unrecognized",
+    "AUTH-01/create-product/valid",
+    "AUTH-01/create-product/whitespace",
+    "AUTH-01/get-product/comma-joined",
+    "AUTH-01/get-product/duplicate",
+    "AUTH-01/get-product/empty",
+    "AUTH-01/get-product/malformed",
+    "AUTH-01/get-product/missing",
+    "AUTH-01/get-product/unrecognized",
+    "AUTH-01/get-product/valid",
+    "AUTH-01/get-product/whitespace"
+  ],
+  "designObligations": {
+    "requirements": {
+      "mapped": 9,
+      "required": 9
+    },
+    "modelObligations": {
+      "mapped": 9,
+      "required": 9
+    },
+    "transitions": {
+      "mapped": 8,
+      "required": 8
+    },
+    "counterexamples": {
+      "mapped": 13,
+      "required": 13
+    },
+    "boundaries": {
+      "mapped": 10,
+      "required": 10
+    }
+  },
+  "executionStatus": "pending"
+}

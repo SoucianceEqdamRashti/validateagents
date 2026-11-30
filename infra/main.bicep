@@ -26,6 +26,9 @@ param costCenter string
 @description('Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID.')
 param bootstrapPrincipalId string = ''
 
+@description('Lowercase SHA-256 hex digests of the Products API keys to allow. An empty array denies all Products API requests.')
+param apiKeyHashes string[] = []
+
 var suffix = '${environmentName}-${take(uniqueString(resourceGroup().id), 8)}'
 var databaseName = 'products'
 var appName = 'app-products-${suffix}'
@@ -235,11 +238,11 @@ resource appSettings 'Microsoft.Web/sites/config@2024-11-01' = {
   parent: appSite
   name: 'appsettings'
   dependsOn: [app]
-  properties: {
+  properties: union({
     ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${databaseName};Username=${appName};SSL Mode=VerifyFull'
     Database__UseManagedIdentity: 'true'
     APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.properties.ConnectionString
-  }
+  }, toObject(range(0, length(apiKeyHashes)), index => 'Authentication__ApiKey__KeyHashes__${index}', index => apiKeyHashes[index]))
 }
 
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {

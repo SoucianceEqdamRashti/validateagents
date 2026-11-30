@@ -5,6 +5,7 @@ GET {{baseUrl}}/version
 
 ### Create a product
 POST {{baseUrl}}/api/products
+X-API-Key: {{apiKey}}
 Content-Type: application/json
 
 {
@@ -14,9 +15,11 @@ Content-Type: application/json
 
 ### Get a product (use the ID returned by the POST)
 GET {{baseUrl}}/api/products/1
+X-API-Key: {{apiKey}}
 
 ### Get a missing product
 GET {{baseUrl}}/api/products/0
+X-API-Key: {{apiKey}}
 
 ### Read the development OpenAPI document
 GET {{baseUrl}}/openapi/v1.json

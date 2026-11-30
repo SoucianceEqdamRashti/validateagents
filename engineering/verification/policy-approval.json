@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "approvedBy": "requester",
+  "approvalSource": "Explicit approval in this conversation",
+  "policy": "coverage-policy.yaml",
+  "previousSha256": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
+  "sha256": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+  "canonicalLfSha256": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+  "approvalOnlyChange": true,
+  "historicalEvidence": "Reports produced before approval retain the original policy hash. The approval changes only the two approval fields.",
+  "designPlanSha256": "6440a221da3d7c5a13235251a8ec933f08220aa9138564e21093371e196d4b62"
+}

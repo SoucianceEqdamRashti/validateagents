@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "framework": "FsCheck with xUnit v3 and the actual Products application",
+  "properties": [
+    {
+      "id": "AUTH-P01",
+      "title": "Parsed credentials determine both route decisions and denied requests have no protected effects",
+      "obligations": ["AUTH-O03"],
+      "requirements": ["AUTH-01-ACCESS", "AUTH-01-CHALLENGE", "AUTH-01-ISOLATION"],
+      "priority": "critical",
+      "budget": {"successfulEvaluations": 20000, "discardedEvaluationsAllowed": 0},
+      "replay": {"seed": 1145655947, "gamma": 296144285},
+      "setup": "A migrated PostgreSQL 17 fixture and seeded readable product. Reuse isolated hosts preconfigured with exact snapshots for none, A, B and overlap. Each uses the same distinct, ephemeral test-only credentials and mapped unknown identity. Record initial rows and sequence after startup and seed.",
+      "generator": {
+        "construction": "Compose primitive FsCheck values with a mapped generator in which every generated value produces a valid test representation. Generate allowlist selection, header spelling, kind, length, character position and second/extra header choice. Weight configured singleton representatives positively alongside unknown and invalid alternatives so both admission outcomes occur. Deliberately include lengths 0, 1, 63, 64 and 65.",
+        "families": [
+          "No logical header",
+          "Exact singleton A, B or distinct unconfigured identity",
+          "Singleton generated text with lowercase ASCII hex, uppercase, nonhex, non-ASCII or whitespace characters at varying positions",
+          "Singleton padded or containing a separator",
+          "Repeated parsed values, including two equal values and three to eight values in varied order"
+        ],
+        "headerSpelling": "Canonical, all lowercase or generated case permutations for the same logical name.",
+        "constraints": "Absent means no HeaderDictionary entry. A singleton empty string is a present value. Test exact application-delivered parsed values, with no raw transport requests or protocol-invalid control bytes.",
+        "shrink": "Apply FsCheck shrinkers to symbolic input fields or a custom shrinker that removes secondary values, decreases cardinality and width, simplifies spelling and character position, or substitutes a simpler representative. Remap all shrunk inputs through the same constraint-preserving constructor. Use only symbolic labels and numbers in failure diagnostics."
+      },
+      "oracle": {
+        "admission": "Exactly one value matches either ephemeral plaintext identity whose digest is in this host's snapshot, with exact ordinal comparison. The configured identities are constructed as exact 64-character lowercase ASCII hex. The oracle does not call production parsing, hashing or authorization.",
+        "denied": "Check both seeded GET and valid-body POST. Both return 401 with exactly one bare ApiKey challenge, no Content-Type and zero response body bytes. Neither sends a Products command. A valid body on denied POST would persist if it reached the handler, so this case can detect incorrect authorization.",
+        "admitted": "Check seeded GET returns 200 and the seeded record with exactly one Products read. Send syntactically valid but semantically rejected product JSON as POST control. Expect 400 and no Products commands. Use AUTH-O01 and AUTH-O02 for successful create and exact write/sequence increments.",
+        "storage": "After all property trials, rows and identity sequence must match the initial snapshot. Request-scoped observation distinguishes Products operations from startup or fixture work. Repeat response and per-request command assertions for each trial, including during shrinking."
+      },
+      "evidence": "Report stable xUnit test invocation, count of successful logical trials and counts by allow/deny and generated family, seed and gamma, zero discards, framework version, TRX result or safe minimized symbolic counterexample if failed. 20,000 logical trials perform 40,000 requests. Count trials once."
+    }
+  ]
+}
