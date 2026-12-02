@@ -1,0 +1,16 @@
+{
+  "startedAtUtc": "2026-12-01T15:07:18.2785219Z",
+  "elapsedSeconds": 1.5494152,
+  "techniques": [
+    "Exact-byte and manifest identity checks",
+    "Installed bundle validation and state normalization"
+  ],
+  "commands": [
+    "python -B TestResults/prod03-official-design-inputs.py replay",
+    "& 'C:/playground/ffcg/github/codex-local-config/skills/model-trace-replay/scripts/Test-Replay.ps1' -ProjectRoot . -Bundle 'engineering/features/PROD-03-update-product/official/design/race-replay.json'",
+    "& 'C:/playground/ffcg/github/codex-local-config/skills/model-trace-replay/scripts/Test-Replay.ps1' -ProjectRoot . -Bundle 'engineering/features/PROD-03-update-product/official/design/race-replay.json' -Normalize"
+  ],
+  "exitCode": 0,
+  "status": "ready-for-test-design",
+  "normalizedStates": 7
+}

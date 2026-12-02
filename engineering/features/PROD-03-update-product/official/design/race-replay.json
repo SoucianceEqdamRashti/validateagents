@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "illustrative": false,
+  "traceId": "PROD-03-ITF-CAS",
+  "format": "quint-itf",
+  "origin": "simulation",
+  "toolVersion": "Quint 0.35.0, Node.js 22.16.0",
+  "command": "TestResults/integration/node/node-v22.16.0-win-x64/node.exe TestResults/integration/quint/node_modules/@informalsystems/quint/dist/src/cli.js run engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt --backend=typescript --invariant=Safety --observation \"allDone and actors.exists(a => s.requests.get(a).status == 204) and actors.exists(a => s.requests.get(a).status == 412 and s.requests.get(a).atWrite > 0)\" --max-steps=6 --max-samples=30000 --seed=0x141 --out-itf=engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json --verbosity=1",
+  "seed": 321,
+  "modelSource": "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt",
+  "modelRevision": "sha256:747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+  "tracePath": "engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json",
+  "inputs": {
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "d49c608ab8de2dd9e637a37638d1f83419adc5c5f76686a89c72cd2cec0b1a88",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43",
+    "engineering/features/PROD-03-update-product/models/update-product/manifest.json": "60667f2e91669796134964bf8303c3ba53499a9737ba8685e150cf771ebef107",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/official/formal/replay/generation.json": "9c968c60250e27ac2ff56bdedbbdc100c9917b6a499e436c85788a1edf43a8d8",
+    "engineering/features/PROD-03-update-product/official/formal/replay/race-witness.log": "5faae048e361cdaa7a46463d63e81d25e969dec6de0ed4180495890fb848e98f",
+    "engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json": "2f768da645747600c6d5960adff5fde4ff531761e5a35251a2dc1c7114833a7f"
+  },
+  "requirements": [
+    "PROD-03-CONFLICT",
+    "PROD-03-VERSION",
+    "PROD-03-COMMIT"
+  ],
+  "properties": [
+    "PROD-03-CONFLICT-INV",
+    "PROD-03-VERSION-INV",
+    "PROD-03-COMMIT-INV"
+  ],
+  "actionSequence": [
+    "submit",
+    "submit",
+    "admit",
+    "admit",
+    "commit",
+    "conflict"
+  ],
+  "actionMappings": [
+    {
+      "schemaVersion": 1,
+      "action": "submit",
+      "classification": "controllable",
+      "channel": "http",
+      "operation": "Send both authenticated PUT requests using the same target and previously read tag, with distinct payloads.",
+      "reason": "The two submissions affect distinct ghost requests. A can submit and reach its database wait before B submits. A's admission still observes the same version because B's submission does not write the shared row."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "admit",
+      "classification": "internal",
+      "channel": "none",
+      "operation": "Authorization, binding, lookup and token evaluation lead each request to its conditional command.",
+      "reason": "Observe arrival indirectly through PostgreSQL wait state. The HTTP harness does not call internal pipeline steps."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "commit",
+      "classification": "controllable",
+      "channel": "database",
+      "operation": "Release the test-only advisory lock blocking A after B has reached its conditional UPDATE.",
+      "reason": "The trigger holds A at a real database transaction boundary and release allows A to commit."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "conflict",
+      "classification": "internal",
+      "channel": "none",
+      "operation": "PostgreSQL rechecks B’s version predicate after A commits.",
+      "reason": "The HTTP 412 and zero durable effect observe this outcome. The harness cannot command the result."
+    }
+  ],
+  "stateMappings": [
+    {
+      "schemaVersion": 1,
+      "variable": "s",
+      "classification": "observable",
+      "channel": "durable-effect",
+      "observation": "Project request statuses to HTTP responses and rows to fresh GET and direct PostgreSQL reads.",
+      "reason": "The test observes only contract outputs and durable state. Internal request/audit fields are not exposed."
+    }
+  ],
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "UPD-REPLAY-CAS",
+    "traceId": "PROD-03-ITF-CAS",
+    "requirements": [
+      "PROD-03-CONFLICT",
+      "PROD-03-VERSION",
+      "PROD-03-COMMIT"
+    ],
+    "properties": [
+      "PROD-03-CONFLICT-INV",
+      "PROD-03-VERSION-INV",
+      "PROD-03-COMMIT-INV"
+    ],
+    "risk": "critical",
+    "rationale": "Reproduce two admissible writes consuming one shared row version, with controlled winner and stale loser.",
+    "arrange": [
+      "Start a PostgreSQL-backed host and seed two rows. Capture the target ETag and full snapshots.",
+      "Hold the fixture advisory lock and install a test-only trigger that blocks A before commit."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1,
+          2
+        ],
+        "barrier": "Dispatch A, wait until its UPDATE is held by the trigger, dispatch B with the same tag, then observe B waiting on A’s row lock.",
+        "timeoutMs": 15000
+      },
+      {
+        "steps": [
+          5
+        ],
+        "barrier": "Release the advisory gate and await both HTTP responses.",
+        "timeoutMs": 15000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 6,
+        "variable": "s",
+        "expected": "A returns 204, B returns 412, the target row equals A’s complete payload with original identity and version advanced exactly once, and the other row and sequence are unchanged.",
+        "oracleSource": "Approved PROD-03-CONFLICT, PROD-03-COMMIT and PROD-03-VERSION acceptance criteria plus independent PostgreSQL read."
+      }
+    ],
+    "cleanup": "Release fixture locks, cancel and join both requests, then dispose the test host and PostgreSQL fixture.",
+    "disposition": "replay",
+    "limitations": [
+      "Source is a genuine Quint simulation witness selected for schedule replay. It is not model checking evidence.",
+      "Application A submits and completes admission before B submits. The two formal submissions and A's admission can be reordered across B's submission because those operations do not write the shared row. Both admit before A commits.",
+      "Ghost request state is only mapped to externally observable projections."
+    ]
+  }
+}

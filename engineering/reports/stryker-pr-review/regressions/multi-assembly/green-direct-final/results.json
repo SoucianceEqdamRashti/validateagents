@@ -1,0 +1,209 @@
+{
+  "elapsedSeconds": 102.5704373,
+  "cases": [
+    {
+      "case": "UnexplainedNativeTimeout",
+      "result": "counted-undetected"
+    },
+    {
+      "case": "nontermination",
+      "result": "admitted"
+    },
+    {
+      "case": "attributed-timeout",
+      "result": "admitted"
+    },
+    {
+      "case": "assertion-failure",
+      "result": "admitted"
+    },
+    {
+      "case": "application-exception",
+      "result": "admitted"
+    },
+    {
+      "case": "UnchangedHostAndChangedCopiedProductionModule",
+      "result": "admitted"
+    },
+    {
+      "result": "rejected",
+      "case": "UnexplainedSingleDeadline",
+      "diagnostic": "Reviewed execution requires 3 separately supervised observations"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingPristineControl",
+      "diagnostic": "Missing baseline TRX evidence"
+    },
+    {
+      "result": "rejected",
+      "case": "UnsuccessfulPristineControl",
+      "diagnostic": "Incompatible baseline MTP runner exit code or timeout"
+    },
+    {
+      "result": "rejected",
+      "case": "UnsuccessfulMutantCompilation",
+      "diagnostic": "Incompatible supplemental mutant execution"
+    },
+    {
+      "result": "rejected",
+      "case": "SlowOtherwiseCorrectPristine",
+      "diagnostic": "Supervised pristine execution must finish successfully within the same bound"
+    },
+    {
+      "result": "rejected",
+      "case": "IncompatibleMutantEnvironment",
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup"
+    },
+    {
+      "result": "rejected",
+      "case": "MismatchedCandidateIdentity",
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup"
+    },
+    {
+      "result": "rejected",
+      "case": "DuplicateAttemptIdentity",
+      "diagnostic": "Duplicate supervised execution identity: e6bf1f777ea64629973d10ff68fa8f67"
+    },
+    {
+      "result": "rejected",
+      "case": "UnverifiedProcessCleanup",
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup"
+    },
+    {
+      "result": "rejected",
+      "case": "MismatchedObservedAssembly",
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup"
+    },
+    {
+      "result": "rejected",
+      "case": "StaleApplicationLog",
+      "diagnostic": "Stale artifact: nontermination-1.log"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingApplicationEntry",
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence"
+    },
+    {
+      "result": "rejected",
+      "case": "RunnerStartupFailure",
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence"
+    },
+    {
+      "result": "rejected",
+      "case": "DatabaseInfrastructureFailureAfterEntry",
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence"
+    },
+    {
+      "result": "rejected",
+      "case": "ExternalCancellationAfterEntry",
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence"
+    },
+    {
+      "result": "rejected",
+      "case": "ContradictoryCompletedMutation",
+      "diagnostic": "Reviewed mutant observation requires distinct compiled bytes and mechanism-compatible application completion"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingDeterministicProgressEvidence",
+      "diagnostic": "Missing mandatory input: progress.json"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingProductionModule",
+      "diagnostic": "Observed production module does not match the precommitted plan"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingRuntimeLoadEvent",
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID"
+    },
+    {
+      "result": "rejected",
+      "case": "DuplicateRuntimeLoadEvent",
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID"
+    },
+    {
+      "result": "rejected",
+      "case": "RuntimeLoadFromAnotherProcess",
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID"
+    },
+    {
+      "result": "rejected",
+      "case": "RuntimeLoadHashMismatch",
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID"
+    },
+    {
+      "result": "rejected",
+      "case": "RuntimeLoadMvidMismatch",
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID"
+    },
+    {
+      "result": "rejected",
+      "case": "RuntimeLoadEventAfterApplicationEntry",
+      "diagnostic": "Production module load must precede application entry"
+    },
+    {
+      "result": "rejected",
+      "case": "StartupHookAttestationError",
+      "diagnostic": "Production module probe reported an error for the observed application process"
+    },
+    {
+      "result": "rejected",
+      "case": "RuntimeLoadOutsideReviewedOutput",
+      "diagnostic": "Observed production module must load from its configured output or the authorized copy in the selected test output"
+    },
+    {
+      "result": "rejected",
+      "case": "MissingProductionBuildLogOutput",
+      "diagnostic": "Build log does not identify the observed production module"
+    },
+    {
+      "result": "rejected",
+      "case": "StaleProductionEvidence-nontermination-1-production.dll",
+      "diagnostic": "Stale artifact: nontermination-1-production.dll"
+    },
+    {
+      "result": "rejected",
+      "case": "StaleProductionEvidence-nontermination-1-production.pdb",
+      "diagnostic": "Stale artifact: nontermination-1-production.pdb"
+    },
+    {
+      "result": "rejected",
+      "case": "ProductionPdbDoesNotBindToObservedPe",
+      "diagnostic": "Portable PDB identity does not match the archived production PE"
+    },
+    {
+      "result": "rejected",
+      "case": "RehashedPdbBytesStillFailCompiledPeChecksum",
+      "diagnostic": "Portable PDB checksum does not match the archived production PE"
+    },
+    {
+      "result": "rejected",
+      "case": "CompiledModuleSourceChecksumDoesNotMatchClaimedSource",
+      "diagnostic": "Portable PDB source checksum does not match the exact candidate bytes and build document path"
+    },
+    {
+      "result": "rejected",
+      "case": "ModuleProbeMustBeFrozen",
+      "diagnostic": "Missing mandatory input: probe/MutationModuleProbe.dll"
+    },
+    {
+      "result": "rejected",
+      "case": "ReferencedProjectMustBeFrozen",
+      "diagnostic": "Missing mandatory input: Fixture.Target/Fixture.Target.csproj"
+    },
+    {
+      "result": "rejected",
+      "case": "FrozenProbeMustMatchReviewedCompanion",
+      "diagnostic": "Production module probe does not match the reviewed tooling companion"
+    },
+    {
+      "result": "rejected",
+      "case": "ReviewedDetectionRequiresPolicyOptIn",
+      "diagnostic": "Reviewed application failures and timeouts require approved policy and one frozen MTP case"
+    }
+  ]
+}

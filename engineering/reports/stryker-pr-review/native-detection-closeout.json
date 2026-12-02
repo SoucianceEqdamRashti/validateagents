@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "status": "closed-with-native-execution-blocked",
+  "baseRevision": "d9dfe0c8bdcfd3eb86a82d1f21348743a5e1fdb1",
+  "activation": {
+    "schemaVersion": 1,
+    "activatedAtUtc": "2026-12-02T06:35:35.9054475+01:00",
+    "authorization": {
+      "actor": "requester",
+      "source": "Explicit approval in this conversation",
+      "candidate": "engineering/reports/stryker-pr-review/coverage-policy-v2-native-detection.candidate.yaml",
+      "sha256": "a092aba31a1407bf263d50f292ea449af9a824f04720bcec00dce0858cfb789d"
+    },
+    "prior": {
+      "path": "engineering/reports/stryker-pr-review/coverage-policy-v2-pre-native-detection.approved.yaml",
+      "sha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11"
+    },
+    "active": {
+      "path": "coverage-policy.yaml",
+      "status": "approved",
+      "sha256": "4e0c3077c2198e0002d529de120bacee6870cf985ec86455a9f36a4ca689d7dd"
+    },
+    "normativeAdditions": {
+      "implementationVerification.allowReviewedExecutionDetections": true,
+      "implementationVerification.allowNativeTimeoutDetectionCredit": true
+    },
+    "elapsedSeconds": 0.9887672
+  },
+  "baseline": {
+    "inputs": {
+      "engineering/reports/stryker-pr-review/native-detection-readiness.json": "7ee3f3f10d992fec06bc0874b77d406ddb7d676a8081c3e9d26c9c07a6353f5a",
+      "TestResults/native-timeout-alignment/installation.json": "eecf953833cfe881f1d9d7658d72052df6e1adf2121d30b8e5fb59b376658b25",
+      "engineering/features/PROD-03-update-product/official/mutation/primary/report.json": "feb4c2f20ca0adc1f91b3a60c7abecb7a65cb82384379c75de42f45a1346a1dc",
+      "engineering/features/PROD-03-update-product/official/mutation/campaign-acceptance.json": "3a0ba4d087d4a7719522042a063c8619aa6ad92475217134d635eb13f05124b3",
+      "engineering/reports/stryker-pr-review/native-detection-activation.json": "ddc98c5c28a029b99268d3ec42e536a30ae4e25e44dbb199465c63316c13bb55",
+      "engineering/reports/stryker-pr-review/coverage-policy-v2-pre-native-detection.approved.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+      "Products.Api.Tests/ProductPreconditionsTests.cs": "08cf1ae5699be2c89dae5876dc50bc0ef5ea7456c195951440659b50d7869c0d",
+      "engineering/reports/stryker-pr-review/native-timeout-alignment.json": "220ad04969c437980fa4553cbd051cb53b6c0d777dabb0d120de504f82f3a4b9",
+      "engineering/reports/stryker-pr-review/coverage-policy-v2-native-detection.candidate.yaml": "a092aba31a1407bf263d50f292ea449af9a824f04720bcec00dce0858cfb789d",
+      "coverage-policy.yaml": "4e0c3077c2198e0002d529de120bacee6870cf985ec86455a9f36a4ca689d7dd",
+      "engineering/features/PROD-03-update-product/official/mutation/plan.json": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d"
+    },
+    "configurationRoot": "C:\\playground\\ffcg\\github\\codex-local-config",
+    "installedReceipt": [
+      {
+        "path": "skills/dotnet-test/skills/code-testing/references/implementation-mutation.md",
+        "before": "5447030177fafa49e90cf6032c079410b3a6f254247e34f5f871d6bbe5413060",
+        "after": "2ddb62dd5d0a299fa23316e04b54ffc5d749284272b8812e24deccf6095f0a57",
+        "originalZoneMarker": null
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-StrykerMutation.ps1",
+        "before": "c9a0fd7bb98d318351dd4fafa8a6b96b7977ac2e6a6540ade0ee8757c8704e5b",
+        "after": "35c68f9e38d9d3867a6a63052518708f28b55b6df92be9c160ff9d1cfe614cfd",
+        "originalZoneMarker": null
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/NativeMutationCampaign.ps1",
+        "before": "af3e4d94874ffc55096435def5e4e222bd13b2800bcfe8672657cc4feab51cf1",
+        "after": "310d66029646d83591ea0bf45c0f2a1ccfdef0bb6586b857fec4177f78cc6772",
+        "originalZoneMarker": null
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/tests/Test-StrykerMutation.ps1",
+        "before": "e09ca1275eb3ab2b8f1832b373b79d05ddfb18aea5efd871efc13a55d549731e",
+        "after": "dbbf579f4f8a4867b67aab09c59030a6a7a9631c9a68e5128a7fdcb362cc25bc",
+        "originalZoneMarker": null
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/tests/Test-TargetedStrykerRecovery.ps1",
+        "before": "45a31db3e54e5cd22dcbd272e46deb4b8888c0d94ae6bc7d6a8bc5b6bcaa7fc1",
+        "after": "904f71c75f2cdb11290908ef4864c93caa13b4e8e05786f7df9a30adad7d2edb",
+        "originalZoneMarker": null
+      },
+      {
+        "path": "skills/verification-governance/schemas/coverage-policy.schema.json",
+        "before": "89234f2290cebb8673127df2ddd5d1488669823f3224d54dcc5856d42298932c",
+        "after": "8de1e6a9385d0a174c51c164b42ce402f70e5ae9aa241d03f3b1dea405a44d58",
+        "originalZoneMarker": "5b5a6f6e655472616e736665725d0d0a5a6f6e6549643d330d0a526566657272657255726c3d433a5c55736572735c736f756369616e63652e657164616d2d726173685c446f776e6c6f6164735c736b696c6c732d666561747572652d66697273742e7a697000"
+      }
+    ],
+    "validatedCapabilities": [
+      "Active policy schema and approval",
+      "Native timeout scorer opt-in, invalid evidence rejection and legacy fallback",
+      "Supplemental attribution and duplicate credit rejection",
+      "Historical installed replay of 111 dispositions at 95/100 before activation",
+      "Pinned native span selection and xUnit MTP filtering supported by archived 5.2.0 evidence"
+    ]
+  },
+  "readiness": {
+    "schemaVersion": 1,
+    "status": "blocked",
+    "phases": [
+      "implementation"
+    ],
+    "findings": [
+      {
+        "id": "feature-context",
+        "status": "blocked",
+        "phases": [
+          "implementation"
+        ],
+        "detail": "Coverage policy SHA-256 mismatch."
+      },
+      {
+        "id": "tool/dotnet-stryker",
+        "status": "blocked",
+        "phases": [
+          "implementation"
+        ],
+        "detail": "Required executable unavailable."
+      }
+    ],
+    "policySha256": "4e0c3077c2198e0002d529de120bacee6870cf985ec86455a9f36a4ca689d7dd"
+  },
+  "campaignIntegrity": {
+    "currentExecution": "not-run",
+    "historicalCurrentPolicyPlanCheck": {
+      "status": "rejected",
+      "reason": "Stale artifact: coverage-policy.yaml"
+    },
+    "compatibleWithHistoricalPrimary": false,
+    "explanation": "Policy pin, test source set, exact filter and discovered case identity differ from the historical primary."
+  },
+  "candidate136": {
+    "canonicalIdentity": "4299bd017f3a36d8d9eea5c55cbdadf1ca4bf841501c17f924e2a00984c723a8",
+    "id": "136",
+    "transformation": {
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "location": {
+        "start": {
+          "line": 21,
+          "column": 13
+        },
+        "end": {
+          "line": 49,
+          "column": 14
+        }
+      },
+      "mutator": "Block removal mutation",
+      "replacement": "{}",
+      "original": "{\r\n                if (remaining[0] == ',')\r\n                {\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }\r\n\r\n                var weak = remaining.StartsWith(\"W/\", StringComparison.Ordinal);\r\n                var tag = weak ? remaining[2..] : remaining;\r\n                if (tag.IsEmpty || tag[0] != '\"')\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var contentLength = tag[1..].IndexOf('\"');\r\n                if (contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var tagLength = contentLength + 2;\r\n                hasTag = true;\r\n                matches |= !weak && tag[..tagLength].SequenceEqual(currentTag);\r\n                remaining = tag[tagLength..].TrimStart(optionalWhitespace);\r\n                if (!remaining.IsEmpty && remaining[0] != ',')\r\n                {\r\n                    return false;\r\n                }\r\n            }",
+      "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+    },
+    "sourceSpan": {
+      "nestedCandidateCount": 30,
+      "endUtf16Exclusive": 1790,
+      "startUtf16": 706,
+      "distinctNestedSpans": 24
+    },
+    "test": {
+      "priorPristineOutcome": "passed",
+      "sha256": "08cf1ae5699be2c89dae5876dc50bc0ef5ea7456c195951440659b50d7869c0d",
+      "path": "Products.Api.Tests/ProductPreconditionsTests.cs",
+      "method": "ProductPreconditionsTests.Given_matching_strong_tag_When_parsed_Then_parse_succeeds_and_reports_a_match"
+    },
+    "historical": {
+      "nativeStatusReason": "Removed by block already covered filter",
+      "rawNativeStatus": "Ignored",
+      "primaryNativeScore": 98.82
+    },
+    "current": {
+      "disposition": "unresolved",
+      "unifiedDetectionCredit": 0,
+      "nativeMutationScore": null,
+      "executionSeconds": 0,
+      "reason": "Pinned Stryker 5.2.0 executable unavailable in this session. Prior access denial was not retried.",
+      "rawNativeStatus": null
+    }
+  },
+  "historicalAcceptance": {
+    "status": "passed",
+    "canonicalDispositions": 111,
+    "recordSha256": "3a0ba4d087d4a7719522042a063c8619aa6ad92475217134d635eb13f05124b3",
+    "denominator": 100,
+    "detected": 95
+  },
+  "currentAcceptance": {
+    "minimumRevalidation": [
+      "Resolve feature and applicable requirement context against the active policy hash",
+      "Revalidate or regenerate affected policy-pinned envelopes and GREEN control",
+      "Freeze separate native candidate evidence with exact selection and test identity, pinned executable and compatible execution inputs",
+      "Reuse compatible raw evidence only after validation; close missing required acceptance evidence without an automatic full rerun"
+    ],
+    "status": "pending"
+  },
+  "durationsSeconds": {
+    "nativeExecution": 0,
+    "installedAndHistoricalIntegrity": 0.3009718,
+    "activation": 0.9887672,
+    "readiness": 1.7365877
+  }
+}

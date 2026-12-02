@@ -1,0 +1,10 @@
+{
+  "id": "172",
+  "candidateIdentity": "826f153fa0483060f79dff078fc2ef1c3529b25d32b45206da8bab726acef7e0",
+  "nativeStatus": "CompileError",
+  "durationSeconds": 4.387,
+  "exitCode": 1,
+  "diagnostics": [
+    "/tmp/prod03-compiler-reconciliation-xpsi8__v/172/Products.Api/Products/ProductPreconditions.cs(60,17): error CS8518: An expression of type 'char' can never match the provided pattern. [/tmp/prod03-compiler-reconciliation-xpsi8__v/172/Products.Api/Products.Api.csproj]"
+  ]
+}

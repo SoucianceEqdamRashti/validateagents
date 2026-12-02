@@ -1,0 +1,14 @@
+{
+  "featureId": "AUTH-01",
+  "name": "API key authentication",
+  "dependencies": [],
+  "status": "implemented",
+  "sharedRequirements": [],
+  "sharedArtifacts": [],
+  "requirementScopes": [
+    { "requirementId": "AUTH-01-PROVISION", "scope": "owner", "rationale": "AUTH owns live credential provisioning and its operational probe." },
+    { "requirementId": "AUTH-01-TRACE", "scope": "system", "rationale": "Release owns hosted checkout and trace evidence retention." }
+  ],
+  "requirements": "requirements.json",
+  "architecture": "architecture.json"
+}

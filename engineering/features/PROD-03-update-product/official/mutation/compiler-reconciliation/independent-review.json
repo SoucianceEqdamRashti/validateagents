@@ -1,0 +1,102 @@
+{
+  "reviewer": "PROD-03 independent architecture reviewer (/root/compiler_review)",
+  "result": "approved-for-governance-admission",
+  "checks": [
+    "Exact frozen production and test inputs and unchanged campaign plan",
+    "Primary, historical and targeted ledger identity and exact UTF-16 splice agreement",
+    "Fresh transformed byte hash also matches archived result",
+    "Pinned Roslyn version and binary, identical build commands, successful pristine Release and native xUnit UID",
+    "Exit 1 without timeout and every diagnostic attributable to the transformed source file"
+  ],
+  "discrepancies": [],
+  "candidates": [
+    {
+      "id": "83",
+      "canonicalIdentity": "cea5ec81768f8470d4e6ae40049bfd1907ce418840567fa4173f14a84241c0ee",
+      "nativeStatus": "CompileError",
+      "reason": "CS1643 at 29:63. Removing the GET OpenAPI transformer body drops its required Task return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/83/execution.json",
+      "executionSha256": "baf0080e0ef0c06431f2cda4a7c6c9661a80c5fd648efa969022c0909152ce1b"
+    },
+    {
+      "id": "84",
+      "canonicalIdentity": "f582af2e963cbf6b65129add01f8064be650ecff0dde71955962be74181b8bd9",
+      "nativeStatus": "CompileError",
+      "reason": "CS0165 at 33:21. Negating the type pattern leaves response unassigned on the branch that uses it.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/84/execution.json",
+      "executionSha256": "568f5b7cc8e34dfc8376f0ecdd7cce45ca4ebcf8a41acb028212fe3a8f8612c3"
+    },
+    {
+      "id": "94",
+      "canonicalIdentity": "3b1b906418294a17d33519caa1ffe366c85b3d97278a8594492c3524802ec0af",
+      "nativeStatus": "CompileError",
+      "reason": "CS1643 at 52:63. Removing the PUT OpenAPI transformer body drops its required Task return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/94/execution.json",
+      "executionSha256": "ae32224b520ed4e3de1d6344008593c3cf611f40f5b1ec02efa865f96f9c7518"
+    },
+    {
+      "id": "100",
+      "canonicalIdentity": "80d451dac60c2dc9b0e38526e4b4d1d67cf47ed1281cd729a2f44b40f400e38b",
+      "nativeStatus": "Ignored",
+      "reason": "CS0161 at 67:64. Removing the CreateProduct body drops its required return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/100/execution.json",
+      "executionSha256": "44196cc4ef47741c054233ab6fb152c71761eccb5cc2d0070f75c8dc4729a95f"
+    },
+    {
+      "id": "101",
+      "canonicalIdentity": "60a2cde2baf9af115c2dbe89618ae09241c3d4aff709d476c7589732b278afa3",
+      "nativeStatus": "CompileError",
+      "reason": "CS9035 at 70:27. The empty Product initializer omits required Name.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/101/execution.json",
+      "executionSha256": "0a51cee521f3e80e9972edef06ba82a39189ae2b568a2e4e01a7297ced1788a3"
+    },
+    {
+      "id": "104",
+      "canonicalIdentity": "76d0931f0d5d692a229f3e783c51d2f259903d26c1355bb381c71294099535f5",
+      "nativeStatus": "Ignored",
+      "reason": "CS0161 at 78:71. Removing the GetProductById body drops its required return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/104/execution.json",
+      "executionSha256": "f68fc6ddb2864ddf31bbd325e07992c2159c371ced95d17df271d2b6abad9d2b"
+    },
+    {
+      "id": "109",
+      "canonicalIdentity": "79a25b0ed0d0f6c4be1235cc6cf6a7d88ed465c9ea9f0c8ff9f5cfe761a97a6b",
+      "nativeStatus": "Ignored",
+      "reason": "CS0161 at 96:99. Removing the UpdateProduct body drops its required return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/109/execution.json",
+      "executionSha256": "8f373f679a69fbecc81bb7d030e688295ae1b63d97293df383c5bcf2819672d7"
+    },
+    {
+      "id": "131",
+      "canonicalIdentity": "0abc2e0595e4cee2dcd9e49c78c4cb22488d413d70c39bd8932757d556d2f686",
+      "nativeStatus": "Ignored",
+      "reason": "CS0161 and CS0177 at 11:26. Removing the TryMatchTags body drops the bool return and the out matches assignment.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/131/execution.json",
+      "executionSha256": "ed04100bd983428ab014e786a59cb8b746fc92e2e1cd697b31675fb22e218c42"
+    },
+    {
+      "id": "167",
+      "canonicalIdentity": "0ff5347987b18b0d39dd888931fb105155f8874d61391933590c964ba7c4307a",
+      "nativeStatus": "Ignored",
+      "reason": "CS0161 at 55:25. Removing the IsOpaqueTagContent body drops the required bool return.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/167/execution.json",
+      "executionSha256": "b0ea683b3173dc40cdd576c3464f7575b13bf0af914be945115a82facfb80178"
+    },
+    {
+      "id": "172",
+      "canonicalIdentity": "826f153fa0483060f79dff078fc2ef1c3529b25d32b45206da8bab726acef7e0",
+      "nativeStatus": "CompileError",
+      "reason": "CS8518 at 60:17. Replacing the visible-ASCII range conjunction with OR covers the entire char domain and makes the enclosing negated pattern impossible.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/172/execution.json",
+      "executionSha256": "00afba08b83444ea7f66dee6e2e6ff2ea2ba05bfa39d6e7b36a119ea20a0f547"
+    },
+    {
+      "id": "177",
+      "canonicalIdentity": "a35db80919f3fdc561dd75c1cce5e2f482fef69dad5a7aae10425a126664fba4",
+      "nativeStatus": "CompileError",
+      "reason": "CS8518 at 60:17. Replacing the obs-text range conjunction with OR covers the entire char domain and makes the enclosing negated pattern impossible.",
+      "reviewedExecution": "engineering/features/PROD-03-update-product/official/mutation/compiler-reconciliation/execution/177/execution.json",
+      "executionSha256": "b8749e06204f77a9a1a8c38caf1dc9552e94d6853c5c9799cdc26d37a05e4f1c"
+    }
+  ]
+}

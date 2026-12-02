@@ -1,0 +1,197 @@
+{
+  "featureId": "PROD-03",
+  "status": "passed",
+  "interruption": {
+    "scope": "prior supplemental literal worker",
+    "code": "cyber_policy",
+    "atUtc": "2026-12-01T16:59:07Z",
+    "reportedReason": "This content was flagged for possible cybersecurity risk.",
+    "triggerDetail": "Unavailable in the archived terminal turn record",
+    "resolution": "Approved compiler-only WSL run with one pristine MTP case and eleven fresh literal builds"
+  },
+  "evidence": {
+    "freshness": "freshness.json",
+    "governancePreflight": "governance-preflight.json",
+    "schemaValidation": "schema-validation.json",
+    "independentReview": "independent-review.json",
+    "reviewer": "PROD-03 independent architecture reviewer (/root/compiler_review)",
+    "reviewedCompilerInvalidIds": [
+      "83",
+      "84",
+      "94",
+      "100",
+      "101",
+      "104",
+      "109",
+      "131",
+      "167",
+      "172",
+      "177"
+    ],
+    "submission": "../review.json",
+    "aggregateValidation": "aggregate-validation.json",
+    "aggregateValidationSha256": "455e50b3800daebb75e408e029649601c571f3f6c4c34b1b6e108c89d7288af7"
+  },
+  "officialMutation": {
+    "status": "passed",
+    "detected": 95,
+    "denominator": 100,
+    "score": 95.0,
+    "threshold": 95,
+    "compilerExclusions": 11,
+    "compilerExclusionIds": [
+      "83",
+      "84",
+      "94",
+      "100",
+      "101",
+      "104",
+      "109",
+      "131",
+      "167",
+      "172",
+      "177"
+    ],
+    "supplementalDetections": 0,
+    "nativeSurvivorIds": [
+      "87"
+    ],
+    "unresolvedIds": [
+      "74",
+      "80",
+      "91",
+      "136"
+    ],
+    "aggregate": "../campaign-acceptance.json",
+    "ledger": "../unified-measurement.json",
+    "aggregateSha256": "3a0ba4d087d4a7719522042a063c8619aa6ad92475217134d635eb13f05124b3",
+    "ledgerSha256": "2acce718c38266b695a6a05c73304d07670971ea86350d3e50a905f6b487901a"
+  },
+  "afterAllReviewedExclusionsProjection": {
+    "detected": 95,
+    "denominator": 100,
+    "score": 95,
+    "unresolvedIds": [
+      "74",
+      "80",
+      "91",
+      "136"
+    ],
+    "nativeSurvivorIds": [
+      "87"
+    ]
+  },
+  "criticalObligations": [
+    {
+      "id": "UPD-MUT-VALID",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-PRECONDITION",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-CAS",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-ATOMIC",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-AUTH",
+      "status": "detected",
+      "evidence": "../../controlled-auth/obligation-measurement.json"
+    }
+  ],
+  "timing": {
+    "totalSeconds": 85.03,
+    "pristineBuildSeconds": 9.771,
+    "pristineTestSeconds": 6.591,
+    "literalCompilations": 11,
+    "mutantRuntimeExecutions": 0,
+    "hashAuditSeconds": 3.149,
+    "governancePreflightSeconds": 5.686,
+    "acceptanceTotalSeconds": 68.935,
+    "acceptanceFrozenAuditSeconds": 9.733,
+    "installedAggregateSeconds": 28.717
+  },
+  "acceptance": {
+    "featureLocal": "passed",
+    "dependency": "pending",
+    "system": "pending",
+    "requirementsReviewer": "PROD-03 independent requirements reviewer (/root/final_requirements)",
+    "verifiedFeatureRequirements": 7,
+    "verifiedInheritedConsumerRequirements": 7,
+    "dependencyObligation": "AUTH-01-PROVISION",
+    "systemObligation": "AUTH-01-TRACE"
+  },
+  "blockers": [],
+  "historicalOfficialMutation": {
+    "status": "failed",
+    "detected": 95,
+    "denominator": 111,
+    "score": 85.58558558558559,
+    "threshold": 95,
+    "compilerExclusions": 0,
+    "supplementalDetections": 0,
+    "nativeSurvivorIds": [
+      "87"
+    ],
+    "unresolvedIds": [
+      "74",
+      "80",
+      "83",
+      "84",
+      "91",
+      "94",
+      "100",
+      "101",
+      "104",
+      "109",
+      "131",
+      "136",
+      "167",
+      "172",
+      "177"
+    ],
+    "aggregate": "../campaign-acceptance-native-only.json"
+  },
+  "authorization": {
+    "status": "authorized-and-completed",
+    "mechanism": "Scoped sandbox escalation with automatic approval review",
+    "scope": "Unblock-File for two hash-verified temporary copies and local aggregate and handover validation under RemoteSigned",
+    "configurationRevision": "66c3634e90700106e9bbfd3cc4f63aecd92d8122",
+    "trustedScripts": [
+      {
+        "path": "skills/verification-governance/scripts/Test-VerificationEvidence.ps1",
+        "sha256": "6ab95055d4967f65fdf184d2191541e2f45c803292cd7bdc5ada74426c9c6f78",
+        "gitBlob": "d69951b927a1c6cbaa09a45e14925509e7927309",
+        "originalZone": "ZoneId=3"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-ImplementationMutation.ps1",
+        "sha256": "6005a6eaf5a009bae83fc868b5c7661aa5f702d2f83e5114cfd255edcf9f75ed",
+        "gitBlob": "6dffcfee241e4cea3b7a26d0df46253a27754b36",
+        "originalZone": "ZoneId=3"
+      }
+    ],
+    "closeoutProcessExitCode": 1,
+    "cleanup": "Initial trailing-separator guard rejected cleanup after validation. The checked exact temporary directory was then removed successfully."
+  },
+  "priorBlockers": [
+    "RemoteSigned blocked the installed aggregate at unsigned, download-marked Test-VerificationEvidence.ps1. The scorer Measure-ImplementationMutation.ps1 also carries that marker. Approval is pending for trust of exact temporary copies."
+  ],
+  "pendingOwnerEvidence": [
+    {
+      "id": "AUTH-01-PROVISION",
+      "acceptanceScope": "dependency",
+      "owner": "AUTH-01"
+    },
+    {
+      "id": "AUTH-01-TRACE",
+      "acceptanceScope": "system",
+      "owner": "release"
+    }
+  ]
+}

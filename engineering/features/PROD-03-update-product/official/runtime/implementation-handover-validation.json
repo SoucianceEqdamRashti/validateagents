@@ -1,0 +1,16 @@
+[
+  {
+    "Status": "unassessed",
+    "DeclaredStatus": "ready",
+    "StructuralAndFreshnessChecks": "passed",
+    "OfficialPolicyAcceptance": "unassessed"
+  },
+  {
+    "Status": "passed",
+    "StructuralAndFreshnessChecks": "passed"
+  },
+  {
+    "Status": "ready",
+    "StructuralAndFreshnessChecks": "passed"
+  }
+]

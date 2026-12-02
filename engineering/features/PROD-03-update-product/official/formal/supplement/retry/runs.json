@@ -1,0 +1,102 @@
+{
+  "startedUtc": "2026-12-01T14:56:07.486215+00:00",
+  "scope": "Underlying execution against the exact unchanged generated Quint source.",
+  "model": "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt",
+  "modelSha256": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+  "tools": {
+    "node": {
+      "version": "22.16.0",
+      "sha256": "c5ff4c736112dd483c750fd4149d30c8a116db1a49b8b3ec88be4b65e6c86c19"
+    },
+    "quint": {
+      "version": "0.35.0",
+      "sha256": "4e8e20625162401e2934d8c7e8789a53c057fb578a8f0f47d2883a5e44b4d009"
+    },
+    "java": {
+      "version": "21.0.8",
+      "sha256": "8853c818fd84d27656b4ce1cc97371e9542e83540899b000a91b0770be40421b"
+    },
+    "apalache": {
+      "version": "0.62.4",
+      "sha256": "e5223915507b65cc5f1638bd037ede60f8a4fc1644aff46355779f9b05df9262"
+    }
+  },
+  "runs": [
+    {
+      "name": "temporal",
+      "command": [
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\node\\node-v22.16.0-win-x64\\node.exe",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\quint\\node_modules\\@informalsystems\\quint\\dist\\src\\cli.js",
+        "verify",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\models\\update-product\\generated\\UpdateProduct.qnt",
+        "--backend=tlc",
+        "--apalache-version=0.62.4",
+        "--verbosity=3",
+        "--tlc-config=C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\official\\formal\\supplement\\retry\\tlc-runtime.json",
+        "--no-invariant",
+        "--temporal=EventuallyTerminal",
+        "--server-endpoint=127.0.0.1:58859"
+      ],
+      "cwd": "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\prod03-official-formal-supplement\\retry",
+      "exitCode": 0,
+      "seconds": 12.15700000000652,
+      "logPath": "engineering/features/PROD-03-update-product/official/formal/supplement/retry/temporal.log",
+      "logSha256": "ae838230a38b57a81561881f82d3ad5432c9e159ab2c11d77500c50e57ae678c",
+      "generatedAndDistinct": [
+        [
+          "11796",
+          "5099"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "translation",
+      "command": [
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\node\\node-v22.16.0-win-x64\\node.exe",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\quint\\node_modules\\@informalsystems\\quint\\dist\\src\\cli.js",
+        "compile",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\models\\update-product\\generated\\UpdateProduct.qnt",
+        "--target=tlaplus",
+        "--invariant=Safety",
+        "--apalache-version=0.62.4",
+        "--verbosity=0",
+        "--server-endpoint=127.0.0.1:52248",
+        "--out=C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\official\\formal\\supplement\\retry\\UpdateProduct.tla"
+      ],
+      "cwd": "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\prod03-official-formal-supplement\\retry",
+      "exitCode": 0,
+      "seconds": 8.73399999999674,
+      "logPath": "engineering/features/PROD-03-update-product/official/formal/supplement/retry/translation.log",
+      "logSha256": "456ba0ecf7719a9cc6e9b630819e04a671e0009d5e0da316b200f0bba0567be8",
+      "generatedAndDistinct": [],
+      "passed": true
+    },
+    {
+      "name": "deadlock",
+      "command": [
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\java\\jdk-21.0.8+9-jre\\bin\\java.exe",
+        "-Xmx768m",
+        "-Xss4m",
+        "-cp",
+        "C:\\Users\\souciance.eqdam-rash\\.quint\\apalache-dist-0.62.4\\apalache\\lib\\apalache.jar",
+        "tlc2.TLC",
+        "-workers",
+        "1",
+        "-config",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\official\\formal\\supplement\\retry\\UpdateProduct.cfg",
+        "C:\\playground\\ffcg\\github\\validateagents\\src\\engineering\\features\\PROD-03-update-product\\official\\formal\\supplement\\retry\\UpdateProduct.tla"
+      ],
+      "cwd": "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\prod03-official-formal-supplement\\retry",
+      "exitCode": 150,
+      "seconds": 1.062000000005355,
+      "logPath": "engineering/features/PROD-03-update-product/official/formal/supplement/retry/deadlock.log",
+      "logSha256": "34f1ee13c42009aeab0991f80166f75322a527267836e373b6f60e4637d2dbd4",
+      "generatedAndDistinct": [],
+      "passed": false
+    }
+  ],
+  "tlcRuntimeSha256": "b2c8715eec258ea596d11fd6177e55e119820dfe201751eb414f5cd797940f38",
+  "translationSha256": "1ee601c78e0897db8fb1a4bc7f82cac6b77257293ff229103185e9910c513c8d",
+  "deadlockConfigSha256": "f17525f43a7f25291f50b9414dcbccfaa1f3ebc2b4f02a2d24b161d38fe341b4"
+}

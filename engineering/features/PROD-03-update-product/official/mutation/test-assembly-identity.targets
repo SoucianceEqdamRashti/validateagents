@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Products.Api.Tests'">
+    <None Update="Products.Api.Tests.uniqueid" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

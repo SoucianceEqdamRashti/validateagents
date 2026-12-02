@@ -1,0 +1,29 @@
+{
+  "startedUtc": "2026-12-01T14:51:43.9703730+00:00",
+  "endedUtc": "2026-12-01T14:52:36.3832422+00:00",
+  "elapsedSeconds": 52.4157067,
+  "exitCode": 0,
+  "command": [
+    "TestResults/integration/node/node-v22.16.0-win-x64/node.exe",
+    "TestResults/integration/quint/node_modules/@informalsystems/quint/dist/src/cli.js",
+    "run",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt",
+    "--backend=typescript",
+    "--invariant=Safety",
+    "--observation",
+    "allDone and actors.exists(a => s.requests.get(a).status == 204) and actors.exists(a => s.requests.get(a).status == 412 and s.requests.get(a).atWrite > 0)",
+    "--max-steps=6",
+    "--max-samples=30000",
+    "--seed=0x141",
+    "--out-itf=engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json",
+    "--verbosity=1"
+  ],
+  "logPath": "engineering/features/PROD-03-update-product/official/formal/replay/race-witness.log",
+  "logSha256": "5faae048e361cdaa7a46463d63e81d25e969dec6de0ed4180495890fb848e98f",
+  "modelSha256": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+  "tracePath": "engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json",
+  "traceSha256": "2f768da645747600c6d5960adff5fde4ff531761e5a35251a2dc1c7114833a7f",
+  "historicalTraceSha256": "655b6bc19801d84d80851e9f3d9a8daad96afdcd539f09dcbbf5dc8baf22fa1a",
+  "traceMatchesHistoricalBytes": false,
+  "states": 7
+}

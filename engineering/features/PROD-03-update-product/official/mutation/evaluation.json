@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "featureId": "PROD-03",
+  "phase": "implementation-mutation",
+  "gateStatus": "passed",
+  "featureLocalAcceptance": "passed",
+  "dependencyAcceptance": "pending-owner-live-provisioning",
+  "systemReleaseAcceptance": "pending-hosted-trace",
+  "policyCandidateSha256": "f693c91c9062316f7f5034dcc41da0f1f526c9bf65911683bee878eda5e3f599",
+  "activePolicySha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+  "planSha256": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d",
+  "frozenApplicationSnapshotSha256": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+  "frozenCampaignSnapshotSha256": "2a3111920c287f4471ed618def65f1c3d34cdb93a31beeffcc90146a6ee84e38",
+  "inventory": {
+    "current": 111,
+    "generatedAcrossProject": 239,
+    "path": "inventory-reconciliation.json",
+    "matched": 111,
+    "historical": 111
+  },
+  "primary": {
+    "exactCommand": "/home/souciance/.local/share/validateagents-auth-refactor-tools/dotnet-stryker --config-file engineering/features/PROD-03-update-product/official/mutation/primary.stryker.json --output .prod03-native-output/primary --skip-version-check --break-on-initial-test-failure --log-to-file",
+    "cliSeconds": 694.1179998,
+    "executionSha256": "157d214cd85fe3e9189d0e97a59b05e40d5689e827a31785748ce3dae2b6dc43",
+    "wallSeconds": 694.477,
+    "finishedAtUtc": "2026-12-01T18:22:11.426438+01:00",
+    "nativeScore": 98.82,
+    "counts": {
+      "CompileError": 9,
+      "Killed": 84,
+      "Ignored": 17,
+      "Survived": 1
+    },
+    "startedAtUtc": "2026-12-01T18:10:36.935204+01:00",
+    "reportSha256": "feb4c2f20ca0adc1f91b3a60c7abecb7a65cb82384379c75de42f45a1346a1dc",
+    "runnable": 85
+  },
+  "recoveries": [
+    {
+      "campaign": "recover-outer-blocks",
+      "nativeScore": 100.0,
+      "elapsedSeconds": 109.3329036,
+      "reportPath": "engineering/features/PROD-03-update-product/official/mutation/recover-outer-blocks/report.json",
+      "executionPath": "engineering/features/PROD-03-update-product/official/mutation/recover-outer-blocks/execution.json",
+      "logPath": "engineering/features/PROD-03-update-product/official/mutation/recover-outer-blocks/console.log",
+      "reportSha256": "98c071bfa9facfedb18aba367df1ea06a1f56ed097dd7e92c2560dd4f1b0bdaa",
+      "executionSha256": "cfaeb627b3d071a8292d7fccaaf758bed5b713620e60b239c685fc912fcd9da1",
+      "candidates": [
+        {
+          "primaryId": "86",
+          "targetedId": "86",
+          "candidateIdentity": "2c37f603e852bb643e3f7f0b404b4589f192c3781d2bd494c9a89e34f92f3de0",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "111",
+          "targetedId": "111",
+          "candidateIdentity": "a65b4ff58cc8a9ee16cdf5fbe910871672bd24e6306ba513632626787ad4f7df",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "117",
+          "targetedId": "117",
+          "candidateIdentity": "1af4eb593d08f7fb4af1b0f5adc3da4ed18b54a2d1d05e2a680c4b92a2aab6f5",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "120",
+          "targetedId": "120",
+          "candidateIdentity": "e469a6d74fe0c539c6e0247df5bc58ecae8357441810705779730567c3e4436d",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "134",
+          "targetedId": "134",
+          "candidateIdentity": "e26cf1e443e9e1efa1d9763b755d9aa1e0d854d3d9e7d8fa712f42151c495f9b",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "168",
+          "targetedId": "168",
+          "candidateIdentity": "53d0e726a7317be2c6cd0a55d670fdc4b2092a248c2cbffa01864ce4ce9b5e9b",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        }
+      ]
+    },
+    {
+      "campaign": "recover-inner-blocks",
+      "nativeScore": 100.0,
+      "elapsedSeconds": 59.4632763,
+      "reportPath": "engineering/features/PROD-03-update-product/official/mutation/recover-inner-blocks/report.json",
+      "executionPath": "engineering/features/PROD-03-update-product/official/mutation/recover-inner-blocks/execution.json",
+      "logPath": "engineering/features/PROD-03-update-product/official/mutation/recover-inner-blocks/console.log",
+      "reportSha256": "6947615e334cdc45e5748a5198ee035ef3adae42ec394dbf241bcfa4d4fd5b15",
+      "executionSha256": "f3534ab0770f14212afd9c10c149e0a2b84b5070f8c69d515f64e19cbc02733b",
+      "candidates": [
+        {
+          "primaryId": "138",
+          "targetedId": "138",
+          "candidateIdentity": "157714acb71b016a87397990d5106cf29c448816b01a7a2816fa30c546e5e845",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "146",
+          "targetedId": "146",
+          "candidateIdentity": "123f13dad98417616ee554290f9006ab1f4d6219befe114daca3648ccf3938f1",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "153",
+          "targetedId": "153",
+          "candidateIdentity": "c6e271a257ca49b03f8aa4fdff1406abd671e58bf013557f89b7a47da03307da",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "165",
+          "targetedId": "165",
+          "candidateIdentity": "03b42e4816656146fa4b7b66af2308dff66e88cc44a2276fd91fcb4d31c1ee49",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        },
+        {
+          "primaryId": "182",
+          "targetedId": "182",
+          "candidateIdentity": "35b5a2cedb5cbea470ea5df1a691c1199a919d2177847cb308dbff4493dc18e2",
+          "nativeStatus": "Killed",
+          "policyStatus": "killed"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "equivalentExclusions": 0,
+    "targetedDetections": 11,
+    "nativeSurvivorIds": [
+      "87"
+    ],
+    "compilerInvalidExclusions": 11,
+    "denominator": 100,
+    "unresolvedIds": [
+      "74",
+      "80",
+      "91",
+      "136"
+    ],
+    "score": 95.0,
+    "calculation": "Installed aggregate reconciled one disposition per canonical primary candidate.",
+    "supplementalDetections": 0,
+    "killed": 95,
+    "threshold": 95,
+    "aggregatePath": "campaign-acceptance.json",
+    "ledgerPath": "unified-measurement.json"
+  },
+  "criticalObligations": [
+    {
+      "id": "UPD-MUT-VALID",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-PRECONDITION",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-CAS",
+      "status": "detected"
+    },
+    {
+      "id": "UPD-MUT-ATOMIC",
+      "status": "detected"
+    },
+    {
+      "evidence": "../controlled-auth/obligation-measurement.json",
+      "includeInNativeDenominator": false,
+      "status": "detected",
+      "id": "UPD-MUT-AUTH"
+    }
+  ],
+  "supplemental": {
+    "unresolvedProgressId": "136",
+    "reason": "The installed aggregate admitted the independently reviewed compiler exclusions.",
+    "freshCompilerEvidence": true,
+    "status": "admitted-compiler-exclusions",
+    "durationSeconds": 85.03,
+    "reviewedExclusions": 11,
+    "addedDetections": 0,
+    "equivalencePendingFreshPairId": "87"
+  },
+  "timings": {
+    "pilotWallSeconds": 98.987,
+    "primaryWallSeconds": 694.477,
+    "primaryThroughRecoveryElapsedSeconds": 1026.97082,
+    "rejectedPilotWallSeconds": 0.573,
+    "recoveryCliSeconds": 168.7961799,
+    "recoveryWallSeconds": 169.585,
+    "finalAcceptanceSeconds": 68.935,
+    "installedAggregateSeconds": 28.717
+  },
+  "historicalComparison": {
+    "observedNativeSecondsDifference": 76.83711979999998,
+    "nativeSeconds": 770.9551196,
+    "scopedCandidates": 111,
+    "nativeScore": 98.82
+  },
+  "rework": [
+    "Read Stryker version from dotnet tool list after CLI option error.",
+    "Retained solution-context pilot failure and reran from the test project.",
+    "Used process-local PowerShell execution policy after the existing nested script was blocked by RemoteSigned.",
+    "Rehydrated WSL scratch snapshot from exact pins after it disappeared between commands."
+  ],
+  "specialistExecution": {
+    "authorizationReview": "security specialist",
+    "nativeCampaignProducer": "CI/CD specialist",
+    "equivalentReview": "architecture specialist",
+    "literalExecution": "automatic review interrupted"
+  },
+  "latestReconciliation": {
+    "path": "compiler-reconciliation/result.json",
+    "status": "passed",
+    "aggregate": "campaign-acceptance.json",
+    "ledger": "unified-measurement.json"
+  },
+  "historicalNativeOnly": {
+    "gateStatus": "failed",
+    "featureLocalAcceptance": "unachieved",
+    "policy": {
+      "equivalentExclusions": 0,
+      "targetedDetections": 11,
+      "nativeSurvivorIds": [
+        "87"
+      ],
+      "compilerInvalidExclusions": 0,
+      "denominator": 111,
+      "unresolvedIds": [
+        "74",
+        "80",
+        "83",
+        "84",
+        "91",
+        "94",
+        "100",
+        "101",
+        "104",
+        "109",
+        "131",
+        "136",
+        "167",
+        "172",
+        "177"
+      ],
+      "score": 85.58558558558559,
+      "calculation": "deduplicated primary and targeted native results with current admitted dispositions",
+      "supplementalDetections": 0,
+      "killed": 95,
+      "threshold": 95,
+      "aggregatePath": "campaign-acceptance-native-only.json",
+      "ledgerPath": "targeted-measurement.json"
+    },
+    "supplemental": {
+      "unresolvedProgressId": "136",
+      "reason": "Automatic review interrupted the supplemental execution phase and reported possible cybersecurity risk.",
+      "freshCompilerEvidence": false,
+      "status": "blocked",
+      "durationSeconds": null,
+      "reviewedExclusions": 0,
+      "addedDetections": 0,
+      "equivalencePendingFreshPairId": "87"
+    }
+  }
+}

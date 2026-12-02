@@ -1,0 +1,58 @@
+{
+  "status": "ready-for-test-design",
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "UPD-REPLAY-CAS",
+    "traceId": "PROD-03-ITF-CAS",
+    "requirements": [
+      "PROD-03-CONFLICT",
+      "PROD-03-VERSION",
+      "PROD-03-COMMIT"
+    ],
+    "properties": [
+      "PROD-03-CONFLICT-INV",
+      "PROD-03-VERSION-INV",
+      "PROD-03-COMMIT-INV"
+    ],
+    "risk": "critical",
+    "rationale": "Reproduce two admissible writes consuming one shared row version, with controlled winner and stale loser.",
+    "arrange": [
+      "Start a PostgreSQL-backed host and seed two rows. Capture the target ETag and full snapshots.",
+      "Hold the fixture advisory lock and install a test-only trigger that blocks A before commit."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1,
+          2
+        ],
+        "barrier": "Dispatch A, wait until its UPDATE is held by the trigger, dispatch B with the same tag, then observe B waiting on A’s row lock.",
+        "timeoutMs": 15000
+      },
+      {
+        "steps": [
+          5
+        ],
+        "barrier": "Release the advisory gate and await both HTTP responses.",
+        "timeoutMs": 15000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 6,
+        "variable": "s",
+        "expected": "A returns 204, B returns 412, the target row equals A’s complete payload with original identity and version advanced exactly once, and the other row and sequence are unchanged.",
+        "oracleSource": "Approved PROD-03-CONFLICT, PROD-03-COMMIT and PROD-03-VERSION acceptance criteria plus independent PostgreSQL read."
+      }
+    ],
+    "cleanup": "Release fixture locks, cancel and join both requests, then dispose the test host and PostgreSQL fixture.",
+    "disposition": "replay",
+    "limitations": [
+      "Source is a genuine Quint simulation witness selected for schedule replay. It is not model checking evidence.",
+      "Application A submits and completes admission before B submits. The two formal submissions and A's admission can be reordered across B's submission because those operations do not write the shared row. Both admit before A commits.",
+      "Ghost request state is only mapped to externally observable projections."
+    ]
+  },
+  "traceId": "PROD-03-ITF-CAS",
+  "illustrative": false
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "suite": "GovernanceFields",
+    "status": "failed",
+    "elapsedSeconds": 0.2057728,
+    "output": "&: C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1:12\r\nLine |\r\n  12 |      GovernanceFields={ & \"$gov/tests/Test-Governance.ps1\" }\r\n     |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | File\r\n     | C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\staged\\skills\\verification-governance\\tests\\Test-Governance.ps1 cannot be loaded. The file C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\staged\\skills\\verification-governance\\tests\\Test-Governance.ps1 is not digitally signed. You cannot run this script on the current system. For more information about running scripts and setting execution policy, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.\r\n\r\nat <ScriptBlock>, C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1: line 12\r\nat <ScriptBlock>, C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1: line 44\r\nat <ScriptBlock>, <No file>: line 14"
+  },
+  {
+    "suite": "GovernanceIntegration",
+    "status": "passed",
+    "elapsedSeconds": 18.4476656,
+    "output": "Passed Checks\r\n------ ------\r\n    15 {Approved and compatible fixture passes readiness, Missing executable is a distinct readiness blocker, Effective requirements and pinned feature context validate, Local scope passes while owner and release scopes remain pending…}"
+  },
+  {
+    "suite": "PolicyMigration",
+    "status": "passed",
+    "elapsedSeconds": 3.9717565,
+    "output": "Policy migration regression tests passed."
+  },
+  {
+    "suite": "MutationThresholds",
+    "status": "failed",
+    "elapsedSeconds": 0.1680879,
+    "output": "&: C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1:15\r\nLine |\r\n  15 |      MutationThresholds={ & \"$tests/Test-MutationScore.ps1\" }\r\n     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | File\r\n     | C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\staged\\skills\\dotnet-test\\skills\\code-testing\\tests\\Test-MutationScore.ps1 cannot be loaded. The file C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\staged\\skills\\dotnet-test\\skills\\code-testing\\tests\\Test-MutationScore.ps1 is not digitally signed. You cannot run this script on the current system. For more information about running scripts and setting execution policy, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.\r\n\r\nat <ScriptBlock>, C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1: line 15\r\nat <ScriptBlock>, C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr\\Run-Legacy.ps1: line 44\r\nat <ScriptBlock>, <No file>: line 14"
+  },
+  {
+    "suite": "OriginalStrykerAccounting",
+    "status": "passed",
+    "elapsedSeconds": 9.2787151,
+    "output": "Passed Stryker accounting, critical attribution, completeness, scope and stale-input checks"
+  },
+  {
+    "suite": "OriginalSupplementalAccounting",
+    "status": "passed",
+    "elapsedSeconds": 49.8232152,
+    "output": "Synthetic 111-candidate ingestion and scoring elapsed seconds: 3.208\r\nSupplemental mutation integration and negative regressions passed"
+  },
+  {
+    "suite": "TargetedNativeRecovery",
+    "status": "passed",
+    "elapsedSeconds": 25.6202645,
+    "output": "{\r\n  \"status\": \"passed\",\r\n  \"nativeScore\": 100.0,\r\n  \"policyScore\": 83.33333333333333,\r\n  \"policyDenominator\": 6,\r\n  \"killed\": 5,\r\n  \"targetedKilled\": 1,\r\n  \"targetedCampaigns\": [\r\n    {\r\n      \"campaign\": \"recovery\",\r\n      \"nativeScore\": 100.0,\r\n      \"elapsedSeconds\": 8.0048625,\r\n      \"reportPath\": \"recovery-report.json\",\r\n      \"executionPath\": \"recovery-execution.json\",\r\n      \"logPath\": \"recovery.log\",\r\n      \"reportSha256\": \"665609306ad3a8bc2160bca3fb7a249c021e622018887962128addd878c24210\",\r\n      \"executionSha256\": \"7c6eaf84ca3cf53d1e3a39fffa27307ec9dc281de00d291e67ae269bc2c022df\",\r\n      \"candidates\": [\r\n        {\r\n          \"primaryId\": \"4\",\r\n          \"targetedId\": \"4\",\r\n          \"candidateIdentity\": \"31c173614f165cd445e7e8c5585b5135aee62fe35709ef9b50ae909545dcc2fc\",\r\n          \"nativeStatus\": \"Killed\",\r\n          \"policyStatus\": \"killed\"\r\n        }\r\n      ]\r\n    }\r\n  ]\r\n}"
+  },
+  {
+    "suite": "MtpReader",
+    "status": "passed",
+    "elapsedSeconds": 1.5129509,
+    "output": "MTP selected UID evidence and incomplete, duplicate, incompatible and infrastructure negatives passed\r\nActual xUnit v3 MTP fact and theory evidence validated with six native invocations and the exact failing theory row"
+  },
+  {
+    "suite": "MtpActualScore",
+    "status": "passed",
+    "elapsedSeconds": 5.1556145,
+    "output": "RealMtpFactAndTheoryRowsContributeOneReviewedKill passed\r\nReviewCannotAttributeRealTheoryFailureToPassingRow passed"
+  },
+  {
+    "suite": "VSTestActualScore",
+    "status": "passed",
+    "elapsedSeconds": 2.0417526,
+    "output": "ExistingVSTestCounterLiteralRetainsReviewedKill passed"
+  },
+  {
+    "suite": "MixedScore",
+    "status": "passed",
+    "elapsedSeconds": 4.807417,
+    "output": "MixedEvidenceCountsPrimaryNativeRecoveryAndActualVSTestLiteralOnce passed"
+  },
+  {
+    "suite": "LiteralExecutorGuards",
+    "status": "passed",
+    "elapsedSeconds": 1.7252546,
+    "output": "...\r\n----------------------------------------------------------------------\r\nRan 3 tests in 1.305s\r\n\r\nOK"
+  }
+]

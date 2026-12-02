@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "Products.Api.Tests/ProductUpdateTests.cs": "747293267663e9534e10d66b64405ff5b9fe89464b0604a5b8ef152c5862871f",
+    "Products.Api.Tests/Products.Api.Tests.csproj": "f29cb19218673d354c4a20f50b6de269b791109b27c31ec1f81344fc041f72db",
+    "Products.Api.Tests/coverage.runsettings": "b8b32abbeaa973284d15b42d130e337e13a1ad172f1453e728f02a8f8a5f482e",
+    "Products.Api/Authentication/ApiKeyAuthentication.cs": "3356a143674f78ceaefd99b42dcd8915d556c0b1ee473ebac5ff4e44111a1cc8",
+    "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs": "bde46900874ccd2b5a0c6aca146b00bda0df45ab1b197b77dbe0df816bff63f8",
+    "Products.Api/Products/Migrations/20261118221710_InitialProducts.Designer.cs": "97c6eb9bb39464697c4dce5b17714ddec9348891aab007ca0aecb93fe8f0731c",
+    "Products.Api/Products/Migrations/20261118221710_InitialProducts.cs": "eeac652651f6fdaa810222ae9f1a415f94a28f1d109c9ecf4feaf46a6242309e",
+    "Products.Api/Products/Migrations/20261201093601_AddProductVersion.Designer.cs": "2ec4d31cb49507333f49893bd8ff8593b2d46ee6a189946b26c5cb4a5db95d6f",
+    "Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs": "2f6f593ce5d382865e21c1e6cfe41f1a008ea4b96b1aaaeeb75e2cdb7ac2d39e",
+    "Products.Api/Products/Migrations/ProductsDbContextModelSnapshot.cs": "d50e3a742e7a5ab3063b3b71af778b8fd1fca9d17b741f6985cb2df7b869ee37",
+    "Products.Api/Products/ProductContracts.cs": "483d84d0c51386f15d9c473faf0cf3a7f4296164fa4af5905027df457ab60856",
+    "Products.Api/Products/ProductEndpoints.cs": "9124e41dbe23c0362cacc570c44efb7d30dc5fd60b541099a04ec223b60fe4b3",
+    "Products.Api/Products/ProductPreconditions.cs": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a",
+    "Products.Api/Products/ProductsDbContext.cs": "90a0f3ce741c902b403d2b2065ec6d6d1c89300ef45bf53241e55a8301858bcd",
+    "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+    "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544"
+  },
+  "candidateSha256": "f693c91c9062316f7f5034dcc41da0f1f526c9bf65911683bee878eda5e3f599",
+  "verified": 16
+}

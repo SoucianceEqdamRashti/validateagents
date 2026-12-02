@@ -1,0 +1,10 @@
+{
+  "frozenAtUtc": "2026-12-01T15:03:35.540194+00:00",
+  "inputCount": 32,
+  "changes": {
+    "Products.Api.Tests/ProductUpdateTests.cs": {
+      "before": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "after": "d31a8a9c1e17dcbddc17a870477d3a46acdbbb357b4f7d867348747d3ce3a28b"
+    }
+  }
+}

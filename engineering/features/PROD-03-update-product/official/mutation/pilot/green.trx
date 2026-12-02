@@ -1,0 +1,23 @@
+<TestRun id="fb0db6ac-1e43-4cdc-9e1c-53508f144a77" name="souciance@FF-W-40WF9J4 2026-12-01T16:59:03.5443784+00:00" runUser="souciance" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T16:59:03.5443784+00:00" queuing="2026-12-01T16:59:03.5443784+00:00" start="2026-12-01T16:59:03.5443784+00:00" finish="2026-12-01T17:59:08.7286528+01:00" />
+  <TestSettings name="default" id="6c4d5628-128d-4c3b-a1a4-ab366a4594ad" />
+  <Results>
+    <UnitTestResult testName="ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition" outcome="Passed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="44c586c1-da3d-4d63-8951-2bac7145215b" executionId="44c586c1-da3d-4d63-8951-2bac7145215b" computerName="FF-W-40WF9J4" duration="00:00:05.1594433" startTime="2026-12-01T16:59:03.5443784+00:00" endTime="2026-12-01T16:59:08.7135523+00:00" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition" id="44c586c1-da3d-4d63-8951-2bac7145215b" storage="/tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll">
+      <Execution id="44c586c1-da3d-4d63-8951-2bac7145215b" />
+      <TestMethod codeBase="/tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll" className="ProductUpdateTests" name="Given_development_openapi_When_read_Then_put_declares_api_key_and_condition" adapterTypeName="executor://fb0db6ac-1e43-4cdc-9e1c-53508f144a77/xunit.v3/3.2.2" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="44c586c1-da3d-4d63-8951-2bac7145215b" executionId="44c586c1-da3d-4d63-8951-2bac7145215b" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

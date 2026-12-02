@@ -1,0 +1,32 @@
+[
+  {
+    "path": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "result": {
+      "SchemaVersion": 2,
+      "Readiness": "ready",
+      "Requirements": 9,
+      "PolicyStatus": "approved",
+      "EvidenceChecked": 0
+    }
+  },
+  {
+    "path": "engineering/features/PROD-03-update-product/requirements.json",
+    "result": {
+      "SchemaVersion": 2,
+      "Readiness": "ready",
+      "Requirements": 7,
+      "PolicyStatus": "approved",
+      "EvidenceChecked": 0
+    }
+  },
+  {
+    "path": "engineering/features/PROD-03-update-product/resolved/requirements.json",
+    "result": {
+      "SchemaVersion": 2,
+      "Readiness": "ready",
+      "Requirements": 16,
+      "PolicyStatus": "approved",
+      "EvidenceChecked": 0
+    }
+  }
+]

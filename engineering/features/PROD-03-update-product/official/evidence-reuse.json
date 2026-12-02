@@ -1,0 +1,17 @@
+[
+  {
+    "path": "engineering/features/PROD-03-update-product/verification/formal/formal-verification.json",
+    "status": "ineligible",
+    "reason": "Stale artifact: coverage-policy.yaml"
+  },
+  {
+    "path": "engineering/features/PROD-03-update-product/verification/formal/formal-mutation.json",
+    "status": "ineligible",
+    "reason": "Stale artifact: coverage-policy.yaml"
+  },
+  {
+    "path": "engineering/features/PROD-03-update-product/verification/security-review.json",
+    "status": "ineligible",
+    "reason": "Stale artifact: coverage-policy.yaml"
+  }
+]

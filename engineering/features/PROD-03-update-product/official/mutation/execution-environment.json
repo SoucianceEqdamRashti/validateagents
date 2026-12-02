@@ -1,0 +1,29 @@
+{
+  "versions": {
+    "stryker": "5.2.0",
+    "sdk": "10.0.111",
+    "compiler": "5.0.0-2.26373.116 (e2f47b01)",
+    "runtime": "10.0.11",
+    "runner": "mtp/xunit.v3/3.2.2"
+  },
+  "dockerEngine": "linux 29.6.2",
+  "postgresImage": "sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f [\"postgres@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f\"]",
+  "imageDependencies": {
+    "postgres:17-alpine": "sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f [\"postgres@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f\"]",
+    "testcontainers/ryuk:0.14.0": "sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0 sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0"
+  },
+  "strykerShim": "/home/souciance/.local/share/validateagents-auth-refactor-tools/dotnet-stryker",
+  "strykerShimSha256": "abcec63f4c604fecd099f84554ec91f6071e4a38577a6c743c635dad9a06b751",
+  "compilerSha256": "74aa6092d62971b1d9d0260987d005f3b7112483817aac5d7ccebb1c81e1be0d",
+  "packageCache": "/home/souciance/.nuget/packages",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "capturedAtUtc": "2026-12-01T16:58:53.948124+00:00",
+  "environmentOverrides": {
+    "UseMicrosoftTestingPlatformRunner": "true",
+    "NuGetAudit": "false",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
+    "CustomAfterMicrosoftCommonTargets": "/isolated/workspace/engineering/features/PROD-03-update-product/official/mutation/test-assembly-identity.targets",
+    "NO_COLOR": "1"
+  }
+}

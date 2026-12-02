@@ -1,0 +1,33 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.11)
+
+[testcontainers.org 00:00:00.09] Connected to Docker:
+  Host: unix:///var/run/docker.sock
+  Server Version: 29.6.2
+  Kernel Version: 6.18.33.2-microsoft-standard-WSL2
+  API Version: 1.55
+  Operating System: Ubuntu 26.04 LTS
+  Total Memory: 15.40 GB
+[testcontainers.org 00:00:00.28] Docker container c4cdf7cea49b created
+[testcontainers.org 00:00:00.30] Start Docker container c4cdf7cea49b
+[testcontainers.org 00:00:00.45] Wait for Docker container c4cdf7cea49b to complete readiness checks
+[testcontainers.org 00:00:01.47] Docker container c4cdf7cea49b ready
+[testcontainers.org 00:00:01.64] Docker container 5924314830a7 created
+[testcontainers.org 00:00:01.65] Start Docker container 5924314830a7
+[testcontainers.org 00:00:01.79] Wait for Docker container 5924314830a7 to complete readiness checks
+[testcontainers.org 00:00:01.80] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 5924314830a7
+[+0/x0/?0] Products.Api.Tests.dll (net10.0|x64) - ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects (3s)
+
+[testcontainers.org 00:00:02.87] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 5924314830a7
+[testcontainers.org 00:00:03.93] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 5924314830a7
+[testcontainers.org 00:00:04.01] Docker container 5924314830a7 ready
+[testcontainers.org 00:00:05.28] Delete Docker container 5924314830a7
+
+  In process file artifacts produced:
+    - /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/controlled-auth/pristine.trx
+
+Test run summary: Passed! - /tmp/prod03-official-controlled-auth.sqNVUf/pristine/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 5s 859ms

@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "elapsedSeconds": 1.672,
+  "observerSha256": "5b9538a3fd62e9627907879b281ac2735380aa6a2633290b52f5a60a5cf02034",
+  "moduleSha256": "5744ffc9af7fba8f06aa5baab09081d536af7c7ac212e450a76c3fe0a594fa6a",
+  "record": "final-module-assertion-observation.json"
+}

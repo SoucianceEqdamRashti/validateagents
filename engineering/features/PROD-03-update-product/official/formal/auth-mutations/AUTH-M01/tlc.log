@@ -1,0 +1,70 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 31 and seed 2061407318402511798 with 1 worker on 8 cores with 485MB heap and 64MB offheap memory [pid: 41536] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.8 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file C:\playground\ffcg\github\validateagents\src\TestResults\prod03-official-auth-model-mutations\AUTH-M01\Auth01.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\Naturals.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\Sequences.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Auth01
+Starting... (2026-12-01 16:01:14)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Computed 8 initial states...
+Computed 16 initial states...
+Computed 32 initial states...
+Computed 64 initial states...
+Computed 128 initial states...
+Computed 256 initial states...
+Computed 512 initial states...
+Computed 1024 initial states...
+Computed 2048 initial states...
+Computed 4096 initial states...
+Computed 8192 initial states...
+Finished computing initial states: 10960 distinct states generated at 2026-12-01 16:01:15.
+Error: Invariant AdmissionMatchesContract is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |-> [name |-> "none", values |-> <<>>],
+  allowlist |-> {} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "pending",
+  admitted |-> FALSE,
+  binding |-> FALSE,
+  handler |-> FALSE,
+  reads |-> 0,
+  rows |-> 0,
+  sequence |-> 0 ]
+
+State 2: <Decide line 112, col 5 to line 115, col 70 of module Auth01>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |-> [name |-> "none", values |-> <<>>],
+  allowlist |-> {} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "authorized",
+  admitted |-> TRUE,
+  binding |-> FALSE,
+  handler |-> FALSE,
+  reads |-> 0,
+  rows |-> 0,
+  sequence |-> 0 ]
+
+10961 states generated, 10961 distinct states found, 10959 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-12-01 16:01:15)

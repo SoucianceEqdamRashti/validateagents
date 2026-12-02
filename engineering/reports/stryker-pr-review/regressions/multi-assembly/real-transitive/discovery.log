@@ -1,0 +1,8 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+
+Diagnostic file (level 'Trace' with async flush): C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive\discovery\log_261201222102306.diag
+
+  DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne
+
+Test discovery summary: found 1 test(s) - C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\pristine\Fixture.Tests\bin\Release\net10.0\Fixture.Tests.dll (net10.0|x64)
+  duration: 84ms

@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Target\Fixture.Target.csproj (in 74 ms).
+  Restored C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Bridge\Fixture.Bridge.csproj (in 80 ms).
+  Restored C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Tests\Fixture.Tests.csproj (in 163 ms).
+  Fixture.Target -> C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Target\bin\Release\net10.0\Fixture.Target.dll
+  Fixture.Bridge -> C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Bridge\bin\Release\net10.0\Fixture.Bridge.dll
+  Fixture.Tests -> C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-transitive-isolated\nontermination\Fixture.Tests\bin\Release\net10.0\Fixture.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.48

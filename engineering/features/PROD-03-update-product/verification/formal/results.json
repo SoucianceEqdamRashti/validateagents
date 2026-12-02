@@ -1,0 +1,38 @@
+{
+  "typecheck": true,
+  "backend": "Quint via Apalache TLA+ translation and TLC",
+  "exploration": {
+    "generatedStates": 11796,
+    "distinctStates": 5099,
+    "depth": 7,
+    "queueRemaining": 0
+  },
+  "properties": [
+    "DeniedIsolation",
+    "InvalidIsolation",
+    "EligibleAdmission",
+    "StaleProtection",
+    "SingleConsumption",
+    "AtomicSnapshot",
+    "StatusContract",
+    "NoPendingDeadlock",
+    "EventuallyTerminal"
+  ],
+  "deadlock": "passed",
+  "mutations": {
+    "critical": 9,
+    "detected": 9,
+    "surviving": 0,
+    "unresolved": 0
+  },
+  "trace": {
+    "path": "engineering/features/PROD-03-update-product/verification/formal/race.itf.json",
+    "states": 7,
+    "seed": "0x141",
+    "source": "Quint TypeScript simulation"
+  },
+  "governance": {
+    "status": "blocked",
+    "reason": "The installed governance policy schema rejects the approved project v1 policy before formal evidence validation and aggregation."
+  }
+}

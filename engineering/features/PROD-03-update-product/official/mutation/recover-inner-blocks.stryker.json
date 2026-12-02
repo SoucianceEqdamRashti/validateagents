@@ -1,0 +1,42 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "coverage-analysis": "perTest",
+    "timeout-ratio": 3,
+    "additional-timeout": 30000,
+    "concurrency": 4,
+    "configuration": "Release",
+    "project": "Products.Api.csproj",
+    "test-case-filter": "(FullyQualifiedName~ProductUpdateTests|FullyQualifiedName~ProductOpenApiTests|FullyQualifiedName~ProductPersistenceTests)&FullyQualifiedName!~Given_generated",
+    "mutation-level": "Standard",
+    "reporters": [
+      "json",
+      "dots"
+    ],
+    "verbosity": "info",
+    "mutate": [
+      "**/Products/ProductPreconditions.cs{767..897}",
+      "**/Products/ProductPreconditions.cs{1112..1167}",
+      "**/Products/ProductPreconditions.cs{1339..1394}",
+      "**/Products/ProductPreconditions.cs{1720..1775}",
+      "**/Products/ProductPreconditions.cs{2159..2206}",
+      "!**/Products/ProductPreconditions.cs{869..878}",
+      "!**/Products/ProductPreconditions.cs{1142..1147}",
+      "!**/Products/ProductPreconditions.cs{1369..1374}",
+      "!**/Products/ProductPreconditions.cs{1750..1755}",
+      "!**/Products/ProductPreconditions.cs{2185..2190}",
+      "**/Authentication/ApiKeyAuthentication.cs{2425..2426}",
+      "**/Authentication/ApiKeyAuthenticationHandler.cs{2013..2014}",
+      "**/Products/Migrations/20261118221710_InitialProducts.Designer.cs{1657..1658}",
+      "**/Products/Migrations/20261118221710_InitialProducts.cs{1264..1265}",
+      "**/Products/Migrations/20261201093601_AddProductVersion.Designer.cs{1857..1858}",
+      "**/Products/Migrations/20261201093601_AddProductVersion.cs{796..797}",
+      "**/Products/Migrations/ProductsDbContextModelSnapshot.cs{1750..1751}",
+      "**/Products/ProductContracts.cs{929..930}",
+      "**/Products/ProductEndpoints.cs{6519..6520}",
+      "**/Products/ProductsDbContext.cs{604..605}",
+      "**/Program.cs{3218..3219}",
+      "**/Versioning/VersionEndpoints.cs{861..862}"
+    ]
+  }
+}

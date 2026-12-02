@@ -1,0 +1,229 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.11)
+
+[testcontainers.org 00:00:00.10] Connected to Docker:
+  Host: unix:///var/run/docker.sock
+  Server Version: 29.6.2
+  Kernel Version: 6.18.33.2-microsoft-standard-WSL2
+  API Version: 1.55
+  Operating System: Ubuntu 26.04 LTS
+  Total Memory: 15.40 GB
+[testcontainers.org 00:00:00.32] Docker container 6b9b760756bc created
+[testcontainers.org 00:00:00.36] Start Docker container 6b9b760756bc
+[testcontainers.org 00:00:00.62] Wait for Docker container 6b9b760756bc to complete readiness checks
+[testcontainers.org 00:00:01.64] Docker container 6b9b760756bc ready
+[testcontainers.org 00:00:01.83] Docker container a4ba35310c94 created
+[testcontainers.org 00:00:01.83] Start Docker container a4ba35310c94
+[testcontainers.org 00:00:02.08] Wait for Docker container a4ba35310c94 to complete readiness checks
+[testcontainers.org 00:00:02.09] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a4ba35310c94
+[+0/x0/?0] Products.Api.Tests.dll (net10.0|x64) - ProductUpdateTests.Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted (3s)
+
+[testcontainers.org 00:00:03.17] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a4ba35310c94
+[testcontainers.org 00:00:04.22] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container a4ba35310c94
+[testcontainers.org 00:00:04.27] Docker container a4ba35310c94 ready
+MUTATION-MODULE {"pid":776,"assemblyName":"Products.Api","path":"/tmp/prod03-136-pristine-tljcp_yd/Products.Api.Tests/bin/Release/net10.0/Products.Api.dll","sha256":"0a92f9791ddbb3e5cd28c378e761223aa88a761184005d56cf18d300c92aa062","mvid":"40ced6e5-e601-4fba-8996-4d2e09617071"}
+fail: Microsoft.EntityFrameworkCore.Database.Command[20102]
+      Failed executing DbCommand (15ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20261118221710_InitialProducts'.
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20261201093601_AddProductVersion'.
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /tmp/prod03-136-pristine-tljcp_yd/Products.Api
+[+0/x0/?0] Products.Api.Tests.dll (net10.0|x64) - ProductUpdateTests.Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted (6s)
+
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (13ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?', @p3='?' (DbType = Decimal), @id='?' (DbType = Int32), @version_Value='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+      UPDATE "Products" AS p
+      SET "Name" = @p,
+          "Price" = @p3,
+          "Version" = p."Version" + 1
+      WHERE p."Id" = @id AND p."Version" = @version_Value
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?', @p3='?' (DbType = Decimal), @id='?' (DbType = Int32), @version_Value='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+      UPDATE "Products" AS p
+      SET "Name" = @p,
+          "Price" = @p3,
+          "Version" = p."Version" + 1
+      WHERE p."Id" = @id AND p."Version" = @version_Value
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Name", p."Price", p."Version"
+      FROM "Products" AS p
+      WHERE p."Id" = @id
+      LIMIT 2
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[testcontainers.org 00:00:06.00] Delete Docker container a4ba35310c94
+
+  In process file artifacts produced:
+    - /mnt/c/playground/ffcg/github/validateagents/src/engineering/reports/stryker-pr-review/regressions/candidate-136-pristine/pristine.trx
+
+Test run summary: Passed! - /tmp/prod03-136-pristine-tljcp_yd/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 6s 632ms

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "producer": "dotnet-security-tester",
+  "phase": "independent-security-review",
+  "inputs": {
+    "engineering/feature-index.json": "d502b75f96bfed4ce2732f66fb006c65bbb6fbbf9913e1393e645e5a1c9002ea",
+    "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "68ea702a12da25dc0aa2f99a9823301a9594368aa83c68f04d22e45105966648",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "dcb95b853fba6f9ad40a550708aa1fd657219e1f939e13f8441da9b41af91180",
+    "engineering/features/PROD-03-update-product/architecture.md": "c1c688769d67c657114bcc35835cda0eb77a2bfa0c1fa61d29484762557168e4",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "29a84e698e52296af4868bbe3b6da07702ff9983bf0d5550e10dc8b0a95aa1af",
+    "engineering/features/PROD-03-update-product/requirements.json": "ac3dafc76de009d92b589b7ff6401735206a4ed5d78a7bbc6dcc98669d0260d7",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "63a4e5888f50bc2e3a4caedf08f47efc63768e2a8b2389c0e7bf7761980ea9dc",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "607f1c9bf1ec0c450c801f3d5ed3c59585e36f0f5cfb88a5d1c76fee101627c7",
+    "engineering/features/PROD-03-update-product/test-design/test-plan.json": "d4c33d4890cb4618b876f9075d2e2b51094f6daca8af2646cb8cea355fc4f8fa",
+    "engineering/features/PROD-03-update-product/verification/obligation-map.json": "dcb00395d3c2d4f3db9096bf912e17d0cc883a81b8a260fbeebd958fc03ebb16",
+    "engineering/features/PROD-03-update-product/verification/formal/formal-verification.json": "da6711339f824ce7cb0ac1a3a33e71b612b348c2bf801d2cc8956776344abd7c",
+    "engineering/features/PROD-03-update-product/verification/formal/formal-mutation.json": "e6d1ac165658c76a9e0291feedfda5d27ceddb850f082d5ec02fc13268421c42",
+    "engineering/features/PROD-03-update-product/verification/security-review.md": "4cd736787570ab5f1536b8416ffb6c46b2c1188230296a12b818f4c166d9bf4b",
+    "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+    "Products.Api/Authentication/ApiKeyAuthentication.cs": "3356a143674f78ceaefd99b42dcd8915d556c0b1ee473ebac5ff4e44111a1cc8",
+    "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs": "bde46900874ccd2b5a0c6aca146b00bda0df45ab1b197b77dbe0df816bff63f8",
+    "Products.Api/Products/ProductEndpoints.cs": "9124e41dbe23c0362cacc570c44efb7d30dc5fd60b541099a04ec223b60fe4b3",
+    "Products.Api/Products/ProductPreconditions.cs": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a",
+    "Products.Api/Products/ProductContracts.cs": "483d84d0c51386f15d9c473faf0cf3a7f4296164fa4af5905027df457ab60856",
+    "Products.Api/Products/ProductsDbContext.cs": "90a0f3ce741c902b403d2b2065ec6d6d1c89300ef45bf53241e55a8301858bcd",
+    "Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs": "2f6f593ce5d382865e21c1e6cfe41f1a008ea4b96b1aaaeeb75e2cdb7ac2d39e",
+    "Products.Api.Tests/ProductUpdateTests.cs": "747293267663e9534e10d66b64405ff5b9fe89464b0604a5b8ef152c5862871f",
+    "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "79704a91d6dd40acf6012455bc84845a252948c602786d5c5a589f41572d7253",
+    "engineering/features/PROD-03-update-product/verification/implementation-mutation.json": "002a9e4ad9054f58f1d46f2ed45bada88469dc3e1faafa94462747fa9882d383"
+  },
+  "assumptions": [
+    "Product authorization remains the shared API-key allowlist. PostgreSQL uses Read Committed isolation for the conditional statement."
+  ],
+  "limitations": [
+    "Independently inspected the complete final local PostgreSQL TRX. No live endpoints were scanned.",
+    "The broad and focused Stryker campaigns use separate scopes and test revisions."
+  ],
+  "blockers": [
+    "Installed verification governance requires policy v2 sections absent from the approved project policy."
+  ],
+  "status": "blocked",
+  "toolVersions": {
+    "PowerShell": "7.6.10",
+    "Stryker.NET": "5.2.0"
+  },
+  "commands": [],
+  "gates": [
+    {
+      "id": "PROD-03-SECURITY-SOURCE",
+      "status": "passed",
+      "reason": "Reviewed authorization order, field and row scope, version matching, parameterized atomic write, and the GET no-store update."
+    },
+    {
+      "id": "PROD-03-SECURITY-CONTEXT",
+      "status": "passed",
+      "reason": "Installed Test-FeatureContext accepted the resolved view and dependency hashes."
+    },
+    {
+      "id": "PROD-03-SECURITY-RUNTIME",
+      "status": "passed",
+      "reason": "Final release PostgreSQL TRX passed 48 tests, including all 12 update tests. Verified denial and SQL isolation, GET cache directives, preconditions, OpenAPI headers, field and row scope, rollback, and competing writes."
+    },
+    {
+      "id": "PROD-03-SECURITY-IMPLEMENTATION-MUTATION",
+      "status": "failed",
+      "reason": "Broad Stryker killed 59 of 85 runnable candidates, including the version-predicate inversion and decrement mutants. The policy score is 53.153% with unresolved candidates, below 95%. The focused header and OpenAPI rerun killed all 47 runnable candidates in its narrower scope."
+    },
+    {
+      "id": "PROD-03-SECURITY-GOVERNANCE",
+      "status": "blocked",
+      "reason": "Installed verification governance requires policy v2 sections absent from the approved project policy."
+    }
+  ]
+}

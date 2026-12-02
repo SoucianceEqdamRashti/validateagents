@@ -1,0 +1,133 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 18 and seed -8862424999674683711 with 1 worker on 8 cores with 485MB heap and 64MB offheap memory [pid: 39064] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.21 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file C:\playground\ffcg\github\validateagents\src\engineering\features\PROD-03-update-product\official\formal\local-auth-mutation\AUTH-M09\Auth01.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\Naturals.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\Sequences.tla
+Parsing file C:\Users\souciance.eqdam-rash\AppData\Local\Temp\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Auth01
+Starting... (2026-12-01 16:08:18)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Computed 8 initial states...
+Computed 16 initial states...
+Computed 32 initial states...
+Computed 64 initial states...
+Computed 128 initial states...
+Computed 256 initial states...
+Computed 512 initial states...
+Computed 1024 initial states...
+Computed 2048 initial states...
+Computed 4096 initial states...
+Computed 8192 initial states...
+Finished computing initial states: 10960 distinct states generated at 2026-12-01 16:08:18.
+Error: Invariant ProtectedEffectsMatchContract is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |->
+      [ name |-> "canonical",
+        values |->
+            << [ id |-> "hex64-a",
+                 width |-> 64,
+                 kinds |-> {"lower-hex"},
+                 digest |-> "a" ] >> ],
+  allowlist |-> {"a"} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "pending",
+  admitted |-> FALSE,
+  binding |-> FALSE,
+  handler |-> FALSE,
+  reads |-> 0,
+  rows |-> 0,
+  sequence |-> 0 ]
+
+State 2: <Decide line 112, col 5 to line 115, col 70 of module Auth01>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |->
+      [ name |-> "canonical",
+        values |->
+            << [ id |-> "hex64-a",
+                 width |-> 64,
+                 kinds |-> {"lower-hex"},
+                 digest |-> "a" ] >> ],
+  allowlist |-> {"a"} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "authorized",
+  admitted |-> TRUE,
+  binding |-> FALSE,
+  handler |-> FALSE,
+  reads |-> 0,
+  rows |-> 0,
+  sequence |-> 0 ]
+
+State 3: <Bind line 118, col 5 to line 121, col 80 of module Auth01>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |->
+      [ name |-> "canonical",
+        values |->
+            << [ id |-> "hex64-a",
+                 width |-> 64,
+                 kinds |-> {"lower-hex"},
+                 digest |-> "a" ] >> ],
+  allowlist |-> {"a"} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "bound",
+  admitted |-> TRUE,
+  binding |-> TRUE,
+  handler |-> FALSE,
+  reads |-> 0,
+  rows |-> 0,
+  sequence |-> 0 ]
+
+State 4: <Execute line 124, col 5 to line 128, col 71 of module Auth01>
+/\ request = [ endpoint |-> "create-product",
+  target |-> "valid",
+  header |->
+      [ name |-> "canonical",
+        values |->
+            << [ id |-> "hex64-a",
+                 width |-> 64,
+                 kinds |-> {"lower-hex"},
+                 digest |-> "a" ] >> ],
+  allowlist |-> {"a"} ]
+/\ scenario = <<>>
+/\ response = [ status |-> 0,
+  challenges |-> <<>>,
+  body |-> "unobserved",
+  contentType |-> "unobserved",
+  authDiagnostic |-> "unobserved" ]
+/\ progress = [ phase |-> "executed",
+  admitted |-> TRUE,
+  binding |-> TRUE,
+  handler |-> TRUE,
+  reads |-> 0,
+  rows |-> 2,
+  sequence |-> 1 ]
+
+32881 states generated, 21953 distinct states found, 31 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 00s at (2026-12-01 16:08:18)

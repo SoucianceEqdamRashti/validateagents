@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "obligationId": "UPD-MUT-AUTH",
+  "requirementIds": ["PROD-03-ISOLATION", "AUTH-01-ACCESS", "AUTH-01-CHALLENGE", "AUTH-01-ISOLATION"],
+  "frozenInputs": "engineering/features/PROD-03-update-product/official/final-source-snapshot.json",
+  "frozenInputsSha256": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+  "productionSource": "Products.Api/Products/ProductEndpoints.cs",
+  "productionSourceSha256": "9124e41dbe23c0362cacc570c44efb7d30dc5fd60b541099a04ec223b60fe4b3",
+  "fault": "In an isolated build, override group authorization on the existing PUT route only. Keep the matched route and handler intact.",
+  "designObligation": "UPD-AUTH",
+  "testMethod": "ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects",
+  "expectedAssertion": "The first assertion compares the actual PUT response status with 401 Unauthorized.",
+  "testBoundary": "Native xUnit MTP, real ASP.NET Core HTTP middleware and isolated PostgreSQL.",
+  "scorePlacement": "Mandatory controlled critical-obligation evidence outside the native inventory and policy-adjusted candidate denominator.",
+  "limitations": ["Stryker's historical four-file inventory does not include a transformation that disables authorization while preserving the matched PUT route."]
+}

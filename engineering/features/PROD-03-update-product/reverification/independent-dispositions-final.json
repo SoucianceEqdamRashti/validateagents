@@ -1,0 +1,204 @@
+{
+  "scope": "Historical unresolved candidates. Supplemental literal audit, separate from native broad score.",
+  "compilerReviewSha256": "e0e6b6a9e7da1ace242d0757701ccba689864e07e68f8f77533bb5ccfc8acc5d",
+  "behaviorReviewSha256": "ab4ad5bef8aacaf53d86f24f9e5b841b5e968573fcb2e47e6ed31c0c327b9de1",
+  "reviewedInvalidDispositions": [
+    {
+      "id": "83",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "GET OpenAPI transformer loses its Task return.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-83.log"
+    },
+    {
+      "id": "84",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "GET OpenAPI transformer uses a pattern variable on the branch that does not assign it.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-84.log"
+    },
+    {
+      "id": "94",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "PUT OpenAPI transformer loses its Task return.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-94.log"
+    },
+    {
+      "id": "100",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The CreateProduct handler loses every return path.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-100.log"
+    },
+    {
+      "id": "101",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The product initializer loses required Name.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-101.log"
+    },
+    {
+      "id": "104",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The GetProductById handler loses every return path.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-104.log"
+    },
+    {
+      "id": "109",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The UpdateProduct handler loses every return path.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-109.log"
+    },
+    {
+      "id": "131",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The tag matcher loses its return and required out-parameter assignment.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-131.log"
+    },
+    {
+      "id": "167",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The opaque tag validator loses every return path.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-167.log"
+    },
+    {
+      "id": "172",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The literal char pattern is rejected as impossible.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-172.log"
+    },
+    {
+      "id": "177",
+      "status": "invalid",
+      "reviewer": "dispositions2",
+      "reason": "The literal char pattern is rejected as impossible.",
+      "evidencePath": "TestResults/reverification-mutation/literal-builds/mutant-177.log"
+    }
+  ],
+  "literalBehaviorKills": [
+    {
+      "id": "74",
+      "classification": "killed by independent literal test",
+      "observation": "missing Products detail path",
+      "testLine": 547,
+      "trxSha256": "5213299fe110f70d0e33274152730fc989cb5e2047906042498ef8c45c98d401"
+    },
+    {
+      "id": "80",
+      "classification": "killed by independent literal test",
+      "observation": "missing GET operation",
+      "testLine": 549,
+      "trxSha256": "cdad36dd4aac908157a76876e30e5ec89f94869555715d78680a31c505f7cf62"
+    },
+    {
+      "id": "91",
+      "classification": "killed by independent literal test",
+      "observation": "missing PUT operation",
+      "testLine": 550,
+      "trxSha256": "74f3c4c47354e0a1017a750a1da50ac8ae4eccef222f3832dd4bedb495792a04"
+    },
+    {
+      "id": "86",
+      "classification": "killed by independent literal test",
+      "observation": "missing GET ETag header",
+      "testLine": 568,
+      "trxSha256": "1491805ee7d33ef2e3b8379d2b5d5eb4e4c4d50ae83480b1970ebd503f325897"
+    },
+    {
+      "id": "111",
+      "classification": "killed by independent literal test",
+      "observation": "NUL-name rejection",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "95687fc141f697789f3abd186681b645e75ad4f4f7f942cb53a7aabc15082553"
+    },
+    {
+      "id": "117",
+      "classification": "killed by independent literal test",
+      "observation": "missing If-Match precondition",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "2fcc4be72636614072850ceffb496f56f917ade23630713dc43d093b4f7a6912"
+    },
+    {
+      "id": "120",
+      "classification": "killed by independent literal test",
+      "observation": "wildcard rejection",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "e064699bd43580eec2a9d06af6ca9a598e2eeed105e7b531646d38097e73e1a1"
+    },
+    {
+      "id": "134",
+      "classification": "killed by independent literal test",
+      "observation": "weak-tag handling",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "55de1ebcbb04a4c867734b6af4af5b33f6ca731d272dabbcdf9bc2c5df6020bb"
+    },
+    {
+      "id": "138",
+      "classification": "killed by independent literal test",
+      "observation": "valid comma-separated list",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "7c7053ddd01eb973215415e240e45194f49dc52ca8ccd3e42fdcc4acc2159f8f"
+    },
+    {
+      "id": "146",
+      "classification": "killed by independent literal test",
+      "observation": "incomplete weak tag",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "f6f85a2c1ba67ba4c234a169d02e52c6f06ccc491ec20bbd8d8b6434bc6df2e8"
+    },
+    {
+      "id": "153",
+      "classification": "killed by independent literal test",
+      "observation": "invalid opaque-tag content",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "2f3beafb6e1c252242ce2823cf0738a7530d367bfcfb715ad7bbca27ec256c5f"
+    },
+    {
+      "id": "165",
+      "classification": "killed by independent literal test",
+      "observation": "adjacent quoted tags without comma",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "5975a1394cc34288e37f32ff3f20d9ef0aa0978c5bd5d0180a60495f13cfb84f"
+    },
+    {
+      "id": "168",
+      "classification": "killed by independent literal test",
+      "observation": "invalid opaque-tag content",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "c154aecdf13d712b682e5aab4db375825493a8d006ed079e0a249acc11e15f94"
+    },
+    {
+      "id": "182",
+      "classification": "killed by independent literal test",
+      "observation": "invalid opaque-tag content",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "trxSha256": "823b2c4e9784eea14d8dd6d055a6fb2c091f5a56197626199bbe733d32c4a13e"
+    }
+  ],
+  "pendingBehavioralDisposition": [
+    "136"
+  ],
+  "heuristicExecutionSha256": "347b00951f8a6b54be74d8edc2646ada810d95ce3bc418fc8acf545fa3988b05",
+  "heuristicInputsSha256": "a72bbfc93c1cc6bbc87f369b2c16d35133f8f5755cf6ef5fb1efeed38e607496",
+  "heuristicControl": {
+    "passed": 2,
+    "failed": 0,
+    "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+    "trxSha256": "704bbd3b681bb5f039366e866ab96f991b7244c3d5d754dfde734b40b55b054d"
+  },
+  "timeouts": [
+    {
+      "id": "136",
+      "classification": "unresolved",
+      "watchdogSeconds": 25,
+      "elapsedSeconds": 28.481,
+      "trxSha256": "87caa4cc116061d3f494a88b7c30ce8d7c9c7ac724a64e693465768a4c6f12d2"
+    }
+  ]
+}

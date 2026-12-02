@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "status": "installed-with-validation-limits",
+  "requestSha256": "5c8bfa2303296ef96ae062520b679c317d57cc7352a2ecb784e53b5c2c8b4833",
+  "baseline": {
+    "featureElapsedSeconds": 2983,
+    "broadMutationElapsedSeconds": 1466,
+    "featureReport": "../../features/PROD-03-update-product/evaluation.md"
+  },
+  "installed": {
+    "root": "C:/playground/ffcg/github/codex-local-config",
+    "added": 27,
+    "modified": 24,
+    "removed": 0,
+    "files": [
+      {
+        "path": "agents/architect.toml",
+        "action": "modified",
+        "sha256": "bc5c741be3292123f3824b013a0167903f21a133113c92de43bc9a06b7a7be14"
+      },
+      {
+        "path": "agents/ci-cd.toml",
+        "action": "modified",
+        "sha256": "d7de6ade9e678626732f7bdd974561674f7ec7c4aa616a8dbfbc8ef6b0e562f1"
+      },
+      {
+        "path": "agents/dotnet-coder.toml",
+        "action": "modified",
+        "sha256": "16bb99c58dc0c86998f99bcdc71d224b11b754cd0a022a9247c3681180f5a83e"
+      },
+      {
+        "path": "agents/dotnet-security-tester.toml",
+        "action": "modified",
+        "sha256": "44707fd065fa035f70c3812a1d6c377237ef4ab5d7b7af2b7e0b21fab02db587"
+      },
+      {
+        "path": "agents/dotnet-tester.toml",
+        "action": "modified",
+        "sha256": "9180214c6ffaafffc1d18b8510d2853825b2759176b9e6d79647187970a84c60"
+      },
+      {
+        "path": "agents/formal-modeler.toml",
+        "action": "modified",
+        "sha256": "9c44b560c96e5ee888a3188dafae8da7382ad496991df959447f5c9a0757b904"
+      },
+      {
+        "path": "agents/requirements.toml",
+        "action": "modified",
+        "sha256": "c773f003f45a44a29bf956f422084424e00051b04f403f59770cd922481ad660"
+      },
+      {
+        "path": "agents/test-design.toml",
+        "action": "modified",
+        "sha256": "37f795827213e313158c65428c2f01755708e83e28dcb34020aa5c8c95f61376"
+      },
+      {
+        "path": "AGENTS.md",
+        "action": "modified",
+        "sha256": "221333dfdd92b040373850eac82b17760e75888e8bd5800006e094eebb9d0ccc"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/references/http-test-boundaries.md",
+        "action": "added",
+        "sha256": "c0dbdb1ff2783a0555eaebefa43b9368ebc7872b6178d63198be372a80099717"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/references/implementation-mutation.md",
+        "action": "modified",
+        "sha256": "071126e8bec98591eb1bba9c76bbe2ec2075d57c7c55bd3cd10d8c8472cb99f2"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-dispositions.schema.json",
+        "action": "added",
+        "sha256": "6b5a261e1da845e5d0751530f62b05588d25aeaa3767e295e7aaadbc7cc965dc"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-execution-plan.schema.json",
+        "action": "added",
+        "sha256": "505c0cdaa27c5bbf6e6787751838e913461c1320dac065f39cab7dccceca7902"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-MutationCampaigns.ps1",
+        "action": "added",
+        "sha256": "5e68b329749663a827160c5425d6a444a30ea38b7d0f328a4e128a16fb492c4a"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-StrykerMutation.ps1",
+        "action": "added",
+        "sha256": "bd8b34c90dfbea302c51f86f19a0471a149c887daf52e8eda7c7fbde7c3488ea"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/scripts/Test-ObligationMapping.ps1",
+        "action": "modified",
+        "sha256": "c8a3ed076aa44ac99b8c666d08b7a87f4c830a6cb3aa2103bcefd74b04e673bf"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/SKILL.md",
+        "action": "modified",
+        "sha256": "e8abf99e462f51d46a8a9f47c697e5ac498ea744977b3c464c9f56b468356fe0"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/templates/mutation-execution-plan.json",
+        "action": "added",
+        "sha256": "55dfbdcb96fe89f07892f94c712ed549e6c3cd3dcb6cd85264bed181641ad3e9"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/tests/measure-mutation-fixture.py",
+        "action": "added",
+        "sha256": "adcf7828daba9b2704202c4c62751ac0de32bcacad53036ddb4d072c6035766e"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/tests/Test-ReplayObligationMapping.ps1",
+        "action": "added",
+        "sha256": "a124af178abc2a86f9011b03373daf5aff4718c79d1dad8d31ff696f8ded0ea3"
+      },
+      {
+        "path": "skills/dotnet-test/skills/code-testing/tests/Test-StrykerMutation.ps1",
+        "action": "added",
+        "sha256": "e09ca1275eb3ab2b8f1832b373b79d05ddfb18aea5efd871efc13a55d549731e"
+      },
+      {
+        "path": "skills/model-trace-replay/INTEGRATION.md",
+        "action": "modified",
+        "sha256": "a29851a107e39981258abb4a706665a7f842c17d236691bbfa6fb1d64d3c9cdc"
+      },
+      {
+        "path": "skills/model-trace-replay/references/formats.md",
+        "action": "modified",
+        "sha256": "634b20b807b046d20334d9061d63de55bb8da8540cb6705c679056ad4a92561a"
+      },
+      {
+        "path": "skills/model-trace-replay/scripts/Read-TlcTextTrace.ps1",
+        "action": "modified",
+        "sha256": "6109fecc375c0864ca99548e9014ad0f3b02b78ad4bcb906a690a1a8ecc6191b"
+      },
+      {
+        "path": "skills/model-trace-replay/tests/Test-TlcTextTrace.ps1",
+        "action": "added",
+        "sha256": "d88e26096704d9744a2ebe068a7536b289a0b21d277c21853db5e8a397d5009a"
+      },
+      {
+        "path": "skills/requirements-engineering/scripts/Test-Requirements.ps1",
+        "action": "modified",
+        "sha256": "eec4b97404915757bc74a3d0142eafe8c21ac5beea241b8dfc63662a1849c5f1"
+      },
+      {
+        "path": "skills/requirements-engineering/scripts/Test-Requirements.Tests.ps1",
+        "action": "modified",
+        "sha256": "12211129b313df8bdaaba2dc3e02f95ffb4faf3e2511537346008d3c73641d50"
+      },
+      {
+        "path": "skills/verification-governance/references/feature-context.md",
+        "action": "modified",
+        "sha256": "5720c46375a8eaf16fde77ed8c0e75f439895c5ace871d0823c28e9695fafbc9"
+      },
+      {
+        "path": "skills/verification-governance/references/migrate-existing-workflow.md",
+        "action": "added",
+        "sha256": "81c8dc0d14765d913cee06fd8cbbb7b00dedb110aede4dba5b0c6c52053ada37"
+      },
+      {
+        "path": "skills/verification-governance/references/verification-snapshots.md",
+        "action": "added",
+        "sha256": "f47f3f4e7aa2cfea78b0e03a14e9c0a804672dda477278b2b59bd85a7628711a"
+      },
+      {
+        "path": "skills/verification-governance/references/workflow-integration.md",
+        "action": "added",
+        "sha256": "2bf8215a3ce2a10e4b42cd1f3ad60f022ae2fc66117664abd30097b2e2ce21b9"
+      },
+      {
+        "path": "skills/verification-governance/schemas/coverage-policy-v1.schema.json",
+        "action": "added",
+        "sha256": "aa7aba3cd175c90dccfc030bfe040ddf010e6ea3910189130341b8dfaf83f986"
+      },
+      {
+        "path": "skills/verification-governance/schemas/feature.schema.json",
+        "action": "modified",
+        "sha256": "f177738523e05c028a311dccf6aef345a5156cf9ddc2e60b9d867a602dd23f67"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Common.ps1",
+        "action": "modified",
+        "sha256": "07d7466894a3f110427ad69fbeb9eb13a908e625977e6d9a06a5ec471e4d75b0"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Convert-CoveragePolicy.ps1",
+        "action": "added",
+        "sha256": "624bb5ff8950d20558539446074ba58ba092f624859f99d740275252c7881298"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Get-FeatureImpact.ps1",
+        "action": "added",
+        "sha256": "40eff6ddcf3d264b9c3ee49887e276918aa22f2edb5048aa3b164bca7aada17d"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Measure-ScopedAcceptance.ps1",
+        "action": "added",
+        "sha256": "d07e92724d43dee8d940689365181cbd604c025047ea320040cc64124753ac0b"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Measure-WorkflowSpans.py",
+        "action": "added",
+        "sha256": "875a53e9cf70f0097c9bee3a1897a9f7a9ec939c8771af1d74f3da5eefc8ecd8"
+      },
+      {
+        "path": "skills/verification-governance/scripts/New-VerificationSnapshot.py",
+        "action": "added",
+        "sha256": "f2cc717868d4bcc72adddf6e02b771fc816e0244919177a3dc101508c00e57ce"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Resolve-FeatureContext.ps1",
+        "action": "modified",
+        "sha256": "1b1e791cf0b69f9bbcf48fc7a7d7bac8653f81f0a912967de7727311cf1c92a5"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Test-AgentHandover.ps1",
+        "action": "modified",
+        "sha256": "79ca6ddaada934b87fa5a5f0fabc9811dbdda90f5f84d57ef8aa1f22ebfad864"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Test-EvidenceReuse.ps1",
+        "action": "added",
+        "sha256": "410258891a24b733b4de392a20723e074ac4aa806a2d49e4a597828479fe3527"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Test-FeatureContext.ps1",
+        "action": "modified",
+        "sha256": "9a3e032348044f13d5f12fe436a7bd22ea89cd4fbaaba967523e3077792fb15b"
+      },
+      {
+        "path": "skills/verification-governance/scripts/Test-WorkflowReadiness.ps1",
+        "action": "added",
+        "sha256": "bb8d05778975dfbd2d96329c4801282352da0546639cc8c02bc4864f51365908"
+      },
+      {
+        "path": "skills/verification-governance/SKILL.md",
+        "action": "modified",
+        "sha256": "9483e4ef89ebf16054d3289ce4067c9c311c13d7139e48b64e8a8a17f67eebba"
+      },
+      {
+        "path": "skills/verification-governance/tests/fixtures/approved-v1.yaml",
+        "action": "added",
+        "sha256": "01c62cd27351c75b8c59e2d4c87f0f189a45b4ad8f9b41fffc69445fd9aabcd6"
+      },
+      {
+        "path": "skills/verification-governance/tests/Test-FeatureContextRegression.ps1",
+        "action": "added",
+        "sha256": "7eadb23edb3d633c1358e21a0e2f8ab5b7947df8ffbe12a0a541d56c3f06295c"
+      },
+      {
+        "path": "skills/verification-governance/tests/Test-PolicyMigration.ps1",
+        "action": "added",
+        "sha256": "4e04d284230a354fe562a367b55160052e7c6487a4c35a131a2f1aa2c12d828a"
+      },
+      {
+        "path": "skills/verification-governance/tests/Test-WorkflowIntegration.ps1",
+        "action": "added",
+        "sha256": "1a9308420fd1259640a142413fcc32758567c58ebe77a31ce121b6d65386c652"
+      },
+      {
+        "path": "skills/verification-governance/tests/Test-WorkflowReadiness.ps1",
+        "action": "added",
+        "sha256": "cbcb8bde1a22faccb6105ac128eedb3cbaa20b297c1c3e293046771777bef528"
+      },
+      {
+        "path": "skills/verification-governance/tests/Test-WorkflowSpans.py",
+        "action": "added",
+        "sha256": "b800f217fa1ac59a81f07e918c1b6b52ad2206c8e6d2a50fa85cd32d1f98a307"
+      }
+    ]
+  },
+  "application": {
+    "unchangedVerificationInputs": 16,
+    "applicationSourceChanged": false,
+    "policyReplaced": false,
+    "projectInstructions": "../../../AGENTS.md"
+  },
+  "policy": {
+    "projectPreflight": "project-preflight.json",
+    "candidate": "coverage-policy-v2.candidate.yaml",
+    "semanticDiff": "coverage-policy-migration.json",
+    "officialProjectAdmission": "blocked",
+    "candidateApproval": "pending"
+  },
+  "regressions": [
+    {
+      "suite": "governance smoke",
+      "status": "passed",
+      "policyFields": 154
+    },
+    {
+      "suite": "requirements validator",
+      "status": "passed",
+      "cases": 35
+    },
+    {
+      "suite": "policy migration/readiness",
+      "status": "passed"
+    },
+    {
+      "suite": "governance integration",
+      "status": "passed",
+      "checks": 15
+    },
+    {
+      "suite": "feature context and impact",
+      "status": "passed"
+    },
+    {
+      "suite": "TLC multiline adapter and actual PROD-03 log",
+      "status": "passed",
+      "projectStates": 7,
+      "projectActions": 6
+    },
+    {
+      "suite": "replay collision, replay and design checks",
+      "status": "passed"
+    },
+    {
+      "suite": "Stryker accounting, campaign aggregation and existing scorer",
+      "status": "passed"
+    },
+    {
+      "suite": "literate specification",
+      "status": "passed",
+      "cases": 41
+    },
+    {
+      "suite": "Quint typecheck, pinned native TLC and native model mutation fixtures",
+      "status": "passed"
+    },
+    {
+      "suite": "snapshot against working checkout",
+      "status": "passed",
+      "files": 176
+    },
+    {
+      "suite": "measured-span unit regressions",
+      "status": "passed",
+      "cases": 2
+    }
+  ],
+  "performance": {
+    "fixture": "Counter, no database",
+    "benchmark": [
+      {
+        "label": "normal",
+        "elapsedSeconds": 36.531,
+        "exitCode": 0
+      },
+      {
+        "label": "property",
+        "elapsedSeconds": 2.532,
+        "exitCode": 0
+      },
+      {
+        "label": "off-1",
+        "elapsedSeconds": 40.156,
+        "exitCode": 0,
+        "statuses": {
+          "Ignored": 1,
+          "Killed": 6
+        }
+      },
+      {
+        "label": "off-2",
+        "elapsedSeconds": 31.984,
+        "exitCode": 0,
+        "statuses": {
+          "Ignored": 1,
+          "Killed": 6
+        }
+      },
+      {
+        "label": "perTest-1",
+        "elapsedSeconds": 20.61,
+        "exitCode": 0,
+        "statuses": {
+          "Ignored": 1,
+          "Killed": 6
+        }
+      },
+      {
+        "label": "perTest-2",
+        "elapsedSeconds": 16.203,
+        "exitCode": 0,
+        "statuses": {
+          "Ignored": 1,
+          "Killed": 6
+        }
+      }
+    ],
+    "identicalCampaignOutcomes": {
+      "killed": 6,
+      "heuristicIgnored": 1,
+      "sentinelDetected": true
+    },
+    "windowsSdk": "11.0.100",
+    "runtime": "10.0.15",
+    "Stryker": "5.2.0 MTP",
+    "postgresStartupAndFullCampaign": "unmeasured",
+    "historicalFeatureTimingIsNotBenchmarkBaseline": true
+  },
+  "limitations": [
+    "Multi-phase fixtures and actual isolated model/mutation suites do not establish end-to-end application release acceptance.",
+    "Linux PowerShell byte-equivalence and real PostgreSQL startup/mutation performance remain unverified in this run.",
+    "Agent usability and critical-path metrics require complete timestamped event input; reporting cannot reconstruct missing spans.",
+    "Existing application v1 governance remains blocked pending policy approval and context regeneration."
+  ],
+  "documentation": {
+    "report": "report.md",
+    "migration": "migration-guide.md"
+  }
+}

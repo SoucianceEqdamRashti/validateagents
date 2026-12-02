@@ -1,0 +1,566 @@
+{
+  "historicalCount": 111,
+  "currentCount": 111,
+  "matchedCount": 111,
+  "matchBasis": "Canonical file, source digest, UTF-16 location, original, replacement and operator",
+  "exactParity": true,
+  "matched": [
+    {
+      "historicalId": "74",
+      "currentId": "74",
+      "candidateIdentity": "3f19750d3909410f7420982c9fec26029e659ac9ca1cdcff86cd502ab886b729"
+    },
+    {
+      "historicalId": "75",
+      "currentId": "75",
+      "candidateIdentity": "edb4f4152da84431fc5697c1e7a4d3498a268aa1207ed94d00d42c92e7ac223f"
+    },
+    {
+      "historicalId": "76",
+      "currentId": "76",
+      "candidateIdentity": "433b864d1a865bb55f9267a34453b05e9f19cad516bf1f9adc50955229db7b89"
+    },
+    {
+      "historicalId": "77",
+      "currentId": "77",
+      "candidateIdentity": "ae252ce764787e35cb660800073594bc73976a93c4e013c3e5db94907946b388"
+    },
+    {
+      "historicalId": "78",
+      "currentId": "78",
+      "candidateIdentity": "bdb706711ab552f4ea25b5284068843c50d07874136e017c59e06d9b1fba21fd"
+    },
+    {
+      "historicalId": "79",
+      "currentId": "79",
+      "candidateIdentity": "7fbb4c2e35a9c46dbe735ce1faee2cd67fccf168cda54ecc731b11c4cc222264"
+    },
+    {
+      "historicalId": "80",
+      "currentId": "80",
+      "candidateIdentity": "8e4de301e12b5a135b7038e23cbebb9c04475e4e29664667c13311c1d88390fe"
+    },
+    {
+      "historicalId": "81",
+      "currentId": "81",
+      "candidateIdentity": "b9db31b0ad54581b91babe3c2d47d44c0d996d430cef487fa977bbdf8ed2c124"
+    },
+    {
+      "historicalId": "82",
+      "currentId": "82",
+      "candidateIdentity": "a6598fc125656681ff1c3156cfbd70f78e4d7dfad29f70030167b3371368434b"
+    },
+    {
+      "historicalId": "83",
+      "currentId": "83",
+      "candidateIdentity": "cea5ec81768f8470d4e6ae40049bfd1907ce418840567fa4173f14a84241c0ee"
+    },
+    {
+      "historicalId": "84",
+      "currentId": "84",
+      "candidateIdentity": "f582af2e963cbf6b65129add01f8064be650ecff0dde71955962be74181b8bd9"
+    },
+    {
+      "historicalId": "85",
+      "currentId": "85",
+      "candidateIdentity": "3a4e56b91bb909416a9ca856a20768adcfbd1a36fe0e18fb62a8886159a1abe8"
+    },
+    {
+      "historicalId": "86",
+      "currentId": "86",
+      "candidateIdentity": "2c37f603e852bb643e3f7f0b404b4589f192c3781d2bd494c9a89e34f92f3de0"
+    },
+    {
+      "historicalId": "87",
+      "currentId": "87",
+      "candidateIdentity": "74b4900ba9231cd2651920643b9e00d7afdc817bd2b386bac74fa4e21dddb7ab"
+    },
+    {
+      "historicalId": "88",
+      "currentId": "88",
+      "candidateIdentity": "62c510d5dab1a3d4d65b754d864f1671679a320cc6b7611691a778864a6a672e"
+    },
+    {
+      "historicalId": "89",
+      "currentId": "89",
+      "candidateIdentity": "b3a49ec49e0d125e9e2613d5e3f81a878b4d0e8233c6236db715ba9b7dcabc09"
+    },
+    {
+      "historicalId": "90",
+      "currentId": "90",
+      "candidateIdentity": "f9f914caae5af12f1fb11e2190d635ce5649efc51868d2727a160e2ccb0b9ae5"
+    },
+    {
+      "historicalId": "91",
+      "currentId": "91",
+      "candidateIdentity": "b36ddddc037cf28efba0312ab609cb070e31df41396be5b0e72b9a77f7180751"
+    },
+    {
+      "historicalId": "92",
+      "currentId": "92",
+      "candidateIdentity": "be3e4318642a52a4d55abd08e1f0cd962c2d9f02dc53de32b64426ed51a58451"
+    },
+    {
+      "historicalId": "93",
+      "currentId": "93",
+      "candidateIdentity": "218966bbcb7a4adf6a540994f27073142e520b67244795a369557f0a4d5b7c09"
+    },
+    {
+      "historicalId": "94",
+      "currentId": "94",
+      "candidateIdentity": "3b1b906418294a17d33519caa1ffe366c85b3d97278a8594492c3524802ec0af"
+    },
+    {
+      "historicalId": "95",
+      "currentId": "95",
+      "candidateIdentity": "096efb1527f965cdbb30e06f7583be1566407c1093bc404c3acea543a4e32906"
+    },
+    {
+      "historicalId": "96",
+      "currentId": "96",
+      "candidateIdentity": "87c48557f62d79f9e389775e080d781ee7e57d41c84f9e3fe4884877991aae99"
+    },
+    {
+      "historicalId": "97",
+      "currentId": "97",
+      "candidateIdentity": "be58b54f4b046cdb47cd887da0c8ded537cff5524a69adcfe4a921e9341f34c8"
+    },
+    {
+      "historicalId": "98",
+      "currentId": "98",
+      "candidateIdentity": "163f4f59ef88e33b4c95dcc84d67eae99a4c19455befa75dfe5fdbacd6693fd1"
+    },
+    {
+      "historicalId": "99",
+      "currentId": "99",
+      "candidateIdentity": "a9765d454a6f74e3aeadd3836f856f760635a60297d0dc5dc0a9ef4447ef9b23"
+    },
+    {
+      "historicalId": "100",
+      "currentId": "100",
+      "candidateIdentity": "80d451dac60c2dc9b0e38526e4b4d1d67cf47ed1281cd729a2f44b40f400e38b"
+    },
+    {
+      "historicalId": "101",
+      "currentId": "101",
+      "candidateIdentity": "60a2cde2baf9af115c2dbe89618ae09241c3d4aff709d476c7589732b278afa3"
+    },
+    {
+      "historicalId": "102",
+      "currentId": "102",
+      "candidateIdentity": "884cc04977cbf037a613b01bec27a8192d6cf25c6338175274ffe0d6843caaf4"
+    },
+    {
+      "historicalId": "103",
+      "currentId": "103",
+      "candidateIdentity": "dff48fc8f12b99654fdc7d9df6df096a053996d0608a870a1bc127989dd23bf0"
+    },
+    {
+      "historicalId": "104",
+      "currentId": "104",
+      "candidateIdentity": "76d0931f0d5d692a229f3e783c51d2f259903d26c1355bb381c71294099535f5"
+    },
+    {
+      "historicalId": "105",
+      "currentId": "105",
+      "candidateIdentity": "b89791983043f8b1aa0a08dd0c6b1f7d60a06585f4d2df1e269a99fdd0a7ace5"
+    },
+    {
+      "historicalId": "106",
+      "currentId": "106",
+      "candidateIdentity": "55d264001b36755c198910b5dfef3e90f1fd9da3cbc0f96a75bc8f607043a39f"
+    },
+    {
+      "historicalId": "107",
+      "currentId": "107",
+      "candidateIdentity": "09972ca63764dd43b142bbc9b520b776410c93730fb4924006dd3ed721f0ebd5"
+    },
+    {
+      "historicalId": "108",
+      "currentId": "108",
+      "candidateIdentity": "73248a4124f5a31f277d35dcd54260c7eee4d541ddf8eb12916faf1f0d69383c"
+    },
+    {
+      "historicalId": "109",
+      "currentId": "109",
+      "candidateIdentity": "79a25b0ed0d0f6c4be1235cc6cf6a7d88ed465c9ea9f0c8ff9f5cfe761a97a6b"
+    },
+    {
+      "historicalId": "110",
+      "currentId": "110",
+      "candidateIdentity": "b652f5663b1292ce03ec091e271d13194f670b9f6cc02bb8bfcf7a40be282408"
+    },
+    {
+      "historicalId": "111",
+      "currentId": "111",
+      "candidateIdentity": "a65b4ff58cc8a9ee16cdf5fbe910871672bd24e6306ba513632626787ad4f7df"
+    },
+    {
+      "historicalId": "112",
+      "currentId": "112",
+      "candidateIdentity": "ba617a89c6e4764c63253938ce98dc2beb68d138d39b5c0bb780499a1f49c191"
+    },
+    {
+      "historicalId": "113",
+      "currentId": "113",
+      "candidateIdentity": "86ca9fe16992d88bf02e5cc1854c3697e1bfd710d3b3a3b521702454353411c0"
+    },
+    {
+      "historicalId": "114",
+      "currentId": "114",
+      "candidateIdentity": "f75d1844fad7ec61e6dda15806394ab97404262dc33695fa401c1f8c41e9262c"
+    },
+    {
+      "historicalId": "115",
+      "currentId": "115",
+      "candidateIdentity": "81026c8805f8cc7f6454f6bbdbd60008d7fdca94d4aa502f54ba5bb3acba7415"
+    },
+    {
+      "historicalId": "116",
+      "currentId": "116",
+      "candidateIdentity": "3d715d3dac4faea31b775948d0a4ef0d137ed8ede766f617aac3b5888213c520"
+    },
+    {
+      "historicalId": "117",
+      "currentId": "117",
+      "candidateIdentity": "1af4eb593d08f7fb4af1b0f5adc3da4ed18b54a2d1d05e2a680c4b92a2aab6f5"
+    },
+    {
+      "historicalId": "118",
+      "currentId": "118",
+      "candidateIdentity": "2d5c35074c46a8106da5d581884a3d9bf4c61b6135201a1745906ad7d75df088"
+    },
+    {
+      "historicalId": "119",
+      "currentId": "119",
+      "candidateIdentity": "0a244a5d41a3e8c1c4bde186c6d6c48dc3aa4eb3e794ff2d79f7c53ccc8da8d0"
+    },
+    {
+      "historicalId": "120",
+      "currentId": "120",
+      "candidateIdentity": "e469a6d74fe0c539c6e0247df5bc58ecae8357441810705779730567c3e4436d"
+    },
+    {
+      "historicalId": "121",
+      "currentId": "121",
+      "candidateIdentity": "2ee787bfa97926df9d92c10e00134c2617710561034d009cd330a45eb74869a2"
+    },
+    {
+      "historicalId": "122",
+      "currentId": "122",
+      "candidateIdentity": "9f088840c2e56371466116dd991c929d0e4eceaf02d06da5bc795d57edb7be8a"
+    },
+    {
+      "historicalId": "123",
+      "currentId": "123",
+      "candidateIdentity": "f77e4b45594f23c4efba00359602241b01e4d1284b02291c673e2681c2abb6dd"
+    },
+    {
+      "historicalId": "124",
+      "currentId": "124",
+      "candidateIdentity": "8683709843012c6ffc0fba7e2acd0bed1510c12d81b41dde53e646a89e8149b0"
+    },
+    {
+      "historicalId": "125",
+      "currentId": "125",
+      "candidateIdentity": "f104c62acf7757fd90d08ef520a33468a2ebd854c090614e4b6b3375d04484f9"
+    },
+    {
+      "historicalId": "126",
+      "currentId": "126",
+      "candidateIdentity": "b248f102d617413ef5873c5e25480412a3b22c81f04528058b9007dd8d2e67ae"
+    },
+    {
+      "historicalId": "127",
+      "currentId": "127",
+      "candidateIdentity": "8f79af29b1b18e7c9ea772408b75feb5d76640e8d16a6d2870c4bcd1f475a7b8"
+    },
+    {
+      "historicalId": "128",
+      "currentId": "128",
+      "candidateIdentity": "03249ccbdc560fd393eb6a4be68c6054b5ea17a8bbcb8637d631e35ce5d3e7b1"
+    },
+    {
+      "historicalId": "129",
+      "currentId": "129",
+      "candidateIdentity": "dcc753ce5c3f72ff4cfc5645827862aeb489b956636019ad742b7f88778c446b"
+    },
+    {
+      "historicalId": "130",
+      "currentId": "130",
+      "candidateIdentity": "330dae1c83a69a40e8bfbbbd854fbb33750642584149a7775e2d43f0e2e65fc9"
+    },
+    {
+      "historicalId": "131",
+      "currentId": "131",
+      "candidateIdentity": "0abc2e0595e4cee2dcd9e49c78c4cb22488d413d70c39bd8932757d556d2f686"
+    },
+    {
+      "historicalId": "132",
+      "currentId": "132",
+      "candidateIdentity": "f8728acd8527bbe463c88724d4e3c5ea08cdd63772eb36cf4ac8ada21f8b5926"
+    },
+    {
+      "historicalId": "133",
+      "currentId": "133",
+      "candidateIdentity": "cded05795328bc359cb68197dc1a073d7d61a6a384026d9c85fc805388c4dc12"
+    },
+    {
+      "historicalId": "134",
+      "currentId": "134",
+      "candidateIdentity": "e26cf1e443e9e1efa1d9763b755d9aa1e0d854d3d9e7d8fa712f42151c495f9b"
+    },
+    {
+      "historicalId": "135",
+      "currentId": "135",
+      "candidateIdentity": "4c3c2bdc8bffb9dbbd71e45d87d9d855a6ec139b1f20d4fb8b25c94a1de26f31"
+    },
+    {
+      "historicalId": "136",
+      "currentId": "136",
+      "candidateIdentity": "4299bd017f3a36d8d9eea5c55cbdadf1ca4bf841501c17f924e2a00984c723a8"
+    },
+    {
+      "historicalId": "137",
+      "currentId": "137",
+      "candidateIdentity": "5221f24e47a2416106c45cf3a498e952cf69b661aa673f185cceda855c216a6e"
+    },
+    {
+      "historicalId": "138",
+      "currentId": "138",
+      "candidateIdentity": "157714acb71b016a87397990d5106cf29c448816b01a7a2816fa30c546e5e845"
+    },
+    {
+      "historicalId": "139",
+      "currentId": "139",
+      "candidateIdentity": "c1b9981513a3cd4ce37d66bc207721edf3c335a985a369a7a9a73f321d3bfdb4"
+    },
+    {
+      "historicalId": "140",
+      "currentId": "140",
+      "candidateIdentity": "bcde23b84a77fc3af5b2cd6bc596eeb3a7e72830b269ba40ab65447ee8e99687"
+    },
+    {
+      "historicalId": "141",
+      "currentId": "141",
+      "candidateIdentity": "499762b559b360eb3db378ab701d9521f4454c95511163de2c78aa6214accbf8"
+    },
+    {
+      "historicalId": "142",
+      "currentId": "142",
+      "candidateIdentity": "e52b5fb4517d84060c09cdd06c4d7cd04f3d02a9cd88f8202ee4d9902426f61b"
+    },
+    {
+      "historicalId": "143",
+      "currentId": "143",
+      "candidateIdentity": "b9e3d82712228ab945aec797012431b61165a4f826e9a5d0f9b3d8670104a75f"
+    },
+    {
+      "historicalId": "144",
+      "currentId": "144",
+      "candidateIdentity": "4a2bc8f5a741a6603b83cf91184183623449a6f74b395f60a12be24e35df0f0d"
+    },
+    {
+      "historicalId": "145",
+      "currentId": "145",
+      "candidateIdentity": "4e8636a0aa70b98ec2dbcf4116583673d181e8c15ddf5cf399fc85ec135f2a1f"
+    },
+    {
+      "historicalId": "146",
+      "currentId": "146",
+      "candidateIdentity": "123f13dad98417616ee554290f9006ab1f4d6219befe114daca3648ccf3938f1"
+    },
+    {
+      "historicalId": "147",
+      "currentId": "147",
+      "candidateIdentity": "a9d43b792e1acc89a17413423257be708e03486b353d90c85f21bc6a4e98dfab"
+    },
+    {
+      "historicalId": "148",
+      "currentId": "148",
+      "candidateIdentity": "2fe3157308a58ec04f8c6e0c6cf17d482989efe4d93f887e9412d032adf47fe5"
+    },
+    {
+      "historicalId": "149",
+      "currentId": "149",
+      "candidateIdentity": "e8f8c18f7f2f1a1fd78b6049c33be6a16b0e92eb1dd342dbb7a198d65c060bd0"
+    },
+    {
+      "historicalId": "150",
+      "currentId": "150",
+      "candidateIdentity": "2e1c0e25ff647d9e0f73168e20d0f684306d1f3d7e773a4718947142c1ef1301"
+    },
+    {
+      "historicalId": "151",
+      "currentId": "151",
+      "candidateIdentity": "47c8fe87ca6f60bb2cfaeb045e427468525c9c3bffe8f3bd3ceeaec4c6103855"
+    },
+    {
+      "historicalId": "152",
+      "currentId": "152",
+      "candidateIdentity": "541fa4a643435c3e37c0df86a9794f441b4d38bbedf3f0f28d18244e3c2e82b2"
+    },
+    {
+      "historicalId": "153",
+      "currentId": "153",
+      "candidateIdentity": "c6e271a257ca49b03f8aa4fdff1406abd671e58bf013557f89b7a47da03307da"
+    },
+    {
+      "historicalId": "154",
+      "currentId": "154",
+      "candidateIdentity": "56cd3352b0a44bcd92c52e999a4667ce385e3e2c03e43db015f94f5b97a49a21"
+    },
+    {
+      "historicalId": "155",
+      "currentId": "155",
+      "candidateIdentity": "c23ac1970a3da259daef14a6efac9f9016b79bbb3fcdd3a8edc53cfd233c99d4"
+    },
+    {
+      "historicalId": "156",
+      "currentId": "156",
+      "candidateIdentity": "d4939492c47d5cbcb70f7dc7c1f1b3f9d391bd181cfde30fc8ace1b22c01766b"
+    },
+    {
+      "historicalId": "157",
+      "currentId": "157",
+      "candidateIdentity": "b8a262bd88e5f360ab4a91ee59dcc4a01df4d526289147ce97490398068710e6"
+    },
+    {
+      "historicalId": "158",
+      "currentId": "158",
+      "candidateIdentity": "8798e5c404cc2453a81a920857e7240e259f9ecdd4d919d6241bd06a7383bc5b"
+    },
+    {
+      "historicalId": "159",
+      "currentId": "159",
+      "candidateIdentity": "4db4d321bb02774d91047c9eba158951a180788c18880e31bea4eebe8d3526c5"
+    },
+    {
+      "historicalId": "160",
+      "currentId": "160",
+      "candidateIdentity": "64bb8a8066baa362c2884279ad8a8d85a832082515631ea446d03245cdc89499"
+    },
+    {
+      "historicalId": "161",
+      "currentId": "161",
+      "candidateIdentity": "f48bad6720d6334b872b489524fe7526cb0ebaa68db863b718271b656376101e"
+    },
+    {
+      "historicalId": "162",
+      "currentId": "162",
+      "candidateIdentity": "2d15b974866b596293c8142cc3c2901b985064099303e27ba7175adcd3a5ac85"
+    },
+    {
+      "historicalId": "163",
+      "currentId": "163",
+      "candidateIdentity": "316ad4528e2f188270a22a8936775e4e848be36179563ca53ce304cb2737b1a5"
+    },
+    {
+      "historicalId": "164",
+      "currentId": "164",
+      "candidateIdentity": "830046732adba97931f458c2b03c18ebd0c969df8ff5c73815765b389e627637"
+    },
+    {
+      "historicalId": "165",
+      "currentId": "165",
+      "candidateIdentity": "03b42e4816656146fa4b7b66af2308dff66e88cc44a2276fd91fcb4d31c1ee49"
+    },
+    {
+      "historicalId": "166",
+      "currentId": "166",
+      "candidateIdentity": "efa3d5472fafac9108bcd4334c79168a83f38721f79d5b4f7707572d893739ab"
+    },
+    {
+      "historicalId": "167",
+      "currentId": "167",
+      "candidateIdentity": "0ff5347987b18b0d39dd888931fb105155f8874d61391933590c964ba7c4307a"
+    },
+    {
+      "historicalId": "168",
+      "currentId": "168",
+      "candidateIdentity": "53d0e726a7317be2c6cd0a55d670fdc4b2092a248c2cbffa01864ce4ce9b5e9b"
+    },
+    {
+      "historicalId": "169",
+      "currentId": "169",
+      "candidateIdentity": "e3752ab8081e2ce519223209c59cb954a08d43c2324df127f47d98092b6b5a56"
+    },
+    {
+      "historicalId": "170",
+      "currentId": "170",
+      "candidateIdentity": "e6b790dbf64f3b55abff1f2e6ae07a96e0f843c14404b1b28eca1d1ce3340153"
+    },
+    {
+      "historicalId": "171",
+      "currentId": "171",
+      "candidateIdentity": "ece1f7e50346ef47f2cc892c984bdb60f175bf5ca4cbd7b5f8196093383ed307"
+    },
+    {
+      "historicalId": "172",
+      "currentId": "172",
+      "candidateIdentity": "826f153fa0483060f79dff078fc2ef1c3529b25d32b45206da8bab726acef7e0"
+    },
+    {
+      "historicalId": "173",
+      "currentId": "173",
+      "candidateIdentity": "5757ab396e014ae96bd73a4796125f335e10a209c1b2b69f2d50d1f860263974"
+    },
+    {
+      "historicalId": "174",
+      "currentId": "174",
+      "candidateIdentity": "887df3852f297fabe2695e58833c9f71b16380ad6c01b4938a14cb274c240e1f"
+    },
+    {
+      "historicalId": "175",
+      "currentId": "175",
+      "candidateIdentity": "11676d9d03ab0f89ec4f20087f59e50448fef5b1835d09f67158d6a6672516aa"
+    },
+    {
+      "historicalId": "176",
+      "currentId": "176",
+      "candidateIdentity": "3b8997332e952c0125591df25e46c2c3f65bcf16d8e6fbcef0ee6acbc4d50c76"
+    },
+    {
+      "historicalId": "177",
+      "currentId": "177",
+      "candidateIdentity": "a35db80919f3fdc561dd75c1cce5e2f482fef69dad5a7aae10425a126664fba4"
+    },
+    {
+      "historicalId": "178",
+      "currentId": "178",
+      "candidateIdentity": "2e32b1fc4d1714539312509b5b7606528bc6c563924fc2909c201120ac3b9fa5"
+    },
+    {
+      "historicalId": "179",
+      "currentId": "179",
+      "candidateIdentity": "bc75c56868702111308251aba72ee2b403c9b83cdd511405f1849188ac22af85"
+    },
+    {
+      "historicalId": "180",
+      "currentId": "180",
+      "candidateIdentity": "f180ae985edf7df0fc60d64f4da4a2bf2efc1e185720aeca89648ee2be5b025d"
+    },
+    {
+      "historicalId": "181",
+      "currentId": "181",
+      "candidateIdentity": "28412250138c2f03ff83c3e50b19422685a1cb5011b833bfd0027660798caf44"
+    },
+    {
+      "historicalId": "182",
+      "currentId": "182",
+      "candidateIdentity": "35b5a2cedb5cbea470ea5df1a691c1199a919d2177847cb308dbff4493dc18e2"
+    },
+    {
+      "historicalId": "183",
+      "currentId": "183",
+      "candidateIdentity": "bac7effd2e53114e11ea756fa61b82a25f80ea8390e04a5900216a5c767215bb"
+    },
+    {
+      "historicalId": "184",
+      "currentId": "184",
+      "candidateIdentity": "f5b2b4f0145b5e6a5304fd356b240d9a3639b7c300f9297653fe6525d31b7a62"
+    }
+  ],
+  "added": [],
+  "removed": []
+}

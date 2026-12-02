@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Target\Fixture.Target.csproj (in 69 ms).
+  Restored C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Tests\Fixture.Tests.csproj (in 153 ms).
+  Fixture.Target -> C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Target\bin\Release\net10.0\Fixture.Target.dll
+  Fixture.Tests -> C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Tests\bin\Release\net10.0\Fixture.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.73

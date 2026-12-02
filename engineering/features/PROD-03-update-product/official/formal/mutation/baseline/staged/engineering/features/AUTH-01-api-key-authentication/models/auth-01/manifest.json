@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "title": "Products API authentication, binding and protected effects",
+  "domain": "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json",
+  "verification": "engineering/verification/model-verification.json",
+  "requirements": {
+    "AUTH-01-ACCESS": {
+      "modelled": ["AUTH-I01", "AUTH-I02"],
+      "outsideModel": "Concrete ASP.NET Core parsing, exact ASCII hashing and comparison implementation"
+    },
+    "AUTH-01-CHALLENGE": {
+      "modelled": ["AUTH-I04"],
+      "outsideModel": "Application telemetry, deployment proxies, and actual response serialization"
+    },
+    "AUTH-01-ISOLATION": {
+      "modelled": ["AUTH-I03", "AUTH-I05", "AUTH-I06", "AUTH-L01", "AUTH-D01"],
+      "outsideModel": "Actual request pipeline, EF command execution and PostgreSQL row/sequence integration"
+    },
+    "AUTH-01-CREATE": {
+      "modelled": ["AUTH-I06", "AUTH-I07"],
+      "outsideModel": "Concrete product JSON, validation details, Location and database failures following admission"
+    },
+    "AUTH-01-LOOKUP": {
+      "modelled": ["AUTH-I06", "AUTH-I07"],
+      "outsideModel": "Concrete product JSON and error body formatting"
+    },
+    "AUTH-01-PUBLIC": {
+      "modelled": [],
+      "outsideModel": "Anonymous endpoints have no protected authorization decision. Exercise readiness, version and OpenAPI separately."
+    },
+    "AUTH-01-PROVISION": {
+      "modelled": [],
+      "outsideModel": "Provisioning, deployment settings and operational secrecy belong to configuration and deployment evidence. A model digest is a symbolic identity."
+    },
+    "AUTH-01-ROTATION": {
+      "modelled": ["AUTH-I02"],
+      "outsideModel": "Empty, either single-digest and overlapping snapshots are covered independently. Actual restart, configuration replacement and long-lived key semantics span hosts."
+    },
+    "AUTH-01-TRACE": {
+      "modelled": [],
+      "projection": "Projection",
+      "outsideModel": "Fixture comparison, unique passing TRX IDs and evidence retention are CI obligations."
+    }
+  },
+  "modelScope": {
+    "unit": "One matched request and one fixed per-host allowlist snapshot per behavior.",
+    "counts": "18 token representatives, 685 feasible headers, 4 endpoint/target combinations and 4 allowlists give 10,960 initial states.",
+    "endpoints": "Both protected Products operations. Create target abstracts input accepted or rejected by binding and validation. Lookup target abstracts whether its record exists.",
+    "state": {
+      "request": "Immutable endpoint, target, parsed header and allowlist",
+      "progress": "Phase, admission, binding attempt, handler entry, read count, inserted row count and sequence advance count",
+      "response": "Status and challenge fields. Other endpoint response fields are unobserved.",
+      "scenario": "Optional stable approved projection tuple emitted only on completion"
+    }
+  },
+  "transitions": [
+    {"id": "AUTH-T01", "action": "Decide", "guard": "pending and allowed by parsed singleton shape and digest membership", "effect": "authorize without touching the handler or storage"},
+    {"id": "AUTH-T02", "action": "Decide", "guard": "pending and credential rejected", "effect": "complete with uniform challenge, no binding or protected effect"},
+    {"id": "AUTH-T03", "action": "Bind", "guard": "authorized and invalid create context", "effect": "attempt binding/validation and complete with 400"},
+    {"id": "AUTH-T04", "action": "Bind", "guard": "authorized and valid create or any matched lookup", "effect": "attempt binding and move to bound"},
+    {"id": "AUTH-T05", "action": "Execute", "guard": "bound create", "effect": "enter handler, insert one row and advance identity sequence once"},
+    {"id": "AUTH-T06", "action": "Execute", "guard": "bound lookup", "effect": "enter handler and record one protected read attempt"},
+    {"id": "AUTH-T07", "action": "Finish", "guard": "executed", "effect": "complete with 201, 200 or 404 according to operation and target"},
+    {"id": "AUTH-T08", "action": "StayCompleted", "guard": "completed", "effect": "remain stable with no new effect"}
+  ],
+  "invariants": [
+    {"id": "AUTH-I01", "operator": "TypeOK", "meaning": "Bounded inputs and phase, effects and response observables have the intended representation.", "implementationObservable": "Structured fixture/test data validity and observable target context"},
+    {"id": "AUTH-I02", "operator": "AdmissionMatchesContract", "meaning": "A decision admits precisely when the entire header list is a configured exact singleton.", "implementationObservable": "Actual authorization decision across finite header combinations and property-generated cases"},
+    {"id": "AUTH-I03", "operator": "DeniedRequestsAreIsolated", "meaning": "An independently denied request performs no binding, handler entry, read, row insert or sequence advance.", "implementationObservable": "401 before malformed-body binding, product query interception and PostgreSQL before/after"},
+    {"id": "AUTH-I04", "operator": "ChallengeMatchesContract", "meaning": "Denial returns 401 with exactly one bare ApiKey challenge, empty body, absent content type and absent credential/denial diagnostics in the response.", "implementationObservable": "HTTP response status, WWW-Authenticate, content headers and response bytes"},
+    {"id": "AUTH-I05", "operator": "PipelineOrder", "meaning": "Authorization precedes binding, binding precedes handler entry and handler entry precedes protected effects.", "implementationObservable": "Permission and binding order against the real app, plus isolated DB effects"},
+    {"id": "AUTH-I06", "operator": "ProtectedEffectsMatchContract", "meaning": "Bounded lookup and create effects occur exactly once for the corresponding authorized handler and never in other paths.", "implementationObservable": "EF command observation and persisted row/sequence state"},
+    {"id": "AUTH-I07", "operator": "AuthorizedCompletionMatchesContract", "meaning": "Authorized completion observes binding and the expected handler entry/status for the endpoint target.", "implementationObservable": "201 create, 400 invalid product, 200 seeded lookup and 404 missing lookup"}
+  ],
+  "temporalProperties": [
+    {"id": "AUTH-L01", "operator": "EventuallyCompleted", "meaning": "Each bounded request eventually completes so a permanently pending request cannot be mistaken for a correct decision.", "fairness": "Weak fairness of Advance over request, progress, response and scenario. Before completion at least one advancing action is enabled; postcompletion stuttering is explicit.", "implementationObservable": "Bounded request completion within normal test cancellation, without a production liveness claim"}
+  ],
+  "deadlock": {
+    "id": "AUTH-D01",
+    "check": "TLC CHECK_DEADLOCK TRUE",
+    "meaning": "Every reachable state has a transition. StayCompleted supplies the normal terminal self-loop.",
+    "implementationObservable": "Endpoints return a complete response, including denied requests"
+  },
+  "independence": "Admission uses width, character category and digest fields. The invariants recognize the entire exact singleton against a separate configured-identity relation and do not invoke Allows or compare credential-case labels. Challenge and authorized outcomes are stated independently of the response construction.",
+  "boundsAndExclusions": [
+    "No model of TLS, intermediaries, transport-specific parser rejection, raw duplicate folding or on-wire optional whitespace. The boundary starts at the input delivered to the application.",
+    "No cryptographic timing, entropy, collision construction or cryptographic correctness claim. Identities abstract digest membership of exact text.",
+    "One request per behavior. Requests do not share modeled mutable auth state. Concurrent PostgreSQL effects, transaction failure, retries and non-unit sequence behavior remain outside this success-path model.",
+    "No hot reload, clock or deployment mechanics. The per-host snapshots permit comparison of empty, individual and overlapping digest sets.",
+    "TLC proves the checked formulas within this abstraction and these bounds. Actual application behavior needs execution evidence."
+  ]
+}

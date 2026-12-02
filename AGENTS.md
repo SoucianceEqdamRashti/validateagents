@@ -8,6 +8,8 @@ Use the [Products release runbook](infra/README.md#release-sequence) for the rel
 
 ## Requirements readiness for feature work
 
+Before a multi-phase verification workflow, run the installed verification-governance readiness check for the applicable phases. Share common blockers once. Record structural and freshness checks separately from official handover acceptance. Freeze the mutation acceptance scope before reviewing mutant outcomes. Use the validated context to distinguish feature, dependency, and release evidence.
+
 The primary agent must ask the `requirements` agent to review every new feature and any material change to its agreed requirements. Give the reviewer the user's request and relevant repository context. Wait for an explicit **Ready** decision before changing feature code or tests or delegating implementation or test writing.
 
 If the reviewer returns **Needs clarification**, bring its blocking questions and the reasons they matter to the user in the main chat. Pause development and keep blocked decisions open until the user answers. Read-only discovery may continue if it helps resolve a question. Send the answers back to the requirements agent for another decision. A partial answer leaves remaining blockers open. If the reviewer is unavailable or has yet to give a decision, the handoff stays paused.

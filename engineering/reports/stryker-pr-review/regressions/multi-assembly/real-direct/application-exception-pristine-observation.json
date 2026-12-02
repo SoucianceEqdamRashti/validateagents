@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "attemptId": "e25c60efba644a1dae310b53fbad2c5f",
+  "candidateIdentity": "f14af42405267a3f0c5f802f23058eb985f3228b8906079fa5f3cc8489e809ed",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+  "conditionsSha256": "0dd23c4a0d4447132bd0a0511fe137079bcc57cc3d53fc52e315f44fdfd20b80",
+  "role": "pristine",
+  "outcome": "completed",
+  "elapsedMs": 2562,
+  "boundMs": 15000,
+  "logPath": "application-exception-pristine.log",
+  "exitCode": 0,
+  "cleanup": "complete",
+  "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+  "applicationPid": 38408,
+  "applicationExited": true,
+  "assemblyEvidencePath": "application-exception-pristine-assembly.dll",
+  "assemblySha256": "70e3fc07d95c0bb9e6c5b5deba99566edf406829c22e7326ee3731d3a0b0129d",
+  "productionModule": {
+    "builtAssembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/pristine/Fixture.Target/bin/Release/net10.0/Fixture.Target.dll",
+    "loadedPath": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Target.dll",
+    "assemblyEvidencePath": "application-exception-pristine-production.dll",
+    "pdbEvidencePath": "application-exception-pristine-production.pdb",
+    "sha256": "36e01373b859c890513010caf8a919e471c619d745b45ee7bbf74902fd78de30",
+    "mvid": "f3e7a3de-e47c-426c-bb4a-b1868a5042b6"
+  }
+}

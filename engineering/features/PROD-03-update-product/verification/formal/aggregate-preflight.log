@@ -1,0 +1,7 @@
+Test-Json: C:\playground\ffcg\github\codex-local-config\skills\verification-governance\scripts\Common.ps1:17
+Line |
+  17 |  …   if (-not (Test-Json -Json $Json -SchemaFile (Join-Path $PSScriptRoo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Required properties
+     | ["requirementsQuality","formalModeling","modelBasedTesting","concurrencyTesting","evidence"] are not present at
+     | ''

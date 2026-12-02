@@ -1,0 +1,14 @@
+{
+  "startedAtUtc": "2026-12-01T16:55:55.5203650Z",
+  "elapsedSeconds": 2.4510734,
+  "commands": [
+    "python -B TestResults/prod03-official-obligation-execution.py replay",
+    "& 'C:/playground/ffcg/github/codex-local-config/skills/model-trace-replay/scripts/Test-ReplayEvidence.ps1' -ProjectRoot . -BundlePath 'engineering/features/PROD-03-update-product/official/design/race-replay.json' -EvidencePath 'engineering/features/PROD-03-update-product/official/design/replay-execution.json'"
+  ],
+  "exitCode": 0,
+  "observed": {
+    "status": "passed",
+    "governanceStatus": "passed",
+    "obligationId": "UPD-REPLAY-CAS"
+  }
+}

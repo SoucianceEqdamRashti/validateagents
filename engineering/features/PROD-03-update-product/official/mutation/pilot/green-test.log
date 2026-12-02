@@ -1,0 +1,50 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.11)
+
+[testcontainers.org 00:00:00.10] Connected to Docker:
+  Host: unix:///var/run/docker.sock
+  Server Version: 29.6.2
+  Kernel Version: 6.18.33.2-microsoft-standard-WSL2
+  API Version: 1.55
+  Operating System: Ubuntu 26.04 LTS
+  Total Memory: 15.40 GB
+[testcontainers.org 00:00:00.27] Docker container 686395d6c7eb created
+[testcontainers.org 00:00:00.30] Start Docker container 686395d6c7eb
+[testcontainers.org 00:00:00.46] Wait for Docker container 686395d6c7eb to complete readiness checks
+[testcontainers.org 00:00:01.48] Docker container 686395d6c7eb ready
+[testcontainers.org 00:00:01.61] Docker container ad781912d144 created
+[testcontainers.org 00:00:01.61] Start Docker container ad781912d144
+[testcontainers.org 00:00:01.78] Wait for Docker container ad781912d144 to complete readiness checks
+[testcontainers.org 00:00:01.79] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ad781912d144
+[+0/x0/?0] Products.Api.Tests.dll (net10.0|x64) - ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition (3s)
+
+[testcontainers.org 00:00:02.86] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ad781912d144
+[testcontainers.org 00:00:03.90] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container ad781912d144
+[testcontainers.org 00:00:03.96] Docker container ad781912d144 ready
+fail: Microsoft.EntityFrameworkCore.Database.Command[20102]
+      Failed executing DbCommand (15ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20261118221710_InitialProducts'.
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20261201093601_AddProductVersion'.
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[testcontainers.org 00:00:04.90] Delete Docker container ad781912d144
+
+  In process file artifacts produced:
+    - /tmp/prod03-official-native-j2_et92n/snapshot/.prod03-green/green.trx
+
+Test run summary: Passed! - /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 5s 397ms

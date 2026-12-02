@@ -1,0 +1,41 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.11)
+
+[testcontainers.org 00:00:00.10] Connected to Docker:
+  Host: unix:///var/run/docker.sock
+  Server Version: 29.6.2
+  Kernel Version: 6.18.33.2-microsoft-standard-WSL2
+  API Version: 1.55
+  Operating System: Ubuntu 26.04 LTS
+  Total Memory: 15.40 GB
+[testcontainers.org 00:00:00.28] Docker container c67773f308d6 created
+[testcontainers.org 00:00:00.31] Start Docker container c67773f308d6
+[testcontainers.org 00:00:00.44] Wait for Docker container c67773f308d6 to complete readiness checks
+[testcontainers.org 00:00:01.46] Docker container c67773f308d6 ready
+[testcontainers.org 00:00:01.59] Docker container 776372f0ab67 created
+[testcontainers.org 00:00:01.60] Start Docker container 776372f0ab67
+[testcontainers.org 00:00:01.74] Wait for Docker container 776372f0ab67 to complete readiness checks
+[testcontainers.org 00:00:01.74] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 776372f0ab67
+[+0/x0/?0] Products.Api.Tests.dll (net10.0|x64) - ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects (3s)
+
+[testcontainers.org 00:00:02.82] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 776372f0ab67
+[testcontainers.org 00:00:03.86] Execute "pg_isready --host localhost --dbname postgres --username postgres" at Docker container 776372f0ab67
+[testcontainers.org 00:00:03.92] Docker container 776372f0ab67 ready
+[testcontainers.org 00:00:05.12] Delete Docker container 776372f0ab67
+failed ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects (5s 498ms)
+  Assert.Equal() Failure: Values differ
+  Expected: Unauthorized
+  Actual:   BadRequest
+    at ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects() in /tmp/prod03-official-controlled-auth.sqNVUf/mutant/Products.Api.Tests/ProductUpdateTests.cs:56
+    at ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects() in /tmp/prod03-official-controlled-auth.sqNVUf/mutant/Products.Api.Tests/ProductUpdateTests.cs:63
+    at ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects() in /tmp/prod03-official-controlled-auth.sqNVUf/mutant/Products.Api.Tests/ProductUpdateTests.cs:63
+    --- End of stack trace from previous location ---
+
+  In process file artifacts produced:
+    - /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/controlled-auth/mutant.trx
+
+Test run summary: Failed! - /tmp/prod03-official-controlled-auth.sqNVUf/mutant/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 5s 852ms

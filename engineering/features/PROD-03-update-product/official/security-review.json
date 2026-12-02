@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "producer": "dotnet-security-tester, independent PROD-03 reviewer",
+  "phase": "security",
+  "inputs": {
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json": "4926686e5bd483669e517d58a0d0ba71979de11189efb2dd8eb20f94c32fa2c4",
+    "engineering/features/AUTH-01-api-key-authentication/test-design/properties.json": "456324af129030b4a48fc011de8a5b2b75f321b058f04a0e06ef22ac081c0bdd",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/features/PROD-03-update-product/official/architecture-evidence.json": "583a81bdeab7cd15963ec4d8b9623ad84b2c5c5c154be78889614ce8f950b068",
+    "engineering/features/PROD-03-update-product/official/controlled-auth-plan.json": "701f46ac44af1c130daab4fcdbad393be6bc75c0c3238dfce50de95f4e7aafba",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant-build.exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant-build.log": "16985164a69ea159b23ebf9980fcebba4d9045a79d602a59b97ccb54d1182698",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant-test.command.txt": "e710d2bc6208e50a121fbf700be49fd0fc8f74400edca9696dd3259e421cb1fc",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant-test.exit-code.txt": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant-test.log": "5907abfc39c8f1c18dfbb6545dc683a186496d93abf2df2e92aed9c15cf75c5e",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/mutant.trx": "8959e3a1f21b7269cc2fbdcca1c01e9b532e0207cda0bcb67ea2b8f21ef7643f",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/postgres-image.txt": "79da209ee92cbc7ab1eabad097a339938ed9dc5da5485d6ef43ebc7bb8985c23",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-build.exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-build.log": "091e9618cec7428ce147f42050fdd452b29be8dfc0d3bce20e240c7eb83a47e5",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-test.command.txt": "34b39c92f989a1efeccd5f40d29ccdc9d493c5efd58126a4247aeffd289bddd3",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-test.exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-test.log": "d5af4d31591547875ee999a25ca1353b547e16a6ada2c9f786e39b4cc8ed479c",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/pristine.trx": "ae480853918bce85f49c836ce6f65e4cc10bdad7a2962afef858f3faffc6dd63",
+    "engineering/features/PROD-03-update-product/official/controlled-auth/transformation.json": "24567d37fce16e8b4fbacf858a2cf77c52b15ba5bb5fc4200e8518b6cbf1fac0",
+    "engineering/features/PROD-03-update-product/official/design/obligation-execution-validation.json": "3355f45c500982fa72c7a26b6b258553a35ea98eb20e3481927b359bc64e7938",
+    "engineering/features/PROD-03-update-product/official/design/obligation-map.json": "c67501f942b7605f175fd424391173ed617f8d913ebeac03cca0a13f7d8e3a7c",
+    "engineering/features/PROD-03-update-product/official/design/replay-execution-validation.json": "242c71b0a6832bc65b6df27b6598d2fe4381da2213cbd14ba57d1e37f52bdc56",
+    "engineering/features/PROD-03-update-product/official/final-source-snapshot.json": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+    "engineering/features/PROD-03-update-product/official/formal/formal-mutation.json": "c27f9ee2e954868fbd3a5c9654db58eb1aa59d1349350fdc8b29808908cbd881",
+    "engineering/features/PROD-03-update-product/official/formal/formal-verification.json": "b03d6aa8c4166cfa2a363737cc751db9fb75107d58586ff6de3f6a7f8f94e60c",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth.json": "51b4064f67937486f6df5b53489c2fa42c153cedee64d66b8603447cea8869d7",
+    "engineering/features/PROD-03-update-product/official/runtime/focused.trx": "920842014f4bdda29f2c9e95de210001dfce773b85ca5e482a741726cec31b72",
+    "engineering/features/PROD-03-update-product/official/runtime/full.command.txt": "6cc684860b5c69fb5c14463aa2630101557a7a9fa6c75c230d4bf53cd0a805e5",
+    "engineering/features/PROD-03-update-product/official/runtime/full.exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "engineering/features/PROD-03-update-product/official/runtime/full.log": "013d2c00e9d541288610f84ec3adefe448ecf537ec29c239e62e03e0ce48da6a",
+    "engineering/features/PROD-03-update-product/official/runtime/full.trx": "6f7618aff744ceae6f91492b5fde7a57d56b38b70a3a28da12c3f9c4359732a0",
+    "engineering/features/PROD-03-update-product/official/runtime/postgres-image.txt": "79da209ee92cbc7ab1eabad097a339938ed9dc5da5485d6ef43ebc7bb8985c23",
+    "engineering/features/PROD-03-update-product/official/runtime/runner-info.log": "12b0b82db6ca61821af13d0bc03c26daa1ad5187c84dfa4c9714ffe2145da526",
+    "engineering/features/PROD-03-update-product/official/runtime/snapshot.json": "f2d8aec51a3e73e5b430c1535a43fdb631575ad422e1b208fae73ccbf42fc917",
+    "engineering/features/PROD-03-update-product/official/source-snapshot-delta.json": "5f76f995d0bf814ba5293bf3bbcaad95932a795816b26f387ef07879dc56a027",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "d49c608ab8de2dd9e637a37638d1f83419adc5c5f76686a89c72cd2cec0b1a88",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43",
+    "global.json": "c3f2368b566a8f39b264d7c4782f9ca66332acab2c3d507efb4094b22850b06b",
+    "Products.Api.Tests/coverage.runsettings": "b8b32abbeaa973284d15b42d130e337e13a1ad172f1453e728f02a8f8a5f482e",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+    "Products.Api.Tests/ProductAuthenticationContractTests.cs": "a7e8e724473c1c4a2bb125d83300b8a396fb6e8e6c54b7619e418a2ff9e226ed",
+    "Products.Api.Tests/ProductAuthenticationPropertyTests.cs": "4079d024b686d73f137e0da7e2c483c6f802e3abe33c9e2f3858cf5b68fbab30",
+    "Products.Api.Tests/ProductAuthenticationTests.cs": "9469673a4da09ec9abd2c8f505d6c88caafa2a6ce91e5ca6b496b078ad594730",
+    "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "79704a91d6dd40acf6012455bc84845a252948c602786d5c5a589f41572d7253",
+    "Products.Api.Tests/ProductEndpointsTests.cs": "cd80065b7b27cbc87d530b03a759befddb44fb30be5c9bc51634808a410bb51d",
+    "Products.Api.Tests/Products.Api.Tests.csproj": "f29cb19218673d354c4a20f50b6de269b791109b27c31ec1f81344fc041f72db",
+    "Products.Api.Tests/ProductUpdateTests.cs": "d31a8a9c1e17dcbddc17a870477d3a46acdbbb357b4f7d867348747d3ce3a28b",
+    "Products.Api.Tests/VersionEndpointTests.cs": "15fda620793dcae9230b08e5dbc80532bd66686282d21e80603e04db0284ece2",
+    "Products.Api/appsettings.Development.json": "73f95f9e0ceb205fc1c4dc50c07697fcfa29d7087868c2aef1d504cb38c771ec",
+    "Products.Api/appsettings.json": "200332b434757a0054a3d356c91cde01f2c48712be8aa2bcb0f3e973619f06e3",
+    "Products.Api/Authentication/ApiKeyAuthentication.cs": "3356a143674f78ceaefd99b42dcd8915d556c0b1ee473ebac5ff4e44111a1cc8",
+    "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs": "bde46900874ccd2b5a0c6aca146b00bda0df45ab1b197b77dbe0df816bff63f8",
+    "Products.Api/Products.Api.csproj": "6fa2da05de2876d2d207a62708c98a6145dc0e4a447edbcdf35584c577542337",
+    "Products.Api/Products.Api.http": "75f3be459a30f3ebc7f8dfdb190f963a413a051faf7b098f3f380c83261cbd9d",
+    "Products.Api/Products/Migrations/20261118221710_InitialProducts.cs": "eeac652651f6fdaa810222ae9f1a415f94a28f1d109c9ecf4feaf46a6242309e",
+    "Products.Api/Products/Migrations/20261118221710_InitialProducts.Designer.cs": "97c6eb9bb39464697c4dce5b17714ddec9348891aab007ca0aecb93fe8f0731c",
+    "Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs": "2f6f593ce5d382865e21c1e6cfe41f1a008ea4b96b1aaaeeb75e2cdb7ac2d39e",
+    "Products.Api/Products/Migrations/20261201093601_AddProductVersion.Designer.cs": "2ec4d31cb49507333f49893bd8ff8593b2d46ee6a189946b26c5cb4a5db95d6f",
+    "Products.Api/Products/Migrations/ProductsDbContextModelSnapshot.cs": "d50e3a742e7a5ab3063b3b71af778b8fd1fca9d17b741f6985cb2df7b869ee37",
+    "Products.Api/Products/ProductContracts.cs": "483d84d0c51386f15d9c473faf0cf3a7f4296164fa4af5905027df457ab60856",
+    "Products.Api/Products/ProductEndpoints.cs": "9124e41dbe23c0362cacc570c44efb7d30dc5fd60b541099a04ec223b60fe4b3",
+    "Products.Api/Products/ProductPreconditions.cs": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a",
+    "Products.Api/Products/ProductsDbContext.cs": "90a0f3ce741c902b403d2b2065ec6d6d1c89300ef45bf53241e55a8301858bcd",
+    "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+    "Products.Api/Properties/launchSettings.json": "7a04d0a9bc5c1b9d77dc3533906a3d5b7095e8056be2c793a1eae56dad1b5ceb",
+    "Products.Api/Versioning/VersionEndpoints.cs": "304cc8c908a2217929fca45a6284617f3eea8f9a1dbf0d58aac5dd17e79e1a83",
+    "Products.slnx": "18300343409a0e07f5d240200fc9b0c70cafd8ba8a8bf8d5395b634cdab24ff0"
+  },
+  "assumptions": [
+    "The API authorizes a shared Products catalog and the approved contract has no per-tenant ownership boundary.",
+    "Real local PostgreSQL 17 and ASP.NET Core TestServer cover the approved consumer boundary. Live secret provisioning and hosted checkout integrity are operational gates for their distinct owners."
+  ],
+  "limitations": [
+    "No live environment or active security scan was used.",
+    "The bounded Quint model abstracts credential classification and PostgreSQL execution. Its denial and atomicity checks are supplemented by concrete middleware and database assertions.",
+    "The controlled authorization regression uses a single non-parameterized fact, matched by exact fully qualified method identity. Native TRX test UUIDs differ across its runs. The ephemeral staged files were unavailable for a post-run reread. The recorded exact transformation and source hashes, runner command and native reports were reviewed.",
+    "The controlled authorization result addresses a critical obligation outside the native candidate inventory and contributes no candidate to the mutation denominator. This review does not certify unresolved native or supplemental dispositions.",
+    "Live AUTH provisioning and hosted Release trace verification remain outside the scope of this local security result."
+  ],
+  "blockers": [],
+  "status": "passed",
+  "toolVersions": {
+    ".NET SDK": "10.0.111",
+    ".NET runtime": "10.0.11",
+    "xUnit v3": "3.2.2",
+    "Microsoft.Testing.Platform": "1.9.1",
+    "Docker Engine": "29.6.2",
+    "PostgreSQL image": "postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f",
+    "FsCheck": "3.6.0"
+  },
+  "commands": [
+    {
+      "command": "dotnet Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll --results-directory /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/runtime --report-xunit-trx --report-xunit-trx-filename full.trx --show-live-output on --no-ansi",
+      "exitCode": 0,
+      "logPath": "engineering/features/PROD-03-update-product/official/runtime/full.log"
+    },
+    {
+      "command": "dotnet Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll --filter-method ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects --results-directory /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/controlled-auth --report-xunit-trx --report-xunit-trx-filename pristine.trx",
+      "exitCode": 0,
+      "logPath": "engineering/features/PROD-03-update-product/official/controlled-auth/pristine-test.log"
+    }
+  ],
+  "gates": [
+    {
+      "id": "security-review",
+      "status": "passed",
+      "reason": "Independent code review found no new in-scope security defect. PUT inherits API-key authorization before binding or storage. GET retains no-store on protected lookups. The atomic EF Core write scopes target identity and expected version, parameterizes values, and increments the version with the field changes. The failure path preserves the prior version and suppresses internal database error detail."
+    },
+    {
+      "id": "security-final-snapshot",
+      "status": "passed",
+      "reason": "Compared all 32 frozen hashes against current project bytes and the runtime snapshot. All matched. The runtime snapshot additionally pins the xUnit assembly identity sidecar. Production hashes match the starting snapshot. Native MTP reports 48 executed and 48 passed with real PostgreSQL."
+    },
+    {
+      "id": "security-consumer-boundary",
+      "status": "passed",
+      "reason": "Verified concrete denial and precondition behavior, including the bare challenge, empty body, zero protected commands and unchanged durable state. The suite passed all 64 four-way rows, both 20,000-evaluation property runs, both deterministic database concurrency schedules and 16 local AUTH trace fixture rows."
+    },
+    {
+      "id": "UPD-MUT-AUTH",
+      "status": "passed",
+      "reason": "The designated UPD-AUTH fact passed in pristine MTP (1/1; exit 0) and failed at ProductUpdateTests.cs line 56 in the isolated control (1/1; exit 2). The explicit response assertion observed expected Unauthorized and actual BadRequest. No setup, compilation, routing or generic timeout failure was used as detection. Both builds succeeded, and both runs used the same PostgreSQL image pin and unchanged test snapshot."
+    },
+    {
+      "id": "security-responsibilities",
+      "status": "passed",
+      "reason": "Installed context validation passed. AUTH-01-ACCESS, AUTH-01-CHALLENGE, AUTH-01-ISOLATION and PROD-03-ISOLATION remain consumer obligations. AUTH owns live provisioning. Hosted trace retention belongs to Release, and the local AUTH fixture was exercised."
+    }
+  ]
+}

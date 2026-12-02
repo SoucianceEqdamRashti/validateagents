@@ -1,0 +1,1 @@
+dotnet Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll --list-tests 

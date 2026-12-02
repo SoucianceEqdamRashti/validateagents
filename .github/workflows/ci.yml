@@ -35,7 +35,7 @@ jobs:
         run: ./verification/auth-01/Invoke-Model.ps1
       - name: Check the generated AUTH-01 test design
         if: ${{ !cancelled() }}
-        run: python3 engineering/test-design/generate-auth-cases.py --check
+        run: python3 engineering/features/AUTH-01-api-key-authentication/test-design/generate-auth-cases.py --check
       - name: Run PostgreSQL integration tests with coverage
         id: integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

@@ -1,0 +1,4 @@
+{
+  "validation": null,
+  "independentReview": "PostgreSQL owns the single-statement row ID and version compare-and-swap. Commit replaces both values and advances the version together. Controlled same-row and different-row races, denial and database failure remain direct obligations. Existing models cover admission and compare-and-swap with AUTH on its own model. No new composed model is required for this scope."
+}

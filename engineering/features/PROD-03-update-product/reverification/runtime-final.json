@@ -1,0 +1,132 @@
+{
+  "focused": {
+    "path": "TestResults/reverification-runtime-final/focused.trx",
+    "sha256": "189239492dcc3df997e152a6b67070da513eabe5d36c1d00d0f6d18648e3b1c3",
+    "counts": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "wallSeconds": 8.641311,
+    "times": {
+      "creation": "2026-12-01T13:20:26.8487268+01:00",
+      "queuing": "2026-12-01T13:20:26.8487268+01:00",
+      "start": "2026-12-01T13:20:21.3229312+01:00",
+      "finish": "2026-12-01T13:20:29.9642422+01:00"
+    },
+    "observedTests": {
+      "Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted": {
+        "duration": "00:00:03.0778205",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_development_openapi_When_read_Then_put_declares_api_key_and_condition": {
+        "duration": "00:00:04.4696406",
+        "outcome": "Passed",
+        "notes": []
+      }
+    }
+  },
+  "full": {
+    "path": "TestResults/reverification-runtime-final/full.trx",
+    "sha256": "c9c856378b7cd61ee3d4a00e48a0c1d590bd9ebfbcde06ee84e54fd5d9b9ce14",
+    "counts": {
+      "total": 48,
+      "passed": 48,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "wallSeconds": 74.607996,
+    "times": {
+      "creation": "2026-12-01T13:20:39.1889936+01:00",
+      "queuing": "2026-12-01T13:20:39.1889937+01:00",
+      "start": "2026-12-01T13:20:30.6440877+01:00",
+      "finish": "2026-12-01T13:21:45.2520837+01:00"
+    },
+    "observedTests": {
+      "Given_two_products_at_the_same_version_When_writers_overlap_Then_both_commit": {
+        "duration": "00:00:02.8801060",
+        "outcome": "Passed",
+        "notes": [
+          "Both real PostgreSQL UPDATE commands waited at the write boundary: NoContent, NoContent."
+        ]
+      },
+      "Given_data_at_the_bounds_When_put_runs_Then_only_valid_data_is_stored": {
+        "duration": "00:00:07.7149976",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects": {
+        "duration": "00:00:03.1441303",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_all_four_factor_interactions_When_put_runs_Then_precedence_and_storage_match": {
+        "duration": "00:00:01.9565626",
+        "outcome": "Passed",
+        "notes": [
+          "UPD-MATRIX: 64/64 feasible four-way interactions executed."
+        ]
+      },
+      "Given_generated_tag_lists_When_put_runs_Then_the_semantic_oracle_holds": {
+        "duration": "00:00:33.0364317",
+        "outcome": "Passed",
+        "notes": [
+          "UPD-ETAG-ELIGIBILITY FsCheck 3.6.0 seed 48551/17221: 20000 evaluations, 0 discards."
+        ]
+      },
+      "Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted": {
+        "duration": "00:00:02.9578194",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_a_row_from_the_initial_schema_When_startup_migrates_Then_it_can_be_updated": {
+        "duration": "00:00:03.0801237",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_new_values_and_body_id_When_put_matches_Then_only_the_route_row_advances": {
+        "duration": "00:00:02.9487427",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_development_openapi_When_read_Then_put_declares_api_key_and_condition": {
+        "duration": "00:00:06.4068337",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_two_writers_at_one_version_When_postgres_unblocks_Then_one_wins": {
+        "duration": "00:00:04.1734437",
+        "outcome": "Passed",
+        "notes": [
+          "Both real PostgreSQL UPDATE commands waited at the write boundary: NoContent, PreconditionFailed."
+        ]
+      },
+      "Given_missing_target_When_put_is_valid_Then_no_product_is_created": {
+        "duration": "00:00:02.8966487",
+        "outcome": "Passed",
+        "notes": []
+      },
+      "Given_postgres_aborts_update_When_put_fails_Then_the_snapshot_and_version_remain": {
+        "duration": "00:00:01.6292684",
+        "outcome": "Passed",
+        "notes": []
+      }
+    }
+  },
+  "coverage": {
+    "path": "TestResults/reverification-runtime-final/ad0d58b0-b449-44dd-a144-b16d253d7ecf/coverage.cobertura.xml",
+    "sha256": "d3f5cb70a25bffc67021b93595555c1e761b9e922ca1f87aa61f3a7f16faf257",
+    "lines-covered": 637,
+    "lines-valid": 914,
+    "branches-covered": 165,
+    "branches-valid": 320
+  },
+  "snapshot": {
+    "path": "TestResults/reverification-runtime-final/inputs.json",
+    "sha256": "fe3e259a7618d6e496b8d26938e9264f94c2b46aff23560d2bbc7c0dc7ade22a",
+    "baseRevision": "d9dfe0c8bdcfd3eb86a82d1f21348743a5e1fdb1",
+    "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd"
+  }
+}

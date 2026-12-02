@@ -1,0 +1,144 @@
+{
+  "elapsedSeconds": 78.9073588,
+  "cases": [
+    {
+      "result": "counted-undetected",
+      "case": "UnexplainedNativeTimeout"
+    },
+    {
+      "result": "admitted",
+      "case": "nontermination"
+    },
+    {
+      "result": "admitted",
+      "case": "attributed-timeout"
+    },
+    {
+      "result": "admitted",
+      "case": "assertion-failure"
+    },
+    {
+      "result": "admitted",
+      "case": "application-exception"
+    },
+    {
+      "result": "admitted",
+      "case": "UnchangedHostAndChangedCopiedProductionModule"
+    },
+    {
+      "diagnostic": "Reviewed execution requires 3 separately supervised observations",
+      "result": "rejected",
+      "case": "UnexplainedSingleDeadline"
+    },
+    {
+      "diagnostic": "Missing baseline TRX evidence",
+      "result": "rejected",
+      "case": "MissingPristineControl"
+    },
+    {
+      "diagnostic": "Incompatible baseline MTP runner exit code or timeout",
+      "result": "rejected",
+      "case": "UnsuccessfulPristineControl"
+    },
+    {
+      "diagnostic": "Incompatible supplemental mutant execution",
+      "result": "rejected",
+      "case": "UnsuccessfulMutantCompilation"
+    },
+    {
+      "diagnostic": "Supervised pristine execution must finish successfully within the same bound",
+      "result": "rejected",
+      "case": "SlowOtherwiseCorrectPristine"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup",
+      "result": "rejected",
+      "case": "IncompatibleMutantEnvironment"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup",
+      "result": "rejected",
+      "case": "MismatchedCandidateIdentity"
+    },
+    {
+      "diagnostic": "Duplicate supervised execution identity: e6bf1f777ea64629973d10ff68fa8f67",
+      "result": "rejected",
+      "case": "DuplicateAttemptIdentity"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup",
+      "result": "rejected",
+      "case": "UnverifiedProcessCleanup"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks matched execution conditions, assembly or verified process cleanup",
+      "result": "rejected",
+      "case": "MismatchedObservedAssembly"
+    },
+    {
+      "diagnostic": "Stale artifact: nontermination-1.log",
+      "result": "rejected",
+      "case": "StaleApplicationLog"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence",
+      "result": "rejected",
+      "case": "MissingApplicationEntry"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence",
+      "result": "rejected",
+      "case": "RunnerStartupFailure"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence",
+      "result": "rejected",
+      "case": "DatabaseInfrastructureFailureAfterEntry"
+    },
+    {
+      "diagnostic": "Reviewed attempt lacks application entry and PID or carries runner, infrastructure or cancellation evidence",
+      "result": "rejected",
+      "case": "ExternalCancellationAfterEntry"
+    },
+    {
+      "diagnostic": "Reviewed mutant observation requires distinct compiled bytes and mechanism-compatible application completion",
+      "result": "rejected",
+      "case": "ContradictoryCompletedMutation"
+    },
+    {
+      "diagnostic": "Missing mandatory input: progress.json",
+      "result": "rejected",
+      "case": "MissingDeterministicProgressEvidence"
+    },
+    {
+      "diagnostic": "Observed production module does not match the precommitted plan",
+      "result": "rejected",
+      "case": "MissingProductionModule"
+    },
+    {
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID",
+      "result": "rejected",
+      "case": "MissingRuntimeLoadEvent"
+    },
+    {
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID",
+      "result": "rejected",
+      "case": "DuplicateRuntimeLoadEvent"
+    },
+    {
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID",
+      "result": "rejected",
+      "case": "RuntimeLoadFromAnotherProcess"
+    },
+    {
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID",
+      "result": "rejected",
+      "case": "RuntimeLoadHashMismatch"
+    },
+    {
+      "diagnostic": "Expected exactly one matching host production module load event with the observed path, hash and MVID",
+      "result": "rejected",
+      "case": "RuntimeLoadMvidMismatch"
+    }
+  ]
+}

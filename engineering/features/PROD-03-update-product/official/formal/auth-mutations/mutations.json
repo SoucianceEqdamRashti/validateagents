@@ -1,0 +1,154 @@
+{
+  "command": "java -XX:+UseParallelGC -Xmx512m -jar <pinned-tlc-jar> -workers 1 -metadir metadata -config Auth01.cfg Auth01.tla",
+  "tool": "TLA+ tools v1.7.4, TLC2 2.19 (5a47802)",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "modelSha256": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+  "configSha256": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+  "policy": "coverage-policy.yaml",
+  "policySha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+  "mutations": [
+    {
+      "id": "AUTH-M01",
+      "requirement": "AUTH-01-ACCESS",
+      "fault": "admit on a denied decision",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant AdmissionMatchesContract is violated.",
+      "modelSha256": "fb628ef951e1d9aba5126000c820f29002a92da0ae04fe8a6a49c7b06ba898ba",
+      "logSha256": "c9c840997e6d3986c465241c2ff59bcd1cefba84cdfda99e9e5be54ae3419374",
+      "log": "AUTH-M01/tlc.log"
+    },
+    {
+      "id": "AUTH-M02",
+      "requirement": "AUTH-01-ACCESS",
+      "fault": "deny an allowed decision",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant AdmissionMatchesContract is violated.",
+      "modelSha256": "09dbf61ceeb0b1d4dba4f41b2e7ccc54ccf8af7c97136cd134b031d3adae6359",
+      "logSha256": "5356efc9f8e69eea89d71b60bd92e7473bb9d9b0b0477fefab1fd4df44e3a7db",
+      "log": "AUTH-M02/tlc.log"
+    },
+    {
+      "id": "AUTH-M03",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record binding on denial",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
+      "modelSha256": "afa64fc87a720f3bea1257e7650824c51e79817a5a9f475cf1233cad97bb937f",
+      "logSha256": "4e3934b28f857f81fd1e89dbed63772aa72662379da6cbd22d6572ea46ab0876",
+      "log": "AUTH-M03/tlc.log"
+    },
+    {
+      "id": "AUTH-M04",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a protected read on denial",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
+      "modelSha256": "a2eba1bf4f77d9db26b234421822941640364cc35b0a35c7c4584ae7f2925fdc",
+      "logSha256": "320c514295c545b89c264cfff4c4c51f0ee79c54e15960782f49e0bb7f3deacf",
+      "log": "AUTH-M04/tlc.log"
+    },
+    {
+      "id": "AUTH-M05",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a row change on denial",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
+      "modelSha256": "5bdfb03c0ee70796045b05ad34e365da93cf22fa771e08df18abd988d9797037",
+      "logSha256": "842973786f32d794b1689d15ae79381bebe77fff73ae4345dccb79b76e8ba485",
+      "log": "AUTH-M05/tlc.log"
+    },
+    {
+      "id": "AUTH-M06",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a sequence change on denial",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
+      "modelSha256": "8ac2586c077e311d2cf13032d6a552c47d0584c381f172b55d29ecbb167b5f44",
+      "logSha256": "cf05a1161395daf19621326b847138a43c4e3ec96316c381db730c0ec45e63ed",
+      "log": "AUTH-M06/tlc.log"
+    },
+    {
+      "id": "AUTH-M07",
+      "requirement": "AUTH-01-CHALLENGE",
+      "fault": "use the wrong denial status",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant ChallengeMatchesContract is violated.",
+      "modelSha256": "e185f90a6d4aff9ea0d783cb4abe04f70a0aec54a04c09966f6cfc93cafb02b6",
+      "logSha256": "c5a528bdf218dedbd38009ca111ca2e5def351cc63ef25b52841c94e8948f585",
+      "log": "AUTH-M07/tlc.log"
+    },
+    {
+      "id": "AUTH-M08",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "enter the authorized handler without binding",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant PipelineOrder is violated.",
+      "modelSha256": "2030a910c50e8363d013d6d50e80b51354bfe0d939067e9ee1a40d19f688eb57",
+      "logSha256": "e41b1e7a1be7d6ed1855d704bb00d5ba0093265d10dcbe683717e6f0096e2db0",
+      "log": "AUTH-M08/tlc.log"
+    },
+    {
+      "id": "AUTH-M09",
+      "requirement": "AUTH-01-CREATE",
+      "fault": "record two rows written by one create",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant ProtectedEffectsMatchContract is violated.",
+      "modelSha256": "453f888b8c95ccc463fb5baf195aa084002cd3921e2f5c98b1276461c3969a6f",
+      "logSha256": "07baa14f44371c83a6bbb5229762c69d6ffd310d81628262008635a6186d17a3",
+      "log": "AUTH-M09/tlc.log"
+    },
+    {
+      "id": "AUTH-M10",
+      "requirement": "AUTH-01-LOOKUP",
+      "fault": "use a success status when no product is found",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant AuthorizedCompletionMatchesContract is violated.",
+      "modelSha256": "46a63dee1e043b0ce68f4f1bf9b4727bb61edb7e4e16538dd0e2c85d48559007",
+      "logSha256": "7b05e6fc736bdeb4e67a7805c88fa59a54eb569eb312e2ff3af38b4e95b54675",
+      "log": "AUTH-M10/tlc.log"
+    },
+    {
+      "id": "AUTH-M11",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "allow the scheduler to stall indefinitely",
+      "outcome": "detected",
+      "exitCode": 13,
+      "expectedDiagnostic": "Temporal properties were violated.",
+      "modelSha256": "e2faa64c3108b74371fb1bdf437a2991ea877f05026e18f73c8569b0ecda3761",
+      "logSha256": "eb7581eb20fe8ad84e370fc87256dfafce9089ecd0cd00a98003ee739aaf260d",
+      "log": "AUTH-M11/tlc.log"
+    },
+    {
+      "id": "AUTH-M12",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "omit the explicit completed self-loop",
+      "outcome": "detected",
+      "exitCode": 11,
+      "expectedDiagnostic": "Deadlock reached.",
+      "modelSha256": "358357fc2f8e1558e8162c602b6c93bcc600e6ce40e31d55f6ab1cd0e96a25cb",
+      "logSha256": "0fbbd0f5ee65b2cebfb9f3e32310292c885909519e5d2178ab4d0e8d9184f1f9",
+      "log": "AUTH-M12/tlc.log"
+    },
+    {
+      "id": "AUTH-M13",
+      "requirement": "AUTH-01-CHALLENGE",
+      "fault": "add a second challenge to a denial",
+      "outcome": "detected",
+      "exitCode": 12,
+      "expectedDiagnostic": "Invariant ChallengeMatchesContract is violated.",
+      "modelSha256": "69d30e8ead6dc75618f593579f60fefe7926dddfd42b840e4cb78145ddb822d7",
+      "logSha256": "43880c2f1ee582de8c6346ee3a305cf6a14866c28c0273a881733e6ac9efc345",
+      "log": "AUTH-M13/tlc.log"
+    }
+  ]
+}

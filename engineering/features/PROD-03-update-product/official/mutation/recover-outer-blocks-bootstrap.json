@@ -1,0 +1,15 @@
+{
+  "workspace": "/tmp/prod03-official-native-j2_et92n/snapshot",
+  "recreated": true,
+  "inputCount": 54,
+  "startedAtUtc": "2026-12-01T17:24:50.413094+00:00",
+  "finishedAtUtc": "2026-12-01T17:24:52.686795+00:00",
+  "elapsedSeconds": 2.274,
+  "restoreCommand": [
+    "dotnet",
+    "restore",
+    "Products.Api.Tests/Products.Api.Tests.csproj",
+    "--source",
+    "/home/souciance/.nuget/packages"
+  ]
+}

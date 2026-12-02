@@ -1,0 +1,23 @@
+{
+  "featureId": "PROD-03",
+  "name": "Update Product",
+  "dependencies": [
+    "PROD-02"
+  ],
+  "status": "in-progress",
+  "sharedRequirements": [],
+  "sharedArtifacts": [],
+  "inheritedRequirementScopes": [
+    { "requirementId": "AUTH-01-ACCESS", "scope": "consumer", "rationale": "Verify credential admission at the application boundary." },
+    { "requirementId": "AUTH-01-CHALLENGE", "scope": "consumer", "rationale": "Verify the protected operation's uniform authentication challenge." },
+    { "requirementId": "AUTH-01-ISOLATION", "scope": "consumer", "rationale": "Verify that denied requests leave protected storage and its sequence intact." },
+    { "requirementId": "AUTH-01-CREATE", "scope": "consumer", "rationale": "Retain authenticated create regression coverage." },
+    { "requirementId": "AUTH-01-LOOKUP", "scope": "consumer", "rationale": "Retain protected lookup and response coverage." },
+    { "requirementId": "AUTH-01-PUBLIC", "scope": "consumer", "rationale": "Retain public route regression coverage." },
+    { "requirementId": "AUTH-01-ROTATION", "scope": "consumer", "rationale": "Retain application credential rotation coverage." },
+    { "requirementId": "AUTH-01-PROVISION", "scope": "owner", "rationale": "AUTH verifies live credential provisioning and its operational probe." },
+    { "requirementId": "AUTH-01-TRACE", "scope": "system", "rationale": "Release verifies hosted trace retention. The local AUTH trace fixture remains an executable check." }
+  ],
+  "requirements": "requirements.json",
+  "architecture": "architecture.md"
+}

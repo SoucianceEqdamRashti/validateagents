@@ -1,0 +1,10 @@
+{
+  "featureId": "PROD-02",
+  "name": "Get Product",
+  "dependencies": [
+    "AUTH-01"
+  ],
+  "status": "implemented",
+  "sharedRequirements": [],
+  "sharedArtifacts": []
+}

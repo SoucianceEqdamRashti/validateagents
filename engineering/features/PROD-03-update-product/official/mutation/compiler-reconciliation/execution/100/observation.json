@@ -1,0 +1,10 @@
+{
+  "id": "100",
+  "candidateIdentity": "80d451dac60c2dc9b0e38526e4b4d1d67cf47ed1281cd729a2f44b40f400e38b",
+  "nativeStatus": "Ignored",
+  "durationSeconds": 4.747,
+  "exitCode": 1,
+  "diagnostics": [
+    "/tmp/prod03-compiler-reconciliation-xpsi8__v/100/Products.Api/Products/ProductEndpoints.cs(67,64): error CS0161: 'ProductEndpoints.CreateProduct(CreateProductRequest, ProductsDbContext, CancellationToken)': not all code paths return a value [/tmp/prod03-compiler-reconciliation-xpsi8__v/100/Products.Api/Products.Api.csproj]"
+  ]
+}

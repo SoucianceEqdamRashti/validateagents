@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "candidateIdentity": "8deaf473a9f8f33aab49a24d24067b50331f47697151019276c58a65a3a632c0",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "analysis": "The replacement is an unconditional loop with a finite sleep per iteration and no exit statement."
+}
