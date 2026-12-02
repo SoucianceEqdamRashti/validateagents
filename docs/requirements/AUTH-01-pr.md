@@ -4,7 +4,7 @@ Implement [AUTH-01](AUTH-01.md) as [approved on November 25, 2026](AUTH-01.md#ap
 
 ## Verification
 
-The approved 16-scenario fixture still regenerates byte for byte from TLC. The bounded model explored 22,000 distinct states and detected all 13 controlled model mutations. PostgreSQL-backed tests check the uniform denial response, middleware ordering, EF commands, persisted rows and identity sequences. [TLA+ model](../../engineering/models/auth-01/Auth01.tla) · [Integration tests](../../Products.Api.Tests/ProductAuthenticationTests.cs)
+The approved 16-scenario fixture still regenerates byte for byte from TLC. The bounded model explored 22,000 distinct states and detected all 13 controlled model mutations. PostgreSQL-backed tests check the uniform denial response, middleware ordering, EF commands, persisted rows and identity sequences. [TLA+ model](../../engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla) · [Integration tests](../../Products.Api.Tests/ProductAuthenticationTests.cs)
 
 The verification branch records 2,332 xUnit and Pester case executions through the Stryker MTP rerun. It also records 45 TLC runs, 240,003 FsCheck trials, 73,667 deterministic matrix requests, and 109 direct mutation candidate builds. The matrix and FsCheck run inside xUnit. See the full breakdown and counting boundaries in the [README test summary](../../README.md#auth-01-test-summary) and [count audit](../../engineering/verification/test-counts.json).
 

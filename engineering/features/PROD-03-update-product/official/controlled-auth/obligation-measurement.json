@@ -1,0 +1,14 @@
+{
+  "status": "measured",
+  "score": 100.0,
+  "killed": 1,
+  "denominator": 1,
+  "missingCritical": [],
+  "mutants": [
+    {
+      "status": "killed",
+      "id": "UPD-MUT-AUTH",
+      "critical": true
+    }
+  ]
+}

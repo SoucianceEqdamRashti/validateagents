@@ -1,0 +1,33 @@
+<TestRun id="64d5f378-8de1-4f19-8412-18cb311cedd4" name="souciance.eqdam-rash@FF-W-40WF9J4 2026-12-01T22:21:05.9727384+00:00" runUser="souciance.eqdam-rash" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T22:21:05.9727384+00:00" queuing="2026-12-01T22:21:05.9727384+00:00" start="2026-12-01T22:21:05.9727384+00:00" finish="2026-12-01T23:21:06.5487752+01:00" />
+  <TestSettings name="default" id="6c4d5628-128d-4c3b-a1a4-ab366a4594ad" />
+  <Results>
+    <UnitTestResult testName="DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne" outcome="Failed" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="674b6de0-4d58-4c0f-994c-2c6ce86d4290" executionId="674b6de0-4d58-4c0f-994c-2c6ce86d4290" computerName="FF-W-40WF9J4" duration="00:00:00.5194526" startTime="2026-12-01T22:21:05.9727384+00:00" endTime="2026-12-01T22:21:06.5334170+00:00">
+      <Output>
+        <ErrorInfo>
+          <Message>DetectionProbe.FixtureApplicationException : The sample operation failed.</Message>
+          <StackTrace>   at DetectionProbe.Sample.Compute() in C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Target\Sample.cs:line 9
+   at DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne() in /_/Fixture.Tests/DetectionTests.cs:line 10
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne" id="674b6de0-4d58-4c0f-994c-2c6ce86d4290" storage="C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Tests\bin\Release\net10.0\Fixture.Tests.dll">
+      <Execution id="674b6de0-4d58-4c0f-994c-2c6ce86d4290" />
+      <TestMethod codeBase="C:\playground\ffcg\github\validateagents\src\TestResults\stryker-pr-multi\regressions\real-direct-isolated\application-exception\Fixture.Tests\bin\Release\net10.0\Fixture.Tests.dll" className="DetectionProbe.DetectionTests" name="Given_Sample_When_ComputeRuns_Then_ResultIsOne" adapterTypeName="executor://64d5f378-8de1-4f19-8412-18cb311cedd4/xunit.v3/3.2.2" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" testId="674b6de0-4d58-4c0f-994c-2c6ce86d4290" executionId="674b6de0-4d58-4c0f-994c-2c6ce86d4290" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

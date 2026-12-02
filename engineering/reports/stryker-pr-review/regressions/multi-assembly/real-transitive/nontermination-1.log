@@ -1,0 +1,15 @@
+xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.15)
+
+MUTATION-MODULE {"pid":37560,"assemblyName":"Fixture.Target","path":"C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/nontermination/Fixture.Tests/bin/Release/net10.0/Fixture.Target.dll","sha256":"ce1ff3f03b098506d67e27b2e980778fc631bfcaec3341a9f249c6119263613d","mvid":"52f456e9-1e46-4070-94c4-60de60a3b76d"}
+fixture:compute-entered
+fixture:application-pid=37560
+[+0/x0/?0] Fixture.Tests.dll (net10.0|x64) - DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne (3s)
+
+[+0/x0/?0] Fixture.Tests.dll (net10.0|x64) - DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne (6s)
+
+[+0/x0/?0] Fixture.Tests.dll (net10.0|x64) - DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne (9s)
+
+[+0/x0/?0] Fixture.Tests.dll (net10.0|x64) - DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne (12s)
+
+SUCCESS: The process with PID 37560 (child process of PID 36932) has been terminated.
+SUCCESS: The process with PID 36932 (child process of PID 38576) has been terminated.

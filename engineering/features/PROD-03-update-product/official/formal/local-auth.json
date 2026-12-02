@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-12-01T15:46:26.0644796+01:00",
+  "endedUtc": "2026-12-01T15:46:57.3987958+01:00",
+  "elapsedSeconds": 31.3370726,
+  "exitCode": 0,
+  "command": "pwsh ./verification/auth-01/Invoke-Model.ps1 -TlcJar TestResults/integration/tla2tools.jar -ResultsDirectory engineering/features/PROD-03-update-product/official/formal/local-auth",
+  "tlcJarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "inputs": {
+    "verification/auth-01/Invoke-Model.ps1": "86cf026e1c35f6fb6c8e2958bbecd30cd605f6c114bfc5dfa1cab414ebd31c57",
+    "verification/auth-01/Approved-Scenarios.ps1": "0bcb241ec2b8a8b924f50ccec046d5fba9d466d38bbbc02ca5c377a9374663b0",
+    "verification/auth-01/Export-Scenarios.ps1": "0cd6fdf55453a1195db8d344214ba031a168e3ed47901a21f63a32d08fa1347a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
+  },
+  "outputs": {
+    "engineering/features/PROD-03-update-product/official/formal/local-auth/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth/tlc.log": "0f6dce90d839628f2bcdd8329adceb1820827d2196b0f2178e0d7bb50d1ec97d",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth-console.log": "0f6dce90d839628f2bcdd8329adceb1820827d2196b0f2178e0d7bb50d1ec97d"
+  },
+  "rawStateDump": {
+    "path": "TestResults/prod03-official-auth-raw/states.dump",
+    "sha256": "d05ddc4c0b105709abe8a24f393519261b6b76a64cbf786103e2966c642a8418"
+  }
+}

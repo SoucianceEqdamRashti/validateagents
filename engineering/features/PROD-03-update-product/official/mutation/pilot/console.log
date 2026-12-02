@@ -1,0 +1,40 @@
+
+   _____ _              _               _   _ ______ _______  
+  / ____| |            | |             | \ | |  ____|__   __| 
+ | (___ | |_ _ __ _   _| | _____ _ __  |  \| | |__     | |    
+  \___ \| __| '__| | | | |/ / _ \ '__| | . ` |  __|    | |    
+  ____) | |_| |  | |_| |   <  __/ |    | |\  | |____   | |    
+ |_____/ \__|_|   \__, |_|\_\___|_| (_)|_| \_|______|  |_|    
+                   __/ |                                      
+                  |___/                                       
+
+
+Version: 5.2.0
+
+[17:59:09 INF] Stryker will use a max of 4 parallel testsessions.
+[17:59:09 INF] Analysis starting.
+[17:59:09 INF] Using project configuration/platform 'Release|`default`'.
+[17:59:09 INF] Analyzing 1 test project(s).
+[17:59:11 INF] Picking net10.0 for project /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api/Products.Api.csproj. 
+[17:59:11 INF] Found project /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api/Products.Api.csproj to mutate.
+[17:59:11 INF] Analysis complete.
+[17:59:11 INF] Building test project /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests/Products.Api.Tests.csproj (1/1)
+[17:59:11 INF] Building project Products.Api.Tests.csproj using dotnet build Products.Api.Tests.csproj -c Release --property:Platform=AnyCPU (directory /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests.)
+[17:59:13 WRN] The Microsoft Test Platform testrunner is currently in preview. Results should be verified since this feature is still being tested.
+[17:59:14 INF] Number of tests found: 14 for project /tmp/prod03-official-native-j2_et92n/snapshot/Products.Api/Products.Api.csproj. Initial test run started.
+[17:59:41 INF] 239 mutants created
+[17:59:41 INF] Capture mutant coverage using 'CoverageBasedTest' mode.
+[17:59:41 INF] Starting per-test coverage capture for MTP runner
+[17:59:41 INF] Capturing per-test coverage for 14 tests across 1 assemblies
+[17:59:59 INF] Per-test coverage capture complete: 14 tests captured
+[17:59:59 INF] 18    mutants got status CompileError. Reason: Mutant caused compile errors
+[17:59:59 INF] 218   mutants got status Ignored.      Reason: Removed by mutate filter
+[17:59:59 INF] 236   total mutants are skipped for the above mentioned reasons
+[17:59:59 INF] 3     total mutants will be tested
+...
+
+Your json report has been generated at:
+file:///tmp/prod03-official-native-j2_et92n/snapshot/Products.Api.Tests/.prod03-
+native-output/pilot/reports/mutation-report.json
+[18:00:48 INF] Time Elapsed 00:01:38.6361463
+[18:00:48 INF] The final mutation score is 100.00 %

@@ -1,0 +1,730 @@
+{
+  "test": "Installed replay adapter normalization",
+  "scope": "scratch pending-v2 policy shape diagnostic",
+  "approval": "pending",
+  "elapsedSeconds": 0.9300129,
+  "policySha256": "f693c91c9062316f7f5034dcc41da0f1f526c9bf65911683bee878eda5e3f599",
+  "normalized": {
+    "states": [
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": false,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "0"
+                  },
+                  "stage": "idle",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "0"
+                  },
+                  "token": "",
+                  "valid": false
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": false,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "0"
+                  },
+                  "stage": "idle",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "0"
+                  },
+                  "token": "",
+                  "valid": false
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": false,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "0"
+                  },
+                  "stage": "idle",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "0"
+                  },
+                  "token": "",
+                  "valid": false
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "received",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "received",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "received",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "admitted",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "0"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "received",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "admitted",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "admitted",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "1"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "done",
+                  "status": {
+                    "#bigint": "204"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "0"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "admitted",
+                  "status": {
+                    "#bigint": "0"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "1"
+                  },
+                  "price": {
+                    "#bigint": "10"
+                  },
+                  "version": {
+                    "#bigint": "2"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "s": {
+          "requests": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "1"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "done",
+                  "status": {
+                    "#bigint": "204"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "allowed": true,
+                  "atWrite": {
+                    "#bigint": "2"
+                  },
+                  "observed": {
+                    "#bigint": "1"
+                  },
+                  "presented": {
+                    "#bigint": "1"
+                  },
+                  "stage": "done",
+                  "status": {
+                    "#bigint": "412"
+                  },
+                  "target": {
+                    "#bigint": "1"
+                  },
+                  "token": "strong",
+                  "valid": true
+                }
+              ]
+            ]
+          },
+          "rows": {
+            "#map": [
+              [
+                {
+                  "#bigint": "1"
+                },
+                {
+                  "id": {
+                    "#bigint": "1"
+                  },
+                  "name": {
+                    "#bigint": "1"
+                  },
+                  "price": {
+                    "#bigint": "10"
+                  },
+                  "version": {
+                    "#bigint": "2"
+                  }
+                }
+              ],
+              [
+                {
+                  "#bigint": "2"
+                },
+                {
+                  "id": {
+                    "#bigint": "2"
+                  },
+                  "name": {
+                    "#bigint": "0"
+                  },
+                  "price": {
+                    "#bigint": "0"
+                  },
+                  "version": {
+                    "#bigint": "1"
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "sourceSha256": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "schemaVersion": 1,
+    "loopTo": null,
+    "rawSha256": "655b6bc19801d84d80851e9f3d9a8daad96afdcd539f09dcbbf5dc8baf22fa1a",
+    "traceId": "PROD-03-ITF-CAS"
+  }
+}

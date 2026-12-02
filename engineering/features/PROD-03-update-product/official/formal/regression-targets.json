@@ -1,0 +1,80 @@
+{
+  "Targets": [
+    {
+      "id": "COUNTEREXAMPLE-admit-denied",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-write-after-denial",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-admit-invalid",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-accept-missing",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-omit-cas",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-skip-increment",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-partial-write",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-alter-identity",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-cross-request-target",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    }
+  ],
+  "Inputs": {
+    "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json": "99cc02a33cf1c49abf67004164a84b1686269a4fc6cb711ea1a22478ab8a60d2",
+    "engineering/features/PROD-03-update-product/official/formal/counterexamples.json": "0de662e19cdac4654d77c91f4fae7ab1fae833c3f3db9aaddfe02e1e7ad2fbf0"
+  }
+}

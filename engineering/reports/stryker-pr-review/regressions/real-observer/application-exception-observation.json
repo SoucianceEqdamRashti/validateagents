@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "attemptId": "e2de7923213742959293dbc10125babe",
+  "candidateIdentity": "3df79953645791be38bbabf3ee4b3f75067deb18cac3e45333ceae29ce773cce",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+  "conditionsSha256": "0dd23c4a0d4447132bd0a0511fe137079bcc57cc3d53fc52e315f44fdfd20b80",
+  "role": "mutant",
+  "outcome": "completed",
+  "elapsedMs": 11092,
+  "boundMs": 15000,
+  "logPath": "application-exception.log",
+  "exitCode": 2,
+  "cleanup": "complete",
+  "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr/regressions/real-observer-isolated/application-exception/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+  "applicationPid": 42292,
+  "applicationExited": true,
+  "assemblyEvidencePath": "application-exception-assembly.dll",
+  "assemblySha256": "639a10d4f7919e480c61dafb29324fb6a77cadbbcab3b7b80eec8375032ef9f8"
+}

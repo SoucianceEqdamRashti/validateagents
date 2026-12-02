@@ -153,8 +153,8 @@ def main():
             for pattern in ("Products.Api/Authentication/*.cs", "Products.Api/Program.cs",
                             "Products.Api.Tests/*.cs", "Products.Api.Tests/*.csproj",
                             "Products.Api.Tests/Fixtures/*.json",
-                            "engineering/test-design/deterministic-cases.json",
-                            "engineering/test-design/properties.json")
+                            "engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json",
+                            "engineering/features/AUTH-01-api-key-authentication/test-design/properties.json")
             for path in snapshot.glob(pattern)
         }
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as executor:

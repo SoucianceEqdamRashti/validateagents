@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "PROD-03-UPDATE",
+      "manifest": "engineering/features/PROD-03-update-product/models/update-product/manifest.json",
+      "specification": "engineering/features/PROD-03-update-product/models/update-product/specification.md"
+    }
+  ]
+}

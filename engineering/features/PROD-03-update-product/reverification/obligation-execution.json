@@ -1,0 +1,435 @@
+{
+  "total": 84,
+  "passingLocalMapping": 84,
+  "fullySupportedLocal": 82,
+  "ownerAndSystemPending": [
+    "UPD-REGRESSION-PROVISION",
+    "UPD-REGRESSION-TRACE"
+  ],
+  "officialStatus": "blocked-policy-version",
+  "sourceReport": "TestResults/reverification-runtime-final/full.trx",
+  "sourceReportSha256": "c9c856378b7cd61ee3d4a00e48a0c1d590bd9ebfbcde06ee84e54fd5d9b9ce14",
+  "mappingSha256": "dcb00395d3c2d4f3db9096bf912e17d0cc883a81b8a260fbeebd958fc03ebb16",
+  "records": [
+    {
+      "id": "UPD-AUTH",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-VALID",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MISSING",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-TOKEN",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-COMMIT",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-FAILURE",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MIGRATION",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-RACE",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-INDEPENDENT",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REPLAY-CAS-REGRESSION",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-OPENAPI",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-PROPERTIES",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-CREATE",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-LOOKUP",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-ISOLATION",
+      "mappedSuccessfulExecutions": 2,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-PUBLIC",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-PROVISION",
+      "mappedSuccessfulExecutions": 1,
+      "status": "pending-operational"
+    },
+    {
+      "id": "UPD-REGRESSION-ROTATION",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REGRESSION-TRACE",
+      "mappedSuccessfulExecutions": 16,
+      "status": "pending-operational"
+    },
+    {
+      "id": "UPD-MATRIX-01",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-02",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-03",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-04",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-05",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-06",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-07",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-08",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-09",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-10",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-11",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-12",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-13",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-14",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-15",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-16",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-17",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-18",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-19",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-20",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-21",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-22",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-23",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-24",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-25",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-26",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-27",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-28",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-29",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-30",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-31",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-32",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-33",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-34",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-35",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-36",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-37",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-38",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-39",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-40",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-41",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-42",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-43",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-44",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-45",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-46",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-47",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-48",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-49",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-50",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-51",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-52",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-53",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-54",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-55",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-56",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-57",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-58",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-59",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-60",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-61",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-62",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-63",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-MATRIX-64",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    },
+    {
+      "id": "UPD-REPLAY-CAS",
+      "mappedSuccessfulExecutions": 1,
+      "status": "passed-locally"
+    }
+  ]
+}

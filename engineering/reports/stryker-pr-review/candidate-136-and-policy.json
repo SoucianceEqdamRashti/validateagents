@@ -1,0 +1,106 @@
+{
+  "policyCandidate": {
+    "schemaVersion": 2,
+    "path": "engineering/reports/stryker-pr-review/coverage-policy-v2-detection.candidate.yaml",
+    "sha256": "38ce79f8e92237414c8f7ad0e5e88f082e224b1b30f16d285554ef4d6a733061",
+    "approval": "pending",
+    "activePolicySha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11"
+  },
+  "authoritativeAggregate": {
+    "path": "engineering/features/PROD-03-update-product/official/mutation/campaign-acceptance.json",
+    "score": 95,
+    "numerator": 95,
+    "denominator": 100
+  },
+  "candidate136": {
+    "id": "136",
+    "canonicalIdentity": "4299bd017f3a36d8d9eea5c55cbdadf1ca4bf841501c17f924e2a00984c723a8",
+    "transformation": {
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "location": {
+        "start": {
+          "line": 21,
+          "column": 13
+        },
+        "end": {
+          "line": 49,
+          "column": 14
+        }
+      },
+      "mutator": "Block removal mutation",
+      "replacement": "{}",
+      "original": "{\r\n                if (remaining[0] == ',')\r\n                {\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }\r\n\r\n                var weak = remaining.StartsWith(\"W/\", StringComparison.Ordinal);\r\n                var tag = weak ? remaining[2..] : remaining;\r\n                if (tag.IsEmpty || tag[0] != '\"')\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var contentLength = tag[1..].IndexOf('\"');\r\n                if (contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var tagLength = contentLength + 2;\r\n                hasTag = true;\r\n                matches |= !weak && tag[..tagLength].SequenceEqual(currentTag);\r\n                remaining = tag[tagLength..].TrimStart(optionalWhitespace);\r\n                if (!remaining.IsEmpty && remaining[0] != ',')\r\n                {\r\n                    return false;\r\n                }\r\n            }",
+      "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+    },
+    "officialStatus": "unresolved",
+    "nativeStatus": "Ignored",
+    "archive": {
+      "sha256": "87caa4cc116061d3f494a88b7c30ce8d7c9c7ac724a64e693465768a4c6f12d2",
+      "counters": {
+        "total": "0",
+        "executed": "0",
+        "passed": "0",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "rows": [],
+      "path": "TestResults/reverification-dispositions/heuristic-probes/mutant-136.trx",
+      "terminalSummary": "Failed, with zero completed tests",
+      "hostObservation": "VSTest reported host abort after inactivity. The active test may or may not have caused it."
+    },
+    "historicalWatchdogSeconds": 25,
+    "historicalElapsedSeconds": 28.481,
+    "staticConclusion": "In pristine code each continuing iteration consumes input. The changed body leaves a nonempty remaining span unchanged.",
+    "runtimeAttribution": "Unconfirmed. Single archived watchdog with no captured parser entry, repeat, or independently attributed termination.",
+    "freshApplicationExecution": false,
+    "conditionalScoreIfAdmitted": {
+      "numerator": 96,
+      "denominator": 100,
+      "score": 96
+    },
+    "historicalPristine": {
+      "passed": 2,
+      "executed": 2,
+      "elapsedSeconds": 15.881,
+      "runner": "VSTest 18.0.2",
+      "trxSha256": "704bbd3b681bb5f039366e866ab96f991b7244c3d5d754dfde734b40b55b054d",
+      "testSourceSha256": "9458083b0ab1eff1307b0d8ee6e4ff183624be9b469683d0b61bb55fcde40ddd",
+      "officialTestSourceSha256": "d31a8a9c1e17dcbddc17a870477d3a46acdbbb357b4f7d867348747d3ce3a28b",
+      "officialRunner": "native xUnit MTP",
+      "compatible": false
+    },
+    "independentReview": {
+      "reviewer": "Architecture specialist (/root/mutation_design)",
+      "decision": "unresolved",
+      "verified": [
+        "canonical identity",
+        "source digest and UTF-16 span",
+        "exact original and replacement",
+        "pristine progress bound",
+        "archived TRX hash and counters",
+        "host abort ambiguity",
+        "incompatible historical test snapshot and runner"
+      ]
+    },
+    "multiAssemblyFollowUp": {
+      "status": "unresolved",
+      "reviewScope": "frozen source and application-incompatible archived watchdog evidence",
+      "realApplicationPairExecuted": false,
+      "candidateSpecificLoadedModuleEvidence": false,
+      "archivedIndependentDispositionReused": true,
+      "officialAggregateSha256": "3a0ba4d087d4a7719522042a063c8619aa6ad92475217134d635eb13f05124b3",
+      "staticAndArchiveValidationSeconds": 0.028
+    }
+  }
+}

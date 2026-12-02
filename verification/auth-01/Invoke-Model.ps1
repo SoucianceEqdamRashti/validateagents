@@ -12,7 +12,7 @@ $log = Join-Path $results 'tlc.log'
 $stateDump = Join-Path $results 'states'
 $generatedFixture = Join-Path $results 'AUTH-01.json'
 $fixture = Join-Path $PSScriptRoot '../../Products.Api.Tests/Fixtures/AUTH-01.json'
-$modelDirectory = Join-Path $PSScriptRoot '../../engineering/models/auth-01'
+$modelDirectory = Join-Path $PSScriptRoot '../../engineering/features/AUTH-01-api-key-authentication/models/auth-01'
 $expectedJarHash = '936A262061C914694DFD669A543BE24573C45D5AA0FF20A8B96B23D01E050E88'
 
 try {

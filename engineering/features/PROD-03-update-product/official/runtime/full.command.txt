@@ -1,0 +1,1 @@
+dotnet Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll --results-directory /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/runtime --report-xunit-trx --report-xunit-trx-filename full.trx --show-live-output on --no-ansi 

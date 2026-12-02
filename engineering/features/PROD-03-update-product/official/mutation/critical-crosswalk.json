@@ -1,0 +1,31 @@
+{
+  "requirements": {
+    "UPD-MUT-VALID": {
+      "historicalCandidate": "110",
+      "detectionObligation": "UPD-VALID",
+      "test": "ProductUpdateTests.Given_data_at_the_bounds_When_put_runs_Then_only_valid_data_is_stored"
+    },
+    "UPD-MUT-PRECONDITION": {
+      "historicalCandidate": "159",
+      "detectionObligation": "UPD-TOKEN",
+      "test": "ProductUpdateTests.Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted"
+    },
+    "UPD-MUT-CAS": {
+      "historicalCandidate": "124",
+      "detectionObligation": "UPD-RACE",
+      "test": "ProductUpdateTests.Given_two_writers_at_one_version_When_postgres_unblocks_Then_one_wins"
+    },
+    "UPD-MUT-ATOMIC": {
+      "historicalCandidate": "125",
+      "detectionObligation": "UPD-COMMIT",
+      "test": "ProductUpdateTests.Given_new_values_and_body_id_When_put_matches_Then_only_the_route_row_advances"
+    }
+  },
+  "controlledObligations": {
+    "UPD-MUT-AUTH": "engineering/features/PROD-03-update-product/official/controlled-auth-plan.json"
+  },
+  "scopeRationale": "The historical four production files retain all applicable native operators in Standard mode. The full GREEN suite runs generated tests separately. The selected mutation suite has independent HTTP, test-server parsing, durable PostgreSQL, and scheduling assertions.",
+  "boundedProgress": "Candidate 136 has a structurally non-advancing loop on nonempty input. Candidate 136 remains in the denominator. The historical framework watchdog supplied no attributable completed assertion.",
+  "historicalReportSha256": "abd7d843d76c0c61ab4bfa7702aa4733a95784543cc305581f4ef364e77356ef",
+  "historicalNativeTestCount": 14
+}

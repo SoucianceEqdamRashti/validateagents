@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/feature-index.json": "d502b75f96bfed4ce2732f66fb006c65bbb6fbbf9913e1393e645e5a1c9002ea",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/PROD-01-create-product/feature.json": "46bf23063a23de2c039ed864575258863516bdb49de3f0f45c6958aabd0476d0",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/models/update-product/manifest.json": "60667f2e91669796134964bf8303c3ba53499a9737ba8685e150cf771ebef107",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "d49c608ab8de2dd9e637a37638d1f83419adc5c5f76686a89c72cd2cec0b1a88",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43"
+  },
+  "targets": [
+    {
+      "id": "PROD-03-ISOLATION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-VALIDATION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-VERSION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-PRECONDITION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-CONFLICT-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-COMMIT-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-ADMIT",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-ISOLATION",
+        "PROD-03-VALIDATION",
+        "PROD-03-PRECONDITION",
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-WRITE",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-VERSION",
+        "PROD-03-CONFLICT",
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-LOSER",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-WRITE-FAILURE",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    }
+  ]
+}

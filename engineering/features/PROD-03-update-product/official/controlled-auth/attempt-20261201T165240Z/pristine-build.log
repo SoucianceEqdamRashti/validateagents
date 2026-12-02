@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /tmp/prod03-official-controlled-auth.JSyvK6/pristine/Products.Api/Products.Api.csproj (in 394 ms).
+  Restored /tmp/prod03-official-controlled-auth.JSyvK6/pristine/Products.Api.Tests/Products.Api.Tests.csproj (in 479 ms).
+  Products.Api -> /tmp/prod03-official-controlled-auth.JSyvK6/pristine/Products.Api/bin/Release/net10.0/Products.Api.dll
+  Products.Api.Tests -> /tmp/prod03-official-controlled-auth.JSyvK6/pristine/Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.84

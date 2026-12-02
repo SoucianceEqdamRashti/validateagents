@@ -1,0 +1,440 @@
+{
+  "purpose": "Diagnostic probes only. No official acceptance campaign attempted.",
+  "strykerVersion": "5.2.0",
+  "xunitVersion": "3.2.2",
+  "nativeHistoricalReport": {
+    "path": "TestResults/reverification-mutation/final-broad-perTest/reports/mutation-report.json",
+    "sha256": "abd7d843d76c0c61ab4bfa7702aa4733a95784543cc305581f4ef364e77356ef"
+  },
+  "historicalInputSnapshot": {
+    "path": "TestResults/reverification-mutation/final-inputs.json",
+    "sha256": "e28ab11e84f2d63c6a119211c195dedad58ef5a123d14f8858e66f50893f195d"
+  },
+  "independentHistoricalDispositions": {
+    "path": "engineering/features/PROD-03-update-product/reverification/independent-dispositions-final.json",
+    "sha256": "6f445a9782fbe3d80a76b921d66bd05bbffde5b2727b652fbb23ed9d7def3751"
+  },
+  "probes": {
+    "fixtureBroad": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/broad/reports/mutation-report.json",
+        "sha256": "4a7a9f74879798209c19869d39b59ed5c76c8b6325a8698c3361e362133f8ba5"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/broad.log",
+        "sha256": "ab0ab8f889f3339ce35b904bee6e2d5b1c1767cc494631637ff57cbf9222eb99"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:08.2042940",
+      "rows": [
+        {
+          "id": "0",
+          "status": "Ignored",
+          "reason": "Removed by block already covered filter",
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "1",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ]
+        },
+        {
+          "id": "2",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc"
+          ]
+        },
+        {
+          "id": "3",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ]
+        },
+        {
+          "id": "4",
+          "status": "Ignored",
+          "reason": "Removed by block already covered filter",
+          "coveredBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "5",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ]
+        }
+      ]
+    },
+    "fixtureTargeted": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/span/reports/mutation-report.json",
+        "sha256": "972047d05ca54b302a81d3a975fb69171e60339d1e647e72d211dc1f0137588c"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/span.log",
+        "sha256": "9fbecfded6d6246e1cb5b067bc6392f2dce10f154b3dead204979e79de63fa7f"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:07.6543689",
+      "rows": [
+        {
+          "id": "0",
+          "status": "Ignored",
+          "reason": "Removed by mutate filter",
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "1",
+          "status": "Ignored",
+          "reason": "Removed by mutate filter",
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "2",
+          "status": "Ignored",
+          "reason": "Removed by mutate filter",
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "3",
+          "status": "Ignored",
+          "reason": "Removed by mutate filter",
+          "coveredBy": [
+            "896f6c7f8ab52fcdd073f0de6db3cea737a261a6e283597aecf1140dcb06d5dc",
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "4",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ]
+        },
+        {
+          "id": "5",
+          "status": "Ignored",
+          "reason": "Removed by mutate filter",
+          "coveredBy": [
+            "b7a321a0b0060f49d6bd342cd93a3cd9b26e5fc535bdee13439df6910ed58853"
+          ],
+          "killedBy": []
+        }
+      ]
+    },
+    "prod03Registrations": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-registration/reports/mutation-report.json",
+        "sha256": "f091aec77c34e170618555dafc562dd33967212d7981ff3296c9c6eea60105b0"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-registration.log",
+        "sha256": "4b4f6f94a637ac304f2ac3e8d8349ee40a26d49db602c536e9aade55667692c3"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:25.3087660",
+      "rows": [
+        {
+          "id": "74",
+          "status": "CompileError",
+          "reason": "Mutant caused compile errors",
+          "coveredBy": [],
+          "killedBy": []
+        },
+        {
+          "id": "80",
+          "status": "CompileError",
+          "reason": "Mutant caused compile errors",
+          "coveredBy": [],
+          "killedBy": []
+        },
+        {
+          "id": "91",
+          "status": "CompileError",
+          "reason": "Mutant caused compile errors",
+          "coveredBy": [],
+          "killedBy": []
+        }
+      ]
+    },
+    "prod03BasicRegistration": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-registration-basic/reports/mutation-report.json",
+        "sha256": "4069c7454a1b49f5b00d8987c27510c5cbb5d6208eba94bafbc403701fb1acbe"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-registration-basic.log",
+        "sha256": "745b3a830a54d549ec09927ecc7be9f27a6efb570d169bbb368bf4df8e492ad3"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:18.8866849",
+      "rows": [
+        {
+          "id": "33",
+          "status": "CompileError",
+          "reason": "Mutant caused compile errors",
+          "coveredBy": [],
+          "killedBy": []
+        }
+      ]
+    },
+    "prod03GeneralOpenApiBlock": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86/reports/mutation-report.json",
+        "sha256": "a52d38d3585c1be316c4d515f71eb0f6da7d5f2b8ae6e7258aef34b5c75cc3d1"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86.log",
+        "sha256": "95787e41058238f81813e5535f1b3a1fe9fb902daf655da8cc4bb98cf30fd859"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:25.4078894",
+      "rows": [
+        {
+          "id": "86",
+          "status": "Survived",
+          "reason": null,
+          "coveredBy": [
+            "22b59f060523e6f202c9af7ef401a6e43b78f8c70de772419c34edc9e0f38fb0"
+          ],
+          "killedBy": []
+        }
+      ]
+    },
+    "prod03GeneralOpenApiBlockCoverageOff": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86-off/reports/mutation-report.json",
+        "sha256": "8080498e59e1591ea3a2e1750009ba18b9cc077d9a36e3f85cda83a75f8aca7f"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86-off.log",
+        "sha256": "4361e46257a8601c015cea0b20141a03d9a8c27b2bcc7f969c561e72273b5cbd"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:19.9525594",
+      "rows": [
+        {
+          "id": "86",
+          "status": "Survived",
+          "reason": null,
+          "coveredBy": [],
+          "killedBy": []
+        }
+      ]
+    },
+    "prod03EtagAssertionNative": {
+      "report": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86-etag/reports/mutation-report.json",
+        "sha256": "449f3f8c8b28b02126c5ba242e42a1441578251d3a7180f21625a393d2568734"
+      },
+      "console": {
+        "path": "TestResults/stryker-native-investigation-043945e5/prod-block86-etag.log",
+        "sha256": "120abdc629fc0715cd4f91fc40beaaab12af6b2964d55edb29c9f323c935186c"
+      },
+      "exitCode": 0,
+      "elapsed": "00:00:24.3550786",
+      "rows": [
+        {
+          "id": "86",
+          "status": "Killed",
+          "reason": null,
+          "coveredBy": [
+            "83cb63d2ad4ef3c1686611345846cbab3fbf516e802a645958927c75bbf9fa8f"
+          ],
+          "killedBy": [
+            "83cb63d2ad4ef3c1686611345846cbab3fbf516e802a645958927c75bbf9fa8f"
+          ]
+        }
+      ]
+    }
+  },
+  "upstreamXUnitMtpTrx": {
+    "fixtureTheory": {
+      "pristine": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/mtp-trx/pristine.trx",
+          "sha256": "65b299d145f1db61e4a55ddb2d3e87efbe1ad8541bac7f28d7737f19c66f016f"
+        },
+        "exitCode": 0,
+        "rows": [
+          {
+            "testName": "Probe.Fixture.Rows(value: 0, expected: 0)",
+            "testId": "3d9aa41b-0118-4a8a-907a-0aac026a7ae6",
+            "outcome": "Passed",
+            "message": null
+          },
+          {
+            "testName": "Probe.Fixture.Rows(value: 2, expected: 3)",
+            "testId": "85383b0b-27f9-4edd-ace0-961af8a51bc0",
+            "outcome": "Passed",
+            "message": null
+          }
+        ]
+      },
+      "mutant": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/mtp-trx/mutant.trx",
+          "sha256": "8332d9c63b0a946d0d9bd34f10472bd464ed73ee8c78c1f0c7af7490f30b32b0"
+        },
+        "exitCode": 2,
+        "rows": [
+          {
+            "testName": "Probe.Fixture.Rows(value: 0, expected: 0)",
+            "testId": "64382004-f5df-433f-a3e1-947e773bad14",
+            "outcome": "Passed",
+            "message": null
+          },
+          {
+            "testName": "Probe.Fixture.Rows(value: 2, expected: 3)",
+            "testId": "803c778d-d026-4806-aa49-a1cd1e86bbaf",
+            "outcome": "Failed",
+            "message": "Assert.Equal() Failure: Values differ\nExpected: 3\nActual:   1"
+          }
+        ]
+      }
+    },
+    "prod03GeneralOpenApi": {
+      "pristine": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/prod-literal86/pristine.trx",
+          "sha256": "a831f93d4f1d0ea9c53ae1db56e6f4df93725c50620bb8a6ba68fedf8cdfdf85"
+        },
+        "exitCode": 0,
+        "rows": [
+          {
+            "testName": "ProductOpenApiTests.OpenApi_documents_API_key_requirement_for_both_product_operations",
+            "testId": "dc2ffcfd-b1bd-4ce7-a654-f9ebe0b10054",
+            "outcome": "Passed",
+            "message": null
+          }
+        ]
+      },
+      "mutant": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/prod-literal86/mutant.trx",
+          "sha256": "f16c48efc66093c6be2b3933a8551e5200d3bf321780033066505be0809e1764"
+        },
+        "exitCode": 0,
+        "rows": [
+          {
+            "testName": "ProductOpenApiTests.OpenApi_documents_API_key_requirement_for_both_product_operations",
+            "testId": "dab3369a-6306-462b-9a5c-ab70a3c7df4f",
+            "outcome": "Passed",
+            "message": null
+          }
+        ]
+      }
+    },
+    "prod03EtagAssertion": {
+      "pristine": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/prod-literal86-etag/pristine.trx",
+          "sha256": "a190c15e1e300c971e7e53d7585624bd14540ec086e26b1b712bdbce5181c9c7"
+        },
+        "exitCode": 0,
+        "rows": [
+          {
+            "testName": "ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition",
+            "testId": "b55e970a-0e57-4327-86db-a9da4c26ec48",
+            "outcome": "Passed",
+            "message": null
+          }
+        ]
+      },
+      "mutant": {
+        "report": {
+          "path": "TestResults/stryker-native-investigation-043945e5/prod-literal86-etag/mutant.trx",
+          "sha256": "b24a5040539bbd65510e88c4e1c6959e08c78e9c831e436ef7aa2fef0c8c62ce"
+        },
+        "exitCode": 2,
+        "rows": [
+          {
+            "testName": "ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition",
+            "testId": "148011b8-e38f-46a3-9c46-0d8f57b28173",
+            "outcome": "Failed",
+            "message": "System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary."
+          }
+        ]
+      }
+    }
+  },
+  "probeScripts": [
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/probe.sh",
+      "sha256": "9308ad47c25059d8b656d6d47bd2666603f98684bd0d92eccc274e8114489c56"
+    },
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/targeted.py",
+      "sha256": "b83f429e085ddd90eb51346be150f4244653ded718f1bd9e09d07a22d71802a6"
+    },
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/targeted.sh",
+      "sha256": "2adb212c9f58b46a503451d78e5c04b7cdb1eeb8b45da6326cd1d3b25090e0b8"
+    },
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/compare86.sh",
+      "sha256": "b8388a660a4e81042be1bc3ce5958f746e74b2265468976aec58ef74f1762c3b"
+    },
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/compare86-etag.sh",
+      "sha256": "0f9bfd762c1b4a66311f4b6a332ec59500bfb4df9170dab618c602dd79211b5f"
+    },
+    {
+      "path": "TestResults/stryker-native-investigation-043945e5/basic-registration.sh",
+      "sha256": "4c349e817a4ad8a05dacc2753325e6800673a19d24b0cb9c14bd76d033c5a2de"
+    }
+  ],
+  "preservationChecks": {
+    "exactFrozenApplicationTestAndFixtureInputs": 36,
+    "installedToolingFileHashes": 24,
+    "approvedAndCandidatePolicyHashes": 2
+  }
+}

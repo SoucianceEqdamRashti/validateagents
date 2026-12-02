@@ -1,0 +1,2481 @@
+{
+  "status": "failed",
+  "acceptanceStatus": "failed",
+  "scope": "PROD-03-CANDIDATE-136-ONLY",
+  "campaign": "candidate-136",
+  "kind": "acceptance",
+  "planSha256": "d393228bcbfd139d3f01cc117870711ab8b21428390961edb9f3cb8083275263",
+  "executionSha256": "02ae1158260ff1055df5c5be3ae865d967ec0a6a93488491e3168364190cf59c",
+  "reportSha256": "0af399bc6543a9dc055666e6e193693462b22449d964405d0e14268b9949bcb9",
+  "reviewSha256": null,
+  "nativeScore": 100.0,
+  "nativeCandidateCounts": {
+    "Ignored": 52,
+    "Timeout": 1,
+    "CompileError": 2
+  },
+  "targetedKilled": 0,
+  "targetedCampaigns": [],
+  "supplementalKilled": 0,
+  "detectionMechanisms": {
+    "native-timeout": 1
+  },
+  "reviewedInvalid": 0,
+  "reviewedEquivalent": 0,
+  "unresolved": 54,
+  "survivingExecutable": 0,
+  "elapsedSeconds": 84.521403,
+  "policyScore": 1.8181818181818181,
+  "policyThreshold": 90,
+  "policyDenominator": 55,
+  "killed": 1,
+  "criticalObligations": [],
+  "mutants": [
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 9,
+            "column": 41
+          },
+          "end": {
+            "line": 9,
+            "column": 70
+          }
+        },
+        "mutator": "String mutation",
+        "replacement": "$\"\"",
+        "original": "$\"\\\"product-{id}-{version}\\\"\"",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "$\"\"",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "330dae1c83a69a40e8bfbbbd854fbb33750642584149a7775e2d43f0e2e65fc9",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "130",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 9,
+          "column": 41
+        },
+        "end": {
+          "line": 9,
+          "column": 70
+        }
+      },
+      "mutator": "String mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 12,
+            "column": 5
+          },
+          "end": {
+            "line": 53,
+            "column": 6
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n        const string optionalWhitespace = \" \\t\";\r\n        matches = false;\r\n        var hasTag = false;\r\n\r\n        foreach (var value in values)\r\n        {\r\n            var remaining = value.AsSpan().TrimStart(optionalWhitespace);\r\n            while (!remaining.IsEmpty)\r\n            {\r\n                if (remaining[0] == ',')\r\n                {\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }\r\n\r\n                var weak = remaining.StartsWith(\"W/\", StringComparison.Ordinal);\r\n                var tag = weak ? remaining[2..] : remaining;\r\n                if (tag.IsEmpty || tag[0] != '\"')\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var contentLength = tag[1..].IndexOf('\"');\r\n                if (contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var tagLength = contentLength + 2;\r\n                hasTag = true;\r\n                matches |= !weak && tag[..tagLength].SequenceEqual(currentTag);\r\n                remaining = tag[tagLength..].TrimStart(optionalWhitespace);\r\n                if (!remaining.IsEmpty && remaining[0] != ',')\r\n                {\r\n                    return false;\r\n                }\r\n            }\r\n        }\r\n\r\n        return hasTag;\r\n    }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "0abc2e0595e4cee2dcd9e49c78c4cb22488d413d70c39bd8932757d556d2f686",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "131",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 12,
+          "column": 5
+        },
+        "end": {
+          "line": 53,
+          "column": 6
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 14,
+            "column": 19
+          },
+          "end": {
+            "line": 14,
+            "column": 24
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "f8728acd8527bbe463c88724d4e3c5ea08cdd63772eb36cf4ac8ada21f8b5926",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "132",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 14,
+          "column": 19
+        },
+        "end": {
+          "line": 14,
+          "column": 24
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 15,
+            "column": 22
+          },
+          "end": {
+            "line": 15,
+            "column": 27
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "cded05795328bc359cb68197dc1a073d7d61a6a384026d9c85fc805388c4dc12",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "133",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 15,
+          "column": 22
+        },
+        "end": {
+          "line": 15,
+          "column": 27
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 18,
+            "column": 9
+          },
+          "end": {
+            "line": 50,
+            "column": 10
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n            var remaining = value.AsSpan().TrimStart(optionalWhitespace);\r\n            while (!remaining.IsEmpty)\r\n            {\r\n                if (remaining[0] == ',')\r\n                {\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }\r\n\r\n                var weak = remaining.StartsWith(\"W/\", StringComparison.Ordinal);\r\n                var tag = weak ? remaining[2..] : remaining;\r\n                if (tag.IsEmpty || tag[0] != '\"')\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var contentLength = tag[1..].IndexOf('\"');\r\n                if (contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var tagLength = contentLength + 2;\r\n                hasTag = true;\r\n                matches |= !weak && tag[..tagLength].SequenceEqual(currentTag);\r\n                remaining = tag[tagLength..].TrimStart(optionalWhitespace);\r\n                if (!remaining.IsEmpty && remaining[0] != ',')\r\n                {\r\n                    return false;\r\n                }\r\n            }\r\n        }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "e26cf1e443e9e1efa1d9763b755d9aa1e0d854d3d9e7d8fa712f42151c495f9b",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "134",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 18,
+          "column": 9
+        },
+        "end": {
+          "line": 50,
+          "column": 10
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 20,
+            "column": 20
+          },
+          "end": {
+            "line": 20,
+            "column": 38
+          }
+        },
+        "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation",
+        "replacement": "remaining.IsEmpty",
+        "original": "!remaining.IsEmpty",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "remaining.IsEmpty",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "4c3c2bdc8bffb9dbbd71e45d87d9d855a6ec139b1f20d4fb8b25c94a1de26f31",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "135",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 20,
+          "column": 20
+        },
+        "end": {
+          "line": 20,
+          "column": 38
+        }
+      },
+      "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "detected",
+      "detectionMechanism": "native-timeout",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 21,
+            "column": 13
+          },
+          "end": {
+            "line": 49,
+            "column": 14
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                if (remaining[0] == ',')\r\n                {\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }\r\n\r\n                var weak = remaining.StartsWith(\"W/\", StringComparison.Ordinal);\r\n                var tag = weak ? remaining[2..] : remaining;\r\n                if (tag.IsEmpty || tag[0] != '\"')\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var contentLength = tag[1..].IndexOf('\"');\r\n                if (contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))\r\n                {\r\n                    return false;\r\n                }\r\n\r\n                var tagLength = contentLength + 2;\r\n                hasTag = true;\r\n                matches |= !weak && tag[..tagLength].SequenceEqual(currentTag);\r\n                remaining = tag[tagLength..].TrimStart(optionalWhitespace);\r\n                if (!remaining.IsEmpty && remaining[0] != ',')\r\n                {\r\n                    return false;\r\n                }\r\n            }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "killed",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "4299bd017f3a36d8d9eea5c55cbdadf1ca4bf841501c17f924e2a00984c723a8",
+      "nativeStatus": "Timeout",
+      "id": "136",
+      "location": {
+        "start": {
+          "line": 21,
+          "column": 13
+        },
+        "end": {
+          "line": 49,
+          "column": 14
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 22,
+            "column": 21
+          },
+          "end": {
+            "line": 22,
+            "column": 40
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "remaining[0] != ','",
+        "original": "remaining[0] == ','",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "remaining[0] != ','",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "5221f24e47a2416106c45cf3a498e952cf69b661aa673f185cceda855c216a6e",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "137",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 22,
+          "column": 21
+        },
+        "end": {
+          "line": 22,
+          "column": 40
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 23,
+            "column": 17
+          },
+          "end": {
+            "line": 26,
+            "column": 18
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                    remaining = remaining[1..].TrimStart(optionalWhitespace);\r\n                    continue;\r\n                }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "157714acb71b016a87397990d5106cf29c448816b01a7a2816fa30c546e5e845",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "138",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 23,
+          "column": 17
+        },
+        "end": {
+          "line": 26,
+          "column": 18
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 25,
+            "column": 21
+          },
+          "end": {
+            "line": 25,
+            "column": 30
+          }
+        },
+        "mutator": "Statement mutation",
+        "replacement": ";",
+        "original": "continue;",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": ";",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "c1b9981513a3cd4ce37d66bc207721edf3c335a985a369a7a9a73f321d3bfdb4",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "139",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 25,
+          "column": 21
+        },
+        "end": {
+          "line": 25,
+          "column": 30
+        }
+      },
+      "mutator": "Statement mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 28,
+            "column": 49
+          },
+          "end": {
+            "line": 28,
+            "column": 53
+          }
+        },
+        "mutator": "String mutation",
+        "replacement": "\"\"",
+        "original": "\"W/\"",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "\"\"",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "bcde23b84a77fc3af5b2cd6bc596eeb3a7e72830b269ba40ab65447ee8e99687",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "140",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 28,
+          "column": 49
+        },
+        "end": {
+          "line": 28,
+          "column": 53
+        }
+      },
+      "mutator": "String mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 29,
+            "column": 27
+          },
+          "end": {
+            "line": 29,
+            "column": 60
+          }
+        },
+        "mutator": "Conditional (true) mutation",
+        "replacement": "(true?remaining[2..] :remaining)",
+        "original": "weak ? remaining[2..] : remaining",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "(true?remaining[2..] :remaining)",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "499762b559b360eb3db378ab701d9521f4454c95511163de2c78aa6214accbf8",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "141",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 29,
+          "column": 27
+        },
+        "end": {
+          "line": 29,
+          "column": 60
+        }
+      },
+      "mutator": "Conditional (true) mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 29,
+            "column": 27
+          },
+          "end": {
+            "line": 29,
+            "column": 60
+          }
+        },
+        "mutator": "Conditional (false) mutation",
+        "replacement": "(false?remaining[2..] :remaining)",
+        "original": "weak ? remaining[2..] : remaining",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "(false?remaining[2..] :remaining)",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "e52b5fb4517d84060c09cdd06c4d7cd04f3d02a9cd88f8202ee4d9902426f61b",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "142",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 29,
+          "column": 27
+        },
+        "end": {
+          "line": 29,
+          "column": 60
+        }
+      },
+      "mutator": "Conditional (false) mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 30,
+            "column": 21
+          },
+          "end": {
+            "line": 30,
+            "column": 49
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "tag.IsEmpty && tag[0] != '\"'",
+        "original": "tag.IsEmpty || tag[0] != '\"'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "tag.IsEmpty && tag[0] != '\"'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "b9e3d82712228ab945aec797012431b61165a4f826e9a5d0f9b3d8670104a75f",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "143",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 30,
+          "column": 21
+        },
+        "end": {
+          "line": 30,
+          "column": 49
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 30,
+            "column": 21
+          },
+          "end": {
+            "line": 30,
+            "column": 49
+          }
+        },
+        "mutator": "Negate expression",
+        "replacement": "!(tag.IsEmpty || tag[0] != '\"')",
+        "original": "tag.IsEmpty || tag[0] != '\"'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "!(tag.IsEmpty || tag[0] != '\"')",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "4a2bc8f5a741a6603b83cf91184183623449a6f74b395f60a12be24e35df0f0d",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "144",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 30,
+          "column": 21
+        },
+        "end": {
+          "line": 30,
+          "column": 49
+        }
+      },
+      "mutator": "Negate expression"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 30,
+            "column": 36
+          },
+          "end": {
+            "line": 30,
+            "column": 49
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "tag[0] == '\"'",
+        "original": "tag[0] != '\"'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "tag[0] == '\"'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "4e8636a0aa70b98ec2dbcf4116583673d181e8c15ddf5cf399fc85ec135f2a1f",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "145",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 30,
+          "column": 36
+        },
+        "end": {
+          "line": 30,
+          "column": 49
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 31,
+            "column": 17
+          },
+          "end": {
+            "line": 33,
+            "column": 18
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                    return false;\r\n                }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "123f13dad98417616ee554290f9006ab1f4d6219befe114daca3648ccf3938f1",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "146",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 31,
+          "column": 17
+        },
+        "end": {
+          "line": 33,
+          "column": 18
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 32,
+            "column": 28
+          },
+          "end": {
+            "line": 32,
+            "column": 33
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "a9d43b792e1acc89a17413423257be708e03486b353d90c85f21bc6a4e98dfab",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "147",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 32,
+          "column": 28
+        },
+        "end": {
+          "line": 32,
+          "column": 33
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 36,
+            "column": 21
+          },
+          "end": {
+            "line": 36,
+            "column": 90
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "contentLength < 0 && !IsOpaqueTagContent(tag.Slice(1, contentLength))",
+        "original": "contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength))",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "contentLength < 0 && !IsOpaqueTagContent(tag.Slice(1, contentLength))",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "2fe3157308a58ec04f8c6e0c6cf17d482989efe4d93f887e9412d032adf47fe5",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "148",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 36,
+          "column": 21
+        },
+        "end": {
+          "line": 36,
+          "column": 90
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 36,
+            "column": 21
+          },
+          "end": {
+            "line": 36,
+            "column": 90
+          }
+        },
+        "mutator": "Negate expression",
+        "replacement": "!(contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))",
+        "original": "contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength))",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "!(contentLength < 0 || !IsOpaqueTagContent(tag.Slice(1, contentLength)))",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "e8f8c18f7f2f1a1fd78b6049c33be6a16b0e92eb1dd342dbb7a198d65c060bd0",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "149",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 36,
+          "column": 21
+        },
+        "end": {
+          "line": 36,
+          "column": 90
+        }
+      },
+      "mutator": "Negate expression"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 36,
+            "column": 21
+          },
+          "end": {
+            "line": 36,
+            "column": 38
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "contentLength > 0",
+        "original": "contentLength < 0",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "contentLength > 0",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "2e1c0e25ff647d9e0f73168e20d0f684306d1f3d7e773a4718947142c1ef1301",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "150",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 36,
+          "column": 21
+        },
+        "end": {
+          "line": 36,
+          "column": 38
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 36,
+            "column": 21
+          },
+          "end": {
+            "line": 36,
+            "column": 38
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "contentLength <= 0",
+        "original": "contentLength < 0",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "contentLength <= 0",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "47c8fe87ca6f60bb2cfaeb045e427468525c9c3bffe8f3bd3ceeaec4c6103855",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "151",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 36,
+          "column": 21
+        },
+        "end": {
+          "line": 36,
+          "column": 38
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 36,
+            "column": 42
+          },
+          "end": {
+            "line": 36,
+            "column": 90
+          }
+        },
+        "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation",
+        "replacement": "IsOpaqueTagContent(tag.Slice(1, contentLength))",
+        "original": "!IsOpaqueTagContent(tag.Slice(1, contentLength))",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "IsOpaqueTagContent(tag.Slice(1, contentLength))",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "541fa4a643435c3e37c0df86a9794f441b4d38bbedf3f0f28d18244e3c2e82b2",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "152",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 36,
+          "column": 42
+        },
+        "end": {
+          "line": 36,
+          "column": 90
+        }
+      },
+      "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 37,
+            "column": 17
+          },
+          "end": {
+            "line": 39,
+            "column": 18
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                    return false;\r\n                }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "c6e271a257ca49b03f8aa4fdff1406abd671e58bf013557f89b7a47da03307da",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "153",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 37,
+          "column": 17
+        },
+        "end": {
+          "line": 39,
+          "column": 18
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 38,
+            "column": 28
+          },
+          "end": {
+            "line": 38,
+            "column": 33
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "56cd3352b0a44bcd92c52e999a4667ce385e3e2c03e43db015f94f5b97a49a21",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "154",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 38,
+          "column": 28
+        },
+        "end": {
+          "line": 38,
+          "column": 33
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 41,
+            "column": 33
+          },
+          "end": {
+            "line": 41,
+            "column": 50
+          }
+        },
+        "mutator": "Arithmetic mutation",
+        "replacement": "contentLength - 2",
+        "original": "contentLength + 2",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "contentLength - 2",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "c23ac1970a3da259daef14a6efac9f9016b79bbb3fcdd3a8edc53cfd233c99d4",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "155",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 41,
+          "column": 33
+        },
+        "end": {
+          "line": 41,
+          "column": 50
+        }
+      },
+      "mutator": "Arithmetic mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 42,
+            "column": 26
+          },
+          "end": {
+            "line": 42,
+            "column": 30
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "false",
+        "original": "true",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "false",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "d4939492c47d5cbcb70f7dc7c1f1b3f9d391bd181cfde30fc8ace1b22c01766b",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "156",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 42,
+          "column": 26
+        },
+        "end": {
+          "line": 42,
+          "column": 30
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 43,
+            "column": 17
+          },
+          "end": {
+            "line": 43,
+            "column": 79
+          }
+        },
+        "mutator": "OrAssignmentExpression to AndAssignmentExpression mutation",
+        "replacement": "matches &= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+        "original": "matches |= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "matches &= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "b8a262bd88e5f360ab4a91ee59dcc4a01df4d526289147ce97490398068710e6",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "157",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 43,
+          "column": 17
+        },
+        "end": {
+          "line": 43,
+          "column": 79
+        }
+      },
+      "mutator": "OrAssignmentExpression to AndAssignmentExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 43,
+            "column": 17
+          },
+          "end": {
+            "line": 43,
+            "column": 79
+          }
+        },
+        "mutator": "OrAssignmentExpression to ExclusiveOrAssignmentExpression mutation",
+        "replacement": "matches ^= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+        "original": "matches |= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "matches ^= !weak && tag[..tagLength].SequenceEqual(currentTag)",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "8798e5c404cc2453a81a920857e7240e259f9ecdd4d919d6241bd06a7383bc5b",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "158",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 43,
+          "column": 17
+        },
+        "end": {
+          "line": 43,
+          "column": 79
+        }
+      },
+      "mutator": "OrAssignmentExpression to ExclusiveOrAssignmentExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 43,
+            "column": 28
+          },
+          "end": {
+            "line": 43,
+            "column": 79
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "!weak || tag[..tagLength].SequenceEqual(currentTag)",
+        "original": "!weak && tag[..tagLength].SequenceEqual(currentTag)",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "!weak || tag[..tagLength].SequenceEqual(currentTag)",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "4db4d321bb02774d91047c9eba158951a180788c18880e31bea4eebe8d3526c5",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "159",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 43,
+          "column": 28
+        },
+        "end": {
+          "line": 43,
+          "column": 79
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 43,
+            "column": 28
+          },
+          "end": {
+            "line": 43,
+            "column": 33
+          }
+        },
+        "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation",
+        "replacement": "weak",
+        "original": "!weak",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "weak",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "64bb8a8066baa362c2884279ad8a8d85a832082515631ea446d03245cdc89499",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "160",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 43,
+          "column": 28
+        },
+        "end": {
+          "line": 43,
+          "column": 33
+        }
+      },
+      "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 45,
+            "column": 21
+          },
+          "end": {
+            "line": 45,
+            "column": 62
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "!remaining.IsEmpty || remaining[0] != ','",
+        "original": "!remaining.IsEmpty && remaining[0] != ','",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "!remaining.IsEmpty || remaining[0] != ','",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "f48bad6720d6334b872b489524fe7526cb0ebaa68db863b718271b656376101e",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "161",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 45,
+          "column": 21
+        },
+        "end": {
+          "line": 45,
+          "column": 62
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 45,
+            "column": 21
+          },
+          "end": {
+            "line": 45,
+            "column": 62
+          }
+        },
+        "mutator": "Negate expression",
+        "replacement": "!(!remaining.IsEmpty && remaining[0] != ',')",
+        "original": "!remaining.IsEmpty && remaining[0] != ','",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "!(!remaining.IsEmpty && remaining[0] != ',')",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "2d15b974866b596293c8142cc3c2901b985064099303e27ba7175adcd3a5ac85",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "162",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 45,
+          "column": 21
+        },
+        "end": {
+          "line": 45,
+          "column": 62
+        }
+      },
+      "mutator": "Negate expression"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 45,
+            "column": 21
+          },
+          "end": {
+            "line": 45,
+            "column": 39
+          }
+        },
+        "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation",
+        "replacement": "remaining.IsEmpty",
+        "original": "!remaining.IsEmpty",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "remaining.IsEmpty",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "316ad4528e2f188270a22a8936775e4e848be36179563ca53ce304cb2737b1a5",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "163",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 45,
+          "column": 21
+        },
+        "end": {
+          "line": 45,
+          "column": 39
+        }
+      },
+      "mutator": "LogicalNotExpression to un-LogicalNotExpression mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 45,
+            "column": 43
+          },
+          "end": {
+            "line": 45,
+            "column": 62
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "remaining[0] == ','",
+        "original": "remaining[0] != ','",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "remaining[0] == ','",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "830046732adba97931f458c2b03c18ebd0c969df8ff5c73815765b389e627637",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "164",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 45,
+          "column": 43
+        },
+        "end": {
+          "line": 45,
+          "column": 62
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 46,
+            "column": 17
+          },
+          "end": {
+            "line": 48,
+            "column": 18
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                    return false;\r\n                }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "03b42e4816656146fa4b7b66af2308dff66e88cc44a2276fd91fcb4d31c1ee49",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "165",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 46,
+          "column": 17
+        },
+        "end": {
+          "line": 48,
+          "column": 18
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 47,
+            "column": 28
+          },
+          "end": {
+            "line": 47,
+            "column": 33
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "efa3d5472fafac9108bcd4334c79168a83f38721f79d5b4f7707572d893739ab",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "166",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 47,
+          "column": 28
+        },
+        "end": {
+          "line": 47,
+          "column": 33
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 56,
+            "column": 5
+          },
+          "end": {
+            "line": 67,
+            "column": 6
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n        foreach (var character in content)\r\n        {\r\n            // RFC 9110 etagc permits visible ASCII except quotes, and obs-text.\r\n            if (character is not ('!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF')))\r\n            {\r\n                return false;\r\n            }\r\n        }\r\n\r\n        return true;\r\n    }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "0ff5347987b18b0d39dd888931fb105155f8874d61391933590c964ba7c4307a",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "167",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 56,
+          "column": 5
+        },
+        "end": {
+          "line": 67,
+          "column": 6
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 58,
+            "column": 9
+          },
+          "end": {
+            "line": 64,
+            "column": 10
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n            // RFC 9110 etagc permits visible ASCII except quotes, and obs-text.\r\n            if (character is not ('!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF')))\r\n            {\r\n                return false;\r\n            }\r\n        }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "53d0e726a7317be2c6cd0a55d670fdc4b2092a248c2cbffa01864ce4ce9b5e9b",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "168",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 58,
+          "column": 9
+        },
+        "end": {
+          "line": 64,
+          "column": 10
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 17
+          },
+          "end": {
+            "line": 60,
+            "column": 91
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "character is ('!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF'))",
+        "original": "character is not ('!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF'))",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "character is ('!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF'))",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "e3752ab8081e2ce519223209c59cb954a08d43c2324df127f47d98092b6b5a56",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "169",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 17
+        },
+        "end": {
+          "line": 60,
+          "column": 91
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 35
+          },
+          "end": {
+            "line": 60,
+            "column": 90
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "'!' or (>= '#' and <= '~') and (>= '\\x80' and <= '\\xFF')",
+        "original": "'!' or (>= '#' and <= '~') or (>= '\\x80' and <= '\\xFF')",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "'!' or (>= '#' and <= '~') and (>= '\\x80' and <= '\\xFF')",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "e6b790dbf64f3b55abff1f2e6ae07a96e0f843c14404b1b28eca1d1ce3340153",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "170",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 35
+        },
+        "end": {
+          "line": 60,
+          "column": 90
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 35
+          },
+          "end": {
+            "line": 60,
+            "column": 61
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": "'!' and (>= '#' and <= '~')",
+        "original": "'!' or (>= '#' and <= '~')",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "'!' and (>= '#' and <= '~')",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "ece1f7e50346ef47f2cc892c984bdb60f175bf5ca4cbd7b5f8196093383ed307",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "171",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 35
+        },
+        "end": {
+          "line": 60,
+          "column": 61
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 43
+          },
+          "end": {
+            "line": 60,
+            "column": 60
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": ">= '#' or <= '~'",
+        "original": ">= '#' and <= '~'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": ">= '#' or <= '~'",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "826f153fa0483060f79dff078fc2ef1c3529b25d32b45206da8bab726acef7e0",
+      "nativeStatus": "CompileError",
+      "nativeStatusReason": "Mutant caused compile errors",
+      "id": "172",
+      "creditWithheldReason": "Mutant caused compile errors",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 43
+        },
+        "end": {
+          "line": 60,
+          "column": 60
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 43
+          },
+          "end": {
+            "line": 60,
+            "column": 49
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "> '#'",
+        "original": ">= '#'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "> '#'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "5757ab396e014ae96bd73a4796125f335e10a209c1b2b69f2d50d1f860263974",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "173",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 43
+        },
+        "end": {
+          "line": 60,
+          "column": 49
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 43
+          },
+          "end": {
+            "line": 60,
+            "column": 49
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "< '#'",
+        "original": ">= '#'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "< '#'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "887df3852f297fabe2695e58833c9f71b16380ad6c01b4938a14cb274c240e1f",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "174",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 43
+        },
+        "end": {
+          "line": 60,
+          "column": 49
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 54
+          },
+          "end": {
+            "line": 60,
+            "column": 60
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "> '~'",
+        "original": "<= '~'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "> '~'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "11676d9d03ab0f89ec4f20087f59e50448fef5b1835d09f67158d6a6672516aa",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "175",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 54
+        },
+        "end": {
+          "line": 60,
+          "column": 60
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 54
+          },
+          "end": {
+            "line": 60,
+            "column": 60
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "< '~'",
+        "original": "<= '~'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "< '~'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "3b8997332e952c0125591df25e46c2c3f65bcf16d8e6fbcef0ee6acbc4d50c76",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "176",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 54
+        },
+        "end": {
+          "line": 60,
+          "column": 60
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 66
+          },
+          "end": {
+            "line": 60,
+            "column": 89
+          }
+        },
+        "mutator": "Logical mutation",
+        "replacement": ">= '\\x80' or <= '\\xFF'",
+        "original": ">= '\\x80' and <= '\\xFF'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": ">= '\\x80' or <= '\\xFF'",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "a35db80919f3fdc561dd75c1cce5e2f482fef69dad5a7aae10425a126664fba4",
+      "nativeStatus": "CompileError",
+      "nativeStatusReason": "Mutant caused compile errors",
+      "id": "177",
+      "creditWithheldReason": "Mutant caused compile errors",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 66
+        },
+        "end": {
+          "line": 60,
+          "column": 89
+        }
+      },
+      "mutator": "Logical mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 66
+          },
+          "end": {
+            "line": 60,
+            "column": 75
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "> '\\x80'",
+        "original": ">= '\\x80'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "> '\\x80'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "2e32b1fc4d1714539312509b5b7606528bc6c563924fc2909c201120ac3b9fa5",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "178",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 66
+        },
+        "end": {
+          "line": 60,
+          "column": 75
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 66
+          },
+          "end": {
+            "line": 60,
+            "column": 75
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "< '\\x80'",
+        "original": ">= '\\x80'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "< '\\x80'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "bc75c56868702111308251aba72ee2b403c9b83cdd511405f1849188ac22af85",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "179",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 66
+        },
+        "end": {
+          "line": 60,
+          "column": 75
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 80
+          },
+          "end": {
+            "line": 60,
+            "column": 89
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "> '\\xFF'",
+        "original": "<= '\\xFF'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "> '\\xFF'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "f180ae985edf7df0fc60d64f4da4a2bf2efc1e185720aeca89648ee2be5b025d",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "180",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 80
+        },
+        "end": {
+          "line": 60,
+          "column": 89
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 60,
+            "column": 80
+          },
+          "end": {
+            "line": 60,
+            "column": 89
+          }
+        },
+        "mutator": "Equality mutation",
+        "replacement": "< '\\xFF'",
+        "original": "<= '\\xFF'",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "< '\\xFF'",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "28412250138c2f03ff83c3e50b19422685a1cb5011b833bfd0027660798caf44",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "181",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 60,
+          "column": 80
+        },
+        "end": {
+          "line": 60,
+          "column": 89
+        }
+      },
+      "mutator": "Equality mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 61,
+            "column": 13
+          },
+          "end": {
+            "line": 63,
+            "column": 14
+          }
+        },
+        "mutator": "Block removal mutation",
+        "replacement": "{}",
+        "original": "{\r\n                return false;\r\n            }",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "{}",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "35b5a2cedb5cbea470ea5df1a691c1199a919d2177847cb308dbff4493dc18e2",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "182",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 61,
+          "column": 13
+        },
+        "end": {
+          "line": 63,
+          "column": 14
+        }
+      },
+      "mutator": "Block removal mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 62,
+            "column": 24
+          },
+          "end": {
+            "line": 62,
+            "column": 29
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "true",
+        "original": "false",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "true",
+      "coveringTestIds": [],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "bac7effd2e53114e11ea756fa61b82a25f80ea8390e04a5900216a5c767215bb",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "183",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 62,
+          "column": 24
+        },
+        "end": {
+          "line": 62,
+          "column": 29
+        }
+      },
+      "mutator": "Boolean mutation"
+    },
+    {
+      "acceptanceDisposition": "undetected",
+      "candidate": {
+        "file": "Products.Api/Products/ProductPreconditions.cs",
+        "location": {
+          "start": {
+            "line": 66,
+            "column": 16
+          },
+          "end": {
+            "line": 66,
+            "column": 20
+          }
+        },
+        "mutator": "Boolean mutation",
+        "replacement": "false",
+        "original": "true",
+        "sourceSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a"
+      },
+      "killingTests": [],
+      "status": "unresolved",
+      "critical": false,
+      "killingTestIds": [],
+      "replacement": "false",
+      "coveringTestIds": [
+        "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f"
+      ],
+      "file": "Products.Api/Products/ProductPreconditions.cs",
+      "candidateIdentity": "f5b2b4f0145b5e6a5304fd356b240d9a3639b7c300f9297653fe6525d31b7a62",
+      "nativeStatus": "Ignored",
+      "nativeStatusReason": "Removed by mutate filter",
+      "id": "184",
+      "creditWithheldReason": "Removed by mutate filter",
+      "location": {
+        "start": {
+          "line": 66,
+          "column": 16
+        },
+        "end": {
+          "line": 66,
+          "column": 20
+        }
+      },
+      "mutator": "Boolean mutation"
+    }
+  ]
+}

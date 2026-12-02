@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "engineering/feature-index.json": "d502b75f96bfed4ce2732f66fb006c65bbb6fbbf9913e1393e645e5a1c9002ea",
+    "coverage-policy.yaml": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "68ea702a12da25dc0aa2f99a9823301a9594368aa83c68f04d22e45105966648",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "dcb95b853fba6f9ad40a550708aa1fd657219e1f939e13f8441da9b41af91180",
+    "engineering/features/PROD-03-update-product/architecture.md": "c1c688769d67c657114bcc35835cda0eb77a2bfa0c1fa61d29484762557168e4",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "29a84e698e52296af4868bbe3b6da07702ff9983bf0d5550e10dc8b0a95aa1af",
+    "engineering/features/PROD-03-update-product/requirements.json": "ac3dafc76de009d92b589b7ff6401735206a4ed5d78a7bbc6dcc98669d0260d7",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "63a4e5888f50bc2e3a4caedf08f47efc63768e2a8b2389c0e7bf7761980ea9dc",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "607f1c9bf1ec0c450c801f3d5ed3c59585e36f0f5cfb88a5d1c76fee101627c7",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "3ad33b7a63a0ba49238db4d1efac6c21f90db92085dedf6e28e5eceb1be9bf42",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
+    "engineering/features/PROD-03-update-product/models/update-product/manifest.json": "fa30b70d11ac0e5f4c9eddbd4d9db4115027d720134eccab0dbdc4e51fcc04f5",
+    "engineering/features/PROD-03-update-product/models/update-product/mutation-plan.json": "a322e81a4f4186c3007dedd2667fae73b6e91fda65ad5764a082fcf829431501",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/verification/formal/tlc-runtime.json": "7efcc907eed1f0170690877cbaf8c118d643f2d79e892bf4fc7541e818633ccc",
+    "engineering/features/PROD-03-update-product/verification/formal/safety.log": "c317c759d548f173ca2a220699bde053a80a9bfb4b3a4346c0e7c5419e5cf012",
+    "engineering/features/PROD-03-update-product/verification/formal/run-mutations.py": "dd029e4c928ebd95f04f2c5a67e418e1d7d46ad0e7be4c340ff643b85c5cb110"
+  },
+  "artifacts": {
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json": "3c1bbdb3c1c614047a7ce463963b1cdaff6a7b65d992a9d93132faf58b199776",
+    "engineering/features/PROD-03-update-product/verification/formal/safety.log": "c317c759d548f173ca2a220699bde053a80a9bfb4b3a4346c0e7c5419e5cf012",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/admit-denied.log": "9042aea4f929a2847cdffc4e6e2454fe5916a5800589ac0e8fc270eb81717b65",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/write-after-denial.log": "634340e2d86d3db1b1d28974be47dfe9e6a8058864db8e1521174c17f59125c9",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/admit-invalid.log": "36ea3587689b10978f40a6abb7e2d0aef9e61e391e4cf3faf660660dda530899",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/accept-missing.log": "65841fcea1b4e21091a61cb36b4c37858702b2791b527985ad065b65fd48e571",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/omit-cas.log": "db5245fd2bfff9cd18dc2c9a676787f4b781b15dd0f330bfbc6138c6fe13fdf5",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/skip-increment.log": "55e1457da8783bc27115e15579cbb895f8f7ca53626621817c42fabf6d59a17a",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/partial-write.log": "7d18e1a77c2f6fa62ace07c2e78a091e667d9ec867605cc6fbf5e096886fb94a",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/alter-identity.log": "e5f95ac992abd882829c92955b3d778931c4bb7138232df99f87e119771d94bf",
+    "engineering/features/PROD-03-update-product/verification/formal/mutations/cross-request-target.log": "7658e420f3460458eb9ab282cd160bb2a27aa1c723f885eb7cf9d3d37d97c0bd"
+  },
+  "originalPreserved": true,
+  "obligationStatus": "passed",
+  "policyStatus": "pending",
+  "diagnostic": "Projected from isolated raw Quint TLC runs after the installed runner rejected the policy v1 schema.",
+  "baseline": {
+    "outcome": "passed",
+    "resultPath": "engineering/features/PROD-03-update-product/verification/formal/safety.log"
+  },
+  "mutations": [
+    {
+      "id": "admit-denied",
+      "obligation": {
+        "id": "admit-denied",
+        "category": "authorization",
+        "action": "PROD-03-ADMIT",
+        "requirementIds": [
+          "PROD-03-ISOLATION"
+        ],
+        "intentIds": [
+          "PROD-03-ISOLATION-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-ISOLATION-INV"
+        ],
+        "critical": true,
+        "rationale": "A denied request reaches protected admission.",
+        "disposition": "run",
+        "before": "if (not(r.allowed)) 401",
+        "after": "if (not(r.allowed)) 0"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "167d0788378b857fc7e4812334641ef90027ec5f2c997ac8f30a1675fb5ecc59",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/admit-denied.log",
+      "violation": "safety",
+      "violatedProperty": "DeniedIsolation"
+    },
+    {
+      "id": "write-after-denial",
+      "obligation": {
+        "id": "write-after-denial",
+        "category": "authorization",
+        "action": "PROD-03-ADMIT",
+        "requirementIds": [
+          "PROD-03-ISOLATION"
+        ],
+        "intentIds": [
+          "PROD-03-ISOLATION-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-COMMIT-INV"
+        ],
+        "critical": true,
+        "rationale": "A denied request produces a durable side effect during rejection.",
+        "disposition": "run",
+        "before": "s' = { ...s, requests: s.requests.set(actor, {\n        ...r, stage: if",
+        "after": "s' = { ...s, rows: if (code == 401) s.rows.set(1, nextRow(s.rows.get(1), actor)) else s.rows, requests: s.requests.set(actor, {\n        ...r, stage: if"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "0440cfdc61bbe64999a303ff30e37beaf51f5240df717c1a0e898e6129319edb",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/write-after-denial.log",
+      "violation": "safety",
+      "violatedProperty": "AtomicSnapshot"
+    },
+    {
+      "id": "admit-invalid",
+      "obligation": {
+        "id": "admit-invalid",
+        "category": "validation",
+        "action": "PROD-03-ADMIT",
+        "requirementIds": [
+          "PROD-03-VALIDATION"
+        ],
+        "intentIds": [
+          "PROD-03-VALIDATION-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-VALIDATION-INV"
+        ],
+        "critical": true,
+        "rationale": "A validation failure reaches protected admission.",
+        "disposition": "run",
+        "before": "else if (not(r.valid)) 400",
+        "after": "else if (not(r.valid)) 0"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "3b975957c6159e64a09435b92c1d6d0b484545bec56f6f9285b3caa4b0fd8474",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/admit-invalid.log",
+      "violation": "safety",
+      "violatedProperty": "InvalidIsolation"
+    },
+    {
+      "id": "accept-missing",
+      "obligation": {
+        "id": "accept-missing",
+        "category": "precondition",
+        "action": "PROD-03-ADMIT",
+        "requirementIds": [
+          "PROD-03-PRECONDITION"
+        ],
+        "intentIds": [
+          "PROD-03-PRECONDITION-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-PRECONDITION-INV"
+        ],
+        "critical": true,
+        "rationale": "An unconditioned request becomes eligible to modify a product.",
+        "disposition": "run",
+        "before": "else if (r.token == \"missing\") 428",
+        "after": "else if (r.token == \"missing\") 0"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "692b6ce7aa6a33d141df9e39b2acccb3e7d81788f27ae04eb246b47d53725b44",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/accept-missing.log",
+      "violation": "safety",
+      "violatedProperty": "EligibleAdmission"
+    },
+    {
+      "id": "omit-cas",
+      "obligation": {
+        "id": "omit-cas",
+        "category": "lost-update",
+        "action": "PROD-03-WRITE",
+        "requirementIds": [
+          "PROD-03-CONFLICT"
+        ],
+        "intentIds": [
+          "PROD-03-CONFLICT-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-CONFLICT-INV"
+        ],
+        "critical": true,
+        "rationale": "The second writer succeeds after a conflicting commit.",
+        "disposition": "run",
+        "before": "row.version == r.observed,",
+        "after": "true,"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "915a8ff050718f7a77a41a375013ccdda5d8fa4b8549e4e0f4978af9b3d218dc",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/omit-cas.log",
+      "violation": "safety",
+      "violatedProperty": "StaleProtection"
+    },
+    {
+      "id": "skip-increment",
+      "obligation": {
+        "id": "skip-increment",
+        "category": "version",
+        "action": "PROD-03-WRITE",
+        "requirementIds": [
+          "PROD-03-COMMIT"
+        ],
+        "intentIds": [
+          "PROD-03-COMMIT-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-COMMIT-INV"
+        ],
+        "critical": true,
+        "rationale": "A successful write leaves the old validator current.",
+        "disposition": "run",
+        "before": "price: actor * 10, version: row.version + 1",
+        "after": "price: actor * 10, version: row.version"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "e1dca983ac88c7574751516ebec0a5b9450655300b1f52f4d8e390e4564df61b",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/skip-increment.log",
+      "violation": "safety",
+      "violatedProperty": "AtomicSnapshot"
+    },
+    {
+      "id": "partial-write",
+      "obligation": {
+        "id": "partial-write",
+        "category": "atomicity",
+        "action": "PROD-03-WRITE",
+        "requirementIds": [
+          "PROD-03-COMMIT"
+        ],
+        "intentIds": [
+          "PROD-03-COMMIT-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-COMMIT-INV"
+        ],
+        "critical": true,
+        "rationale": "Version and name change with the old price left behind.",
+        "disposition": "run",
+        "before": "price: actor * 10, version: row.version + 1",
+        "after": "price: row.price, version: row.version + 1"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "d2666ae8170616a38680c0bc00a55f748ac48d729cdec1872f45355c57db547c",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/partial-write.log",
+      "violation": "safety",
+      "violatedProperty": "AtomicSnapshot"
+    },
+    {
+      "id": "alter-identity",
+      "obligation": {
+        "id": "alter-identity",
+        "category": "identity",
+        "action": "PROD-03-WRITE",
+        "requirementIds": [
+          "PROD-03-COMMIT"
+        ],
+        "intentIds": [
+          "PROD-03-COMMIT-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-COMMIT-INV"
+        ],
+        "critical": true,
+        "rationale": "A caller alters a product's immutable identity.",
+        "disposition": "run",
+        "before": "...row, name: actor, price: actor * 10",
+        "after": "...row, id: 3 - row.id, name: actor, price: actor * 10"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "33c719bd4c876f2a7c6cb595d59f3ff66d27929839b4e79460947b99323bd387",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/alter-identity.log",
+      "violation": "safety",
+      "violatedProperty": "AtomicSnapshot"
+    },
+    {
+      "id": "cross-request-target",
+      "obligation": {
+        "id": "cross-request-target",
+        "category": "isolation",
+        "action": "PROD-03-WRITE",
+        "requirementIds": [
+          "PROD-03-COMMIT"
+        ],
+        "intentIds": [
+          "PROD-03-COMMIT-PI1"
+        ],
+        "propertyIds": [
+          "PROD-03-COMMIT-INV"
+        ],
+        "critical": true,
+        "rationale": "Another caller's product receives the update.",
+        "disposition": "run",
+        "before": "rows: s.rows.set(r.target, nextRow(row, actor))",
+        "after": "rows: s.rows.set(3 - r.target, nextRow(row, actor))"
+      },
+      "status": "detected",
+      "reason": null,
+      "mutantHash": "1984ff21e3eede09801263e8fb4390f910fedd629b00fe3f53fbbd98cf463f9d",
+      "resultPath": "engineering/features/PROD-03-update-product/verification/formal/mutations/run.json",
+      "counterexample": "engineering/features/PROD-03-update-product/verification/formal/mutations/cross-request-target.log",
+      "violation": "safety",
+      "violatedProperty": "AtomicSnapshot"
+    }
+  ]
+}

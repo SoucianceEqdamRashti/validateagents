@@ -1,0 +1,136 @@
+[
+  {
+    "id": "admit-denied",
+    "violatedProperty": "DeniedIsolation",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/admit-denied/run/invariant-PROD-03-ISOLATION-INV.log",
+    "rawTraceSha256": "d3de9232ecc8eee87bcfff61a33abe080cfa18c6769841bf494c882bb599c613",
+    "stateCount": 3,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects",
+    "observation": "Existing denied credentials regression observes the API key challenge before binding and absence of protected SQL."
+  },
+  {
+    "id": "write-after-denial",
+    "violatedProperty": "AtomicSnapshot",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/write-after-denial/run/invariant-PROD-03-COMMIT-INV.log",
+    "rawTraceSha256": "d43deb801c704ded2fd14c54033ab2f0792df2b5bea6d3bbcdbe455c04cd84ca",
+    "stateCount": 3,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_denied_credentials_When_put_is_malformed_Then_challenge_precedes_protected_effects",
+    "observation": "The denial regression independently reads durable rows and sequence state and requires no change."
+  },
+  {
+    "id": "admit-invalid",
+    "violatedProperty": "InvalidIsolation",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/admit-invalid/run/invariant-PROD-03-VALIDATION-INV.log",
+    "rawTraceSha256": "815c07c8971f1fc1a62b77e49b7e9b97e1219ec3f53e62d49a62d7f18bd28718",
+    "stateCount": 3,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_data_at_the_bounds_When_put_runs_Then_only_valid_data_is_stored",
+    "observation": "The validation regression requires HTTP 400 and unchanged name, price and version for invalid payloads."
+  },
+  {
+    "id": "accept-missing",
+    "violatedProperty": "EligibleAdmission",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/accept-missing/run/invariant-PROD-03-PRECONDITION-INV.log",
+    "rawTraceSha256": "c838822182a6d77b4355314d76eca0dd627d8345f534da5913b5a5c29c1527eb",
+    "stateCount": 3,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_conditional_headers_When_put_runs_Then_only_an_exact_strong_match_is_accepted",
+    "observation": "The conditional header regression requires HTTP 428 and an unchanged row for the absent condition."
+  },
+  {
+    "id": "omit-cas",
+    "violatedProperty": "StaleProtection",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/omit-cas/run/invariant-PROD-03-CONFLICT-INV.log",
+    "rawTraceSha256": "eaaa313a8db3d81daaf860e7333337fe21cb8ca74b13fd828b66958df35a5174",
+    "stateCount": 7,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)",
+      "submit(2)",
+      "admit(2)",
+      "commit(1)",
+      "commit(2)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_two_writers_at_one_version_When_postgres_unblocks_Then_one_wins",
+    "observation": "The deterministic same-row stale writer schedule enforces the 204/412 split, exactly one version increment and the complete winner snapshot. The independently generated CAS witness uses the same durable boundary."
+  },
+  {
+    "id": "skip-increment",
+    "violatedProperty": "AtomicSnapshot",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/skip-increment/run/invariant-PROD-03-COMMIT-INV.log",
+    "rawTraceSha256": "fc18e795c066363980d3617e23f5686349e8841fa89397a613b31e781ea23f08",
+    "stateCount": 4,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)",
+      "commit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_new_values_and_body_id_When_put_matches_Then_only_the_route_row_advances",
+    "observation": "The identical payload replacement regression requires the strong tag to advance even though the submitted values already match."
+  },
+  {
+    "id": "partial-write",
+    "violatedProperty": "AtomicSnapshot",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/partial-write/run/invariant-PROD-03-COMMIT-INV.log",
+    "rawTraceSha256": "82de765eac5afb2479d09e25769c467f5e9b0945b33148e40e7205891b747121",
+    "stateCount": 4,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)",
+      "commit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_new_values_and_body_id_When_put_matches_Then_only_the_route_row_advances",
+    "observation": "The route identity and atomic replacement regression independently reads both fields and version after replacement."
+  },
+  {
+    "id": "alter-identity",
+    "violatedProperty": "AtomicSnapshot",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/alter-identity/run/invariant-PROD-03-COMMIT-INV.log",
+    "rawTraceSha256": "88981d49bb2bff374cc91905284c06b4f86e70c3b2747909ca792311cf861d81",
+    "stateCount": 4,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)",
+      "commit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_new_values_and_body_id_When_put_matches_Then_only_the_route_row_advances",
+    "observation": "The route identity regression submits a different body identity and checks the updated route row and the unchanged other row."
+  },
+  {
+    "id": "cross-request-target",
+    "violatedProperty": "AtomicSnapshot",
+    "rawTracePath": "engineering/features/PROD-03-update-product/official/formal/campaign/cross-request-target/run/invariant-PROD-03-COMMIT-INV.log",
+    "rawTraceSha256": "cc56b13f4bee6fae0cb17d9537a05cbb57e1dad6f2ff5b3156d963d138d2c9c7",
+    "stateCount": 4,
+    "reviewedActions": [
+      "submit(1)",
+      "admit(1)",
+      "commit(1)"
+    ],
+    "disposition": "existing-executable-regression",
+    "testCase": "ProductUpdateTests.Given_two_products_at_the_same_version_When_writers_overlap_Then_both_commit",
+    "observation": "The independent-target race checks that each row receives its own two-field payload and advances one version."
+  }
+]

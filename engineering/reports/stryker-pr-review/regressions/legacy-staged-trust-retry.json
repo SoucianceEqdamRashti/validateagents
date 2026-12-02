@@ -1,0 +1,16 @@
+[
+  {
+    "suite": "Test-Governance",
+    "status": "passed",
+    "elapsedSeconds": 1.9088508,
+    "output": "Governance smoke tests passed. Documented policy fields: 154.",
+    "sha256": "0ffcaa4b6c3b02327c6669a92910688abb4880965f8e91332d71cb51870d6b3c"
+  },
+  {
+    "suite": "Test-MutationScore",
+    "status": "passed",
+    "elapsedSeconds": 0.1715084,
+    "output": "Passed 3 mutation evidence checks",
+    "sha256": "e75703d2c5362caa008d75920611233fefed5005a97a3a6411844fc641b7ecbb"
+  }
+]

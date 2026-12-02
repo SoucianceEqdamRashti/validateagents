@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "attemptId": "57d00a892fb24998a9b34c5b871982ac",
+  "candidateIdentity": "902a297e48e4648e4aad31af08a6bc859f54fab4f1af98f797227c0b6b3a22b6",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+  "conditionsSha256": "0dd23c4a0d4447132bd0a0511fe137079bcc57cc3d53fc52e315f44fdfd20b80",
+  "role": "mutant",
+  "outcome": "deadline",
+  "elapsedMs": 15342,
+  "boundMs": 15000,
+  "logPath": "nontermination-2.log",
+  "exitCode": 1,
+  "cleanup": "complete",
+  "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/nontermination/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+  "applicationPid": 18688,
+  "applicationExited": true,
+  "assemblyEvidencePath": "nontermination-2-assembly.dll",
+  "assemblySha256": "70e3fc07d95c0bb9e6c5b5deba99566edf406829c22e7326ee3731d3a0b0129d",
+  "productionModule": {
+    "builtAssembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/nontermination/Fixture.Target/bin/Release/net10.0/Fixture.Target.dll",
+    "loadedPath": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-direct-isolated/nontermination/Fixture.Tests/bin/Release/net10.0/Fixture.Target.dll",
+    "assemblyEvidencePath": "nontermination-2-production.dll",
+    "pdbEvidencePath": "nontermination-2-production.pdb",
+    "sha256": "974d953506411bb39dbe4ce4c4f7c4b9318c7bb97c289361337afd47280f8875",
+    "mvid": "19dde7f4-f1a5-42b4-a98b-408eb5347cbc"
+  }
+}

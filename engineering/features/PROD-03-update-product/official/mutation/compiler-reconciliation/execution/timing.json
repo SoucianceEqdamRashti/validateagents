@@ -1,0 +1,7 @@
+{
+  "totalSeconds": 85.03,
+  "pristineBuildSeconds": 9.771,
+  "pristineTestSeconds": 6.591,
+  "literalCompilations": 11,
+  "mutantRuntimeExecutions": 0
+}

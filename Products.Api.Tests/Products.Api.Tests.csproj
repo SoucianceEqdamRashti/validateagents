@@ -15,7 +15,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <ProjectReference Include="../Products.Api/Products.Api.csproj" />
     <None Update="Fixtures/AUTH-01.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../engineering/test-design/deterministic-cases.json" Link="Fixtures/deterministic-cases.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../engineering/test-design/properties.json" Link="Fixtures/properties.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json" Link="Fixtures/deterministic-cases.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../engineering/features/AUTH-01-api-key-authentication/test-design/properties.json" Link="Fixtures/properties.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

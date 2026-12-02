@@ -1,0 +1,26 @@
+[
+  {
+    "id": "equivalent-broad",
+    "kind": "mutation",
+    "start": "2026-12-01T12:04:36Z",
+    "end": "2026-12-01T12:17:14Z"
+  },
+  {
+    "id": "strengthened-broad",
+    "kind": "mutation",
+    "start": "2026-12-01T12:23:21Z",
+    "end": "2026-12-01T12:36:13Z"
+  },
+  {
+    "id": "final-focused",
+    "kind": "postgresql-test",
+    "start": "2026-12-01T13:20:21.3229312+01:00",
+    "end": "2026-12-01T13:20:29.9642422+01:00"
+  },
+  {
+    "id": "final-green",
+    "kind": "postgresql-test",
+    "start": "2026-12-01T13:20:30.6440877+01:00",
+    "end": "2026-12-01T13:21:45.2520837+01:00"
+  }
+]

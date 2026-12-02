@@ -1,0 +1,4607 @@
+{
+  "schemaVersion": 1,
+  "illustrative": false,
+  "requirementsPath": "engineering/features/PROD-03-update-product/resolved/requirements.json",
+  "architecturePaths": [
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json",
+    "engineering/features/PROD-03-update-product/architecture.md"
+  ],
+  "inputs": {
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "d49c608ab8de2dd9e637a37638d1f83419adc5c5f76686a89c72cd2cec0b1a88",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43",
+    "engineering/feature-index.json": "d502b75f96bfed4ce2732f66fb006c65bbb6fbbf9913e1393e645e5a1c9002ea",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
+    "engineering/features/PROD-01-create-product/feature.json": "46bf23063a23de2c039ed864575258863516bdb49de3f0f45c6958aabd0476d0",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/models/update-product/manifest.json": "60667f2e91669796134964bf8303c3ba53499a9737ba8685e150cf771ebef107",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/features/PROD-03-update-product/official/formal/model-inventory.json": "933b8ff03bb6581783547ccde170264c2ae67de443d0a16f1f476bdf792ee27b",
+    "engineering/features/PROD-03-update-product/official/formal/formal-verification.json": "b03d6aa8c4166cfa2a363737cc751db9fb75107d58586ff6de3f6a7f8f94e60c",
+    "engineering/features/PROD-03-update-product/official/formal/formal-mutation.json": "c27f9ee2e954868fbd3a5c9654db58eb1aa59d1349350fdc8b29808908cbd881",
+    "engineering/features/PROD-03-update-product/test-design/test-plan.json": "d4c33d4890cb4618b876f9075d2e2b51094f6daca8af2646cb8cea355fc4f8fa",
+    "engineering/features/PROD-03-update-product/official/formal/regression-targets.json": "ab16c1fb9fa8cb30ff4992a8b91271c88b99225a26212fe66f8a0a992deae956",
+    "engineering/features/PROD-03-update-product/official/design/counterexample-targets-validation.json": "7018dc329b132165d5df30d673325c2310d2fa377ff6b3d2e734100ca273cbed",
+    "engineering/features/PROD-03-update-product/official/design/race-replay.json": "7ad7234dde9287e3e292aec42c72c135d0ad7633487e6a6aad10638eb7c0310c",
+    "engineering/features/PROD-03-update-product/official/formal/replay/generation.json": "9c968c60250e27ac2ff56bdedbbdc100c9917b6a499e436c85788a1edf43a8d8",
+    "engineering/features/PROD-03-update-product/official/formal/replay/race-witness.log": "5faae048e361cdaa7a46463d63e81d25e969dec6de0ed4180495890fb848e98f",
+    "engineering/features/PROD-03-update-product/official/formal/replay/race.itf.json": "2f768da645747600c6d5960adff5fde4ff531761e5a35251a2dc1c7114833a7f",
+    "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json": "99cc02a33cf1c49abf67004164a84b1686269a4fc6cb711ea1a22478ab8a60d2",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth.json": "51b4064f67937486f6df5b53489c2fa42c153cedee64d66b8603447cea8869d7",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth/tlc.log": "0f6dce90d839628f2bcdd8329adceb1820827d2196b0f2178e0d7bb50d1ec97d",
+    "engineering/features/PROD-03-update-product/official/formal/local-auth/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+    "engineering/features/AUTH-01-api-key-authentication/test-design/test-plan.json": "37fe084bcdac8a618051bac02f98e2205ba3bff5a132078fe613653aaf943966",
+    "engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json": "4926686e5bd483669e517d58a0d0ba71979de11189efb2dd8eb20f94c32fa2c4",
+    "engineering/features/AUTH-01-api-key-authentication/test-design/properties.json": "456324af129030b4a48fc011de8a5b2b75f321b058f04a0e06ef22ac081c0bdd",
+    "Products.Api.Tests/ProductAuthenticationTests.cs": "9469673a4da09ec9abd2c8f505d6c88caafa2a6ce91e5ca6b496b078ad594730",
+    "Products.Api.Tests/ProductAuthenticationContractTests.cs": "a7e8e724473c1c4a2bb125d83300b8a396fb6e8e6c54b7619e418a2ff9e226ed",
+    "Products.Api.Tests/ProductAuthenticationPropertyTests.cs": "4079d024b686d73f137e0da7e2c483c6f802e3abe33c9e2f3858cf5b68fbab30",
+    "Products.Api.Tests/ProductEndpointsTests.cs": "cd80065b7b27cbc87d530b03a759befddb44fb30be5c9bc51634808a410bb51d",
+    "Products.Api.Tests/VersionEndpointTests.cs": "15fda620793dcae9230b08e5dbc80532bd66686282d21e80603e04db0284ece2",
+    "Products.Api.Tests/ProductUpdateTests.cs": "d31a8a9c1e17dcbddc17a870477d3a46acdbbb357b4f7d867348747d3ce3a28b",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+    "infra/README.md": "b4f986dd88cb4798dd5734baa9c547a965663d9e1ed413bc179f4381903594b6",
+    ".github/workflows/ci.yml": "e874db558f95ccb572eee1f24b8d884a228e60f3b01892e9c888b214ab0b5610"
+  },
+  "modelInputs": [
+    {
+      "manifest": "engineering/features/PROD-03-update-product/official/formal/model-inventory.json",
+      "verification": "engineering/features/PROD-03-update-product/official/formal/formal-verification.json",
+      "mutation": "engineering/features/PROD-03-update-product/official/formal/formal-mutation.json",
+      "dependencies": [
+        "coverage-policy.yaml",
+        "engineering/feature-index.json",
+        "engineering/features/AUTH-01-api-key-authentication/architecture.json",
+        "engineering/features/AUTH-01-api-key-authentication/feature.json",
+        "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg",
+        "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla",
+        "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json",
+        "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+        "engineering/features/PROD-01-create-product/feature.json",
+        "engineering/features/PROD-02-get-product/feature.json",
+        "engineering/features/PROD-03-update-product/architecture.md",
+        "engineering/features/PROD-03-update-product/feature.json",
+        "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt",
+        "engineering/features/PROD-03-update-product/models/update-product/manifest.json",
+        "engineering/features/PROD-03-update-product/models/update-product/specification.md",
+        "engineering/features/PROD-03-update-product/requirements.json",
+        "engineering/features/PROD-03-update-product/resolved/feature-context.json",
+        "engineering/features/PROD-03-update-product/resolved/requirements.json"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "AUTH-01-ACCESS",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-ACCESS"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ACCESS-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-ACCESS"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ACCESS-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-01-ACCESS"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CHALLENGE",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-CHALLENGE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CHALLENGE-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-CHALLENGE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CHALLENGE-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-01-CHALLENGE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ISOLATION",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-ISOLATION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ISOLATION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-ISOLATION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ISOLATION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-01-ISOLATION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CREATE",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-CREATE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CREATE-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-CREATE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-CREATE-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-01-CREATE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-LOOKUP",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-LOOKUP"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-LOOKUP-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-LOOKUP"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-LOOKUP-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-01-LOOKUP"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-PUBLIC",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-PUBLIC"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-PUBLIC-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-PUBLIC"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-PROVISION",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-PROVISION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-PROVISION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-PROVISION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ROTATION",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-ROTATION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-ROTATION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-ROTATION"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-TRACE",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-01-TRACE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "AUTH-01-TRACE-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-01-TRACE"
+      ],
+      "source": "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+    },
+    {
+      "id": "PROD-03-ISOLATION",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-ISOLATION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-ISOLATION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-VALIDATION",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-VALIDATION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-VALIDATION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-NOTFOUND",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-NOTFOUND"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-NOTFOUND-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-NOTFOUND"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-VERSION",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-VERSION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-VERSION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-PRECONDITION",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-PRECONDITION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-PRECONDITION-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-CONFLICT",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-CONFLICT-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-CONFLICT-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-COMMIT",
+      "kind": "requirement",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-COMMIT-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/requirements.json"
+    },
+    {
+      "id": "PROD-03-COMMIT-PI1",
+      "kind": "invariant",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "UPD-B-AUTH-SHAPE",
+      "kind": "boundary",
+      "requirements": [
+        "AUTH-01-ACCESS",
+        "AUTH-01-CHALLENGE",
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-RAW-NAME",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-DECIMAL",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-BINDING",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-ABSENT-ROW",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-NOTFOUND"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-HEADER",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-PRECONDITION",
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-TAG-IDENTITY",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-CONFLICT",
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-MIGRATED-ROW",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-VERSION",
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-BODY-IDENTITY",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "UPD-B-FAILURE",
+      "kind": "boundary",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/architecture.md"
+    },
+    {
+      "id": "PROD-03-SUBMIT",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-PRECONDITION",
+        "PROD-03-VERSION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-ADMIT",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-ISOLATION",
+        "PROD-03-VALIDATION",
+        "PROD-03-PRECONDITION",
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-WRITE",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-VERSION",
+        "PROD-03-CONFLICT",
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-LOSER",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "PROD-03-WRITE-FAILURE",
+      "kind": "transition",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/models/update-product/manifest.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-admit-denied",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-write-after-denial",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-ISOLATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-admit-invalid",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-VALIDATION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-accept-missing",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-PRECONDITION"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-omit-cas",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-CONFLICT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-skip-increment",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-partial-write",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-alter-identity",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    },
+    {
+      "id": "COUNTEREXAMPLE-cross-request-target",
+      "kind": "counterexample",
+      "requirements": [
+        "PROD-03-COMMIT"
+      ],
+      "source": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json"
+    }
+  ],
+  "domains": [
+    {
+      "id": "UPD-HTTP-PRECEDENCE",
+      "requirements": [
+        "AUTH-01-ACCESS",
+        "AUTH-01-CHALLENGE",
+        "PROD-03-ISOLATION",
+        "PROD-03-VALIDATION",
+        "PROD-03-NOTFOUND",
+        "PROD-03-PRECONDITION",
+        "PROD-03-CONFLICT",
+        "PROD-03-COMMIT",
+        "PROD-03-VERSION"
+      ],
+      "factors": {
+        "credential": [
+          "admitted",
+          "denied"
+        ],
+        "body": [
+          "valid",
+          "invalid"
+        ],
+        "target": [
+          "existing",
+          "missing"
+        ],
+        "precondition": [
+          "matching",
+          "absent",
+          "malformed",
+          "wildcard",
+          "weak",
+          "stale",
+          "foreign",
+          "mixed-strong"
+        ]
+      },
+      "forbidden": [],
+      "exhaustiveLimit": 64
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-AUTH",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "AUTH-01-ISOLATION"
+        ],
+        "targets": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-ACCESS-AC1",
+          "AUTH-01-ACCESS-PI1",
+          "AUTH-01-CHALLENGE",
+          "AUTH-01-CHALLENGE-AC1",
+          "AUTH-01-CHALLENGE-PI1",
+          "PROD-03-ISOLATION",
+          "PROD-03-ISOLATION-AC1",
+          "PROD-03-ISOLATION-PI1",
+          "UPD-B-AUTH-SHAPE",
+          "COUNTEREXAMPLE-admit-denied",
+          "COUNTEREXAMPLE-write-after-denial",
+          "AUTH-01-ISOLATION",
+          "AUTH-01-ISOLATION-AC1",
+          "AUTH-01-ISOLATION-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Check the inherited authentication contract at the newly registered route.",
+        "arrange": [
+          "Seed two rows in migrated PostgreSQL and capture complete rows and sequence before requests."
+        ],
+        "act": [
+          "On the matched PUT route, send denied requests with absent, malformed, duplicate and unlisted keys combined with malformed JSON and token."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "For denial assert one bare ApiKey challenge, empty body, no content type, zero product SQL commands and unchanged complete rows and sequence."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-VALID",
+        "requirements": [
+          "PROD-03-VALIDATION"
+        ],
+        "targets": [
+          "PROD-03-VALIDATION",
+          "PROD-03-VALIDATION-AC1",
+          "PROD-03-VALIDATION-PI1",
+          "UPD-B-RAW-NAME",
+          "UPD-B-DECIMAL",
+          "UPD-B-BINDING",
+          "COUNTEREXAMPLE-admit-invalid"
+        ],
+        "risk": "high",
+        "rationale": "Wire-level validation and PostgreSQL encoding are outside the abstract model.",
+        "arrange": [
+          "Seed an existing product with current ETag and prepare each raw JSON boundary."
+        ],
+        "act": [
+          "Send missing, null, blank, NUL-containing and length-201 names, missing, negative and overflowing prices and malformed JSON; also send length 1 and 200 names, zero and decimal max."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "Each invalid input returns 400 and preserves state. Valid inclusive inputs return 204 and a fresh GET and database read equal independent trimmed/exact values."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MISSING",
+        "requirements": [
+          "PROD-03-NOTFOUND"
+        ],
+        "targets": [
+          "PROD-03-NOTFOUND",
+          "PROD-03-NOTFOUND-AC1",
+          "UPD-B-ABSENT-ROW"
+        ],
+        "risk": "medium",
+        "rationale": "Observe precedence over token processing and no accidental insert.",
+        "arrange": [
+          "Seed an unrelated PostgreSQL row and capture both rows and sequence; select an unused route ID."
+        ],
+        "act": [
+          "Send a validated authenticated PUT to the missing route with absent, stale and current-shaped tags."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "Each returns 404 and the row set and identity sequence are identical."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-TOKEN",
+        "requirements": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-PRECONDITION-AC1",
+          "PROD-03-PRECONDITION-PI1",
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "UPD-B-HEADER",
+          "UPD-B-TAG-IDENTITY",
+          "COUNTEREXAMPLE-accept-missing"
+        ],
+        "risk": "critical",
+        "rationale": "Separate the version eligibility semantics from the storage update.",
+        "arrange": [
+          "Get the exact current strong ETag and prepare a stale tag, another product tag, a weak form, malformed syntax, wildcard and mixed candidates."
+        ],
+        "act": [
+          "Send each candidate or candidate list to an existing product with valid data and authorized credentials."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "Missing returns 428. Malformed and wildcard return 400. Weak-only, stale, case mismatch and foreign return 412. A legal list with exact strong match returns 204. Rejections preserve the snapshot."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-COMMIT",
+        "requirements": [
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-CONFLICT"
+        ],
+        "targets": [
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "UPD-B-BODY-IDENTITY",
+          "PROD-03-WRITE",
+          "COUNTEREXAMPLE-skip-increment",
+          "COUNTEREXAMPLE-partial-write",
+          "COUNTEREXAMPLE-alter-identity"
+        ],
+        "risk": "critical",
+        "rationale": "Require complete persisted state and version consumption even for a no-op payload.",
+        "arrange": [
+          "Seed two rows and capture original representation, strong ETags, row IDs and sequence."
+        ],
+        "act": [
+          "Update one route including foreign id and server version in JSON. Repeat identical payload with refreshed ETag and then try the original tag."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "First and identical repeat return 204 with no representation or tag. Read back original route ID, trimmed name, exact decimal price and a new ETag each time. Second row, row count and sequence stay equal. Original tag gives 412."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-FAILURE",
+        "requirements": [
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "UPD-B-FAILURE",
+          "PROD-03-WRITE-FAILURE"
+        ],
+        "risk": "critical",
+        "rationale": "Check failed-write isolation and recoverability.",
+        "arrange": [
+          "Prepare an existing row and current ETag. Inject a deliberate failure before write completion through the PostgreSQL fixture."
+        ],
+        "act": [
+          "Send authorized and valid PUT, then remove the failure and retry with the same tag."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "Failed request returns a safe 500 and preserves every observed value and version. Retry returns 204 using the same tag and persists the whole replacement."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MIGRATION",
+        "requirements": [
+          "PROD-03-VERSION",
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "UPD-B-MIGRATED-ROW"
+        ],
+        "risk": "critical",
+        "rationale": "Prove compatibility with existing deployed data.",
+        "arrange": [
+          "Apply only the initial EF migration to PostgreSQL and insert a product through the old schema."
+        ],
+        "act": [
+          "Start the normal host so it applies pending migrations, GET existing row, PUT with its current strong tag."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "Old data is preserved, row receives valid initial ETag, and the same ID supports a successful first conditional update."
+        ]
+      }
+    },
+    {
+      "kind": "concurrency-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-RACE",
+        "requirements": [
+          "PROD-03-CONFLICT",
+          "PROD-03-VERSION",
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "PROD-03-LOSER",
+          "PROD-03-WRITE"
+        ],
+        "risk": "critical",
+        "rationale": "A pre-read comparison alone admits both requests; force both observations before either provider write.",
+        "arrange": [
+          "Start the test host with production PostgreSQL provider, create target rows, obtain initial tags and acquire fixture locks."
+        ],
+        "act": [
+          "Start distinct HTTP requests and observe both database commands waiting at the expected lock before releasing the fixture lock."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "actors": [
+          "writer-a",
+          "writer-b"
+        ],
+        "sharedState": "Two writes to one product at the same captured version.",
+        "schedule": [
+          "Capture one tag. Acquire the PostgreSQL advisory lock used by a test-only target-row trigger.",
+          "Dispatch A, observe its UPDATE waiting in the trigger, then dispatch B using the same tag.",
+          "Observe both UPDATE commands waiting at database lock boundaries before releasing the advisory lock.",
+          "Join both requests and check ordered outcomes and durable state."
+        ],
+        "barriers": [
+          "a-held-in-test-trigger",
+          "both-conditional-commands-waiting"
+        ],
+        "timeoutMs": 15000,
+        "cleanup": "Release fixture locks in finally, cancel and join tasks, dispose test host and PostgreSQL fixture.",
+        "assert": [
+          "One 204 and one 412, visible winner name and price, version advanced exactly once, same row identity and no other-row or sequence impact."
+        ]
+      }
+    },
+    {
+      "kind": "concurrency-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-INDEPENDENT",
+        "requirements": [
+          "PROD-03-VERSION",
+          "PROD-03-COMMIT",
+          "PROD-03-CONFLICT"
+        ],
+        "targets": [
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "PROD-03-WRITE",
+          "COUNTEREXAMPLE-cross-request-target"
+        ],
+        "risk": "critical",
+        "rationale": "Reject global version contention and cross-request state contamination.",
+        "arrange": [
+          "Start the test host with production PostgreSQL provider, create target rows, obtain initial tags and acquire fixture locks."
+        ],
+        "act": [
+          "Start distinct HTTP requests and observe both database commands waiting at the expected lock before releasing the fixture lock."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "actors": [
+          "writer-a",
+          "writer-b"
+        ],
+        "sharedState": "One row per writer and identical starting numeric version.",
+        "schedule": [
+          "Capture both scoped tags and hold the two row locks.",
+          "Start both PUTs.",
+          "Observe both conditional commands waiting on locks.",
+          "Release both locks and join."
+        ],
+        "barriers": [
+          "both-conditional-commands-waiting-on-fixture-lock"
+        ],
+        "timeoutMs": 15000,
+        "cleanup": "Release fixture locks in finally, cancel and join tasks, dispose test host and PostgreSQL fixture.",
+        "assert": [
+          "Both return 204 and independent reads give the intended per-row mutations, updated scoped ETags and unchanged identities."
+        ]
+      }
+    },
+    {
+      "kind": "concurrency-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REPLAY-CAS-REGRESSION",
+        "requirements": [
+          "PROD-03-CONFLICT",
+          "PROD-03-VERSION",
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "PROD-03-LOSER",
+          "PROD-03-WRITE",
+          "COUNTEREXAMPLE-omit-cas"
+        ],
+        "risk": "critical",
+        "rationale": "Replay the meaningful ordered race from the positive witness and the omitted CAS regression.",
+        "arrange": [
+          "Use the positive ITF witness and mutant counterexample to select the initial state. Hold A with a test-only PostgreSQL trigger."
+        ],
+        "act": [
+          "Send A, observe its database wait, send B with the same tag, observe B on the first writer row lock, and release A."
+        ],
+        "oracleSource": "Approved conflict, version and atomic commit acceptance criteria. The failing mutant terminal state is the observed violation.",
+        "actors": [
+          "writer-a",
+          "writer-b"
+        ],
+        "sharedState": "Two writers share one route and starting ETag.",
+        "schedule": [
+          "Capture starting tag and snapshots.",
+          "Hold A in the trigger at the pre-commit boundary.",
+          "Observe B waiting on the first writer row lock.",
+          "Release A and await both responses."
+        ],
+        "barriers": [
+          "a-held-before-commit",
+          "b-waiting-for-a"
+        ],
+        "timeoutMs": 15000,
+        "cleanup": "Release fixture locks, cancel and join both requests, then dispose the PostgreSQL fixture.",
+        "assert": [
+          "A returns 204, B returns 412, the target version advances exactly once with the first writer payload, and the other row and sequence are unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-OPENAPI",
+        "requirements": [
+          "PROD-03-PRECONDITION",
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE"
+        ],
+        "targets": [
+          "PROD-03-PRECONDITION",
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE"
+        ],
+        "risk": "critical",
+        "rationale": "Verify the client-facing discovery path for requirements established elsewhere.",
+        "arrange": [
+          "Start the application in development without credentials."
+        ],
+        "act": [
+          "Retrieve the OpenAPI document and inspect the PUT operation."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "assert": [
+          "The operation identifies API-key security and required If-Match, and the exposed response statuses describe the approved contract."
+        ]
+      }
+    },
+    {
+      "kind": "property-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-PROPERTIES",
+        "requirements": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT"
+        ],
+        "targets": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-PRECONDITION-AC1",
+          "PROD-03-PRECONDITION-PI1",
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Explore lengths, character casing and list combinations outside the concrete matrix.",
+        "arrange": [
+          "Define an independent semantic input classifier by generating labeled valid and invalid tag cases."
+        ],
+        "act": [
+          "Execute the same tag eligibility boundary used by PUT on each generated case."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "propertyId": "UPD-ETAG-ELIGIBILITY",
+        "invariants": [
+          "PROD-03-PRECONDITION-PI1",
+          "PROD-03-CONFLICT-PI1"
+        ],
+        "generatorDomains": {
+          "tags": "Labeled strong matching, weak matching, nonmatching, malformed, wildcard and absent inputs with list/case variation"
+        },
+        "constraints": [
+          "Generate one case per trial without filtering out invalid input."
+        ],
+        "iterations": 20000,
+        "seeds": [
+          48551,
+          17221
+        ],
+        "shrinking": "Shrink the construction data and preserve its labeled oracle.",
+        "failureReporting": "Record replay seed, number of successful trials and any minimized failing input.",
+        "assert": [
+          "Accept only a permitted list containing an exact strong match, preserve absent, malformed/wildcard and merely nonmatching classifications."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-CREATE",
+        "requirements": [
+          "AUTH-01-CREATE"
+        ],
+        "targets": [
+          "AUTH-01-CREATE",
+          "AUTH-01-CREATE-AC1",
+          "AUTH-01-CREATE-PI1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in ProductPersistenceTests and ProductAuthenticationTests."
+        ],
+        "act": [
+          "Rerun the applicable regression or review its operational gate evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Confirm unchanged POST 201, Location, body, validation and durable effects."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-LOOKUP",
+        "requirements": [
+          "AUTH-01-LOOKUP"
+        ],
+        "targets": [
+          "AUTH-01-LOOKUP",
+          "AUTH-01-LOOKUP-AC1",
+          "AUTH-01-LOOKUP-PI1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in ProductPersistenceTests and ProductAuthenticationTests."
+        ],
+        "act": [
+          "Rerun the applicable regression or review its operational gate evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Confirm unchanged GET status, response body and read-only behavior."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-ISOLATION",
+        "requirements": [
+          "AUTH-01-ISOLATION"
+        ],
+        "targets": [
+          "AUTH-01-ISOLATION",
+          "AUTH-01-ISOLATION-AC1",
+          "AUTH-01-ISOLATION-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in ProductAuthenticationTests and ProductAuthenticationContractTests."
+        ],
+        "act": [
+          "Rerun the applicable regression or review its operational gate evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Confirm original POST/GET 401, no protected commands, unchanged rows/sequence and authorization before binding."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-PUBLIC",
+        "requirements": [
+          "AUTH-01-PUBLIC"
+        ],
+        "targets": [
+          "AUTH-01-PUBLIC",
+          "AUTH-01-PUBLIC-AC1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in ProductAuthenticationContractTests and VersionEndpointTests."
+        ],
+        "act": [
+          "Rerun the applicable regression or review its operational gate evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Confirm public version, health and development OpenAPI without credentials; Products remain secured."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-PROVISION",
+        "requirements": [
+          "AUTH-01-PROVISION"
+        ],
+        "targets": [
+          "AUTH-01-PROVISION",
+          "AUTH-01-PROVISION-AC1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in infra/README.md, release configuration and existing operational AUTH verification."
+        ],
+        "act": [
+          "Run the digest-format regression locally. The AUTH owner reviews live deployment configuration and probe evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Review digest-only configuration and no change to publication/rotation paths. Live origin evidence remains at the owner; local tests alone cannot establish HTTPS secret delivery or dedicated deployed identity."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-ROTATION",
+        "requirements": [
+          "AUTH-01-ROTATION"
+        ],
+        "targets": [
+          "AUTH-01-ROTATION",
+          "AUTH-01-ROTATION-AC1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in ProductAuthenticationContractTests."
+        ],
+        "act": [
+          "Rerun the applicable regression or review its operational gate evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Restart with retained digest and confirm removed credential fails and retained credential succeeds."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-REGRESSION-TRACE",
+        "requirements": [
+          "AUTH-01-TRACE"
+        ],
+        "targets": [
+          "AUTH-01-TRACE",
+          "AUTH-01-TRACE-AC1"
+        ],
+        "risk": "high",
+        "rationale": "Keep the original AUTH authority and reuse the regression scope owned there.",
+        "arrange": [
+          "Use existing fixtures and the scope documented in AUTH-01 model runner, fixture and ProductAuthenticationTests."
+        ],
+        "act": [
+          "Regenerate the model fixture in check mode and run the local theory. Release verifies hosted checkout and retained TRX evidence."
+        ],
+        "oracleSource": "Approved AUTH-01 acceptance criterion and its existing regression evidence.",
+        "assert": [
+          "Verify unchanged fixture bytes and one passing local result per approved scenario ID. Require separate current hosted checkout and retained TRX evidence for release."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-01",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=matching, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "matching",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 204. A fresh read returns the intended complete replacement and a renewed strong ETag."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-02",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=matching, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "matching",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-03",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=matching, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "matching",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-04",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=matching, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "matching",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-05",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=absent, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "absent",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 428. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-06",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=absent, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "absent",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-07",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=absent, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "absent",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-08",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=absent, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "absent",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-09",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=malformed, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "malformed",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-10",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=malformed, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "malformed",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-11",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=malformed, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "malformed",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-12",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=malformed, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "malformed",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-13",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=wildcard, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "wildcard",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-14",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=wildcard, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "wildcard",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-15",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=wildcard, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "wildcard",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-16",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=wildcard, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "wildcard",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-17",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=weak, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "weak",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 412. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-18",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=weak, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "weak",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-19",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=weak, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "weak",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-20",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=weak, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "weak",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-21",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=stale, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "stale",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 412. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-22",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=stale, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "stale",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-23",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=stale, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "stale",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-24",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=stale, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "stale",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-25",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=foreign, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "foreign",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 412. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-26",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=foreign, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "foreign",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-27",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=foreign, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "foreign",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-28",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=foreign, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "foreign",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-29",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=mixed-strong, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "mixed-strong",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 204. A fresh read returns the intended complete replacement and a renewed strong ETag."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-30",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=mixed-strong, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "mixed-strong",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-31",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=mixed-strong, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "mixed-strong",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-32",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=mixed-strong, target=existing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "mixed-strong",
+          "target": "existing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-33",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=matching, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "matching",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-34",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=matching, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "matching",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-35",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=matching, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "matching",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-36",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=matching, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "matching",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-37",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=absent, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "absent",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-38",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=absent, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "absent",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-39",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=absent, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "absent",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-40",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=absent, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "absent",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-41",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=malformed, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "malformed",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-42",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=malformed, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "malformed",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-43",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=malformed, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "malformed",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-44",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=malformed, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "malformed",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-45",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=wildcard, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "wildcard",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-46",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=wildcard, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "wildcard",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-47",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=wildcard, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "wildcard",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-48",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=wildcard, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "wildcard",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-49",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=weak, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "weak",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-50",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=weak, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "weak",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-51",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=weak, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "weak",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-52",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=weak, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "weak",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-53",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=stale, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "stale",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-54",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=stale, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "stale",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-55",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=stale, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "stale",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-56",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=stale, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "stale",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-57",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=foreign, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "foreign",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-58",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=foreign, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "foreign",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-59",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=foreign, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "foreign",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-60",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=foreign, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "foreign",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-61",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=admitted, precondition=mixed-strong, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "admitted",
+          "precondition": "mixed-strong",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 404. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-62",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=admitted, precondition=mixed-strong, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "admitted",
+          "precondition": "mixed-strong",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 400. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-63",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=valid, credential=denied, precondition=mixed-strong, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "valid",
+          "credential": "denied",
+          "precondition": "mixed-strong",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MATRIX-64",
+        "requirements": [
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE",
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-VALIDATION",
+          "PROD-03-NOTFOUND",
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION",
+          "PROD-03-SUBMIT",
+          "PROD-03-ADMIT"
+        ],
+        "risk": "critical",
+        "rationale": "Exhaustively cover four distinct request partitions using the approved precedence.",
+        "arrange": [
+          "Prepare the isolated assignment body=invalid, credential=denied, precondition=mixed-strong, target=missing; choose a fresh row for a consuming request."
+        ],
+        "act": [
+          "Send the HTTP PUT and then read the current database state."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "domainId": "UPD-HTTP-PRECEDENCE",
+        "assignment": {
+          "body": "invalid",
+          "credential": "denied",
+          "precondition": "mixed-strong",
+          "target": "missing"
+        },
+        "assert": [
+          "Assert HTTP 401. An independent row and sequence snapshot remains unchanged."
+        ]
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MUT-AUTH",
+        "requirements": [
+          "PROD-03-ISOLATION",
+          "AUTH-01-ACCESS",
+          "AUTH-01-CHALLENGE"
+        ],
+        "targets": [
+          "PROD-03-ISOLATION",
+          "PROD-03-ISOLATION-AC1",
+          "PROD-03-ISOLATION-PI1",
+          "AUTH-01-ACCESS",
+          "AUTH-01-ACCESS-AC1",
+          "AUTH-01-ACCESS-PI1",
+          "AUTH-01-CHALLENGE",
+          "AUTH-01-CHALLENGE-AC1",
+          "AUTH-01-CHALLENGE-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Independently exercise critical implementation defects identified in the architecture.",
+        "arrange": [
+          "Apply and build one implementation mutation in isolation."
+        ],
+        "act": [
+          "Run the mapped detection obligations."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "scope": "implementation",
+        "mutation": "Remove PUT authorization or enter handler before failure challenge.",
+        "detectionObligations": [
+          "UPD-AUTH"
+        ],
+        "minimumScore": 95,
+        "assert": [
+          "Detect the mutation through the designated contract failure and record denominator and disposition."
+        ]
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MUT-VALID",
+        "requirements": [
+          "PROD-03-VALIDATION",
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-VALIDATION",
+          "PROD-03-VALIDATION-AC1",
+          "PROD-03-VALIDATION-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Independently exercise critical implementation defects identified in the architecture.",
+        "arrange": [
+          "Apply and build one implementation mutation in isolation."
+        ],
+        "act": [
+          "Run the mapped detection obligations."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "scope": "implementation",
+        "mutation": "Admit a validation-rejected payload or persist raw untrimmed data.",
+        "detectionObligations": [
+          "UPD-VALID"
+        ],
+        "minimumScore": 95,
+        "assert": [
+          "Detect the mutation through the designated contract failure and record denominator and disposition."
+        ]
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MUT-PRECONDITION",
+        "requirements": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-CONFLICT"
+        ],
+        "targets": [
+          "PROD-03-PRECONDITION",
+          "PROD-03-PRECONDITION-AC1",
+          "PROD-03-PRECONDITION-PI1",
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Independently exercise critical implementation defects identified in the architecture.",
+        "arrange": [
+          "Apply and build one implementation mutation in isolation."
+        ],
+        "act": [
+          "Run the mapped detection obligations."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "scope": "implementation",
+        "mutation": "Accept wildcard, weak-only, missing, malformed, foreign, or ordinal-case-mutated tags.",
+        "detectionObligations": [
+          "UPD-TOKEN",
+          "UPD-PROPERTIES"
+        ],
+        "minimumScore": 95,
+        "assert": [
+          "Detect the mutation through the designated contract failure and record denominator and disposition."
+        ]
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MUT-CAS",
+        "requirements": [
+          "PROD-03-CONFLICT",
+          "PROD-03-COMMIT"
+        ],
+        "targets": [
+          "PROD-03-CONFLICT",
+          "PROD-03-CONFLICT-AC1",
+          "PROD-03-CONFLICT-PI1",
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Independently exercise critical implementation defects identified in the architecture.",
+        "arrange": [
+          "Apply and build one implementation mutation in isolation."
+        ],
+        "act": [
+          "Run the mapped detection obligations."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "scope": "implementation",
+        "mutation": "Remove atomic version predicate or report success for a zero-row update.",
+        "detectionObligations": [
+          "UPD-RACE",
+          "UPD-REPLAY-CAS-REGRESSION",
+          "UPD-COMMIT"
+        ],
+        "minimumScore": 95,
+        "assert": [
+          "Detect the mutation through the designated contract failure and record denominator and disposition."
+        ]
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "UPD-MUT-ATOMIC",
+        "requirements": [
+          "PROD-03-COMMIT",
+          "PROD-03-VERSION"
+        ],
+        "targets": [
+          "PROD-03-COMMIT",
+          "PROD-03-COMMIT-AC1",
+          "PROD-03-COMMIT-PI1",
+          "PROD-03-VERSION",
+          "PROD-03-VERSION-AC1",
+          "PROD-03-VERSION-PI1"
+        ],
+        "risk": "critical",
+        "rationale": "Independently exercise critical implementation defects identified in the architecture.",
+        "arrange": [
+          "Apply and build one implementation mutation in isolation."
+        ],
+        "act": [
+          "Run the mapped detection obligations."
+        ],
+        "oracleSource": "Approved EARS acceptance criteria and an independent durable snapshot.",
+        "scope": "implementation",
+        "mutation": "Drop a setter, skip/version increment, alter identity, or contaminate another row.",
+        "detectionObligations": [
+          "UPD-COMMIT",
+          "UPD-FAILURE",
+          "UPD-INDEPENDENT"
+        ],
+        "minimumScore": 95,
+        "assert": [
+          "Detect the mutation through the designated contract failure and record denominator and disposition."
+        ]
+      }
+    }
+  ],
+  "emptyMetrics": {},
+  "improvementIteration": 0
+}

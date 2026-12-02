@@ -1,0 +1,130 @@
+{
+  "configurationCheckout": "C:/playground/ffcg/github/codex-local-config",
+  "configurationRevision": "66c3634e90700106e9bbfd3cc4f63aecd92d8122",
+  "executionPolicy": "RemoteSigned",
+  "trustScope": [
+    {
+      "path": "skills/verification-governance/scripts/Test-VerificationEvidence.ps1",
+      "sha256": "6ab95055d4967f65fdf184d2191541e2f45c803292cd7bdc5ada74426c9c6f78",
+      "gitBlob": "d69951b927a1c6cbaa09a45e14925509e7927309",
+      "originalZone": "ZoneId=3"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-ImplementationMutation.ps1",
+      "sha256": "6005a6eaf5a009bae83fc868b5c7661aa5f702d2f83e5114cfd255edcf9f75ed",
+      "gitBlob": "6dffcfee241e4cea3b7a26d0df46253a27754b36",
+      "originalZone": "ZoneId=3"
+    }
+  ],
+  "temporaryCopyHashes": {
+    "skills/verification-governance/scripts/Common.ps1": "8e165d66decc6c09aa7ba08848157a67477f205e76e2e86fd83f5f63fc5bf2c1",
+    "skills/verification-governance/scripts/Test-VerificationEvidence.ps1": "6ab95055d4967f65fdf184d2191541e2f45c803292cd7bdc5ada74426c9c6f78",
+    "skills/verification-governance/scripts/Test-AgentHandover.ps1": "79ca6ddaada934b87fa5a5f0fabc9811dbdda90f5f84d57ef8aa1f22ebfad864",
+    "skills/dotnet-test/skills/code-testing/scripts/Measure-MutationCampaigns.ps1": "67c0e6a5f94ca2dbca5bd077660dc6b3d38013fad968d53cf26bf10a669afa9b",
+    "skills/dotnet-test/skills/code-testing/scripts/Measure-StrykerMutation.ps1": "20656552bc62045465bbcb3214af502ff5536a4650344bfef5683c5218800fe3",
+    "skills/dotnet-test/skills/code-testing/scripts/NativeMutationCampaign.ps1": "0f39e57c01ffad5a3f48732680b10248e713a032a0890495580944e4f9e34c74",
+    "skills/dotnet-test/skills/code-testing/scripts/SupplementalMutationEvidence.ps1": "a4a6bd543bbc7c646eac71f161e537763a76da16dff48e8b874c70d6661b9511",
+    "skills/dotnet-test/skills/code-testing/scripts/Measure-ImplementationMutation.ps1": "6005a6eaf5a009bae83fc868b5c7661aa5f702d2f83e5114cfd255edcf9f75ed",
+    "skills/verification-governance/schemas/agent-handover.schema.json": "6e442f53b20f433ee8d7e2fd2fc44f161aa5b648ac8c988e5bbced1e9e4cb829",
+    "skills/verification-governance/schemas/coverage-policy-v1.schema.json": "aa7aba3cd175c90dccfc030bfe040ddf010e6ea3910189130341b8dfaf83f986",
+    "skills/verification-governance/schemas/coverage-policy.schema.json": "192b642145a26003944c681568936a525a08e9f77afa731de4fefbdfb6fb4aff",
+    "skills/verification-governance/schemas/feature-index.schema.json": "202c8200c7b01e420df033b0608ae3f1d96b30241d942d27cb0de2cec015502e",
+    "skills/verification-governance/schemas/feature.schema.json": "f177738523e05c028a311dccf6aef345a5156cf9ddc2e60b9d867a602dd23f67",
+    "skills/verification-governance/schemas/verification-evidence.schema.json": "2ba244e1cf9a8c28c6e28083d0e3e3998f129eaf72312b55999eec5da6432992",
+    "skills/dotnet-test/skills/code-testing/schemas/mutation-dispositions.schema.json": "438d6d9b38801a69d466e86e0813e328df09474585f4f005b994762c450390d9",
+    "skills/dotnet-test/skills/code-testing/schemas/mutation-execution-plan.schema.json": "4907c75f82caf42c8131b966b3b5d212c09277b636586d19bf8c391b30ee47b9",
+    "skills/dotnet-test/skills/code-testing/schemas/mutation-recovery-environment.schema.json": "4fcbc14f3de2eb32dc248780156d1e077b2e18d2b088cdb2b3ba7548d896dd94",
+    "skills/dotnet-test/skills/code-testing/schemas/obligation-map.schema.json": "1b4f60582d26a5db55c7b0e45d6d7c9442b878ad15d3da33c555efd3f6d3d359",
+    "skills/dotnet-test/skills/code-testing/schemas/supplemental-mutation-run.schema.json": "ed45d032123be00ad97d1bddf971606abc8fbfccddee55d24bbea9feb7509e21"
+  },
+  "reviewedDispositionCount": 11,
+  "aggregatePath": "engineering/features/PROD-03-update-product/official/mutation/campaign-acceptance.json",
+  "aggregateSha256": "3a0ba4d087d4a7719522042a063c8619aa6ad92475217134d635eb13f05124b3",
+  "handovers": [
+    {
+      "path": "engineering/features/PROD-03-update-product/official/requirements-handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/architecture-handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/formal/handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        },
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/design/test-design-handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/runtime/implementation-handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/security-handover.json",
+      "acceptance": {
+        "Status": "ready",
+        "StructuralAndFreshnessChecks": "passed"
+      },
+      "checkedEvidence": [
+        {
+          "Status": "passed",
+          "StructuralAndFreshnessChecks": "passed"
+        }
+      ]
+    }
+  ],
+  "snapshotAuditSeconds": 9.733,
+  "aggregateSeconds": 28.717,
+  "totalSeconds": 68.935
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "environment": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
+    "NuGetAudit": "false"
+  },
+  "sdk": "11.0.100",
+  "testProject": "Fixture.Tests/Fixture.Tests.csproj",
+  "test": "DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "configuration": "Release",
+  "networkDependencies": [],
+  "isolation": "Separate frozen build trees. One test case per process. No services or network traffic."
+}

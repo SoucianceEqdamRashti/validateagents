@@ -15,13 +15,16 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 | Method and route | Behavior |
 | --- | --- |
 | `POST /api/products` | Accepts a JSON body with `name` and `price`. Returns `201 Created` with the product and its `Location`. Invalid input returns `400 Bad Request`. |
-| `GET /api/products/{id}` | Returns the product with `200 OK` or returns `404 Not Found`. |
+| `GET /api/products/{id}` | Returns the product and its current strong `ETag` with `200 OK` or returns `404 Not Found`. |
+| `PUT /api/products/{id}` | Replaces the product's name and price when `If-Match` matches the current version. Returns `204 No Content` after the update. |
 | `GET /health` | Returns `200 OK` when the application can query PostgreSQL, or `503 Service Unavailable` when the database check fails. |
 | `GET /version` | Returns `200 OK` with JSON containing only `commitSha`. GitHub release packages report the full source commit SHA. Local builds without release metadata report `"unknown"`. This endpoint does not query PostgreSQL. |
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
 
-Both Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](docs/requirements/AUTH-01.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
+All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](docs/requirements/AUTH-01.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
+
+To update a product, copy the quoted `ETag` from GET into `If-Match` and send both fields. A validated PUT targeting a missing product returns `404`. An existing product requires `If-Match` or the API returns `428`. Invalid input, a malformed header, or a wildcard returns `400`. A valid list needs at least one strong match. If the version changes before the write or none of the supplied tags match, the API returns `412`. Retrieve the current representation and ETag before resubmitting. A successful PUT consumes the version, even if the submitted values are identical.
 
 The initial migration creates the Products schema in PostgreSQL. Existing SQLite data requires a separate data transfer.
 
@@ -39,7 +42,7 @@ The API badge shows line coverage from the latest successful `main` run that pub
 
 ## AUTH-01 test summary
 
-The recorded AUTH-01 verification through the Stryker MTP rerun contains **2,332 case executions** across xUnit and Pester. This includes repeated runs and deliberate failures from RED and mutation checks. The current suite contains 36 xUnit cases and 24 Pester cases. AUTH-01 added nine named xUnit methods, including one FsCheck property, for a net increase of eight methods and twelve cases.
+The recorded AUTH-01 verification through the Stryker MTP rerun contains **2,332 case executions** across xUnit and Pester. This includes repeated runs and deliberate failures from RED and mutation checks. That checkout contains 36 xUnit cases and 24 Pester cases. AUTH-01 added nine named xUnit methods, including one FsCheck property, for a net increase of eight methods and twelve cases.
 
 | Test type | Recorded evidence |
 | --- | --- |

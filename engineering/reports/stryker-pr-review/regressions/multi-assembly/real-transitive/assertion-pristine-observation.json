@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "attemptId": "30d04d0539e24e16a7b42a664d95adc1",
+  "candidateIdentity": "d96fdac21d84dd03057774df8b8ec28a0f6d0433fa4c7ab4f4429682018bb8fa",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+  "conditionsSha256": "0dd23c4a0d4447132bd0a0511fe137079bcc57cc3d53fc52e315f44fdfd20b80",
+  "role": "pristine",
+  "outcome": "completed",
+  "elapsedMs": 1093,
+  "boundMs": 15000,
+  "logPath": "assertion-pristine.log",
+  "exitCode": 0,
+  "cleanup": "complete",
+  "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+  "applicationPid": 15648,
+  "applicationExited": true,
+  "assemblyEvidencePath": "assertion-pristine-assembly.dll",
+  "assemblySha256": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+  "productionModule": {
+    "builtAssembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Target/bin/Release/net10.0/Fixture.Target.dll",
+    "loadedPath": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Target.dll",
+    "assemblyEvidencePath": "assertion-pristine-production.dll",
+    "pdbEvidencePath": "assertion-pristine-production.pdb",
+    "sha256": "9bd5d3e00b81143b15fdfac35f08e8fd8de9e43e44519311981fa747d7f36845",
+    "mvid": "236c58d9-13ce-409a-9fdd-680767b67d33"
+  }
+}

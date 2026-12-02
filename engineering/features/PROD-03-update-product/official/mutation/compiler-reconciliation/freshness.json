@@ -1,0 +1,339 @@
+{
+  "topLevelPins": [
+    {
+      "path": "coverage-policy.yaml",
+      "actual": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+      "expected": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+      "matches": true
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/plan.json",
+      "actual": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d",
+      "expected": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d",
+      "matches": true
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/final-source-snapshot.json",
+      "actual": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+      "expected": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+      "matches": true
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/campaign-snapshot.json",
+      "actual": "2a3111920c287f4471ed618def65f1c3d34cdb93a31beeffcc90146a6ee84e38",
+      "expected": "2a3111920c287f4471ed618def65f1c3d34cdb93a31beeffcc90146a6ee84e38",
+      "matches": true
+    }
+  ],
+  "sourceGroups": {
+    "production": {
+      "inputs": {
+        "Products.Api/Authentication/ApiKeyAuthentication.cs": "3356a143674f78ceaefd99b42dcd8915d556c0b1ee473ebac5ff4e44111a1cc8",
+        "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs": "bde46900874ccd2b5a0c6aca146b00bda0df45ab1b197b77dbe0df816bff63f8",
+        "Products.Api/Products.Api.csproj": "6fa2da05de2876d2d207a62708c98a6145dc0e4a447edbcdf35584c577542337",
+        "Products.Api/Products.Api.http": "75f3be459a30f3ebc7f8dfdb190f963a413a051faf7b098f3f380c83261cbd9d",
+        "Products.Api/Products/Migrations/20261118221710_InitialProducts.Designer.cs": "97c6eb9bb39464697c4dce5b17714ddec9348891aab007ca0aecb93fe8f0731c",
+        "Products.Api/Products/Migrations/20261118221710_InitialProducts.cs": "eeac652651f6fdaa810222ae9f1a415f94a28f1d109c9ecf4feaf46a6242309e",
+        "Products.Api/Products/Migrations/20261201093601_AddProductVersion.Designer.cs": "2ec4d31cb49507333f49893bd8ff8593b2d46ee6a189946b26c5cb4a5db95d6f",
+        "Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs": "2f6f593ce5d382865e21c1e6cfe41f1a008ea4b96b1aaaeeb75e2cdb7ac2d39e",
+        "Products.Api/Products/Migrations/ProductsDbContextModelSnapshot.cs": "d50e3a742e7a5ab3063b3b71af778b8fd1fca9d17b741f6985cb2df7b869ee37",
+        "Products.Api/Products/ProductContracts.cs": "483d84d0c51386f15d9c473faf0cf3a7f4296164fa4af5905027df457ab60856",
+        "Products.Api/Products/ProductEndpoints.cs": "9124e41dbe23c0362cacc570c44efb7d30dc5fd60b541099a04ec223b60fe4b3",
+        "Products.Api/Products/ProductPreconditions.cs": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a",
+        "Products.Api/Products/ProductsDbContext.cs": "90a0f3ce741c902b403d2b2065ec6d6d1c89300ef45bf53241e55a8301858bcd",
+        "Products.Api/Program.cs": "380eb1ab5b2101629b31a8eea176e9fffd5b978f621bc3c08870f34ff1411601",
+        "Products.Api/Properties/launchSettings.json": "7a04d0a9bc5c1b9d77dc3533906a3d5b7095e8056be2c793a1eae56dad1b5ceb",
+        "Products.Api/Versioning/VersionEndpoints.cs": "304cc8c908a2217929fca45a6284617f3eea8f9a1dbf0d58aac5dd17e79e1a83",
+        "Products.Api/appsettings.Development.json": "73f95f9e0ceb205fc1c4dc50c07697fcfa29d7087868c2aef1d504cb38c771ec",
+        "Products.Api/appsettings.json": "200332b434757a0054a3d356c91cde01f2c48712be8aa2bcb0f3e973619f06e3"
+      },
+      "matchesDisk": true,
+      "matchesRuntime": true,
+      "matchesApplication": true
+    },
+    "tests": {
+      "inputs": {
+        "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+        "Products.Api.Tests/ProductAuthenticationContractTests.cs": "a7e8e724473c1c4a2bb125d83300b8a396fb6e8e6c54b7619e418a2ff9e226ed",
+        "Products.Api.Tests/ProductAuthenticationPropertyTests.cs": "4079d024b686d73f137e0da7e2c483c6f802e3abe33c9e2f3858cf5b68fbab30",
+        "Products.Api.Tests/ProductAuthenticationTestSupport.cs": "79704a91d6dd40acf6012455bc84845a252948c602786d5c5a589f41572d7253",
+        "Products.Api.Tests/ProductAuthenticationTests.cs": "9469673a4da09ec9abd2c8f505d6c88caafa2a6ce91e5ca6b496b078ad594730",
+        "Products.Api.Tests/ProductEndpointsTests.cs": "cd80065b7b27cbc87d530b03a759befddb44fb30be5c9bc51634808a410bb51d",
+        "Products.Api.Tests/ProductUpdateTests.cs": "d31a8a9c1e17dcbddc17a870477d3a46acdbbb357b4f7d867348747d3ce3a28b",
+        "Products.Api.Tests/Products.Api.Tests.csproj": "f29cb19218673d354c4a20f50b6de269b791109b27c31ec1f81344fc041f72db",
+        "Products.Api.Tests/Products.Api.Tests.uniqueid": "94300c36ab9ce2275179ddc85aa56f842d565a8e4248b353ecd931465587087e",
+        "Products.Api.Tests/VersionEndpointTests.cs": "15fda620793dcae9230b08e5dbc80532bd66686282d21e80603e04db0284ece2",
+        "Products.Api.Tests/coverage.runsettings": "b8b32abbeaa973284d15b42d130e337e13a1ad172f1453e728f02a8f8a5f482e"
+      },
+      "matchesDisk": true,
+      "matchesRuntime": true,
+      "matchesApplication": true
+    }
+  },
+  "installedMutationTools": [
+    {
+      "path": "skills/dotnet-test/skills/code-testing/SKILL.md",
+      "actual": "60f9564caf5005e4eea56fe7655a9f9b49876a4d25e321edb7a04a2e363ddb9b",
+      "expected": "60f9564caf5005e4eea56fe7655a9f9b49876a4d25e321edb7a04a2e363ddb9b",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/references/implementation-mutation.md",
+      "actual": "b2396e0d15d13abaf5c63926a59ed9b78d44ddd883e80622e75963726e55b9da",
+      "expected": "b2396e0d15d13abaf5c63926a59ed9b78d44ddd883e80622e75963726e55b9da",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-dispositions.schema.json",
+      "actual": "438d6d9b38801a69d466e86e0813e328df09474585f4f005b994762c450390d9",
+      "expected": "438d6d9b38801a69d466e86e0813e328df09474585f4f005b994762c450390d9",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-execution-plan.schema.json",
+      "actual": "4907c75f82caf42c8131b966b3b5d212c09277b636586d19bf8c391b30ee47b9",
+      "expected": "4907c75f82caf42c8131b966b3b5d212c09277b636586d19bf8c391b30ee47b9",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-recovery-environment.schema.json",
+      "actual": "4fcbc14f3de2eb32dc248780156d1e077b2e18d2b088cdb2b3ba7548d896dd94",
+      "expected": "4fcbc14f3de2eb32dc248780156d1e077b2e18d2b088cdb2b3ba7548d896dd94",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/supplemental-mutation-run.schema.json",
+      "actual": "ed45d032123be00ad97d1bddf971606abc8fbfccddee55d24bbea9feb7509e21",
+      "expected": "ed45d032123be00ad97d1bddf971606abc8fbfccddee55d24bbea9feb7509e21",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-MutationCampaigns.ps1",
+      "actual": "67c0e6a5f94ca2dbca5bd077660dc6b3d38013fad968d53cf26bf10a669afa9b",
+      "expected": "67c0e6a5f94ca2dbca5bd077660dc6b3d38013fad968d53cf26bf10a669afa9b",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-StrykerMutation.ps1",
+      "actual": "20656552bc62045465bbcb3214af502ff5536a4650344bfef5683c5218800fe3",
+      "expected": "20656552bc62045465bbcb3214af502ff5536a4650344bfef5683c5218800fe3",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/NativeMutationCampaign.ps1",
+      "actual": "0f39e57c01ffad5a3f48732680b10248e713a032a0890495580944e4f9e34c74",
+      "expected": "0f39e57c01ffad5a3f48732680b10248e713a032a0890495580944e4f9e34c74",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/SupplementalMutationEvidence.ps1",
+      "actual": "a4a6bd543bbc7c646eac71f161e537763a76da16dff48e8b874c70d6661b9511",
+      "expected": "a4a6bd543bbc7c646eac71f161e537763a76da16dff48e8b874c70d6661b9511",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-MixedMutationEvidence.ps1",
+      "actual": "4b923a787bd7335d29e748f893720ea92161c2ff4cc5a1c6d09c1274ebb4372e",
+      "expected": "4b923a787bd7335d29e748f893720ea92161c2ff4cc5a1c6d09c1274ebb4372e",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-MtpMutationEvidence.ps1",
+      "actual": "eaedc708d26f42b952611ec2fb71e04d178790a337052880180aac6a24bf7924",
+      "expected": "eaedc708d26f42b952611ec2fb71e04d178790a337052880180aac6a24bf7924",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-MtpMutationScorer.ps1",
+      "actual": "4cd573001bc7aeaad70aa5b5714f737e6202752988b06485a4344f918c16b983",
+      "expected": "4cd573001bc7aeaad70aa5b5714f737e6202752988b06485a4344f918c16b983",
+      "matches": true
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-TargetedStrykerRecovery.ps1",
+      "actual": "45a31db3e54e5cd22dcbd272e46deb4b8888c0d94ae6bc7d6a8bc5b6bcaa7fc1",
+      "expected": "45a31db3e54e5cd22dcbd272e46deb4b8888c0d94ae6bc7d6a8bc5b6bcaa7fc1",
+      "matches": true
+    }
+  ],
+  "records": [
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/plan.json",
+      "sha256": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d",
+      "declaredStatus": null,
+      "inputCount": 56,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/final-source-snapshot.json",
+      "sha256": "c23987b88a0cf322e69bd6261948f25ab687c6013446220ed6f6581411551d16",
+      "declaredStatus": null,
+      "inputCount": 32,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/campaign-snapshot.json",
+      "sha256": "2a3111920c287f4471ed618def65f1c3d34cdb93a31beeffcc90146a6ee84e38",
+      "declaredStatus": null,
+      "inputCount": 54,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/primary/execution.json",
+      "sha256": "157d214cd85fe3e9189d0e97a59b05e40d5689e827a31785748ce3dae2b6dc43",
+      "declaredStatus": "pending",
+      "inputCount": 63,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/recover-outer-blocks/execution.json",
+      "sha256": "cfaeb627b3d071a8292d7fccaaf758bed5b713620e60b239c685fc912fcd9da1",
+      "declaredStatus": "pending",
+      "inputCount": 65,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/recover-inner-blocks/execution.json",
+      "sha256": "f3534ab0770f14212afd9c10c149e0a2b84b5070f8c69d515f64e19cbc02733b",
+      "declaredStatus": "pending",
+      "inputCount": 64,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/mutation/green.json",
+      "sha256": "923e4ce128222ccce3dfeb1b4992074046986b03356e7dc362f211a97e174cd1",
+      "declaredStatus": "passed",
+      "inputCount": 68,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/runtime/snapshot.json",
+      "sha256": "f2d8aec51a3e73e5b430c1535a43fdb631575ad422e1b208fae73ccbf42fc917",
+      "declaredStatus": null,
+      "inputCount": 33,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/requirements-handover.json",
+      "sha256": "1af54f59310644079ea893c0c12151293490558d629ed446c927d193e00763e3",
+      "declaredStatus": "ready",
+      "inputCount": 12,
+      "outputCount": 1,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/architecture-handover.json",
+      "sha256": "ee880afe5a2cb7acbeb250b568fdcf5d92d982b6f3f6b1815e181704242831a1",
+      "declaredStatus": "ready",
+      "inputCount": 13,
+      "outputCount": 1,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/formal/handover.json",
+      "sha256": "96e862d720e5b9175728f3af84b248381c5da36314e791ec9ac1db4abb8cd60b",
+      "declaredStatus": "ready",
+      "inputCount": 20,
+      "outputCount": 3,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/design/test-design-handover.json",
+      "sha256": "36feaeca54644d39f8c30463039b56490a25c31edc783e6366d55f2ed02863eb",
+      "declaredStatus": "ready",
+      "inputCount": 50,
+      "outputCount": 7,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/runtime/implementation-handover.json",
+      "sha256": "6a7703f2eaf208332acdcb4295b6b99043a4784c265b5666ef95856b3571dc84",
+      "declaredStatus": "ready",
+      "inputCount": 76,
+      "outputCount": 1,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/security-handover.json",
+      "sha256": "e50fd6b44969d2668603134e8ba1ebace790059a8c4bb1713dad8f1a4e0ddc75",
+      "declaredStatus": "ready",
+      "inputCount": 78,
+      "outputCount": 1,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/closeout-handover.json",
+      "sha256": "7c5b218f96b3d9a6021bfebbd84d2f281561a270c64c9decb5f8e3290fdaee1b",
+      "declaredStatus": "blocked",
+      "inputCount": 20,
+      "outputCount": 1,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/requirements-evidence.json",
+      "sha256": "be2d75de557a5e911f5a4b3ce86329e8053494f8984637a30ff12289b35f1bbb",
+      "declaredStatus": "passed",
+      "inputCount": 11,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/architecture-evidence.json",
+      "sha256": "583a81bdeab7cd15963ec4d8b9623ad84b2c5c5c154be78889614ce8f950b068",
+      "declaredStatus": "passed",
+      "inputCount": 12,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/formal/formal-verification.json",
+      "sha256": "b03d6aa8c4166cfa2a363737cc751db9fb75107d58586ff6de3f6a7f8f94e60c",
+      "declaredStatus": "passed",
+      "inputCount": 314,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/formal/formal-mutation.json",
+      "sha256": "c27f9ee2e954868fbd3a5c9654db58eb1aa59d1349350fdc8b29808908cbd881",
+      "declaredStatus": "passed",
+      "inputCount": 314,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/design/design-evidence.json",
+      "sha256": "09e194dadc24ee1f0e387a86d0d552b068ec21993b96147053450f910ff86356",
+      "declaredStatus": "passed",
+      "inputCount": 49,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/runtime/implementation-evidence.json",
+      "sha256": "0097f589c7d0af4465b84a4db86cbf070acee94968c7caae4bf5a3e6d6ff5e91",
+      "declaredStatus": "passed",
+      "inputCount": 75,
+      "outputCount": 0,
+      "mismatches": []
+    },
+    {
+      "path": "engineering/features/PROD-03-update-product/official/security-review.json",
+      "sha256": "f55babc44d94cfd712d46e2ea86fa650d451d402bf612d88c234f8aef7c62ea0",
+      "declaredStatus": "passed",
+      "inputCount": 76,
+      "outputCount": 0,
+      "mismatches": []
+    }
+  ],
+  "established": true,
+  "seconds": 3.149
+}

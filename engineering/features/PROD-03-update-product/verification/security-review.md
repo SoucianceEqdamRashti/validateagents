@@ -1,0 +1,27 @@
+# Update Product independent security review
+
+The Products API applies the inherited API-key policy to PUT before request binding or database access. The update contract binds only name and price, takes the identity from the route, and constrains the write by both route identity and the version that matched the request's strong ETag. Source review found no authorization or durable integrity defects after the GET cache change. [Endpoint implementation](../../../../Products.Api/Products/ProductEndpoints.cs) · [Request contracts](../../../../Products.Api/Products/ProductContracts.cs)
+
+## Finding and disposition
+
+**Medium, conditional exposure through a shared HTTP cache.** GET now supplies a validator alongside API-key-protected product data. The original implementation omitted cache directives, and the shared-cache restrictions for the standard Authorization request header do not apply to X-API-Key. A shared intermediary that stores a protected GET could reuse its response across callers. The reviewed ASP.NET Core and infrastructure configuration shows no enabled shared caching. The GET handler now sends `Cache-Control: no-store` for both 200 and 404. The product JSON and ETag are still available to the authenticated caller. [HTTP Caching §3](https://www.rfc-editor.org/rfc/rfc9111.html#section-3) · [Cache controls](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [GET regression coverage](../../../../Products.Api.Tests/ProductUpdateTests.cs)
+
+## Reviewed controls
+
+| Boundary | Observation |
+| --- | --- |
+| Admission and denial | PUT inherits the authenticated endpoint group. The shared handler requires exactly one lowercase hexadecimal credential with an allowlisted digest and uses fixed-time digest comparisons. Denial carries the inherited empty 401 and bare challenge. [Authentication handler](../../../../Products.Api/Authentication/ApiKeyAuthenticationHandler.cs) |
+| Binding and identity | Required name and price have explicit validation. PUT rejects NUL before querying storage. EF setters enumerate name, price and the incremented version. Body fields cannot bind identity or version. [Request contracts](../../../../Products.Api/Products/ProductContracts.cs) · [Endpoint implementation](../../../../Products.Api/Products/ProductEndpoints.cs) |
+| Version checks | The generated tag identifies the row and its version. The parser scans all values before allowing a write, rejects malformed or wildcard values, and uses an ordinal match on strong tags only. The ETag is a concurrency condition and the API key remains the admission credential. [Precondition parser](../../../../Products.Api/Products/ProductPreconditions.cs) · [HTTP conditional requests](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1) |
+| SQL boundary | Typed EF expressions bind user data without raw SQL interpolation. One statement rechecks ID and the observed version and updates both fields and version together. PostgreSQL re-evaluates the write predicate after a competing commit. Zero affected rows produce 412. [Endpoint implementation](../../../../Products.Api/Products/ProductEndpoints.cs) · [PostgreSQL Read Committed isolation](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED) |
+| Legacy data | The additive migration assigns existing rows a non-null version and defines a default for new rows. Direct database modifications by other writers are outside the version protocol. [Migration](../../../../Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs) |
+
+## Verification scope
+
+The feature context and declared dependency hashes validated independently. The bounded model checks admission, durable isolation, stale-write rejection, single version consumption, and atomic replacement. Auth credentials, HTTP parsing, cache behavior, and PostgreSQL execution are outside the model. The nine detected model mutations are evidence about the model. [Resolved context](../resolved/feature-context.json) · [Formal results](formal/README.md)
+
+I inspected the complete release PostgreSQL test report. All 48 tests passed, including all 12 Update Product tests. The passing tests cover the uniform 401 challenge and zero protected SQL commands, GET cache directives, rejection of malformed tag lists, body field and row scope, failed writes, and the same-version race. The OpenAPI test also checks the published API key, If-Match, and ETag contracts. The local report `TestResults/update-final-closed/final.trx` has SHA-256 `97218c5515addd55671e52aefc720850446c1a57785a2287650ead5b3b1026e3`. No live endpoint was scanned. [Execution evidence](obligation-execution.json) · [Runtime obligation mapping](obligation-map.json) · [Integration tests](../../../../Products.Api.Tests/ProductUpdateTests.cs)
+
+The broad Stryker run killed the reviewed compare-and-swap mutations that inverted the version predicate or changed the increment to a decrement. It killed 59 of 85 runnable mutations and scored 53.153% after including unresolved candidates in the policy denominator, below the 95% threshold. The focused header and OpenAPI rerun killed all 47 runnable mutations in its narrower scope. Compiler errors and heuristic exclusions remain unresolved. [Implementation mutation evidence](implementation-mutation.json) · [Feature evaluation](../evaluation.md)
+
+The aggregate governance check remains blocked because the installed validator requires policy v2 sections absent from the approved policy. [Governance preflight](formal/aggregate-preflight.log)

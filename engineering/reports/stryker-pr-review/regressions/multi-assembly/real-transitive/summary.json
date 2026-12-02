@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "layout": "transitive",
+  "inputs": {
+    "Fixture.Bridge/Bridge.cs": "9a9196400a5f1fd8b92a7d55688d589e8b440247dde68b4cbaf5ee8667519af3",
+    "Fixture.Bridge/Fixture.Bridge.csproj": "6630b93b0ec5f4cc64a227b3f830006c0456ed0966c651edeb8a75045191ae3b",
+    "Fixture.Target/Fixture.Target.csproj": "3472fccce5613343d3b55f6c2bbc48cbfd3de01f9cf32fd8607b8ac3a7e26395",
+    "Fixture.Target/Sample.cs": "fb6de621d4ed3ba8499067d2a2e83db7fd77ab3c8012b08a07b22b0c56a5ce41",
+    "Fixture.Tests/DetectionTests.cs": "c022cc84188029811a6bd36f57d764e8d3d8e710eec40ac5b18f7d33410e9970",
+    "Fixture.Tests/Fixture.Tests.csproj": "8358ed590b0312107269ab4e4ef8d573815143820536553d3bd052750f732927",
+    "Fixture.Tests/Fixture.Tests.uniqueid": "b65a7711ee821601d1c2e67e0591c1d93b088c051a504e3789dd0044fd485767",
+    "probe/MutationModuleProbe.dll": "43c0f2fe4211c028fdc416de939e9f8c97d3e9f9182bb832562fd03b99c9dc3c"
+  },
+  "candidateVariants": {
+    "assertion": {
+      "candidate": {
+        "file": "Fixture.Target/Sample.cs",
+        "sourceSha256": "fb6de621d4ed3ba8499067d2a2e83db7fd77ab3c8012b08a07b22b0c56a5ce41",
+        "location": {
+          "start": {
+            "line": 9,
+            "column": 9
+          },
+          "end": {
+            "line": 9,
+            "column": 18
+          }
+        },
+        "original": "return 1;",
+        "replacement": "return 2;",
+        "mutator": "Literal fixture mutation"
+      },
+      "source": "assertion.source.txt",
+      "compilation": {
+        "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+        "exitCode": 0,
+        "logPath": "assertion-build.log",
+        "timedOut": false
+      }
+    },
+    "application-exception": {
+      "candidate": {
+        "file": "Fixture.Target/Sample.cs",
+        "sourceSha256": "fb6de621d4ed3ba8499067d2a2e83db7fd77ab3c8012b08a07b22b0c56a5ce41",
+        "location": {
+          "start": {
+            "line": 9,
+            "column": 9
+          },
+          "end": {
+            "line": 9,
+            "column": 18
+          }
+        },
+        "original": "return 1;",
+        "replacement": "throw new FixtureApplicationException();",
+        "mutator": "Literal fixture mutation"
+      },
+      "source": "application-exception.source.txt",
+      "compilation": {
+        "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+        "exitCode": 0,
+        "logPath": "application-exception-build.log",
+        "timedOut": false
+      }
+    },
+    "nontermination": {
+      "candidate": {
+        "file": "Fixture.Target/Sample.cs",
+        "sourceSha256": "fb6de621d4ed3ba8499067d2a2e83db7fd77ab3c8012b08a07b22b0c56a5ce41",
+        "location": {
+          "start": {
+            "line": 9,
+            "column": 9
+          },
+          "end": {
+            "line": 9,
+            "column": 18
+          }
+        },
+        "original": "return 1;",
+        "replacement": "while (true) { Thread.Sleep(20); }",
+        "mutator": "Literal fixture mutation"
+      },
+      "source": "nontermination.source.txt",
+      "compilation": {
+        "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+        "exitCode": 0,
+        "logPath": "nontermination-build.log",
+        "timedOut": false
+      }
+    }
+  },
+  "test": "DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne",
+  "testProject": "Fixture.Tests/Fixture.Tests.csproj",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "pristineBuild": {
+    "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+    "exitCode": 0,
+    "logPath": "pristine-build.log",
+    "timedOut": false
+  },
+  "baseline": {
+    "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+    "exitCode": 0,
+    "logPath": "pristine.log",
+    "timedOut": false,
+    "elapsedMs": 3328,
+    "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+    "applicationPid": 26752,
+    "applicationExited": true,
+    "trxPath": "pristine.trx",
+    "selectedResult": {
+      "outcome": "Passed",
+      "message": null,
+      "stack": null
+    }
+  },
+  "reviewedBaselines": {
+    "application-exception": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "application-exception-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1296,
+      "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+      "applicationPid": 10040,
+      "applicationExited": true,
+      "observationPath": "application-exception-pristine-observation.json",
+      "trxPath": "application-exception-pristine.trx",
+      "selectedResult": {
+        "outcome": "Passed",
+        "message": null,
+        "stack": null
+      }
+    },
+    "nontermination": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "nontermination-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1125,
+      "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+      "applicationPid": 44788,
+      "applicationExited": true,
+      "observationPath": "nontermination-pristine-observation.json",
+      "trxPath": "nontermination-pristine.trx",
+      "selectedResult": {
+        "outcome": "Passed",
+        "message": null,
+        "stack": null
+      }
+    },
+    "assertion": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "assertion-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1093,
+      "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/pristine/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+      "applicationPid": 15648,
+      "applicationExited": true,
+      "observationPath": "assertion-pristine-observation.json",
+      "trxPath": "assertion-pristine.trx",
+      "selectedResult": {
+        "outcome": "Passed",
+        "message": null,
+        "stack": null
+      }
+    }
+  },
+  "observerPlans": {
+    "application-exception": "application-exception-observer-plan.json",
+    "nontermination": "nontermination-observer-plan.json",
+    "assertion": "assertion-observer-plan.json"
+  },
+  "assertion": {
+    "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+    "exitCode": 2,
+    "logPath": "assertion.log",
+    "timedOut": false,
+    "elapsedMs": 2577,
+    "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/assertion/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+    "applicationPid": 23972,
+    "applicationExited": true,
+    "observationPath": "assertion-observation.json",
+    "trxPath": "assertion.trx",
+    "selectedResult": {
+      "outcome": "Failed",
+      "message": "Assert.Equal() Failure: Values differ\nExpected: 1\nActual:   2",
+      "stack": "   at DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne() in /_/Fixture.Tests/DetectionTests.cs:line 13\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+    }
+  },
+  "exception": {
+    "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+    "exitCode": 2,
+    "logPath": "application-exception.log",
+    "timedOut": false,
+    "elapsedMs": 2655,
+    "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/application-exception/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+    "applicationPid": 27804,
+    "applicationExited": true,
+    "observationPath": "application-exception-observation.json",
+    "trxPath": "application-exception.trx",
+    "selectedResult": {
+      "outcome": "Failed",
+      "message": "DetectionProbe.FixtureApplicationException : The sample operation failed.",
+      "stack": "   at DetectionProbe.Sample.Compute() in C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr-multi\\regressions\\real-transitive-isolated\\application-exception\\Fixture.Target\\Sample.cs:line 9\n   at DetectionProbe.Bridge.Compute() in C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\stryker-pr-multi\\regressions\\real-transitive-isolated\\application-exception\\Fixture.Bridge\\Bridge.cs:line 5\n   at DetectionProbe.DetectionTests.Given_Sample_When_ComputeRuns_Then_ResultIsOne() in /_/Fixture.Tests/DetectionTests.cs:line 10\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+    }
+  },
+  "deadlineAttempts": [
+    {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 1,
+      "logPath": "nontermination-1.log",
+      "timedOut": true,
+      "elapsedMs": 15342,
+      "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/nontermination/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+      "applicationPid": 37560,
+      "applicationExited": true,
+      "observationPath": "nontermination-1-observation.json"
+    },
+    {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 1,
+      "logPath": "nontermination-2.log",
+      "timedOut": true,
+      "elapsedMs": 15343,
+      "assembly": "C:/playground/ffcg/github/validateagents/src/TestResults/stryker-pr-multi/regressions/real-transitive-isolated/nontermination/Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll",
+      "applicationPid": 43228,
+      "applicationExited": true,
+      "observationPath": "nontermination-2-observation.json"
+    }
+  ],
+  "deadlinePlan": "deadline-plan.json",
+  "conditions": "conditions.json",
+  "stages": {
+    "pristine-build": {
+      "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+      "exitCode": 0,
+      "logPath": "pristine-build.log",
+      "timedOut": false,
+      "elapsedMs": 6344
+    },
+    "discovery": {
+      "command": "[\"dotnet\",\"Fixture.Tests/bin/Release/net10.0/Fixture.Tests.dll\",\"--list-tests\",\"--diagnostic\",\"--diagnostic-verbosity\",\"Trace\",\"--results-directory\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\TestResults\\\\stryker-pr-multi\\\\regressions\\\\real-transitive\\\\discovery\"]",
+      "exitCode": 0,
+      "logPath": "discovery.log",
+      "timedOut": false,
+      "elapsedMs": 1094
+    },
+    "assertion-build": {
+      "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+      "exitCode": 0,
+      "logPath": "assertion-build.log",
+      "timedOut": false,
+      "elapsedMs": 6157
+    },
+    "application-exception-build": {
+      "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+      "exitCode": 0,
+      "logPath": "application-exception-build.log",
+      "timedOut": false,
+      "elapsedMs": 6157
+    },
+    "nontermination-build": {
+      "command": "[\"dotnet\",\"build\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--disable-build-servers\",\"--source\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.nuget\\\\packages\"]",
+      "exitCode": 0,
+      "logPath": "nontermination-build.log",
+      "timedOut": false,
+      "elapsedMs": 5750
+    },
+    "pristine": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "pristine.log",
+      "timedOut": false,
+      "elapsedMs": 3328
+    },
+    "application-exception-pristine": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "application-exception-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1296,
+      "observationPath": "application-exception-pristine-observation.json"
+    },
+    "nontermination-pristine": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "nontermination-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1125,
+      "observationPath": "nontermination-pristine-observation.json"
+    },
+    "assertion-pristine": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 0,
+      "logPath": "assertion-pristine.log",
+      "timedOut": false,
+      "elapsedMs": 1093,
+      "observationPath": "assertion-pristine-observation.json"
+    },
+    "assertion": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 2,
+      "logPath": "assertion.log",
+      "timedOut": false,
+      "elapsedMs": 2577,
+      "observationPath": "assertion-observation.json"
+    },
+    "application-exception": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 2,
+      "logPath": "application-exception.log",
+      "timedOut": false,
+      "elapsedMs": 2655,
+      "observationPath": "application-exception-observation.json"
+    },
+    "nontermination-1": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 1,
+      "logPath": "nontermination-1.log",
+      "timedOut": true,
+      "elapsedMs": 15342,
+      "observationPath": "nontermination-1-observation.json"
+    },
+    "nontermination-2": {
+      "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+      "exitCode": 1,
+      "logPath": "nontermination-2.log",
+      "timedOut": true,
+      "elapsedMs": 15343,
+      "observationPath": "nontermination-2-observation.json"
+    }
+  },
+  "outputs": {
+    "application-exception-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "application-exception-build.log": "db351b6b2e6059effc20a54fe6b18d085a1ed9e69fa9c70c51850d380aa71d49",
+    "application-exception-observation.json": "d7c0405e46c19a3b4c08744fbc2de5e131df64b5e3cebf348269356161b3094a",
+    "application-exception-observer-plan.json": "1957d119ef8d0a50b61160f3e5474870c35a4c913757be7625033abaf4b10f18",
+    "application-exception-pristine-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "application-exception-pristine-observation.json": "120801b31d2511557cf12f9e08260a1ab2237c4ca60cbee75deb9d65e72dca85",
+    "application-exception-pristine-production.dll": "9bd5d3e00b81143b15fdfac35f08e8fd8de9e43e44519311981fa747d7f36845",
+    "application-exception-pristine-production.pdb": "5f6fbc2f9f6f6fa874ffc85a882ee5fa0c90a0ae21d887dbfc87740a1fd8ecbc",
+    "application-exception-pristine.log": "fc3055c824046428e6c466afb72d4a57fafd8ef050ef506150cf381356000ac1",
+    "application-exception-pristine.trx": "46edda4279cf43f68fe98b431127fbb0e7f3e0c427940ab472c0bda842ba9782",
+    "application-exception-production.dll": "d24bd1f122f2af3ffacb1af25c2a82198d625376f08d7eb922c61b2a6a3ae8ea",
+    "application-exception-production.pdb": "dfa134ecfc1ce74f66beb83929a04801f64020eeefe60af9524f1fcce75bdce0",
+    "application-exception.log": "b39a1a93c0248f7e24b713ef4b44b70256fa5f95aa05465d19019bfeb8e1af1d",
+    "application-exception.source.txt": "6a5b8262fd660575cc6ee16d5e62ff55aae74c32e767043230f0bcc743dc480f",
+    "application-exception.trx": "111042b73d6a3a4ac9e59d38f45d9eb1c03057a23ee4e9401055f2653f7715fd",
+    "assertion-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "assertion-build.log": "dee98ac7c3bbe6c0a3df511a91d5c95801e71b5b566d19cbbb413d174eefb90a",
+    "assertion-observation.json": "2d9cd57d5975714cca2044676a360cc5e79ea6182723fd30dd112267a33445ed",
+    "assertion-observer-plan.json": "42f30eaa7184ced95f684c3b0db1c145d4be9dabf20a6161d679b736f6aa7d0f",
+    "assertion-pristine-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "assertion-pristine-observation.json": "c4f26bc3f86f1562996f8b841409d3e8a25ee9f780baa05edf40cac89e3373eb",
+    "assertion-pristine-production.dll": "9bd5d3e00b81143b15fdfac35f08e8fd8de9e43e44519311981fa747d7f36845",
+    "assertion-pristine-production.pdb": "5f6fbc2f9f6f6fa874ffc85a882ee5fa0c90a0ae21d887dbfc87740a1fd8ecbc",
+    "assertion-pristine.log": "48d776c59df782034d43966303f17602809841f94167231860fdae53c8f7ad37",
+    "assertion-pristine.trx": "5b85723558b91c1eb8eb98de832f674edb80fa271130dd3e6bdfad0886d1114a",
+    "assertion-production.dll": "a9a9265fad977cde0c331cca34be63a782b8bcbba0de65db1e339adcdc5db3c0",
+    "assertion-production.pdb": "40425cdc8f0594f0b380f7ec5f83c3ffa8b808ae2b6563bdace3e43668682bf8",
+    "assertion.log": "b4a30fa388b6202cf27623d4f79afa1644c571f65e2901e651d065c927cf215c",
+    "assertion.source.txt": "3b1bb9e4478861e7d02e8432cdf2d0d917ab8af9d55841f297b3c1c59b04109f",
+    "assertion.trx": "9aa89ffd98945e9e488c2021743446ce827d9a81f2c79ff3ff5acaa7103c2625",
+    "conditions.json": "0dd23c4a0d4447132bd0a0511fe137079bcc57cc3d53fc52e315f44fdfd20b80",
+    "deadline-plan.json": "8a72ac9be150d16c1a98be158228c1625ba2061695c9d37d5de9e5f606363ecb",
+    "discovery.log": "5f8fe31ffb3881ca1a60ac2a5ea1b12a11cee02927ac22886e1cf52c471edcec",
+    "nontermination-1-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "nontermination-1-observation.json": "4edf0acc4e1c8de21df5426f979fdf2329e18d92e48df1b9d9641d71a1684aff",
+    "nontermination-1-production.dll": "ce1ff3f03b098506d67e27b2e980778fc631bfcaec3341a9f249c6119263613d",
+    "nontermination-1-production.pdb": "f75c44bba4971d7f67b2be8e48f0235966d91c5d2de70637e94a72c71aaee420",
+    "nontermination-1.log": "24efe65e8456ee139190f610d459e601bd49b3e7aeb49610b4916592c17fe7e9",
+    "nontermination-2-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "nontermination-2-observation.json": "998e3de906683f0d2980f89e9c770638c41bafa0c2630509d975b13187ba8847",
+    "nontermination-2-production.dll": "ce1ff3f03b098506d67e27b2e980778fc631bfcaec3341a9f249c6119263613d",
+    "nontermination-2-production.pdb": "f75c44bba4971d7f67b2be8e48f0235966d91c5d2de70637e94a72c71aaee420",
+    "nontermination-2.log": "0aac63b745f4cce372e745bb05d76b8d4ef1f80fc43ea8c81dab6b7b5afd50ef",
+    "nontermination-build.log": "515c666cb64d75eb319d308d8ead099d3333a496b3c970f123dce42a24be1c17",
+    "nontermination-observer-plan.json": "c121e40bccee46f40fc6db62c5a8b12324b7cd5cabd0515f2be612fc1ce3ee45",
+    "nontermination-pristine-assembly.dll": "7a8d4f33cedfcaafa36f54f1ea3ef6bb32db3f5685c344bc7a8fb88fc0706487",
+    "nontermination-pristine-observation.json": "8023bdef9a82423c543d2a3bc8dbfb7ca53527702473e292588c71c82239cee8",
+    "nontermination-pristine-production.dll": "9bd5d3e00b81143b15fdfac35f08e8fd8de9e43e44519311981fa747d7f36845",
+    "nontermination-pristine-production.pdb": "5f6fbc2f9f6f6fa874ffc85a882ee5fa0c90a0ae21d887dbfc87740a1fd8ecbc",
+    "nontermination-pristine.log": "cab33ed1c6bd036ca75306d0b2f9e05a102cde3cbb4bc665946d2a4a7948f62c",
+    "nontermination-pristine.trx": "d5c74454e93367f7b6aa8fbec2c5716f0b5385f88f36dbd1cdc7d8271a261d93",
+    "nontermination.source.txt": "15c6d0952a8a2871068e64bfba6de735a3138893b7844c05d8b718426ec21c84",
+    "pristine-build.log": "a2cae60b61249e92e5f200309ec5e1dfa8e5ef614a14856d8cb2cacb8b0cffb8",
+    "pristine.log": "8c3780984054a53490f73df990c332c4f7d81f6903ba6471683e613d7e8814a9",
+    "pristine.trx": "6e6d632e6d076f66e0ccdfa8eb0bde63c79bf1434de0c4dda045d5e023e2aa86",
+    "progress.json": "b4d6d51f2edf968d3a777d207aec5a8d2a9931734683de2bfff45419f9149d41",
+    "discovery/log_261201222102306.diag": "f6988970bc990089fe773a66f81d701513a029c8eb52dc1d7b659f3763a12ab8",
+    "probe/MutationModuleProbe.dll": "43c0f2fe4211c028fdc416de939e9f8c97d3e9f9182bb832562fd03b99c9dc3c",
+    "pristine-source/Fixture.Bridge/Bridge.cs": "9a9196400a5f1fd8b92a7d55688d589e8b440247dde68b4cbaf5ee8667519af3",
+    "pristine-source/Fixture.Bridge/Fixture.Bridge.csproj": "6630b93b0ec5f4cc64a227b3f830006c0456ed0966c651edeb8a75045191ae3b",
+    "pristine-source/Fixture.Target/Fixture.Target.csproj": "3472fccce5613343d3b55f6c2bbc48cbfd3de01f9cf32fd8607b8ac3a7e26395",
+    "pristine-source/Fixture.Target/Sample.cs": "fb6de621d4ed3ba8499067d2a2e83db7fd77ab3c8012b08a07b22b0c56a5ce41",
+    "pristine-source/Fixture.Tests/DetectionTests.cs": "c022cc84188029811a6bd36f57d764e8d3d8e710eec40ac5b18f7d33410e9970",
+    "pristine-source/Fixture.Tests/Fixture.Tests.csproj": "8358ed590b0312107269ab4e4ef8d573815143820536553d3bd052750f732927",
+    "pristine-source/Fixture.Tests/Fixture.Tests.uniqueid": "b65a7711ee821601d1c2e67e0591c1d93b088c051a504e3789dd0044fd485767",
+    "pristine-source/probe/MutationModuleProbe.dll": "43c0f2fe4211c028fdc416de939e9f8c97d3e9f9182bb832562fd03b99c9dc3c"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "167",
+  "candidateIdentity": "0ff5347987b18b0d39dd888931fb105155f8874d61391933590c964ba7c4307a",
+  "nativeStatus": "Ignored",
+  "durationSeconds": 4.94,
+  "exitCode": 1,
+  "diagnostics": [
+    "/tmp/prod03-compiler-reconciliation-xpsi8__v/167/Products.Api/Products/ProductPreconditions.cs(55,25): error CS0161: 'ProductPreconditions.IsOpaqueTagContent(ReadOnlySpan<char>)': not all code paths return a value [/tmp/prod03-compiler-reconciliation-xpsi8__v/167/Products.Api/Products.Api.csproj]"
+  ]
+}

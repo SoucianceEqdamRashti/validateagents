@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "candidateIdentity": "902a297e48e4648e4aad31af08a6bc859f54fab4f1af98f797227c0b6b3a22b6",
+  "mechanism": "nontermination",
+  "caseId": "35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b",
+  "command": "[\"dotnet\",\"run\",\"--project\",\"Fixture.Tests/Fixture.Tests.csproj\",\"--configuration\",\"Release\",\"--no-build\",\"--no-restore\",\"--\",\"--filter-uid\",\"35b664f6a338a2fbbc63b2ba93a86f179f135e0c599d48a86bdfcb9bb013537b\",\"--pre-enumerate-theories\",\"on\",\"--report-xunit-trx\",\"--report-xunit-trx-filename\",\"literal.trx\",\"--results-directory\",\".literal-mutation-results\"]",
+  "conditionsPath": "conditions.json",
+  "applicationEntryRationale": "The selected fact calls Sample.Compute and its entry marker originates in that method.",
+  "timeoutMs": 15000,
+  "timeoutRationale": "One local MTP case has no network or data work. The bound includes cold runner startup and was frozen before the paired executions.",
+  "entryMarker": "fixture:compute-entered",
+  "completionMarker": "fixture:compute-completed",
+  "applicationPidPrefix": "fixture:application-pid=",
+  "progressEvidencePath": "progress.json",
+  "productionModule": {
+    "project": "Fixture.Target/Fixture.Target.csproj",
+    "assemblyName": "Fixture.Target",
+    "probePath": "probe/MutationModuleProbe.dll"
+  }
+}

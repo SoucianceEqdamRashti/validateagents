@@ -1,0 +1,102 @@
+{
+  "historical": {
+    "reportSha256": "2c2f6d6bdff09272bffb5e0e683d2e6b2ca95a285e8c40147e08ff696e9258ab",
+    "logSha256": "181eaf5f04cec6dee6acd8db9156cd95836b95b0678fb90191971001be490030",
+    "statuses": {
+      "CompileError": 9,
+      "Killed": 59,
+      "Survived": 26,
+      "Ignored": 17
+    },
+    "elapsedSeconds": 1465.7779237,
+    "reportedRunnable": 85,
+    "testsDiscovered": 14
+  },
+  "current": {
+    "reportSha256": "1f35ad095e7bea2806b6bfc7991960dad54065c5028a009df38597789410bcd4",
+    "logSha256": "8d24afd72efa9570c906f240f28ae7323c74a7eb75324b89b730d38019b96b8b",
+    "statuses": {
+      "CompileError": 9,
+      "Killed": 59,
+      "Survived": 25,
+      "Ignored": 17,
+      "NoCoverage": 1
+    },
+    "elapsedSeconds": 758.0959421,
+    "reportedRunnable": 84,
+    "testsDiscovered": 14
+  },
+  "exactCandidateSet": true,
+  "dispositionChanges": [
+    {
+      "file": "ProductPreconditions.cs",
+      "historical": {
+        "id": "166",
+        "status": "Survived",
+        "location": {
+          "start": {
+            "line": 47,
+            "column": 28
+          },
+          "end": {
+            "line": 47,
+            "column": 33
+          }
+        },
+        "replacement": "true",
+        "mutatorName": "Boolean mutation",
+        "coveredBy": [],
+        "killedBy": []
+      },
+      "current": {
+        "id": "166",
+        "status": "NoCoverage",
+        "location": {
+          "start": {
+            "line": 47,
+            "column": 28
+          },
+          "end": {
+            "line": 47,
+            "column": 33
+          }
+        },
+        "replacement": "true",
+        "mutatorName": "Boolean mutation",
+        "coveredBy": [],
+        "killedBy": []
+      }
+    }
+  ],
+  "consistentNativeDispositions": false,
+  "observedRuntimeDeltaSeconds": -707.6819816,
+  "baselineSourceProvenance": {
+    "currentTestSha256": "747293267663e9534e10d66b64405ff5b9fe89464b0604a5b8ef152c5862871f",
+    "benchmarkTestSha256": "5c6240be551d097df034cea587eff836b4c7e9e4292208e5104766b51f8040e1",
+    "matchingReportProductionFiles": [
+      "Products.Api/Products/ProductContracts.cs",
+      "Products.Api/Products/ProductEndpoints.cs",
+      "Products.Api/Products/ProductPreconditions.cs",
+      "Products.Api/Products/ProductsDbContext.cs",
+      "Products.Api/Program.cs"
+    ],
+    "nativeReportSourceUnavailable": [
+      "Products.Api/Authentication/ApiKeyAuthentication.cs",
+      "Products.Api/Authentication/ApiKeyAuthenticationHandler.cs",
+      "Products.Api/Products/Migrations/20261118221710_InitialProducts.cs",
+      "Products.Api/Products/Migrations/20261201093601_AddProductVersion.cs",
+      "Products.Api/Versioning/VersionEndpoints.cs"
+    ],
+    "matchingReportTestFiles": [
+      "Products.Api.Tests/ProductAuthenticationContractTests.cs",
+      "Products.Api.Tests/ProductAuthenticationPropertyTests.cs",
+      "Products.Api.Tests/ProductAuthenticationTestSupport.cs",
+      "Products.Api.Tests/ProductAuthenticationTests.cs",
+      "Products.Api.Tests/ProductEndpointsTests.cs",
+      "Products.Api.Tests/ProductUpdateTests.cs",
+      "Products.Api.Tests/VersionEndpointTests.cs"
+    ],
+    "previousReportSha256": "2c2f6d6bdff09272bffb5e0e683d2e6b2ca95a285e8c40147e08ff696e9258ab",
+    "sourceSnapshotManifestSha256": "d9585ed6d8e2705f2f26cc61f3952a3632329e413d3313cc5b3a8def6ac44db1"
+  }
+}

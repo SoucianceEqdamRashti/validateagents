@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "outcome": "Native detection verified and admitted.",
+  "candidateId": "136",
+  "canonicalIdentity": "4299bd017f3a36d8d9eea5c55cbdadf1ca4bf841501c17f924e2a00984c723a8",
+  "activePolicySha256": "4e0c3077c2198e0002d529de120bacee6870cf985ec86455a9f36a4ca689d7dd",
+  "baseRevision": "d9dfe0c8bdcfd3eb86a82d1f21348743a5e1fdb1",
+  "productionSha256": "d8610489d3d3f01556967e2c0f01419d9054942606cad79e21ed517f2b00b24a",
+  "testSourceSha256": "08cf1ae5699be2c89dae5876dc50bc0ef5ea7456c195951440659b50d7869c0d",
+  "test": "ProductPreconditionsTests.Given_matching_strong_tag_When_parsed_Then_parse_succeeds_and_reports_a_match",
+  "testId": "3f6c7ba00c7d6d43696d97d63bfab4297b16a0277207e29fe496734ab3bf546f",
+  "native": {
+    "version": "5.2.0",
+    "runner": "MTP",
+    "status": "Timeout",
+    "score": 100,
+    "candidatesExecuted": 1,
+    "testsSelected": 1,
+    "exitCode": 0,
+    "timeoutMilliseconds": 30321,
+    "elapsedSeconds": 84.521403,
+    "processElapsedSeconds": 91.0472686
+  },
+  "admission": {
+    "planStatus": "ready",
+    "candidateDisposition": "detected",
+    "detectionMechanism": "native-timeout",
+    "projectDetectionCredit": 1,
+    "validationSeconds": 5.793667,
+    "unifiedFileScopeDenominator": 55,
+    "unifiedFileScopeScore": 1.8181818181818181,
+    "unifiedFileScopeStatus": "failed",
+    "compatibleWithHistoricalCampaign": false,
+    "limitations": [
+      "The campaign targets one candidate. The unified scorer measures the full parser file inventory, including 54 unexecuted candidates.",
+      "Input and selection hashes were frozen before execution. The scorer envelopes were serialized from the standard native logs and report after execution.",
+      "The test and policy differ from the historical campaign. No new PROD-03 feature acceptance decision was made."
+    ]
+  },
+  "artifacts": {
+    "root": "TestResults/prod03-candidate136-native-retry",
+    "frozenInputs": "frozen-inputs.json",
+    "configuration": "Products.Api.Tests/stryker-candidate136.json",
+    "nativeReport": "native-results/reports/mutation-report.json",
+    "nativeReportSha256": "0af399bc6543a9dc055666e6e193693462b22449d964405d0e14268b9949bcb9",
+    "nativeLog": "native-results/logs/log-20261202.txt",
+    "nativeLogSha256": "94e68c32669bbea2f6d2053ef9df58fc8f03aaf893a17fdca9f76a042af39a1b",
+    "scorerResult": "scorer-result.json",
+    "admissionSummary": "admission-summary.json"
+  },
+  "historicalAcceptance": {
+    "status": "passed",
+    "detected": 95,
+    "denominator": 100,
+    "source": "engineering/features/PROD-03-update-product/official/mutation/campaign-acceptance.json",
+    "combinedWithNewCampaign": false
+  }
+}

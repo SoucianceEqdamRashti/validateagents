@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "modelId": "AUTH-01",
+  "producer": "test-design",
+  "consumers": [
+    "primary",
+    "dotnet-tester"
+  ],
+  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
+  "coveragePolicy": {
+    "path": "coverage-policy.yaml",
+    "sha256": "d4b9532b196fd94bda9aa8c256638ad71b62ee768bfae08129a037a3629a9544",
+    "approval": "approved",
+    "appliedRisk": "critical",
+    "combinatorialStrength": 4,
+    "successfulPropertyEvaluations": 20000,
+    "implementationMutationScoreTargetPercent": 95
+  },
+  "inputs": {
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "29a84e698e52296af4868bbe3b6da07702ff9983bf0d5550e10dc8b0a95aa1af",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json": "569d34b577190c44c03f127ea6a4e4f47bfcb84dc190f6b86afe18b71526fcde",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
+    "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
+    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2"
+  },
+  "canonicalLfInputHashes": {
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "29a84e698e52296af4868bbe3b6da07702ff9983bf0d5550e10dc8b0a95aa1af",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/verification/model-verification.json": "cf88ba26e902ff0623960d3196b921ae8f3654ffac2ccff2e9eca972108672f0",
+    "docs/requirements/AUTH-01.md": "ee9c850b1887c2fcfa4b86b7b5edaa79e818aa5afe770af08223ea793832e7d8",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json": "18bbee74393bc3f7684d2be36c615048b0ee1bd12f3143b4e9d8fb510e52aebf",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "e20a6445a1f1e5cbee1b93a2d0d7a864172962faa3c6ba980eb0fca3a44cf0d3",
+    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
+  },
+  "artifacts": {
+    "cases": "engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json",
+    "properties": "engineering/features/AUTH-01-api-key-authentication/test-design/properties.json",
+    "sequences": "engineering/features/AUTH-01-api-key-authentication/test-design/sequences.json",
+    "designCoverage": "engineering/features/AUTH-01-api-key-authentication/test-design/design-coverage.json",
+    "generation": "engineering/features/AUTH-01-api-key-authentication/test-design/generate-auth-cases.py"
+  },
+  "obligations": [
+    {
+      "id": "AUTH-O01",
+      "kind": "postgresql-http",
+      "priority": "critical",
+      "design": "Execute the 16 model-projected cases from AUTH-01.json with their existing stable names and expected outcomes.",
+      "oracle": "The verified TLC approved projection. For every denial assert 401, one bare ApiKey challenge, empty body, absent Content-Type, and no protected commands. For all non-writing cases assert unchanged Products rows and identity sequence. Authorized create inserts one row, advances sequence once, and returns the expected normalized value and Location. Authorized lookup returns the seeded row."
+    },
+    {
+      "id": "AUTH-O02",
+      "kind": "postgresql-http",
+      "priority": "critical",
+      "design": "Execute every selected row in the deterministic JSON, preferably one xUnit theory batch per allowlist to reuse the migrated host and seeded database. Use explicit parsed header values via the application's TestServer to preserve cardinality and whitespace.",
+      "oracle": "The independent requirement-derived singleton identity relation and expected status/commands/effects per row. For every denial verify the uniform complete response and no protected EF command. For authorized lookup verify expected 200 product or 404 and exactly one Products read. Authorized valid create inserts its expected response row once and advances the sequence once. Compare authoritative PostgreSQL fixture rows and sequence against all expected changes at the end of each isolated batch. Include the safe batch identity and row ordinal on failure."
+    },
+    {
+      "id": "AUTH-O03",
+      "kind": "postgresql-http",
+      "priority": "critical",
+      "design": "Execute AUTH-P01 with reproducible generated parsed header lists, using the real authorization pipeline and PostgreSQL.",
+      "oracle": "For each of 20,000 successful generated trials assert the independently expected GET and POST response, EF observation scoped to each request, and unmodified Products rows and sequence across the property."
+    },
+    {
+      "id": "AUTH-O04",
+      "kind": "postgresql-http",
+      "priority": "critical",
+      "design": "Send identical syntactically invalid JSON to the matched create route with and without a configured key. Execute ordinary valid create as a positive persistence control through AUTH-O01 or AUTH-O02.",
+      "oracle": "Denied request completes as uniform 401; authorized is 400. Neither changes rows and sequence or issues a Products command. Authorized valid create reaches the handler and inserts exactly one."
+    },
+    {
+      "id": "AUTH-O05",
+      "kind": "postgresql-http",
+      "priority": "critical",
+      "design": "Observe denied GET and a configured-key GET against the same known existing row with a test-only EF command observer that cannot suppress or alter application behavior.",
+      "oracle": "Zero Products queries on denial; a single Products read and the seeded entity on success. Both leave rows and sequence unchanged. Start observation after startup migrations and exclude direct snapshot SQL. Can be established by AUTH-O01 or AUTH-O02 if explicitly asserted."
+    },
+    {
+      "id": "AUTH-O06",
+      "kind": "postgresql-http",
+      "priority": "high",
+      "design": "Preserve authorized product validation, missing-record, and restart-persistence regressions.",
+      "oracle": "Invalid product input yields 400 problem details, a missing authorized target yields 404 problem details, and a new host reads the product using the returned Location. Use AUTH-O02 to assert no write/sequence effect on invalid input and independent read semantics."
+    },
+    {
+      "id": "AUTH-O07",
+      "kind": "postgresql-http",
+      "priority": "high",
+      "design": "Exercise anonymous health and version with an empty allowlist, including unavailable PostgreSQL via the existing stop-after-start test; check OpenAPI in Development and its absence in Production.",
+      "oracle": "Ready health 200, unavailable health 503, version 200 with only commitSha even when the database is unavailable, Development OpenAPI document with the header scheme and both Products operations, Production OpenAPI 404. No denial challenge on the public routes."
+    },
+    {
+      "id": "AUTH-O08",
+      "kind": "postgresql-http",
+      "priority": "high",
+      "design": "Exercise AUTH-S01 reconfiguration across two isolated host lifetimes against the same PostgreSQL fixture.",
+      "oracle": "Old and new singleton credentials independently succeed for both operations during overlap. After restarting with only the new digest, old receives uniform 401 and no protected effects, while new retains both permissions."
+    },
+    {
+      "id": "AUTH-O09",
+      "kind": "postgresql-http",
+      "priority": "high",
+      "design": "Exercise supported digest configuration, empty config and ignored unsupported digest formats. For the latter, mix a valid digest for A, uppercase encoding for B's correctly computed digest, and an invalid non-hex string.",
+      "oracle": "Only A succeeds with mixed config, B is denied uniformly and startup functions. Empty config denies both protected routes. Only derived test digests appear in application config. Use case labels in diagnostics."
+    },
+    {
+      "id": "AUTH-O10",
+      "kind": "application-log",
+      "priority": "high",
+      "design": "Capture application logging during representative missing, malformed and unrecognized denial, with a test-only logging observer. Inspect configured telemetry defaults separately.",
+      "oracle": "No request key material, serialized header values or credential-rejection reason in captured messages or structured fields. Observe a request or challenge event as a positive control that logging was captured. Generic route and challenge events are allowed. Use ephemeral test-only witnesses and Boolean assertions that do not expose their values. Deployed log exporters and sinks require separate operational evidence."
+    },
+    {
+      "id": "AUTH-O11",
+      "kind": "ci",
+      "priority": "high",
+      "design": "Check projection regeneration, passing TRX inventory and checkout identification. Exercise rejection of a synthetic missing ID or duplicated result in the summary checker.",
+      "oracle": "Exact same 16 approved IDs and fixture bytes, one executed passing TRX result each, correct checkout SHA displayed, and fail closed on absent required evidence. Retained source for CI log and report artifacts remains reviewable."
+    },
+    {
+      "id": "AUTH-O12",
+      "kind": "review",
+      "priority": "high",
+      "design": "Static inspection of cryptographic digest handling, telemetry and managed secret-provisioning/release configuration. Preserve no-expiry behavior through source inspection.",
+      "oracle": "Hash exact ASCII, compare configured digests with fixed-time primitive, use no age or expiry predicate, keep plaintext caller secrets outside settings and artifacts, pass digest-only config through managed deployment, and reference a dedicated caller in release telemetry. No live Azure provisioning or externally directed tests are part of the refactor."
+    },
+    {
+      "id": "AUTH-O13",
+      "kind": "formal",
+      "priority": "critical",
+      "design": "Retain AUTH-S02 terminal stability, bounded liveness/deadlock and detected model counterexamples in TLC, plus finite HTTP request completion as an implementation observation.",
+      "oracle": "All bounded requests reach a stable completion under the stated fairness, and model variants missing fairness or terminal behavior are detected. Test completion is observable without inferring a production liveness guarantee."
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "AUTH-B01",
+      "boundary": "Parsed header count 0, 1, 2 and more than 2",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-B02",
+      "boundary": "Exact lowercase ASCII length 64 with 63 and 65 as adjacent values and 0/1 as small boundaries",
+      "partitions": [
+        "empty",
+        "hex1",
+        "hex63",
+        "hex64-a",
+        "hex64-b",
+        "hex64-other",
+        "hex65"
+      ],
+      "obligations": [
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-B03",
+      "boundary": "Uppercase, nonhex, non-ASCII and changed character positions with unchanged length",
+      "partitions": [
+        "uppercase64",
+        "non-hex64",
+        "non-ascii64"
+      ],
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-B04",
+      "boundary": "Space/tab, both edges, interior whitespace and configured/other values with separators",
+      "partitions": [
+        "space-only",
+        "tab-only",
+        "leading-space",
+        "trailing-space",
+        "embedded-space64",
+        "tab-padded",
+        "comma-joined",
+        "semicolon-joined"
+      ],
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-B05",
+      "boundary": "Header name absence, either casing, generated mixed-case spellings",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-B06",
+      "boundary": "Digest allowlists none, A, B, overlap, ignored invalid syntax and A removal after restart",
+      "obligations": [
+        "AUTH-O02",
+        "AUTH-O08",
+        "AUTH-O09"
+      ]
+    },
+    {
+      "id": "AUTH-B07",
+      "boundary": "Both protected operations, valid/invalid body and present/missing lookup",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O04",
+        "AUTH-O05",
+        "AUTH-O06"
+      ]
+    },
+    {
+      "id": "AUTH-B08",
+      "boundary": "Challenge count and content presence",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O10"
+      ]
+    },
+    {
+      "id": "AUTH-B09",
+      "boundary": "Anonymous readiness healthy/down and OpenAPI Development/Production",
+      "obligations": [
+        "AUTH-O07"
+      ]
+    },
+    {
+      "id": "AUTH-B10",
+      "boundary": "Complete, missing and repeated CI result identity",
+      "obligations": [
+        "AUTH-O11"
+      ]
+    }
+  ],
+  "traceability": {
+    "requirements": {
+      "AUTH-01-ACCESS": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O09"
+      ],
+      "AUTH-01-CHALLENGE": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O10",
+        "AUTH-O12"
+      ],
+      "AUTH-01-ISOLATION": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O04",
+        "AUTH-O05",
+        "AUTH-O13"
+      ],
+      "AUTH-01-CREATE": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O04",
+        "AUTH-O06"
+      ],
+      "AUTH-01-LOOKUP": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O05",
+        "AUTH-O06"
+      ],
+      "AUTH-01-PUBLIC": [
+        "AUTH-O07"
+      ],
+      "AUTH-01-PROVISION": [
+        "AUTH-O09",
+        "AUTH-O10",
+        "AUTH-O12"
+      ],
+      "AUTH-01-ROTATION": [
+        "AUTH-O02",
+        "AUTH-O08",
+        "AUTH-O12"
+      ],
+      "AUTH-01-TRACE": [
+        "AUTH-O01",
+        "AUTH-O11"
+      ]
+    },
+    "modelObligations": {
+      "AUTH-I01": [
+        "AUTH-O01",
+        "AUTH-O02"
+      ],
+      "AUTH-I02": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O08",
+        "AUTH-O09"
+      ],
+      "AUTH-I03": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O04",
+        "AUTH-O05"
+      ],
+      "AUTH-I04": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O10"
+      ],
+      "AUTH-I05": [
+        "AUTH-O02",
+        "AUTH-O04",
+        "AUTH-O05"
+      ],
+      "AUTH-I06": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O05"
+      ],
+      "AUTH-I07": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O06"
+      ],
+      "AUTH-L01": [
+        "AUTH-O13"
+      ],
+      "AUTH-D01": [
+        "AUTH-O13"
+      ]
+    },
+    "transitions": {
+      "AUTH-T01": [
+        "AUTH-O02",
+        "AUTH-O03"
+      ],
+      "AUTH-T02": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O04"
+      ],
+      "AUTH-T03": [
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O04",
+        "AUTH-O06"
+      ],
+      "AUTH-T04": [
+        "AUTH-O02",
+        "AUTH-O04",
+        "AUTH-O05"
+      ],
+      "AUTH-T05": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O08"
+      ],
+      "AUTH-T06": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O05",
+        "AUTH-O08"
+      ],
+      "AUTH-T07": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O06"
+      ],
+      "AUTH-T08": [
+        "AUTH-O13"
+      ]
+    },
+    "counterexamples": {
+      "AUTH-M01": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ],
+      "AUTH-M02": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O08"
+      ],
+      "AUTH-M03": [
+        "AUTH-O04"
+      ],
+      "AUTH-M04": [
+        "AUTH-O05"
+      ],
+      "AUTH-M05": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ],
+      "AUTH-M06": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ],
+      "AUTH-M07": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ],
+      "AUTH-M08": [
+        "AUTH-O02",
+        "AUTH-O04"
+      ],
+      "AUTH-M09": [
+        "AUTH-O01",
+        "AUTH-O02"
+      ],
+      "AUTH-M10": [
+        "AUTH-O02",
+        "AUTH-O06"
+      ],
+      "AUTH-M11": [
+        "AUTH-O13"
+      ],
+      "AUTH-M12": [
+        "AUTH-O13"
+      ],
+      "AUTH-M13": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    }
+  },
+  "implementationMutationTargets": [
+    {
+      "id": "AUTH-IM01",
+      "critical": true,
+      "faultClass": "wrong credential admission or rejection",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O09"
+      ]
+    },
+    {
+      "id": "AUTH-IM02",
+      "critical": true,
+      "faultClass": "authorization ordering or handler isolation regression",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O04",
+        "AUTH-O05"
+      ]
+    },
+    {
+      "id": "AUTH-IM03",
+      "critical": true,
+      "faultClass": "protected read, row or sequence change on denial",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03",
+        "AUTH-O05"
+      ]
+    },
+    {
+      "id": "AUTH-IM04",
+      "critical": true,
+      "faultClass": "nonuniform challenge response",
+      "obligations": [
+        "AUTH-O01",
+        "AUTH-O02",
+        "AUTH-O03"
+      ]
+    },
+    {
+      "id": "AUTH-IM05",
+      "critical": false,
+      "faultClass": "misdescribed OpenAPI security or lost inherited metadata",
+      "obligations": [
+        "AUTH-O07"
+      ]
+    },
+    {
+      "id": "AUTH-IM06",
+      "critical": false,
+      "faultClass": "unsupported digest accepted or rotation permissions broken",
+      "obligations": [
+        "AUTH-O02",
+        "AUTH-O08",
+        "AUTH-O09"
+      ]
+    }
+  ],
+  "exclusions": [
+    "Parsed headers are tested at the ASP.NET Core application boundary. Proxy behavior, protocol-specific normalization, TLS and Application Insights exports need deployed evidence.",
+    "Property replay seeds control data generation and shrinking. Credential values are ephemeral within the test run and only their abstract roles are used for expectations and diagnostics.",
+    "Cryptographic timing, entropy, buffer erasure, transaction or sequence failure, and concurrent requests lie outside bounded runtime guarantees. Fixed-time comparison and secret routing are code/configuration review obligations.",
+    "TLC stuttering and fairness are formal-only. A completed HTTP request and observed effects are finite implementation evidence.",
+    "Mutation testing must separately report all surviving, equivalent, invalid, timed out or unsupported implementation mutants. A model counterexample is separate from an implementation counterexample."
+  ],
+  "limitations": [
+    "The model-based-test-design skill entry point is unavailable. Only its policy template is installed, and the repository root policy supplies the gates.",
+    "No project JSON schemas or NIST ACTS installation were supplied. The versioned fixtures use the equivalent deterministic generator and an independent feasible-tuple enumeration."
+  ],
+  "status": "ready",
+  "blockers": [],
+  "gateEvidence": "design-coverage.json records mapped design and finite tuple evidence; implementation evidence and root policy approval remain pending."
+}

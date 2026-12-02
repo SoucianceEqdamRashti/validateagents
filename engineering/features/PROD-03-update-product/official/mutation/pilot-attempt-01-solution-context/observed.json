@@ -1,0 +1,9 @@
+{
+  "startedAtUtc": "2026-12-01T16:57:02.776241+00:00",
+  "finishedAtUtc": "2026-12-01T16:57:03.351808+00:00",
+  "elapsedSeconds": 0.573,
+  "exitCode": 1,
+  "workspace": "/tmp/prod03-official-native-dm5z7zb_/snapshot",
+  "command": "/home/souciance/.local/share/validateagents-auth-refactor-tools/dotnet-stryker --config-file engineering/features/PROD-03-update-product/official/mutation/pilot.stryker.json --output .prod03-native-output/pilot --skip-version-check --break-on-initial-test-failure --log-to-file",
+  "sidecarSha256": "94300c36ab9ce2275179ddc85aa56f842d565a8e4248b353ecd931465587087e"
+}

@@ -17,6 +17,17 @@ Content-Type: application/json
 GET {{baseUrl}}/api/products/1
 X-API-Key: {{apiKey}}
 
+### Update a product (set productEtag to the quoted ETag from GET)
+PUT {{baseUrl}}/api/products/1
+X-API-Key: {{apiKey}}
+If-Match: {{productEtag}}
+Content-Type: application/json
+
+{
+  "name": "Reading Lamp",
+  "price": 24.95
+}
+
 ### Get a missing product
 GET {{baseUrl}}/api/products/0
 X-API-Key: {{apiKey}}

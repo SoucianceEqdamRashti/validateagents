@@ -1,0 +1,143 @@
+{
+  "configurationRoot": "C:/playground/ffcg/github/codex-local-config",
+  "installed": [
+    {
+      "path": "skills/dotnet-test/skills/code-testing/references/implementation-mutation.md",
+      "old": "071126e8bec98591eb1bba9c76bbe2ec2075d57c7c55bd3cd10d8c8472cb99f2",
+      "installed": "6d2d3cc2067bca1a29015ffc82af337cee8bf9398e0261975a5a4e67d33e9b89"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/mutation-dispositions.schema.json",
+      "old": "6b5a261e1da845e5d0751530f62b05588d25aeaa3767e295e7aaadbc7cc965dc",
+      "installed": "ca73b86e24319743d569facf68b28328b5c62e42c19c923d46c426f0eaf96faf"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/schemas/supplemental-mutation-run.schema.json",
+      "old": null,
+      "installed": "66c56a15d4150d51644a539601279380e7710421e5aeb693c1d04da41ca06381"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/Invoke-LiteralMutation.py",
+      "old": null,
+      "installed": "4274ff92db70a756d5ed6caf42976d2b639032c2cd2d60dab258830f18e78760"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/Measure-StrykerMutation.ps1",
+      "old": "bd8b34c90dfbea302c51f86f19a0471a149c887daf52e8eda7c7fbde7c3488ea",
+      "installed": "6fcc468b37a6ce03162fd6cc135355b7fec4e4be8a6b822258f39702aa5b0975"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/scripts/SupplementalMutationEvidence.ps1",
+      "old": null,
+      "installed": "37d00db5ecc7728aa5f777a2aeb2f79f1be323a23741d5cb7d5db78e772fc2d3"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-LiteralMutation.py",
+      "old": null,
+      "installed": "e8bdba5f64c8fdaeab49b242426223647d0f547724d67985490495986f2f54a8"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-LiteralMutationScorer.ps1",
+      "old": null,
+      "installed": "a173a9a803de6f10fc5ed0addb069c9f7d7eae921941da544435307805f8526a"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-LiteralMutationValidation.py",
+      "old": null,
+      "installed": "d5cc8c6fd9a568acfbd9c9759838711150c1ce3006413995f0a39bfd513d7e19"
+    },
+    {
+      "path": "skills/dotnet-test/skills/code-testing/tests/Test-SupplementalMutation.ps1",
+      "old": null,
+      "installed": "8bff75e1007ef6065999139628b55dff96ca1c958f96fc1a1b76acc939ff56b8"
+    },
+    {
+      "path": "skills/model-based-test-design/scripts/Measure-TestDesign.ps1",
+      "old": "30a55fe2a54e36e04ad836a5c1a154cb7acec6b11d415451dc03a65a80e8643d",
+      "installed": "7357107e2b9d1e39ba81a6ccb59c000928a5a163a0e923d2c45284dbca125883"
+    },
+    {
+      "path": "skills/requirements-engineering/scripts/Test-Requirements.ps1",
+      "old": "eec4b97404915757bc74a3d0142eafe8c21ac5beea241b8dfc63662a1849c5f1",
+      "installed": "5e0fee7feee8ffc8109538e0e701755b620e4810202f31338642e2e224f23de4"
+    },
+    {
+      "path": "skills/verification-governance/SKILL.md",
+      "old": "9483e4ef89ebf16054d3289ce4067c9c311c13d7139e48b64e8a8a17f67eebba",
+      "installed": "ca8124cd5595277b29c923e98ee5c6bf0e232bca5c76b27ca35f3aaecaa4b64e"
+    },
+    {
+      "path": "skills/verification-governance/references/diagnostics-and-artifact-identity.md",
+      "old": null,
+      "installed": "e83a900ee3619860d4435d4852017fc47f44daa2f09171c6cd0b40bec465648f"
+    },
+    {
+      "path": "skills/verification-governance/references/feature-context.md",
+      "old": "5720c46375a8eaf16fde77ed8c0e75f439895c5ace871d0823c28e9695fafbc9",
+      "installed": "e9f5d2cedc4375ff57d662e98c5997f8f5da1126f584cf2421f31e0c827d6b69"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Common.ps1",
+      "old": "07d7466894a3f110427ad69fbeb9eb13a908e625977e6d9a06a5ec471e4d75b0",
+      "installed": "8e165d66decc6c09aa7ba08848157a67477f205e76e2e86fd83f5f63fc5bf2c1"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Get-ArtifactHashes.ps1",
+      "old": "fe79053bc5be5734fd261c73610a66c143294ba8dfdcceac73a8de3f31d2877d",
+      "installed": "9c0e7b19b65e33203ac7b375ac8b892ad49842ddf93863f4ada0d21c9ef9c0f6"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Get-FeatureImpact.ps1",
+      "old": "40eff6ddcf3d264b9c3ee49887e276918aa22f2edb5048aa3b164bca7aada17d",
+      "installed": "b0cca2d85f7007ca23100d5daeea9f9fb7cf7d995965fae3214de43c7ffae7a4"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Test-CoveragePolicy.ps1",
+      "old": "42d356a1ec25632582ef9c1674f6ef51474efd861b68e0f56e313f1f13d9fa12",
+      "installed": "1c99dba948167aa2b024ec40c24fd36df473f9258aee03efcd14775cd887c7a1"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Test-FeatureContext.ps1",
+      "old": "9a3e032348044f13d5f12fe436a7bd22ea89cd4fbaaba967523e3077792fb15b",
+      "installed": "9a5ea6bc39ff3b1a7d16f2e003468e660ba91538dcad5a3d060413780e63ea68"
+    },
+    {
+      "path": "skills/verification-governance/scripts/Test-WorkflowReadiness.ps1",
+      "old": "bb8d05778975dfbd2d96329c4801282352da0546639cc8c02bc4864f51365908",
+      "installed": "aed897c08a1bcc0d7ab18064a411420f00a37f030d509a3b33d4ec7b4ecc1728"
+    },
+    {
+      "path": "skills/verification-governance/tests/Test-ArtifactDiagnostics.ps1",
+      "old": null,
+      "installed": "b35f81b5b04e589c9e917ca6c0269d739659f641702732b558b2ff593cffbe5e"
+    },
+    {
+      "path": "skills/verification-governance/tests/Test-FeatureImpact.ps1",
+      "old": null,
+      "installed": "a48a94839d2b1e4b92466a2eb0be449b4d541469847a3268e0d8a9d7e7c0d6bf"
+    },
+    {
+      "path": "skills/verification-governance/tests/Test-TargetedHardening.ps1",
+      "old": null,
+      "installed": "84e4b10f0fb9a64f6851c5d7ff439bb1b8cdae5f26d9fb6c32cd2e617de46040"
+    }
+  ],
+  "rollbackVerified": true,
+  "added": 11,
+  "modified": 13,
+  "removed": 0,
+  "tomlAgentRegistrations": [
+    "dotnet-coder",
+    "azure-infra",
+    "architect",
+    "requirements",
+    "ui-ux",
+    "dotnet-security-tester",
+    "dotnet-tester",
+    "ci-cd",
+    "formal-modeler",
+    "test-design"
+  ],
+  "protectedApplicationPinsMatch": 29,
+  "reviewedCandidateSha256": "f693c91c9062316f7f5034dcc41da0f1f526c9bf65911683bee878eda5e3f599"
+}

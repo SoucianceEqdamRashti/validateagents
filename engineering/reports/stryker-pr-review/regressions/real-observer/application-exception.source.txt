@@ -1,0 +1,16 @@
+namespace DetectionProbe;
+
+public static class Sample
+{
+    public static int Compute()
+    {
+        Console.WriteLine("fixture:compute-entered");
+        Console.WriteLine($"fixture:application-pid={Environment.ProcessId}");
+        throw new FixtureApplicationException();
+    }
+}
+
+public sealed class FixtureApplicationException : Exception
+{
+    public FixtureApplicationException() : base("The sample operation failed.") { }
+}

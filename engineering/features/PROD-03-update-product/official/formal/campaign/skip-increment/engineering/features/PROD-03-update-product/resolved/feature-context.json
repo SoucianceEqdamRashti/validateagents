@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "featureId": "PROD-03",
+  "features": [
+    "AUTH-01",
+    "PROD-02",
+    "PROD-03"
+  ],
+  "requirementsPath": "engineering/features/PROD-03-update-product/resolved/requirements.json",
+  "architecturePaths": [
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json",
+    "engineering/features/PROD-03-update-product/architecture.md"
+  ],
+  "requirementOwners": {
+    "AUTH-01-ACCESS": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-CHALLENGE": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-ISOLATION": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-CREATE": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-LOOKUP": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-PUBLIC": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-PROVISION": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-ROTATION": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "AUTH-01-TRACE": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+    "PROD-03-ISOLATION": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-VALIDATION": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-NOTFOUND": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-VERSION": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-PRECONDITION": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-CONFLICT": "engineering/features/PROD-03-update-product/requirements.json",
+    "PROD-03-COMMIT": "engineering/features/PROD-03-update-product/requirements.json"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b"
+  },
+  "directDependencies": [
+    "PROD-02"
+  ],
+  "dependencyGraph": {
+    "AUTH-01": [],
+    "PROD-02": [
+      "AUTH-01"
+    ],
+    "PROD-03": [
+      "PROD-02"
+    ]
+  },
+  "featureManifests": {
+    "AUTH-01": "engineering/features/AUTH-01-api-key-authentication/feature.json",
+    "PROD-02": "engineering/features/PROD-02-get-product/feature.json",
+    "PROD-03": "engineering/features/PROD-03-update-product/feature.json"
+  },
+  "requirementResponsibilities": {
+    "AUTH-01-ACCESS": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Verify credential admission at the application boundary."
+    },
+    "AUTH-01-CHALLENGE": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Verify the protected operation's uniform authentication challenge."
+    },
+    "AUTH-01-ISOLATION": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Verify that denied requests leave protected storage and its sequence intact."
+    },
+    "AUTH-01-CREATE": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Retain authenticated create regression coverage."
+    },
+    "AUTH-01-LOOKUP": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Retain protected lookup and response coverage."
+    },
+    "AUTH-01-PUBLIC": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Retain public route regression coverage."
+    },
+    "AUTH-01-PROVISION": {
+      "scope": "owner",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "AUTH verifies live credential provisioning and its operational probe."
+    },
+    "AUTH-01-ROTATION": {
+      "scope": "consumer",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Retain application credential rotation coverage."
+    },
+    "AUTH-01-TRACE": {
+      "scope": "system",
+      "ownerFeatureId": "AUTH-01",
+      "ownerPath": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "rationale": "Release verifies hosted trace retention. The local AUTH trace fixture remains an executable check."
+    },
+    "PROD-03-ISOLATION": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-VALIDATION": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-NOTFOUND": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-VERSION": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-PRECONDITION": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-CONFLICT": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    },
+    "PROD-03-COMMIT": {
+      "scope": "consumer",
+      "ownerFeatureId": "PROD-03",
+      "ownerPath": "engineering/features/PROD-03-update-product/requirements.json",
+      "rationale": null
+    }
+  },
+  "modelPaths": [],
+  "evidencePaths": [],
+  "policyPath": "coverage-policy.yaml",
+  "requirementsSha256": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43"
+}

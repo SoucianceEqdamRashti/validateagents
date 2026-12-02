@@ -1,0 +1,141 @@
+{
+  "implementationStatus": "installed-and-verified-for-conventional-direct-and-transitive-project-references",
+  "fullBriefAcceptance": "partial-candidate-136-runtime-evidence-unresolved",
+  "featureId": "PROD-03",
+  "originalRequest": "../docs/stryker-pr.txt",
+  "policy": {
+    "schemaVersion": 2,
+    "path": "engineering/reports/stryker-pr-review/coverage-policy-v2-detection.candidate.yaml",
+    "sha256": "38ce79f8e92237414c8f7ad0e5e88f082e224b1b30f16d285554ef4d6a733061",
+    "approval": "pending",
+    "activePolicySha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11"
+  },
+  "acceptance": {
+    "featureLocal": "passed",
+    "dependency": "pending",
+    "systemRelease": "pending",
+    "humanPrApproval": "pending"
+  },
+  "officialMutation": {
+    "path": "engineering/features/PROD-03-update-product/official/mutation/campaign-acceptance.json",
+    "score": 95,
+    "numerator": 95,
+    "denominator": 100
+  },
+  "candidate136": {
+    "status": "unresolved",
+    "evidence": "candidate-136-and-policy.json",
+    "newProductExecution": false,
+    "conditionalScoreIfAdmitted": 96,
+    "pristineControlPassed": true,
+    "pristineRun": "regressions/candidate-136-pristine/results.json",
+    "runtimeCloseout": "regressions/candidate-136-pristine/closeout.json",
+    "literalMutantExecution": false,
+    "qualifiesAsDetectedUnderPendingPolicy": false
+  },
+  "residualLimitations": [
+    "New mechanism intake covers conventionally built SDK projects with pinned unconditional literal project references and SHA-256 portable PDB source documents. Other build and load layouts require reviewed provenance.",
+    "Candidate 136 has no compatible attributable runtime pair. Official score remains 95/100."
+  ],
+  "regression": {
+    "legacyPassed": 12,
+    "legacyInitialSeconds": 122.7584672,
+    "legacyRetrySeconds": 2.0803592,
+    "redRejected": 2,
+    "redSeconds": 1.3915929,
+    "greenPassed": 24,
+    "greenSeconds": 45.1270791,
+    "greenAdmissions": 4,
+    "greenUnexplainedUndetected": 1,
+    "greenRejections": 19,
+    "fixtures": "regressions/real-observer/summary.json",
+    "frozenReplay": "regressions/frozen-compatibility.json"
+  },
+  "installation": {
+    "status": "verified",
+    "fileCount": 18,
+    "elapsedSeconds": 0.789,
+    "receipt": "installation-verification.json",
+    "installedSmoke": "installed-smoke.json"
+  },
+  "requirementsCloseoutReviewer": "Requirements specialist (/root/brief_closeout)",
+  "prReviewMetrics": "pr-review-validation.json",
+  "historicalSingleAssemblyImplementationStatus": "installed-and-verified-for-single-assembly-scope",
+  "multiAssembly": {
+    "requirementsCloseoutReviewer": "Requirements specialist (/root/brief_closeout)",
+    "regressions": {
+      "direct": {
+        "passed": 42,
+        "elapsedSeconds": 102.5704373,
+        "observedOutcomes": {
+          "counted-undetected": 1,
+          "admitted": 5,
+          "rejected": 36
+        },
+        "evidence": "regressions/multi-assembly/green-direct-final/results.json",
+        "fixtures": "regressions/multi-assembly/real-direct/summary.json",
+        "recordedFixtureStageSeconds": 59.854
+      },
+      "transitive": {
+        "passed": 42,
+        "elapsedSeconds": 114.4503954,
+        "observedOutcomes": {
+          "counted-undetected": 1,
+          "admitted": 5,
+          "rejected": 36
+        },
+        "evidence": "regressions/multi-assembly/green-transitive-final/results.json",
+        "fixtures": "regressions/multi-assembly/real-transitive/summary.json",
+        "recordedFixtureStageSeconds": 68.261
+      },
+      "single": {
+        "passed": 24,
+        "elapsedSeconds": 50.8354426,
+        "observedOutcomes": {
+          "counted-undetected": 1,
+          "admitted": 4,
+          "rejected": 19
+        },
+        "evidence": "regressions/multi-assembly/green-single/results.json"
+      }
+    },
+    "red": {
+      "cases": 1,
+      "elapsedSeconds": 3.1823617,
+      "evidence": "regressions/multi-assembly/red-direct/results.json"
+    },
+    "legacy": {
+      "passed": 12,
+      "recordedSuiteSeconds": 113.1276131,
+      "evidence": "regressions/multi-assembly/legacy-staged.json"
+    },
+    "frozenCompatibility": {
+      "status": "passed",
+      "score": 95.0,
+      "detected": 95,
+      "denominator": 100,
+      "canonicalDispositionsMatching": 111,
+      "elapsedSeconds": 30.292,
+      "evidence": "regressions/multi-assembly/frozen-compatibility.json"
+    },
+    "staleRuntimeCopy": {
+      "rejected": true,
+      "applicationExited": true,
+      "elapsedSeconds": 2.266,
+      "evidence": "regressions/multi-assembly/stale-runtime-copy-final/summary.json"
+    },
+    "installation": {
+      "status": "verified",
+      "fileCount": 14,
+      "elapsedSeconds": 0.654,
+      "receipt": "multi-assembly-installation.json",
+      "installedSmoke": "multi-assembly-installed-smoke.json"
+    },
+    "activePolicyAndCandidateUnchanged": true
+  },
+  "policyActivationReadiness": {
+    "policyApproval": "pending",
+    "preActivationRuntimeRequirementSatisfied": false,
+    "activated": false
+  }
+}

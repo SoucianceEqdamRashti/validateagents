@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "producer": "formal-modeler",
+  "phase": "formal-verification",
+  "status": "passed",
+  "inputs": {
+    "engineering/feature-index.json": "d502b75f96bfed4ce2732f66fb006c65bbb6fbbf9913e1393e645e5a1c9002ea",
+    "coverage-policy.yaml": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+    "engineering/features/AUTH-01-api-key-authentication/feature.json": "cc81232cb9f8db2bbd9d3c9a9c7ee61a07685f4ed0f28929eb7c7aff70810f98",
+    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/PROD-02-get-product/feature.json": "89d5988688ebc420f570aad8f3a62c41a77df18bf713ada495b5e1c20b9d3787",
+    "engineering/features/PROD-03-update-product/feature.json": "d95d2683ef0cf549b2f49a4e58b3acd88aa426616b9619b979c3e839bf4b46cc",
+    "engineering/features/PROD-03-update-product/architecture.md": "04332a99a014ef3f3cc697253153d6bf034dcef934ddc421364fb59cb9d9e55d",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.json": "bfdbc850ee7829ecb02bc00fbdaab49b201e02f600650c82d46e7749e551b5f5",
+    "engineering/features/PROD-03-update-product/requirements.json": "bedbf7014ac1369e793b652daf2f2e26696c468b387aeb4506c01ab4a361212b",
+    "engineering/features/PROD-03-update-product/resolved/feature-context.json": "d49c608ab8de2dd9e637a37638d1f83419adc5c5f76686a89c72cd2cec0b1a88",
+    "engineering/features/PROD-03-update-product/resolved/requirements.json": "066f2f03a169584e5524a2f982ff1382db6ba5772e6ddd5243869a2504a8bb43",
+    "engineering/features/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "2ba57fa14f6d5027d698e08002c0c7c02824ac47e7c4a8514dc11904e5c0a36a",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "378d7ae039c7d74c3c8ae819d809a96c770adec58968ae0a4717a829741053cd",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
+    "engineering/features/PROD-01-create-product/feature.json": "46bf23063a23de2c039ed864575258863516bdb49de3f0f45c6958aabd0476d0",
+    "engineering/features/PROD-03-update-product/models/update-product/manifest.json": "60667f2e91669796134964bf8303c3ba53499a9737ba8685e150cf771ebef107",
+    "engineering/features/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+    "engineering/features/PROD-03-update-product/official/formal/campaign/baseline/governance.json": "fab24cdb5f7b1b48164deecaa256ac54a803982edb2141d7f20e032fbf3a4438",
+    "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json": "99cc02a33cf1c49abf67004164a84b1686269a4fc6cb711ea1a22478ab8a60d2",
+    "engineering/features/PROD-03-update-product/official/formal/counterexamples.json": "0de662e19cdac4654d77c91f4fae7ab1fae833c3f3db9aaddfe02e1e7ad2fbf0",
+    "engineering/features/PROD-03-update-product/official/formal/regression-targets.json": "ab16c1fb9fa8cb30ff4992a8b91271c88b99225a26212fe66f8a0a992deae956",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/retry/runs.json": "449cb88ec006d6f8c519d55bb5730c8c9a1ac26f7c4c9a333f49acb1c6369032",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/retry/temporal.log": "ae838230a38b57a81561881f82d3ad5432c9e159ab2c11d77500c50e57ae678c",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/retry/tlc-runtime.json": "b2c8715eec258ea596d11fd6177e55e119820dfe201751eb414f5cd797940f38",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/deadlock/run.json": "d3e74d5ec897a539fb05467fd471a52b4c1e85f433616791f3703cf861451279",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/retry/translation.log": "456ba0ecf7719a9cc6e9b630819e04a671e0009d5e0da316b200f0bba0567be8",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/deadlock/UpdateProduct.tla": "456ba0ecf7719a9cc6e9b630819e04a671e0009d5e0da316b200f0bba0567be8",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/deadlock/UpdateProduct.cfg": "f17525f43a7f25291f50b9414dcbccfaa1f3ebc2b4f02a2d24b161d38fe341b4",
+    "engineering/features/PROD-03-update-product/official/formal/supplement/deadlock/tlc.log": "7081d6ff89365edf28064e14ef4758e9647ec6c6bc8caf87a8579a5fe47fe777"
+  },
+  "blockers": [],
+  "assumptions": [
+    "Authorization outcome abstracts the existing AUTH model.",
+    "Database write and version consumption form one atomic transition.",
+    "Fair progress assumes enabled work eventually advances."
+  ],
+  "limitations": [
+    "Authentication details are covered by AUTH-01.",
+    "HTTP parsing, GET response binding, database engine semantics, migration, process crashes and stalls require implementation-level evidence.",
+    "The optional finite progress corollary has no external latency guarantee.",
+    "The finite weak-fair temporal property is independently checked as an existing model corollary. It is not a requirement for real HTTP response time.",
+    "Counterexample review maps the deliberately edited abstract models to independent application regression obligations. Execution of those obligations is tracked by implementation verification."
+  ],
+  "toolVersions": {
+    "node": "22.16.0",
+    "quint": "0.35.0",
+    "apalache": "0.62.4",
+    "java": "21.0.8",
+    "tlc/invariant-PROD-03-ISOLATION-INV": "TLC2 Version 2026.12.01.150712",
+    "apalacheJarSha256": "e5223915507b65cc5f1638bd037ede60f8a4fc1644aff46355779f9b05df9262",
+    "tlc/invariant-PROD-03-VALIDATION-INV": "TLC2 Version 2026.12.01.150721",
+    "tlc/invariant-PROD-03-PRECONDITION-INV": "TLC2 Version 2026.12.01.150731",
+    "tlc/invariant-PROD-03-CONFLICT-INV": "TLC2 Version 2026.12.01.150738",
+    "tlc/invariant-PROD-03-VERSION-INV": "TLC2 Version 2026.12.01.150746",
+    "tlc/invariant-PROD-03-COMMIT-INV": "TLC2 Version 2026.12.01.150754"
+  },
+  "commands": [
+    {
+      "command": "[\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\TestResults\\\\integration\\\\node\\\\node-v22.16.0-win-x64\\\\node.exe\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\TestResults\\\\integration\\\\quint\\\\node_modules\\\\@informalsystems\\\\quint\\\\dist\\\\src\\\\cli.js\",\"verify\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\engineering\\\\features\\\\PROD-03-update-product\\\\models\\\\update-product\\\\generated\\\\UpdateProduct.qnt\",\"--backend=tlc\",\"--apalache-version=0.62.4\",\"--verbosity=3\",\"--tlc-config=C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\engineering\\\\features\\\\PROD-03-update-product\\\\official\\\\formal\\\\supplement\\\\retry\\\\tlc-runtime.json\",\"--no-invariant\",\"--temporal=EventuallyTerminal\",\"--server-endpoint=127.0.0.1:58859\"]",
+      "exitCode": 0,
+      "logPath": "engineering/features/PROD-03-update-product/official/formal/supplement/retry/temporal.log"
+    },
+    {
+      "command": "[\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\TestResults\\\\integration\\\\java\\\\jdk-21.0.8+9-jre\\\\bin\\\\java.exe\",\"-Xmx768m\",\"-Xss4m\",\"-cp\",\"C:\\\\Users\\\\souciance.eqdam-rash\\\\.quint\\\\apalache-dist-0.62.4\\\\apalache\\\\lib\\\\apalache.jar\",\"tlc2.TLC\",\"-workers\",\"1\",\"-metadir\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\TestResults\\\\prod03-official-formal-supplement\\\\deadlock-metadata\",\"-config\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\engineering\\\\features\\\\PROD-03-update-product\\\\official\\\\formal\\\\supplement\\\\deadlock\\\\UpdateProduct.cfg\",\"C:\\\\playground\\\\ffcg\\\\github\\\\validateagents\\\\src\\\\engineering\\\\features\\\\PROD-03-update-product\\\\official\\\\formal\\\\supplement\\\\deadlock\\\\UpdateProduct.tla\"]",
+      "exitCode": 0,
+      "logPath": "engineering/features/PROD-03-update-product/official/formal/supplement/deadlock/tlc.log"
+    }
+  ],
+  "gates": [
+    {
+      "id": "deadlock",
+      "status": "passed",
+      "reason": "Native TLC exhausted the translated finite model with CHECK_DEADLOCK TRUE and Safety enabled. The terminal idle transition is intentional."
+    },
+    {
+      "id": "bounded-fair-progress",
+      "status": "passed",
+      "reason": "Pinned Quint TLC checked EventuallyTerminal over all 5,099 bounded reachable states under weak fairness."
+    },
+    {
+      "id": "counterexamples",
+      "status": "passed",
+      "reason": "All nine counterexamples have complete ordered state/action sequences and reviewed regression observables. The pristine model has no observed counterexample."
+    },
+    {
+      "id": "mutation-survivors",
+      "status": "passed",
+      "reason": "All nine reviewed model mutations were detected by an independently named property. The isolated baseline passed and the original model bytes were preserved."
+    }
+  ]
+}

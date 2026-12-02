@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "unmappedPaths": [],
+  "unmappedRequirements": [],
+  "features": [
+    {
+      "featureId": "AUTH-01",
+      "impact": "direct",
+      "impactReasons": [
+        {
+          "kind": "policy",
+          "artifactPath": "coverage-policy.yaml",
+          "artifactKind": "policy",
+          "ownerFeatureId": null,
+          "requirementId": null
+        },
+        {
+          "kind": "feature-owned",
+          "artifactPath": "engineering/features/AUTH-01-api-key-authentication/feature.json",
+          "artifactKind": "manifest",
+          "ownerFeatureId": "AUTH-01",
+          "requirementId": null
+        }
+      ],
+      "changedInputs": [
+        "coverage-policy.yaml",
+        "engineering/features/AUTH-01-api-key-authentication/feature.json"
+      ],
+      "changedEvidence": [],
+      "affectedRequirements": [],
+      "affectedPropertyIntents": [],
+      "possiblyAffectedModels": [],
+      "configuredEvidence": [],
+      "savedContext": "missing",
+      "reuse": "blocked",
+      "requiredAction": "Regenerate context and revalidate affected downstream verification."
+    },
+    {
+      "featureId": "PROD-01",
+      "impact": "dependency",
+      "impactReasons": [
+        {
+          "kind": "policy",
+          "artifactPath": "coverage-policy.yaml",
+          "artifactKind": "policy",
+          "ownerFeatureId": null,
+          "requirementId": null
+        },
+        {
+          "kind": "direct-dependency",
+          "artifactPath": "engineering/features/AUTH-01-api-key-authentication/feature.json",
+          "artifactKind": "manifest",
+          "ownerFeatureId": "AUTH-01",
+          "requirementId": null
+        }
+      ],
+      "changedInputs": [
+        "coverage-policy.yaml",
+        "engineering/features/AUTH-01-api-key-authentication/feature.json"
+      ],
+      "changedEvidence": [],
+      "affectedRequirements": [],
+      "affectedPropertyIntents": [],
+      "possiblyAffectedModels": [],
+      "configuredEvidence": [],
+      "savedContext": "missing",
+      "reuse": "blocked",
+      "requiredAction": "Review and revalidate consumers of the changed dependency."
+    },
+    {
+      "featureId": "PROD-02",
+      "impact": "dependency",
+      "impactReasons": [
+        {
+          "kind": "policy",
+          "artifactPath": "coverage-policy.yaml",
+          "artifactKind": "policy",
+          "ownerFeatureId": null,
+          "requirementId": null
+        },
+        {
+          "kind": "direct-dependency",
+          "artifactPath": "engineering/features/AUTH-01-api-key-authentication/feature.json",
+          "artifactKind": "manifest",
+          "ownerFeatureId": "AUTH-01",
+          "requirementId": null
+        }
+      ],
+      "changedInputs": [
+        "coverage-policy.yaml",
+        "engineering/features/AUTH-01-api-key-authentication/feature.json"
+      ],
+      "changedEvidence": [],
+      "affectedRequirements": [],
+      "affectedPropertyIntents": [],
+      "possiblyAffectedModels": [],
+      "configuredEvidence": [],
+      "savedContext": "missing",
+      "reuse": "blocked",
+      "requiredAction": "Review and revalidate consumers of the changed dependency."
+    },
+    {
+      "featureId": "PROD-03",
+      "impact": "direct",
+      "impactReasons": [
+        {
+          "kind": "policy",
+          "artifactPath": "coverage-policy.yaml",
+          "artifactKind": "policy",
+          "ownerFeatureId": null,
+          "requirementId": null
+        },
+        {
+          "kind": "transitive-dependency",
+          "artifactPath": "engineering/features/AUTH-01-api-key-authentication/feature.json",
+          "artifactKind": "manifest",
+          "ownerFeatureId": "AUTH-01",
+          "requirementId": null
+        },
+        {
+          "kind": "feature-owned",
+          "artifactPath": "engineering/features/PROD-03-update-product/architecture.md",
+          "artifactKind": "architecture",
+          "ownerFeatureId": "PROD-03",
+          "requirementId": null
+        },
+        {
+          "kind": "feature-owned",
+          "artifactPath": "engineering/features/PROD-03-update-product/feature.json",
+          "artifactKind": "manifest",
+          "ownerFeatureId": "PROD-03",
+          "requirementId": null
+        }
+      ],
+      "changedInputs": [
+        "coverage-policy.yaml",
+        "engineering/features/AUTH-01-api-key-authentication/feature.json",
+        "engineering/features/PROD-03-update-product/architecture.md",
+        "engineering/features/PROD-03-update-product/feature.json"
+      ],
+      "changedEvidence": [],
+      "affectedRequirements": [],
+      "affectedPropertyIntents": [],
+      "possiblyAffectedModels": [],
+      "configuredEvidence": [],
+      "savedContext": "current",
+      "reuse": "blocked",
+      "requiredAction": "Regenerate context and revalidate affected downstream verification."
+    }
+  ]
+}

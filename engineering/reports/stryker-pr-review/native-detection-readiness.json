@@ -1,0 +1,33 @@
+{
+  "readiness": {
+    "schemaVersion": 1,
+    "status": "blocked",
+    "phases": [
+      "implementation"
+    ],
+    "findings": [
+      {
+        "id": "feature-context",
+        "status": "blocked",
+        "phases": [
+          "implementation"
+        ],
+        "detail": "Coverage policy SHA-256 mismatch."
+      },
+      {
+        "id": "tool/dotnet-stryker",
+        "status": "blocked",
+        "phases": [
+          "implementation"
+        ],
+        "detail": "Required executable unavailable."
+      }
+    ],
+    "policySha256": "4e0c3077c2198e0002d529de120bacee6870cf985ec86455a9f36a4ca689d7dd"
+  },
+  "historicalCurrentPolicyPlanCheck": {
+    "status": "rejected",
+    "reason": "Stale artifact: coverage-policy.yaml"
+  },
+  "elapsedSeconds": 1.7365877
+}

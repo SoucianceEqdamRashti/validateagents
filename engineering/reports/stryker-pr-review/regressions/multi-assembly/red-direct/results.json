@@ -1,0 +1,10 @@
+{
+  "elapsedSeconds": 3.1823617,
+  "cases": [
+    {
+      "diagnostic": "Reviewed execution currently requires the candidate and selected case to build into one project assembly",
+      "result": "rejected",
+      "case": "LegacyRejectedSeparateProductionAssembly"
+    }
+  ]
+}

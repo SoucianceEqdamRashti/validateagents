@@ -1,0 +1,89 @@
+{
+  "startedUtc": "2026-12-01T15:06:34.7022627+00:00",
+  "status": "passed",
+  "command": [
+    "C:/playground/ffcg/github/codex-local-config/skills/model-mutation-testing/scripts/Invoke-QuintMutation.ps1",
+    "-ProjectRoot",
+    "C:\\playground\\ffcg\\github\\validateagents\\src",
+    "-Plan",
+    "engineering/features/PROD-03-update-product/models/update-product/mutation-plan.json",
+    "-Output",
+    "engineering/features/PROD-03-update-product/official/formal/campaign",
+    "-Node",
+    "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\node\\node-v22.16.0-win-x64\\node.exe",
+    "-QuintCli",
+    "C:\\playground\\ffcg\\github\\validateagents\\src\\TestResults\\integration\\quint\\node_modules\\@informalsystems\\quint\\dist\\src\\cli.js",
+    "-TimeoutSeconds",
+    "60"
+  ],
+  "policySha256": "12dcf373c854a345802fcb134394a2fd9d8c2d7b273688a50d891e8e6250fe11",
+  "checkerWrapperSha256": "41d6f9da7b196cc01f4da5810f231adc9374f3971c4394a98c3ba8e7bd9cd0fb",
+  "mutationWrapperSha256": "71615b06cf05bea9e047f81fff54274b20af52cff9cf7e0a372f3324f96e3d91",
+  "manifestSha256": "60667f2e91669796134964bf8303c3ba53499a9737ba8685e150cf771ebef107",
+  "planSha256": "a322e81a4f4186c3007dedd2667fae73b6e91fda65ad5764a082fcf829431501",
+  "sourceSha256": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf",
+  "nodeSha256": "c5ff4c736112dd483c750fd4149d30c8a116db1a49b8b3ec88be4b65e6c86c19",
+  "quintSha256": "4e8e20625162401e2934d8c7e8789a53c057fb578a8f0f47d2883a5e44b4d009",
+  "javaSha256": "8853c818fd84d27656b4ce1cc97371e9542e83540899b000a91b0770be40421b",
+  "mutations": [
+    {
+      "status": "detected",
+      "detector": "DeniedIsolation",
+      "id": "admit-denied",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "AtomicSnapshot",
+      "id": "write-after-denial",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "InvalidIsolation",
+      "id": "admit-invalid",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "EligibleAdmission",
+      "id": "accept-missing",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "StaleProtection",
+      "id": "omit-cas",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "AtomicSnapshot",
+      "id": "skip-increment",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "AtomicSnapshot",
+      "id": "partial-write",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "AtomicSnapshot",
+      "id": "alter-identity",
+      "reason": null
+    },
+    {
+      "status": "detected",
+      "detector": "AtomicSnapshot",
+      "id": "cross-request-target",
+      "reason": null
+    }
+  ],
+  "checkerEvidencePath": "engineering/features/PROD-03-update-product/official/formal/campaign/baseline/governance.json",
+  "mutationEvidencePath": "engineering/features/PROD-03-update-product/official/formal/campaign/mutation-report.json",
+  "mutationEvidenceSha256": "99cc02a33cf1c49abf67004164a84b1686269a4fc6cb711ea1a22478ab8a60d2",
+  "finishedUtc": "2026-12-01T15:16:28.9567384+00:00",
+  "elapsedSeconds": 594.2552635
+}

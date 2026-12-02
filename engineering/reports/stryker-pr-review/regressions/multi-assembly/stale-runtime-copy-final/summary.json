@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "result": "rejected",
+  "boundMs": 15000,
+  "elapsedMs": 2266,
+  "mutantBuiltSha256": "5744ffc9af7fba8f06aa5baab09081d536af7c7ac212e450a76c3fe0a594fa6a",
+  "loadedCopySha256": "36e01373b859c890513010caf8a919e471c619d745b45ee7bbf74902fd78de30",
+  "applicationExited": true,
+  "logPath": "stale-module-copy.log",
+  "logSha256": "e31f91c58a858bc35393b857cbdba4e3fbc5b29b3dde45686b0d35a4bb70071f",
+  "diagnostic": "Loaded production module does not match the reviewed build output"
+}

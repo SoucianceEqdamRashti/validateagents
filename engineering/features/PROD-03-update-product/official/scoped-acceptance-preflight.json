@@ -1,0 +1,137 @@
+{
+  "featureId": "PROD-03",
+  "featureRequirementsAcceptance": "pending",
+  "dependencyRequirementsAcceptance": "pending",
+  "releaseRequirementsAcceptance": "pending",
+  "policyBlocker": null,
+  "requirements": [
+    {
+      "id": "AUTH-01-ACCESS",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-CHALLENGE",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-CREATE",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-ISOLATION",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-LOOKUP",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-PROVISION",
+      "scope": "owner",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-PUBLIC",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-ROTATION",
+      "scope": "consumer",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "AUTH-01-TRACE",
+      "scope": "system",
+      "owner": "engineering/features/AUTH-01-api-key-authentication/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-COMMIT",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-CONFLICT",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-ISOLATION",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-NOTFOUND",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-PRECONDITION",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-VALIDATION",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    },
+    {
+      "id": "PROD-03-VERSION",
+      "scope": "consumer",
+      "owner": "engineering/features/PROD-03-update-product/requirements.json",
+      "status": "pending",
+      "detail": "No evidence provided",
+      "evidence": null
+    }
+  ]
+}

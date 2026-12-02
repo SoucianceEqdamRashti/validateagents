@@ -1,0 +1,10 @@
+{
+  "id": "83",
+  "candidateIdentity": "cea5ec81768f8470d4e6ae40049bfd1907ce418840567fa4173f14a84241c0ee",
+  "nativeStatus": "CompileError",
+  "durationSeconds": 6.099,
+  "exitCode": 1,
+  "diagnostics": [
+    "/tmp/prod03-compiler-reconciliation-xpsi8__v/83/Products.Api/Products/ProductEndpoints.cs(29,63): error CS1643: Not all code paths return a value in lambda expression of type 'Func<OpenApiOperation, OpenApiOperationTransformerContext, CancellationToken, Task>' [/tmp/prod03-compiler-reconciliation-xpsi8__v/83/Products.Api/Products.Api.csproj]"
+  ]
+}
