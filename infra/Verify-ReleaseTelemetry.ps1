@@ -65,8 +65,26 @@ for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
     $timeRange = "$started/$([DateTimeOffset]::UtcNow.ToString('o'))"
     $missing = @(foreach ($pane in $panes) {
         $body = @{ query = $pane.query; timespan = $timeRange } | ConvertTo-Json -Compress
-        $result = Invoke-RestMethod -Uri $queryUri -Method Post -Headers $logHeaders `
-            -ContentType 'application/json' -Body $body -TimeoutSec 20
+        try {
+            $result = Invoke-RestMethod -Uri $queryUri -Method Post -Headers $logHeaders `
+                -ContentType 'application/json' -Body $body -TimeoutSec 20
+        }
+        catch {
+            $timedOut = $false
+            for ($failure = $_.Exception; $failure; $failure = $failure.InnerException) {
+                if ($failure -is [System.TimeoutException] -or
+                    $failure -is [System.Threading.Tasks.TaskCanceledException] -or
+                    ($failure -is [Microsoft.PowerShell.Commands.HttpResponseException] -and
+                    $failure.Response.StatusCode -eq [System.Net.HttpStatusCode]::GatewayTimeout)) {
+                    $timedOut = $true
+                    break
+                }
+            }
+            if (!$timedOut) { throw }
+            Write-Warning "Attempt $attempt. '$($pane.title)' query timed out."
+            "$($pane.title) (query timed out)"
+            continue
+        }
         if (!$result.tables) { throw "Log Analytics returned no query result for '$($pane.title)'." }
         $rowCount = $result.tables[0].rows.Count
         Write-Host "Attempt $attempt. '$($pane.title)' returned $rowCount row(s)."

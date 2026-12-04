@@ -55,6 +55,61 @@ Describe 'Post-release workbook telemetry' {
             Should -Throw '*No fresh telemetry*'
     }
 
+    It 'retries a <Kind> timeout without skipping the other panes' -TestCases @(
+        @{ Kind = 'client' }
+        @{ Kind = 'gateway' }
+    ) {
+        param($Kind)
+        $queryState.Failure = if ($Kind -eq 'client') {
+            [System.Threading.Tasks.TaskCanceledException]::new(
+                'The request exceeded HttpClient.Timeout.', [System.TimeoutException]::new())
+        } else {
+            $response = [System.Net.Http.HttpResponseMessage]::new([System.Net.HttpStatusCode]::GatewayTimeout)
+            [Microsoft.PowerShell.Commands.HttpResponseException]::new('Gateway timeout', $response)
+        }
+        Mock Invoke-RestMethod {
+            $queryState.Calls++
+            $queryState.Starts.Add((($Body | ConvertFrom-Json).timespan -split '/')[0])
+            if ($queryState.Calls -eq 1) { throw $queryState.Failure }
+            @{ tables = @(@{ rows = @(@('observed')) }) }
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+
+        & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1
+
+        Should -Invoke Start-Sleep -Exactly 1
+        $queryState.Calls | Should -Be 6
+        @($queryState.Starts | Sort-Object -Unique).Count | Should -Be 1
+    }
+
+    It 'fails with the timed-out pane after exhausting the configured attempts' {
+        Mock Invoke-RestMethod {
+            $query = ($Body | ConvertFrom-Json).query
+            if ($query -eq 'PostgreSQL active and failed connections') {
+                throw [System.TimeoutException]::new('The request exceeded the client timeout.')
+            }
+            @{ tables = @(@{ rows = @(@('observed')) }) }
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1 } |
+            Should -Throw '*after 2 attempts*PostgreSQL active and failed connections (query timed out)*'
+
+        Should -Invoke Start-Sleep -Exactly 1
+        Should -Invoke Invoke-RestMethod -Exactly 6 -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+    }
+
+    It 'fails immediately when Log Analytics denies access' {
+        Mock Invoke-RestMethod {
+            $response = [System.Net.Http.HttpResponseMessage]::new([System.Net.HttpStatusCode]::Forbidden)
+            throw [Microsoft.PowerShell.Commands.HttpResponseException]::new('Forbidden', $response)
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1 } |
+            Should -Throw '*Forbidden*'
+
+        Should -Invoke Start-Sleep -Exactly 0
+        Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+    }
+
     It 'requires a well-formed probe key before making requests' {
         Remove-Item Env:PRODUCTS_TELEMETRY_API_KEY
         { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId } |

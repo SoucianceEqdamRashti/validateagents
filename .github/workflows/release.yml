@@ -55,24 +55,34 @@ jobs:
       PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
       PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
     steps:
-      - name: Verify the approval targets this commit
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+      - name: Select the release mode
+        id: mode
         shell: pwsh
         env:
           APPROVED_COMMIT: ${{ inputs.approved_commit }}
+          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
+          BRANCH_PREVIEW_ONLY: ${{ inputs.preview_only }}
         run: |
-          if ($env:APPROVED_COMMIT -cne $env:GITHUB_SHA) {
+          $directRelease = $env:GITHUB_WORKFLOW_REF -ceq "$env:GITHUB_REPOSITORY/.github/workflows/release.yml@refs/heads/main"
+          $branchPlan = $env:BRANCH_PREVIEW_ONLY -eq 'true'
+          if (!$directRelease -and !$branchPlan) {
+            throw 'Reusable release calls must select preview-only mode.'
+          }
+          $apply = $directRelease -and !$branchPlan -and
+              $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and !!$env:APPROVED_PLAN_HASH
+          if ($apply -and $env:APPROVED_COMMIT -cne $env:GITHUB_SHA) {
             throw 'The approved commit must match the full commit SHA of this release run. Review the latest preview on main.'
           }
+          "apply=$("$apply".ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         with:
           global-json-file: global.json
       - name: Test and package the API
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         run: |
           commit_sha=$(git rev-parse HEAD)
           test "$commit_sha" = "$GITHUB_SHA"
@@ -90,7 +100,7 @@ jobs:
           az bicep install --version v0.49.2
           "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
       - name: Verify the release probe credentials
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
@@ -112,6 +122,7 @@ jobs:
           APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
           ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
           BRANCH_PREVIEW_ONLY: ${{ inputs.preview_only }}
+          APPLY_RELEASE: ${{ steps.mode.outputs.apply }}
         run: |
           $ErrorActionPreference = 'Stop'
           try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
@@ -162,8 +173,7 @@ jobs:
             Markdown = $true
             AllowUnmanage = $env:ALLOW_UNMANAGE -eq 'true'
           }
-          if ($env:BRANCH_PREVIEW_ONLY -ne 'true' -and
-              $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:APPROVED_PLAN_HASH) {
+          if ($env:APPLY_RELEASE -eq 'true') {
             $deploymentInputs.ApprovedPlanHash = $env:APPROVED_PLAN_HASH
           } else {
             $deploymentInputs.WhatIfOnly = $true
@@ -209,7 +219,7 @@ jobs:
             throw 'The preview database bootstrap must successfully verify database isolation before publishing.'
           }
       - name: Resolve the successful deployment outputs
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -224,7 +234,7 @@ jobs:
           "PRODUCTS_WORKBOOK_ID=$($outputs.workbookResourceId.value)" >> $env:GITHUB_ENV
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         run: |
           for attempt in {1..90}; do
             status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
@@ -241,7 +251,7 @@ jobs:
           echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
           exit 1
       - name: Deploy and verify PostgreSQL-backed readiness
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         run: |
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$RUNNER_TEMP/products.zip" --type zip
@@ -249,21 +259,21 @@ jobs:
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
           test "$health" = Healthy
       - name: Verify the published API commit
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         run: |
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
           jq -e --arg sha "$GITHUB_SHA" '. == {commitSha: $sha}' <<< "$version"
           echo "Live API commit **$GITHUB_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
       - name: Refresh Azure OIDC login for telemetry verification
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Verify fresh API and PostgreSQL workbook telemetry
-        if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
+        if: steps.mode.outputs.apply == 'true'
         timeout-minutes: 20
         shell: pwsh
         env:
