@@ -9,6 +9,19 @@ param previewPublisherPrincipalId string
 
 resource app 'Microsoft.Web/sites@2024-11-01' existing = { name: appName }
 
+var websiteContributorRoleId = 'de139f84-1756-47ae-9be6-808fbbe84772'
+
+// The standard Entra-based GitHub deployment action needs access to the parent app.
+resource appPublisher 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: app
+  name: guid(app.id, websiteContributorRoleId, previewPublisherPrincipalId)
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', websiteContributorRoleId)
+    principalId: previewPublisherPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 resource previewSlot 'Microsoft.Web/sites/slots@2024-11-01' existing = {
   parent: app
   name: 'preview'

@@ -99,7 +99,8 @@ jobs:
           retention-days: 1
 
   preview:
-    needs: package
+    if: ${{ !cancelled() && needs.approval.result == 'success' && (inputs.approved_plan_hash == '' || needs.package.result == 'success') }}
+    needs: [approval, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: azure-products-preview
@@ -115,6 +116,7 @@ jobs:
       authenticated: ${{ steps.probe.outputs.authenticated }}
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: inputs.approved_plan_hash != ''
         with:
           name: products-preview-package
           path: ${{ runner.temp }}
@@ -138,7 +140,8 @@ jobs:
             --query properties.defaultHostName --output tsv)
           test "$hostname" = "$APP_NAME-preview.azurewebsites.net"
           echo "endpoint=https://$hostname" >> "$GITHUB_OUTPUT"
-      - name: Publish to the preview slot
+      - name: Check preview SCM access
+        if: inputs.approved_plan_hash == ''
         shell: pwsh
         env:
           SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
@@ -146,12 +149,21 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $slotHost = ([uri]$env:SLOT_ENDPOINT).Host
           $scmHost = $slotHost.Replace('.azurewebsites.net', '.scm.azurewebsites.net')
-          $token = az account get-access-token --resource 'https://management.azure.com/' --query accessToken -o tsv
-          if ($LASTEXITCODE -ne 0 -or !$token) { throw 'Could not authorize the preview slot publish.' }
-          $null = Invoke-WebRequest -Method Post -Uri "https://$scmHost/api/zipdeploy" `
-            -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/zip' `
-            -InFile (Join-Path $env:RUNNER_TEMP 'products.zip') -MaximumRedirection 0 -TimeoutSec 480
+          $token = az account get-access-token --query accessToken -o tsv
+          if ($LASTEXITCODE -ne 0 -or !$token) { throw 'Could not authorize the preview SCM check.' }
+          $null = Invoke-WebRequest -Method Get -Uri "https://$scmHost/api/deployments" `
+            -Headers @{ Authorization = "Bearer $token" } -MaximumRedirection 0 -TimeoutSec 45
+          Write-Host 'The dedicated preview identity successfully read the SCM deployment inventory.'
+      - name: Publish to the preview slot
+        if: inputs.approved_plan_hash != ''
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
+        with:
+          app-name: ${{ vars.PRODUCTS_APP_NAME }}
+          resource-group-name: ${{ vars.AZURE_RESOURCE_GROUP }}
+          slot-name: preview
+          package: ${{ runner.temp }}/products.zip
       - name: Verify the preview slot
+        if: inputs.approved_plan_hash != ''
         id: probe
         shell: pwsh
         env:
@@ -258,6 +270,7 @@ jobs:
           APPROVAL_RESULT: ${{ needs.approval.result }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           PREVIEW_RESULT: ${{ needs.preview.result }}
+          PUBLISH_APPROVED: ${{ inputs.approved_plan_hash != '' }}
           SLOT_ENDPOINT: ${{ needs.preview.outputs.endpoint }}
           HEALTH_RESULT: ${{ needs.preview.outputs.health }}
           VERSION_RESULT: ${{ needs.preview.outputs.version }}
@@ -267,6 +280,7 @@ jobs:
         run: |
           $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
           $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
+          $previewMode = if ($env:PUBLISH_APPROVED -eq 'true') { 'Deploy and verify' } else { 'Read-only slot access check' }
           $checks = @(
             @{ name = 'Liveness and commit'; expected = 'GET /version returns HTTP 200 and the selected commit'; actual = $env:VERSION_RESULT }
             @{ name = 'PostgreSQL readiness'; expected = 'GET /health returns HTTP 200 Healthy'; actual = $env:HEALTH_RESULT }
@@ -281,7 +295,7 @@ jobs:
             "**Slot endpoint** $endpoint"
             "**Azure plan and approval check** $env:APPROVAL_RESULT  "
             "**Build and test** $env:PACKAGE_RESULT  "
-            "**Deploy and verify** $env:PREVIEW_RESULT"
+            "**$previewMode** $env:PREVIEW_RESULT"
             ''
             '| Check | Expected | Result |'
             '| --- | --- | --- |'

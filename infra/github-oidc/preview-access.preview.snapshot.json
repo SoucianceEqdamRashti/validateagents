@@ -1,6 +1,17 @@
 {
   "predictedResources": [
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-preview-snapshot/providers/Microsoft.Authorization/roleAssignments/296637cb-28e7-5f00-96c1-2df294e5cbc6",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "296637cb-28e7-5f00-96c1-2df294e5cbc6",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/de139f84-1756-47ae-9be6-808fbbe84772",
+        "principalId": "bbbb0b0b-cc1c-dd2d-ee3e-ffffff5f5f5f",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Authorization/roleDefinitions/4db29ad1-46cc-514a-9221-a8977195b9ff",
       "type": "Microsoft.Authorization/roleDefinitions",
       "name": "4db29ad1-46cc-514a-9221-a8977195b9ff",
