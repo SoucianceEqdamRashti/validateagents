@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/verification-plan.json",
+  "mutations": [
+    {
+      "id": "commit-without-event",
+      "category": "atomicity",
+      "action": "Commit",
+      "requirementIds": [
+        "PROD-04-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-04-ATOMIC-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-ATOMIC-PROP"
+      ],
+      "critical": true,
+      "rationale": "An accepted version advances before an outbox record is made durable.",
+      "disposition": "run",
+      "before": "/\\ rows' = [rows EXCEPT ![e] = Snapshot(r, e)]",
+      "after": "/\\ UNCHANGED rows"
+    },
+    {
+      "id": "rejected-write",
+      "category": "admission",
+      "action": "Reject",
+      "requirementIds": [
+        "PROD-04-REJECT"
+      ],
+      "intentIds": [
+        "PROD-04-REJECT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-REJECT-PROP"
+      ],
+      "critical": true,
+      "rationale": "A rejected request reaches event persistence.",
+      "disposition": "run",
+      "before": "/\\ requests' = [requests EXCEPT ![r].stage = \"denied\"]\n    /\\ UNCHANGED <<db, prepared, relay>>",
+      "after": "/\\ requests' = [requests EXCEPT ![r].stage = \"denied\"]\n    /\\ rows' = [rows EXCEPT ![1] = Snapshot(r, 1)]\n    /\\ UNCHANGED <<version, product, prepared, relay>>"
+    },
+    {
+      "id": "rollback-product-write",
+      "category": "atomicity",
+      "action": "Rollback",
+      "requirementIds": [
+        "PROD-04-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-04-ROLLBACK-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-ROLLBACK-PROP"
+      ],
+      "critical": true,
+      "rationale": "An event insert fails after a product write and the product change survives rollback.",
+      "disposition": "run",
+      "before": "/\\ requests' = [requests EXCEPT ![r].stage = \"rolledBack\", ![r].base = 0]\n    /\\ UNCHANGED <<db, relay>>",
+      "after": "/\\ requests' = [requests EXCEPT ![r].stage = \"rolledBack\", ![r].base = 0]\n    /\\ product' = r\n    /\\ UNCHANGED <<version, rows, relay>>"
+    },
+    {
+      "id": "bypass-version",
+      "category": "lost-update",
+      "action": "Prepare",
+      "requirementIds": [
+        "PROD-04-RACE"
+      ],
+      "intentIds": [
+        "PROD-04-RACE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-RACE-PROP"
+      ],
+      "critical": true,
+      "rationale": "The write omits its version compare-and-set predicate.",
+      "disposition": "run",
+      "before": "/\\ requests[r].base = version\n    /\\ prepared' = r",
+      "after": "/\\ prepared' = r"
+    },
+    {
+      "id": "outage-blocks-write",
+      "category": "availability",
+      "action": "Prepare",
+      "requirementIds": [
+        "PROD-04-OUTAGE"
+      ],
+      "intentIds": [
+        "PROD-04-OUTAGE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-OUTAGE-PROP"
+      ],
+      "critical": true,
+      "rationale": "The update waits for the publisher before persisting.",
+      "disposition": "run",
+      "before": "/\\ requests[r].base = version\n    /\\ prepared' = r",
+      "after": "/\\ requests[r].base = version\n    /\\ mode # \"down\"\n    /\\ prepared' = r"
+    },
+    {
+      "id": "renumber-retry",
+      "category": "identity",
+      "action": "Observe",
+      "requirementIds": [
+        "PROD-04-RETRY"
+      ],
+      "intentIds": [
+        "PROD-04-RETRY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-RETRY-PROP"
+      ],
+      "critical": true,
+      "rationale": "A retry generates a new ID rather than reading the stored event ID.",
+      "disposition": "run",
+      "before": "outgoing == IF e = 0 THEN NoRow ELSE rows[e]",
+      "after": "outgoing == IF e = 0 THEN NoRow ELSE\n            IF e \\in attempted THEN [rows[e] EXCEPT !.id = 0] ELSE rows[e]"
+    },
+    {
+      "id": "restart-loses-event",
+      "category": "durability",
+      "action": "Crash",
+      "requirementIds": [
+        "PROD-04-RESTART"
+      ],
+      "intentIds": [
+        "PROD-04-RESTART-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-RESTART-PROP"
+      ],
+      "critical": true,
+      "rationale": "An event associated with interrupted in-memory work is discarded on restart.",
+      "disposition": "run",
+      "before": "/\\ UNCHANGED db\n    /\\ restartLoss' = (restartLoss \\/ db' # db)",
+      "after": "/\\ rows' = [rows EXCEPT ![work[w].event] = NoRow]\n    /\\ UNCHANGED <<version, product>>\n    /\\ restartLoss' = (restartLoss \\/ db' # db)"
+    },
+    {
+      "id": "accept-unknown-outcome",
+      "category": "confirmation",
+      "action": "Resolve",
+      "requirementIds": [
+        "PROD-04-PROCESS"
+      ],
+      "intentIds": [
+        "PROD-04-PROCESS-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-CONFIRMED-PROP"
+      ],
+      "critical": true,
+      "rationale": "An accepted but uncertain delivery is treated as a positive acknowledgement.",
+      "disposition": "run",
+      "before": "complete == work[w].phase = \"confirmed\"",
+      "after": "complete == work[w].phase \\in {\"confirmed\", \"uncertainAccepted\"}"
+    },
+    {
+      "id": "omit-claim-fence",
+      "category": "concurrency",
+      "action": "Resolve",
+      "requirementIds": [
+        "PROD-04-PROCESS"
+      ],
+      "intentIds": [
+        "PROD-04-PROCESS-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-FENCED-PROP"
+      ],
+      "critical": true,
+      "rationale": "An older result can overwrite another worker's current claim.",
+      "disposition": "run",
+      "before": "apply == Current(w) /\\ storageWorks",
+      "after": "apply == Pending(e) /\\ storageWorks"
+    },
+    {
+      "id": "no-orphan-recovery",
+      "category": "liveness",
+      "action": "Mature",
+      "requirementIds": [
+        "PROD-04-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-04-RECOVERY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-04-RECOVERY-PROP"
+      ],
+      "critical": true,
+      "rationale": "An orphaned lease never matures, even after the publisher recovers.",
+      "disposition": "run",
+      "before": "/\\ Pending(e) /\\ e \\notin eligible\n    /\\ eligible' = eligible \\cup {e}",
+      "after": "/\\ Pending(e) /\\ e \\notin eligible /\\ owner[e] = 0\n    /\\ eligible' = eligible \\cup {e}"
+    }
+  ]
+}

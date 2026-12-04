@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "coverage-analysis": "perTest",
+    "timeout-ratio": 3,
+    "additional-timeout": 30000,
+    "concurrency": 4,
+    "configuration": "Release",
+    "project": "Products.Api.csproj",
+    "mutation-level": "Standard",
+    "test-case-filter": "(FullyQualifiedName~ProductOutboxTests|FullyQualifiedName~ProductOpenApiTests|FullyQualifiedName~ProductPersistenceTests|FullyQualifiedName~ProductValidationTests|FullyQualifiedName~ProductLookupTests|FullyQualifiedName~ProductAuthenticationContractTests|FullyQualifiedName~ProductPreconditionsTests|FullyQualifiedName~ProductRequestCorrelationTests|(FullyQualifiedName~ProductUpdateTests&FullyQualifiedName!~Given_generated))",
+    "mutate": [
+      "**/Products/ProductEndpoints.cs",
+      "**/Products/Add/AddProductEndpoint.cs",
+      "**/Products/Update/UpdateProductEndpoint.cs",
+      "**/Products/Update/ProductPreconditions.cs",
+      "**/Products/Shared/ProductEntityTag.cs",
+      "**/Shared/Persistence/ProductsDbContext.cs{546..1141}",
+      "**/Shared/Observability/RequestTracing.cs",
+      "**/Program.cs{636..805}",
+      "**/Program.cs{1553..1589}",
+      "**/Products/Publish/ProductUpdateDispatcher.cs",
+      "**/Products/Publish/ProductUpdateOutbox.cs"
+    ],
+    "reporters": [
+      "json",
+      "dots"
+    ],
+    "verbosity": "info",
+    "thresholds": {
+      "break": 0,
+      "low": 90,
+      "high": 95
+    }
+  }
+}

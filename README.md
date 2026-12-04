@@ -54,7 +54,7 @@ The recorded AUTH-01 verification through the Stryker MTP rerun contains **2,332
 | Property-based tests | 240,003 recorded FsCheck trials, including three intentional falsifications. FsCheck runs within xUnit. |
 | Deterministic model-based tests | 73,667 recorded HTTP requests across repeated matrix runs. The 5,776 distinct designed requests cover all 26,257 feasible four-way interactions. The matrix runs within xUnit. |
 
-The approved coverage policy sets a 95% mutation target. The verification report records the mutation scope, exact case counts, and remaining acceptance evidence. Deployment awaits explicit approval. [Verification report](engineering/verification/README.md) · [Count audit](engineering/verification/test-counts.json) · [Per-mutant counts](engineering/verification/stryker-mtp-counts.json) · [Verification branch CI](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/ci.yml?query=branch%3Acodex%2Fauth-01-verification-20261129)
+The approved local policy sets risk-based mutation thresholds of 70%, 80%, 90% and 95%. See the [AUTH-01 summary](engineering/features/AUTH-01-api-key-authentication/pr-summary.md) and [local verification workflow](engineering/verification/verification-architecture-review/migration-review.md). Hosted qualification and deployment approval remain pending.
 
 ## Azure release
 

@@ -1,6 +1,0 @@
-{
-  "suite": "LiteralExecutorGuardsAfterObserverChanges",
-  "status": "passed",
-  "elapsedSeconds": 1.4513968,
-  "output": "...\r\n----------------------------------------------------------------------\r\nRan 3 tests in 1.093s\r\n\r\nOK"
-}

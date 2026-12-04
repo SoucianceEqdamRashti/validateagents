@@ -7,3 +7,7 @@ TestResults/
 *.db-shm
 *.db-wal
 stack-reports/
+
+# Native local verification artifacts
+[Ss]trykerOutput/
+__pycache__/

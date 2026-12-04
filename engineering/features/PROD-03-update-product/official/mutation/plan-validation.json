@@ -1,6 +1,0 @@
-{
-  "status": "ready",
-  "planSha256": "3688bb85d0acb78687e578be7299f0153990c85f445ca309e9501db545e5401d",
-  "acceptanceScope": "PROD-03",
-  "threshold": 95
-}

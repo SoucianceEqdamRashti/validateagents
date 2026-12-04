@@ -1,2 +1,0 @@
-Microsoft.AspNetCore.App 10.0.11 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
-Microsoft.NETCore.App 10.0.11 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]

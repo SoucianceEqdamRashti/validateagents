@@ -6,15 +6,35 @@ When a Bicep deployment entrypoint or a Bicep dependency changes, use the `bicep
 
 Use the [Products release runbook](infra/README.md#release-sequence) for the release sequence, recovery steps, and acceptance evidence.
 
-## Requirements readiness for feature work
+## Application layout
 
-Before a multi-phase verification workflow, run the installed verification-governance readiness check for the applicable phases. Share common blockers once. Record structural and freshness checks separately from official handover acceptance. Freeze the mutation acceptance scope before reviewing mutant outcomes. Use the validated context to distinguish feature, dependency, and release evidence.
+The Products application uses the shared vertical-slice conventions. Put operations under `Products/<UseCase>/`, cross-slice product code under `Products/Shared/`, and application capabilities under `Shared/<Capability>/`. Keep DbContext and migrations under `Shared/Persistence/`. Mirror these paths in tests while preserving existing test identities where verification plans refer to them.
 
-The primary agent must ask the `requirements` agent to review every new feature and any material change to its agreed requirements. Give the reviewer the user's request and relevant repository context. Wait for an explicit **Ready** decision before changing feature code or tests or delegating implementation or test writing.
+## PostgreSQL integration tests
 
-If the reviewer returns **Needs clarification**, bring its blocking questions and the reasons they matter to the user in the main chat. Pause development and keep blocked decisions open until the user answers. Read-only discovery may continue if it helps resolve a question. Send the answers back to the requirements agent for another decision. A partial answer leaves remaining blockers open. If the reviewer is unavailable or has yet to give a decision, the handoff stays paused.
+Reuse `Products.Api.Tests/Shared/Persistence/PostgreSqlAssemblyFixture.cs` through `ProductEndpointTest` for new product integration tests. One lazily started Testcontainer serves a test assembly execution. Each case owns a fresh database and all hosts within that case share its connection string. Keep normal parallel test collections enabled. Dispose case hosts and connections before dropping the case database.
 
-Hand the **Ready** scope and acceptance checklist to the implementation and test agents. At release closeout, send the original request, agreed checklist, and actual verification evidence back to the requirements agent. Close acceptance only when all required items are verified.
+Let application startup apply EF Core migrations. Seed empty databases to the intended historical state for upgrade tests. A dedicated container is appropriate for a server-wide fault such as stopping PostgreSQL for the version endpoint test, for server configuration changes, or for proofs requiring separate instances. Document the reason next to the exception.
+
+### EF Core model mutations
+
+Leave `PRODUCTS_TEST_ISOLATE_EF_MODEL_CACHE` unset for ordinary tests. In the simplified local verification plan, set it to `1` on the single stock Stryker command when the affected scope mutates EF model configuration. Each execution of a selected test must create and dispose its own application host through `ProductEndpointTest.CreateFactory`. The host-scoped cache key allows model reuse within that host. Cases may still share the assembly PostgreSQL container.
+
+Use the combined affected-code campaign for EF model-cache isolation. Reserve a targeted fresh-worker invocation for cases where a test host crosses mutation activations, the affected state outlives the host for another reason, or the combined result remains ambiguous. Follow the existing testing skill and verification guidance for evidence admission. The approved coverage policy remains authoritative during local qualification. [EF Core cache-key API](https://learn.microsoft.com/en-us/ef/core/modeling/dynamic-model)
+
+## Time ownership
+
+Use the shared .NET `TimeProvider` convention for application timers. PostgreSQL owns the durable outbox clock for timestamps, claim eligibility, leases and retry scheduling across hosts. Advance the application clock only after the relevant timer is registered, and use an independent real-time watchdog for hosted test schedules.
+
+## Local verification and review
+
+Use the approved root coverage policy and each feature's requirements.md, pr-review.md and pr-summary.md. Specialists work in assigned sections of the shared review. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted/external acceptance separate.
+
+Record a mutation verification summary in every feature's shared review. Attribute each observed survivor individually, explain the behavior difference and significance, distinguish confirmed evidence from hypotheses, and recommend a prioritized disposition. For features with no applicable campaign, record the reason or identify the owning feature and its evidence.
+
+Use the shared verification-governance Run and Check entry points with the frozen plan. Keep native results in a short ignored TestResults/v directory. Use an isolated copy and remove disposable inputs and tool processes after preserving the evidence. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
+
+[Local workflow and archival rollback](engineering/verification/verification-architecture-review/migration-review.md)
 
 ## Code Review Rules
 

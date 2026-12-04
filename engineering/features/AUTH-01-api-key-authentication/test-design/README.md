@@ -8,7 +8,7 @@ The seven factors and their constraints come from the [verified model domain](..
 
 The [coverage report](design-coverage.json) independently enumerates the declared Cartesian product and filters invalid rows using the model constraints. It projects the feasible and selected sets onto all 35 four-factor choices and compares distinct tuples within each projection. This measures design coverage. Passing HTTP execution remains separate.
 
-The [case file](deterministic-cases.json) contains a column list and four groups, one per allowlist. Each group contains strongly typed rows in column order. A batch executes all 1,444 rows with one isolated host and database fixture. The group name and one-based row ordinal are safe diagnostics. Use the [original model projection](../../../../Products.Api.Tests/Fixtures/AUTH-01.json) separately so each of the 16 approved IDs remains individually visible in the CI test report.
+The [case file](deterministic-cases.json) contains a column list and four groups, one per allowlist. Each group contains strongly typed rows in column order. A batch executes all 1,444 rows with one isolated host and database fixture. The group name and one-based row ordinal are safe diagnostics. Use the [original model projection](../../../../Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json) separately so each of the 16 approved IDs remains individually visible in the CI test report.
 
 From the solution directory, Python 3.10 or newer regenerates or checks the cases and design coverage. The check validates recorded input checksums, allowing canonical LF content when Git changes line endings.
 

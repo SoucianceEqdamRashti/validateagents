@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-04-OUTBOX",
+  "illustrative": false,
+  "language": "tla",
+  "specification": "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/specification.md",
+  "outputRoot": "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated",
+  "requirementsArtifact": "engineering/features/PROD-04-reliable-product-update-event-publication/requirements.md",
+  "architectureArtifact": "engineering/features/PROD-04-reliable-product-update-event-publication/pr-review.md",
+  "generated": [
+    {
+      "path": "ProductUpdateOutbox.tla",
+      "sha256": "eca12f372c544a1ecde2aacdf3ed4abad2f549bcf4c2db07eca933fe27918f8b"
+    },
+    {
+      "path": "ProductUpdateOutbox.cfg",
+      "sha256": "42d207c7c85bab15c9ce823f25ff2998256c1cdfe39ca22aec524be91d459c8f"
+    }
+  ],
+  "requirementIds": [
+    "PROD-04-REJECT",
+    "PROD-04-ROLLBACK",
+    "PROD-04-RESTART",
+    "PROD-04-ATOMIC",
+    "PROD-04-OUTAGE",
+    "PROD-04-RACE",
+    "PROD-04-RETRY",
+    "PROD-04-PROCESS",
+    "PROD-04-RECOVERY"
+  ],
+  "actions": [
+    {
+      "id": "PROD-04-READ",
+      "symbol": "Read",
+      "requirementIds": [
+        "PROD-04-ATOMIC",
+        "PROD-04-REJECT",
+        "PROD-04-RACE"
+      ]
+    },
+    {
+      "id": "PROD-04-REJECT-ACTION",
+      "symbol": "Reject",
+      "requirementIds": [
+        "PROD-04-REJECT"
+      ]
+    },
+    {
+      "id": "PROD-04-PREPARE",
+      "symbol": "Prepare",
+      "requirementIds": [
+        "PROD-04-ATOMIC",
+        "PROD-04-OUTAGE",
+        "PROD-04-RACE",
+        "PROD-04-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-04-LOSE",
+      "symbol": "Lose",
+      "requirementIds": [
+        "PROD-04-REJECT",
+        "PROD-04-RACE"
+      ]
+    },
+    {
+      "id": "PROD-04-COMMIT",
+      "symbol": "Commit",
+      "requirementIds": [
+        "PROD-04-ATOMIC",
+        "PROD-04-OUTAGE",
+        "PROD-04-RACE"
+      ]
+    },
+    {
+      "id": "PROD-04-ROLLBACK-ACTION",
+      "symbol": "Rollback",
+      "requirementIds": [
+        "PROD-04-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-04-CLAIM",
+      "symbol": "Claim",
+      "requirementIds": [
+        "PROD-04-PROCESS",
+        "PROD-04-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-04-MATURE",
+      "symbol": "Mature",
+      "requirementIds": [
+        "PROD-04-RECOVERY",
+        "PROD-04-PROCESS",
+        "PROD-04-RESTART"
+      ]
+    },
+    {
+      "id": "PROD-04-OBSERVE",
+      "symbol": "Observe",
+      "requirementIds": [
+        "PROD-04-RETRY",
+        "PROD-04-PROCESS",
+        "PROD-04-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-04-RESOLVE",
+      "symbol": "Resolve",
+      "requirementIds": [
+        "PROD-04-RETRY",
+        "PROD-04-PROCESS",
+        "PROD-04-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-04-CRASH",
+      "symbol": "Crash",
+      "requirementIds": [
+        "PROD-04-PROCESS",
+        "PROD-04-RESTART"
+      ]
+    },
+    {
+      "id": "PROD-04-PUBLISHER-MODE",
+      "symbol": "PublisherMode",
+      "requirementIds": [
+        "PROD-04-OUTAGE",
+        "PROD-04-RECOVERY"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-04-REJECT-PROP",
+      "symbol": "RejectedUnaffected",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-REJECT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-ROLLBACK-PROP",
+      "symbol": "RollbackUnaffected",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-ROLLBACK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RESTART-PROP",
+      "symbol": "RetainedOnRestart",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-RESTART-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-ATOMIC-PROP",
+      "symbol": "Atomic",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-ATOMIC-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-OUTAGE-PROP",
+      "symbol": "PublisherDoesNotGateWrite",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-OUTAGE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RACE-PROP",
+      "symbol": "OneWinner",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-RACE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RETRY-PROP",
+      "symbol": "StableIdentity",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-RETRY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-CONFIRMED-PROP",
+      "symbol": "PositiveConfirmation",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-PROCESS-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-FENCED-PROP",
+      "symbol": "FencedResults",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-04-PROCESS-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RECOVERY-PROP",
+      "symbol": "EventualPublication",
+      "kind": "temporal",
+      "propertyIntentIds": [
+        "PROD-04-RECOVERY-PI1"
+      ]
+    }
+  ],
+  "scope": "Atomic conditional product writes and recoverable dispatch through a broker-neutral publisher.",
+  "assumptions": [
+    "Product requests observe committed PostgreSQL versions and execution is serial while one updater holds the row lock.",
+    "Clock maturation and local cleanup are weakly fair; per-event claim, positive confirmation and durable completion are strongly fair when repeatedly enabled.",
+    "Publication recovery assumes a sustained available publisher and fair continued processing. The outbox remains durable across process restarts."
+  ],
+  "bounds": {
+    "domain": "One existing product, up to two new committed versions, two admitted or denied requests, two competing sequential worker instances.",
+    "extent": "Exhaustive reachability and temporal cycles in the finite graph. Attempts have a finite abstraction that permits repeated observations without unbounded counters."
+  },
+  "observables": [
+    {
+      "id": "PROD-04-REQUEST-STORAGE",
+      "actionIds": [
+        "PROD-04-READ",
+        "PROD-04-REJECT-ACTION",
+        "PROD-04-PREPARE",
+        "PROD-04-LOSE",
+        "PROD-04-COMMIT",
+        "PROD-04-ROLLBACK-ACTION"
+      ],
+      "description": "Existing HTTP status and externally visible committed product and outbox snapshot through an independent connection."
+    },
+    {
+      "id": "PROD-04-RELAY-STORAGE",
+      "actionIds": [
+        "PROD-04-CLAIM",
+        "PROD-04-MATURE",
+        "PROD-04-RESOLVE",
+        "PROD-04-CRASH"
+      ],
+      "description": "Durable claim token, eligibility time and publication completion alongside in-memory worker lifecycle."
+    },
+    {
+      "id": "PROD-04-PUBLISHER-OBSERVATION",
+      "actionIds": [
+        "PROD-04-OBSERVE",
+        "PROD-04-PUBLISHER-MODE"
+      ],
+      "description": "Publisher test double sees event ID, product ID, version and snapshot and can simulate delivery without confirmation."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.tla",
+    "configuration": [
+      "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.cfg"
+    ],
+    "arguments": [
+      "-tool",
+      "-workers",
+      "1",
+      "-fp",
+      "0"
+    ],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "77f52b95c78104c9f813416fec4ba260aeab4ef99f598d6ddaa25597582aec50",
+    "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/specification.md": "704ad36f8b412aaf54928c550dd80ec59c0445d5010ab6bd92fd2c1525cc4ea3",
+    "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.cfg": "42d207c7c85bab15c9ce823f25ff2998256c1cdfe39ca22aec524be91d459c8f",
+    "engineering/features/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.tla": "eca12f372c544a1ecde2aacdf3ed4abad2f549bcf4c2db07eca933fe27918f8b",
+    "engineering/features/PROD-04-reliable-product-update-event-publication/requirements.md": "66e9c6e798b80c22493362e0d92f86a800f79e179dd6bf50b0923e7c4af4d21c",
+    "engineering/features/PROD-04-reliable-product-update-event-publication/pr-review.md": "c9b71e7c879ec3240bcb34980bdc6c208b64f7623bf252717d938b7071d6f7b9"
+  },
+  "evidence": [],
+  "limitations": [
+    "Single product and sequential per-worker publication. No provider, network or SQL protocol correctness claimed.",
+    "The request-specific payload representative and worker slot abstract snapshots and claim token equality. Real durations, throughput, migration, credentials and diagnostic content are tested outside the model."
+  ]
+}

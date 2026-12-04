@@ -1,1 +1,0 @@
-dotnet build Products.Api.Tests/Products.Api.Tests.csproj -c Release -p:NuGetAudit=false 

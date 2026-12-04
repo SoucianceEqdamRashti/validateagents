@@ -1,4 +1,0 @@
-2026-12-01T16:09:18,979 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-12-01T16:09:18,984 [main] INFO  a.f.a.t.t.o.ServerCmd - Starting checker server on port 60821...
-2026-12-01T16:09:20,808 [zio-default-async-5] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-12-01T16:09:21,679 [zio-default-async-5] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]

@@ -1,3 +1,8 @@
+# Approved simplified local verification policy.
+# Review scope, risk, applicable obligations, and exact cases before execution.
+# The feature's requirements.md owns requirements, pr-review.md owns the frozen
+# verification plan and review, and pr-summary.md records the resulting decision.
+# Hosted verification qualification and external acceptance remain pending.
 version: 2
 approval:
   status: approved
@@ -28,7 +33,7 @@ requirementsQuality:
   requireRiskClassification: true
   requireAcceptanceCriteria: true
   requireResolvedCriticalAmbiguities: true
-  requireSchemaValidation: true
+  requireSchemaValidation: false
   requireSemanticValidation: true
   requireUniqueIdentifiers: true
   requireValidCrossReferences: true
@@ -127,17 +132,25 @@ implementationVerification:
   requireExecutableTestTraceability: true
   requireApplicableModelTraceReplay: true
   criticalMutationsMustBeDetected: true
-  # Credit native Stryker Timeout after campaign integrity and evidence admission checks pass.
-  # Evidence of failed infrastructure or invalid execution blocks credit.
-  # Supplemental execution still requires the separate reviewed evidence contract.
+  # High and critical changes with material mutable behavior require mutation.
+  # Assign medium and low applicability by reviewed risk before outcomes.
+  # Use one stock affected-code campaign, including relevant dependency code and
+  # named inherited cases. Apply the assigned risk threshold to the native score.
+  # A final native timeout can count after run integrity checks pass. An invalid
+  # run or infrastructure failure blocks admission. A critical mutation requires
+  # the intended transformation to be killed by the designated test.
+  # Opt in to per-host EF model caching for supported EF model mutations.
+  # Use direct targeted fresh-worker execution only when the boundary requires it.
   allowNativeTimeoutDetectionCredit: true
-  allowReviewedExecutionDetections: true
+  allowReviewedExecutionDetections: false
   requireMutationExclusionJustification: true
   requireSurvivingMutationClassification: true
   requireProductionDatabaseEngineForIntegration: true
   requireIndependentSecurityReviewForCriticalChanges: true
 evidence:
-  requireSchemaValidation: true
+  # Use finalized native reports plus sealed run provenance. Record applicability,
+  # unresolved observations and scope decisions in the shared Markdown review.
+  requireSchemaValidation: false
   requireArtifactRevision: true
   requireProducerIdentification: true
   requireInputArtifactHashes: true
@@ -157,6 +170,9 @@ evidence:
   hashAlgorithm: SHA-256
   pathFormat: project-relative
 execution:
+  # Share one incidental tooling incident clock across agents and retries.
+  # Stop after ten minutes or two supported attempts, whichever comes first.
+  # Investigating third-party implementation internals requires explicit approval.
   maxImprovementIterations: 5
   allowSilentThresholdReduction: false
   allowSilentObligationExclusion: false
@@ -171,6 +187,6 @@ execution:
   requireEvidence: true
   requireInputArtifactHashes: true
   requireToolVersions: true
-  requireValidatedHandovers: true
+  requireValidatedHandovers: false
   requireApprovedPolicyForGateCompliance: true
   reportUnmetCriteria: true

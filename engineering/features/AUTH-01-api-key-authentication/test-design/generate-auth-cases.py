@@ -4,16 +4,17 @@ import argparse
 import hashlib
 import itertools
 import json
+import re
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
 DESIGN = Path(__file__).resolve().parent
 DOMAIN = ROOT / "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json"
-APPROVED = ROOT / "Products.Api.Tests/Fixtures/AUTH-01.json"
+APPROVED = ROOT / "Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json"
 MANIFEST = ROOT / "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json"
 MODEL_REPORT = ROOT / "engineering/verification/model-verification.json"
-REQUIREMENTS = ROOT / "engineering/features/AUTH-01-api-key-authentication/requirements.json"
+REQUIREMENTS = ROOT / "engineering/features/AUTH-01-api-key-authentication/requirements.md"
 
 
 def read(path):
@@ -133,7 +134,9 @@ def verified_inputs(plan):
 
 
 def structured_coverage(plan, properties, sequences, domain):
-    requirements = {item["id"] for item in read(REQUIREMENTS)["requirements"]}
+    requirement_ids = re.findall(r"^## (AUTH-01-[A-Z][A-Z0-9-]*)$", REQUIREMENTS.read_text(encoding="utf-8"), re.M)
+    assert len(requirement_ids) == len(set(requirement_ids)), "Duplicate AUTH-01 requirements"
+    requirements = set(requirement_ids)
     model = read(MANIFEST)
     model_ids = {item["id"] for item in model["invariants"]}
     model_ids.update(item["id"] for item in model["temporalProperties"])

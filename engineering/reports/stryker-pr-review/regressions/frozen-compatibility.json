@@ -1,9 +1,0 @@
-{
-  "status": "passed",
-  "score": 95.0,
-  "detected": 95,
-  "denominator": 100,
-  "canonicalDispositionsMatching": 111,
-  "nativeUnspecified": 95,
-  "elapsedSeconds": 26.143
-}

@@ -1,4 +1,4 @@
-Products.Api.Tests/Fixtures/AUTH-01.json text eol=lf
+Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json text eol=lf
 
 coverage-policy.yaml text eol=lf
 engineering/feature-index.json text eol=lf
@@ -10,29 +10,33 @@ engineering/features/PROD-03-update-product/models/** -text
 engineering/features/PROD-03-update-product/test-design/** -text
 engineering/features/PROD-03-update-product/verification/** -text
 engineering/features/PROD-03-update-product/official/** -text
+engineering/features/PROD-04-reliable-product-update-event-publication/** -text
+engineering/verification/postgres-test-infrastructure/** -text
 
 # Preserve checkout bytes pinned by the PROD-03 native verification records.
 global.json text eol=crlf
 Products.slnx text eol=crlf
-Products.Api.Tests/ProductAuthentication*Tests.cs text eol=crlf
-Products.Api.Tests/ProductAuthenticationTestSupport.cs text eol=crlf
-Products.Api.Tests/ProductEndpointsTests.cs text eol=crlf
-Products.Api.Tests/ProductPreconditionsTests.cs text eol=lf
-Products.Api.Tests/ProductUpdateTests.cs -text
+Products.Api.Tests/Shared/Authentication/*.cs text eol=crlf
+Products.Api.Tests/Products/Update/*.cs -text
+Products.Api.Tests/Products/Update/ProductPreconditionsTests.cs text eol=lf
+Products.Api.Tests/Products/Publish/*.cs -text
+Products.Api.Tests/Products/Shared/ProductOutboxRows.cs -text
+Products.Api.Tests/Shared/Persistence/PostgreSqlAssemblyFixture.cs -text
+Products.Api.Tests/Shared/Persistence/PostgreSqlIsolationTests.cs -text
 Products.Api.Tests/Products.Api.Tests.csproj text eol=crlf
-Products.Api.Tests/VersionEndpointTests.cs text eol=crlf
+Products.Api.Tests/Shared/Versioning/VersionEndpointTests.cs text eol=crlf
 Products.Api.Tests/coverage.runsettings text eol=lf
-Products.Api/Authentication/*.cs text eol=crlf
+Products.Api/Shared/Authentication/*.cs text eol=crlf
 Products.Api/Products.Api.csproj text eol=crlf
 Products.Api/Products.Api.http text eol=crlf
-Products.Api/Products/Migrations/*.cs text eol=crlf
-Products.Api/Products/ProductContracts.cs -text
+Products.Api/Shared/Persistence/Migrations/*.cs text eol=crlf
+Products.Api/Products/Publish/*.cs -text
 Products.Api/Products/ProductEndpoints.cs text eol=crlf
-Products.Api/Products/ProductPreconditions.cs -text
-Products.Api/Products/ProductsDbContext.cs -text
+Products.Api/Products/Update/ProductPreconditions.cs -text
+Products.Api/Shared/Persistence/ProductsDbContext.cs -text
 Products.Api/Program.cs text eol=crlf
 Products.Api/Properties/launchSettings.json -text
-Products.Api/Versioning/VersionEndpoints.cs text eol=crlf
+Products.Api/Shared/Versioning/VersionEndpoints.cs text eol=crlf
 Products.Api/appsettings*.json text eol=crlf
 engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json text eol=lf
 engineering/features/AUTH-01-api-key-authentication/test-design/properties.json text eol=crlf

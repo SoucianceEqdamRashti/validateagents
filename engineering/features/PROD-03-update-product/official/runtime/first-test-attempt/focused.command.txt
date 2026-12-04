@@ -1,1 +1,0 @@
-dotnet Products.Api.Tests/bin/Release/net10.0/Products.Api.Tests.dll --filter-method ProductUpdateTests.Given_development_openapi_When_read_Then_put_declares_api_key_and_condition --results-directory /mnt/c/playground/ffcg/github/validateagents/src/engineering/features/PROD-03-update-product/official/runtime --report-trx --report-trx-filename focused.trx 

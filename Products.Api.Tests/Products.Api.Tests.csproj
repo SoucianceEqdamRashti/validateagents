@@ -9,12 +9,13 @@
     <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
     <PackageReference Include="FsCheck" Version="3.6.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <ProjectReference Include="../Products.Api/Products.Api.csproj" />
-    <None Update="Fixtures/AUTH-01.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Shared/Authentication/Fixtures/AUTH-01.json" Link="Fixtures/AUTH-01.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json" Link="Fixtures/deterministic-cases.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../engineering/features/AUTH-01-api-key-authentication/test-design/properties.json" Link="Fixtures/properties.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
