@@ -71,7 +71,7 @@ jobs:
         run: |
           [[ "$PREVIEW_BRANCH" != main && "$PREVIEW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
           git check-ref-format "refs/heads/$PREVIEW_BRANCH"
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/${{ inputs.branch }}
           persist-credentials: false
@@ -79,7 +79,7 @@ jobs:
         env:
           PREVIEW_COMMIT: ${{ inputs.commit }}
         run: test "$(git rev-parse HEAD)" = "$PREVIEW_COMMIT"
-      - uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: '10.0.x'
@@ -118,7 +118,7 @@ jobs:
         with:
           name: products-preview-package
           path: ${{ runner.temp }}
-      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
