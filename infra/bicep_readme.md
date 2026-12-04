@@ -88,6 +88,5 @@
 | `plan` | `br/public:avm/res/web/serverfarm:0.7.1` | This module deploys an App Service Plan. |
 | `postgres` | `br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2` | This module deploys a DBforPostgreSQL Flexible Server. |
 | `postgresDns` | `br/public:avm/res/network/private-dns-zone:0.8.1` | This module deploys a Private DNS zone. |
-| `previewPostgres` | `br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2` | This module deploys a DBforPostgreSQL Flexible Server. |
 | `previewPublisher` | `br/public:avm/res/managed-identity/user-assigned-identity:0.6.0` | This module deploys a User Assigned Identity. |
 | `workbook` | `./workbook.bicep` |  |

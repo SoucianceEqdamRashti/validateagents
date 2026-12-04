@@ -195,6 +195,19 @@ jobs:
           name: products-stack
           path: ${{ runner.temp }}/products-stack/*/summary.md
           if-no-files-found: ignore
+      - name: Confirm preview database isolation is ready
+        if: inputs.preview_only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bootstrap = "aci-products-preview-bootstrap-$env:PRODUCTS_ENVIRONMENT"
+          $state = az container show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP `
+            --name $bootstrap --query 'containers[0].instanceView.currentState' --output json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the preview database bootstrap.' }
+          $status = ConvertFrom-Json -InputObject ($state -join "`n")
+          if ($status.state -ne 'Terminated' -or $status.exitCode -ne 0) {
+            throw 'The preview database bootstrap must successfully verify database isolation before publishing.'
+          }
       - name: Resolve the successful deployment outputs
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
         shell: pwsh

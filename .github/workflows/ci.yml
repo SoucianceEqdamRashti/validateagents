@@ -134,6 +134,8 @@ jobs:
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
           Invoke-Pester -Configuration $config
+      - name: Verify the preview database isolation on PostgreSQL
+        run: bash infra/tests/Verify-PreviewIsolation.sh
       - name: Check generated Bicep documentation
         shell: pwsh
         run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep,./infra/github-oidc/main.bicep -NoRestore -Check

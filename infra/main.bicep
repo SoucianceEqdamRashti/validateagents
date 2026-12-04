@@ -62,7 +62,7 @@ module network 'br/public:avm/res/network/virtual-network:0.10.2' = {
     tags: tags
     enableTelemetry: false
     addressPrefixes: ['10.42.0.0/16']
-    subnets: concat([
+    subnets: [
       {
         name: 'app-service'
         addressPrefix: '10.42.0.0/26'
@@ -79,13 +79,7 @@ module network 'br/public:avm/res/network/virtual-network:0.10.2' = {
         delegation: 'Microsoft.ContainerInstance/containerGroups'
         natGatewayResourceId: bootstrapNat.id
       }
-    ], previewEnabled ? [
-      {
-        name: 'postgresql-preview'
-        addressPrefix: '10.42.3.0/27'
-        delegation: 'Microsoft.DBforPostgreSQL/flexibleServers'
-      }
-    ] : [])
+    ]
   }
 }
 
@@ -158,41 +152,6 @@ module identity 'br/public:avm/res/managed-identity/user-assigned-identity:0.6.0
     location: location
     tags: tags
     enableTelemetry: false
-  }
-}
-
-module previewPostgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = if (previewEnabled) {
-  name: 'products-preview-postgres'
-  dependsOn: [postgresDns]
-  params: {
-    name: 'psql-products-preview-${suffix}'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    skuName: 'Standard_B1ms'
-    tier: 'Burstable'
-    availabilityZone: -1
-    highAvailability: 'Disabled'
-    geoRedundantBackup: 'Disabled'
-    storageSizeGB: 32
-    version: '17'
-    authConfig: {
-      activeDirectoryAuth: 'Enabled'
-      passwordAuth: 'Disabled'
-      tenantId: tenant().tenantId
-    }
-    administrators: [
-      {
-        objectId: empty(bootstrapPrincipalId) ? identity.outputs.principalId : bootstrapPrincipalId
-        principalName: bootstrapIdentityName
-        principalType: 'ServicePrincipal'
-      }
-    ]
-    delegatedSubnetResourceId: '${networkId}/subnets/postgresql-preview'
-    privateDnsZoneArmResourceId: resourceId('Microsoft.Network/privateDnsZones', postgresDnsName)
-    publicNetworkAccess: 'Disabled'
-    serverThreatProtection: 'Disabled'
-    enableAdvancedThreatProtection: false
   }
 }
 
@@ -336,7 +295,7 @@ resource previewSettings 'Microsoft.Web/sites/slots/config@2024-11-01' = if (pre
   name: 'appsettings'
   dependsOn: [app]
   properties: {
-    ConnectionStrings__Products: 'Host=${previewPostgres!.outputs.fqdn!};Database=${previewDatabaseName};Username=${previewRoleName};SSL Mode=VerifyFull'
+    ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${previewDatabaseName};Username=${previewRoleName};SSL Mode=VerifyFull'
     Database__UseManagedIdentity: 'true'
     Authentication__ApiKey__KeyHashes__0: previewProbeKeyHash
   }
@@ -455,13 +414,15 @@ resource previewDatabaseBootstrap 'Microsoft.ContainerInstance/containerGroups@2
           image: 'docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f'
           command: ['/bin/sh', '-c', replace(loadTextContent('./bootstrap.sh'), '\r\n', '\n')]
           environmentVariables: [
-            { name: 'PGHOST', value: previewPostgres!.outputs.fqdn! }
+            { name: 'PGHOST', value: postgres.outputs.fqdn! }
             { name: 'PGUSER', value: identity.outputs.name }
             { name: 'BOOTSTRAP_CLIENT_ID', value: identity.outputs.clientId }
             { name: 'PRODUCTS_DB', value: previewDatabaseName }
             { name: 'APP_ROLE', value: previewRoleName }
             { name: 'APP_OBJECT_ID', value: app.outputs.slots[0].systemAssignedMIPrincipalId! }
             { name: 'APP_TENANT_ID', value: tenant().tenantId }
+            { name: 'LIVE_PRODUCTS_DB', value: databaseName }
+            { name: 'LIVE_APP_ROLE', value: appName }
           ]
           resources: { requests: { cpu: 1, memoryInGB: 1 } }
         }
