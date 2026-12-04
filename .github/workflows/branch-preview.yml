@@ -128,10 +128,14 @@ jobs:
         env:
           APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
-          [[ "$APP_NAME" =~ ^app-products-dev-[a-z0-9]+$ && -n "$RESOURCE_GROUP" ]]
-          hostname=$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" \
-            --slot preview --query defaultHostName --output tsv)
+          [[ "$APP_NAME" =~ ^app-products-dev-[a-z0-9]+$ && -n "$RESOURCE_GROUP" &&
+            "$SUBSCRIPTION_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+          slot_id="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.Web/sites/$APP_NAME/slots/preview"
+          # Read the slot itself with the publisher's slot read permission.
+          hostname=$(az rest --method get --url "https://management.azure.com${slot_id}?api-version=2024-11-01" \
+            --query properties.defaultHostName --output tsv)
           test "$hostname" = "$APP_NAME-preview.azurewebsites.net"
           echo "endpoint=https://$hostname" >> "$GITHUB_OUTPUT"
       - name: Publish to the preview slot
