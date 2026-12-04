@@ -1,3 +1,14 @@
+# Run from main with a non-main branch and its exact commit. An empty plan hash
+# runs the Azure what-if and read-only access checks. An approved hash publishes
+# the branch package to the preview slot and checks its version and health.
+#
+# For the authentication check, the workflow uses the preview API key to POST
+# a dummy product to /api/products on the slot. The API saves it normally in
+# products_preview with name "Release preview <run-id>/<attempt>" and price 1.
+# Using the returned ID, the workflow expects GET without a key to return 401
+# and GET with the preview key to return 200 and match the product it created.
+# The GitHub Actions run summary shows all results under Products branch preview.
+
 name: Release Products branch preview
 
 on:
