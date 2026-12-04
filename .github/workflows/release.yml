@@ -3,6 +3,15 @@ name: Release Products to Azure
 on:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      preview_only:
+        description: Plan a branch release without applying infrastructure or publishing.
+        type: boolean
+        required: true
+    outputs:
+      stack_plan_hash:
+        value: ${{ jobs.release.outputs.stack_plan_hash }}
   workflow_dispatch:
     inputs:
       approved_plan_hash:
@@ -22,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: products-azure-release
+  group: ${{ inputs.preview_only && 'products-azure-plan' || 'products-azure-release' }}
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +43,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      stack_plan_hash: ${{ steps.stack.outputs.plan_hash }}
     env:
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -42,6 +53,7 @@ jobs:
       PRODUCTS_OWNER: ${{ vars.PRODUCTS_OWNER }}
       PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
       PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
+      PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
     steps:
       - name: Verify the approval targets this commit
         if: github.event_name == 'workflow_dispatch' && inputs.approved_plan_hash != ''
@@ -94,10 +106,12 @@ jobs:
             throw 'The Products telemetry API key digest must be included in PRODUCTS_API_KEY_HASHES.'
           }
       - name: Preview or deploy the reviewed Azure stack
+        id: stack
         shell: pwsh
         env:
           APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
           ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
+          BRANCH_PREVIEW_ONLY: ${{ inputs.preview_only }}
         run: |
           $ErrorActionPreference = 'Stop'
           try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
@@ -107,11 +121,20 @@ jobs:
           }).Count) {
             throw 'Configure PRODUCTS_API_KEY_HASHES with at least one lowercase SHA-256 hex digest.'
           }
+          $previewHash = $env:PRODUCTS_PREVIEW_PROBE_KEY_HASH
+          if ($previewHash -and ($env:PRODUCTS_ENVIRONMENT -ne 'dev' -or
+              $previewHash -cnotmatch '\A[0-9a-f]{64}\z' -or $previewHash -cin $hashes)) {
+            throw 'The preview probe requires a distinct SHA-256 digest and a dev stack.'
+          }
+          if ($env:BRANCH_PREVIEW_ONLY -eq 'true' -and !$previewHash) {
+            throw 'The dev preview slot must be enabled before planning a branch release.'
+          }
           $parameters = [ordered]@{
             environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
             owner = @{ value = $env:PRODUCTS_OWNER }
             costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
             apiKeyHashes = @{ value = $hashes }
+            previewProbeKeyHash = @{ value = $previewHash ?? '' }
           }
           $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
           $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
@@ -139,7 +162,8 @@ jobs:
             Markdown = $true
             AllowUnmanage = $env:ALLOW_UNMANAGE -eq 'true'
           }
-          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:APPROVED_PLAN_HASH) {
+          if ($env:BRANCH_PREVIEW_ONLY -ne 'true' -and
+              $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:APPROVED_PLAN_HASH) {
             $deploymentInputs.ApprovedPlanHash = $env:APPROVED_PLAN_HASH
           } else {
             $deploymentInputs.WhatIfOnly = $true
@@ -149,13 +173,18 @@ jobs:
           if ($report.PlanHash) {
             "Azure stack plan hash: **$($report.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
             "Preview commit **$env:GITHUB_SHA**" >> $env:GITHUB_STEP_SUMMARY
-            if ($deploymentInputs.WhatIfOnly) {
+            if ($deploymentInputs.WhatIfOnly -and $env:BRANCH_PREVIEW_ONLY -ne 'true') {
               'Review the stack plan artifact, then manually run this workflow on main with the plan hash and commit SHA above to approve deployment.' >> $env:GITHUB_STEP_SUMMARY
             }
           }
           if ($report.ExitCode -ne 0) {
             throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
           }
+          if ($env:BRANCH_PREVIEW_ONLY -eq 'true' -and
+              ($report.Totals.Created -or $report.Totals.Deleted -or $report.Totals.Detached -or $report.Totals.Uncertain)) {
+            throw 'Resolve pending provisioning, removals and uncertain changes in the dev stack before releasing a branch.'
+          }
+          "plan_hash=$($report.PlanHash)" >> $env:GITHUB_OUTPUT
           if ($deploymentInputs.ApprovedPlanHash) {
             "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
           }

@@ -1,0 +1,288 @@
+name: Release Products branch preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Non-main branch to build and deploy.
+        required: true
+        type: string
+      commit:
+        description: Full commit SHA at the selected branch tip.
+        required: true
+        type: string
+      approved_plan_hash:
+        description: Leave blank to preview. Supply the reviewed branch plan hash to publish.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: products-azure-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/release.yml
+    with:
+      preview_only: true
+    permissions:
+      contents: read
+      id-token: write
+
+  approval:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Bind Azure what-if to the exact branch commit
+        env:
+          PREVIEW_BRANCH: ${{ inputs.branch }}
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
+          STACK_PLAN_HASH: ${{ needs.plan.outputs.stack_plan_hash }}
+        run: |
+          [[ "$PREVIEW_BRANCH" != main && "$PREVIEW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git check-ref-format "refs/heads/$PREVIEW_BRANCH"
+          [[ "$STACK_PLAN_HASH" =~ ^[A-Fa-f0-9]{64}$ ]]
+          hash=$(printf '%s\n' "$STACK_PLAN_HASH" "$GITHUB_SHA" "$PREVIEW_BRANCH" "$PREVIEW_COMMIT" preview |
+            sha256sum | cut -d ' ' -f 1)
+          echo "Azure branch plan hash **$hash** for commit **$PREVIEW_COMMIT**." >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "$APPROVED_PLAN_HASH" ]]; then
+            echo 'Review the Azure stack what-if artifact. Dispatch again with the reviewed branch plan hash to publish.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            test "$hash" = "$APPROVED_PLAN_HASH"
+          fi
+
+  package:
+    if: inputs.approved_plan_hash != ''
+    needs: approval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Validate release inputs
+        env:
+          PREVIEW_BRANCH: ${{ inputs.branch }}
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+        run: |
+          [[ "$PREVIEW_BRANCH" != main && "$PREVIEW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git check-ref-format "refs/heads/$PREVIEW_BRANCH"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          persist-credentials: false
+      - name: Confirm the reviewed branch commit
+        env:
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$PREVIEW_COMMIT"
+      - uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Test and package the branch
+        env:
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+        run: |
+          dotnet test Products.slnx --configuration Release
+          dotnet publish Products.Api/Products.Api.csproj --configuration Release \
+            --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT"
+          (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-preview-package
+          path: ${{ runner.temp }}/products.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  preview:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: azure-products-preview
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      endpoint: ${{ steps.slot.outputs.endpoint }}
+      health: ${{ steps.probe.outputs.health }}
+      version: ${{ steps.probe.outputs.version }}
+      seed: ${{ steps.probe.outputs.seed }}
+      anonymous: ${{ steps.probe.outputs.anonymous }}
+      authenticated: ${{ steps.probe.outputs.authenticated }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: products-preview-package
+          path: ${{ runner.temp }}
+      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Resolve the Azure preview endpoint
+        id: slot
+        env:
+          APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          [[ "$APP_NAME" =~ ^app-products-dev-[a-z0-9]+$ && -n "$RESOURCE_GROUP" ]]
+          hostname=$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" \
+            --slot preview --query defaultHostName --output tsv)
+          test "$hostname" = "$APP_NAME-preview.azurewebsites.net"
+          echo "endpoint=https://$hostname" >> "$GITHUB_OUTPUT"
+      - name: Publish to the preview slot
+        shell: pwsh
+        env:
+          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $slotHost = ([uri]$env:SLOT_ENDPOINT).Host
+          $scmHost = $slotHost.Replace('.azurewebsites.net', '.scm.azurewebsites.net')
+          $token = az account get-access-token --resource 'https://management.azure.com/' --query accessToken -o tsv
+          if ($LASTEXITCODE -ne 0 -or !$token) { throw 'Could not authorize the preview slot publish.' }
+          $null = Invoke-WebRequest -Method Post -Uri "https://$scmHost/api/zipdeploy" `
+            -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/zip' `
+            -InFile (Join-Path $env:RUNNER_TEMP 'products.zip') -MaximumRedirection 0 -TimeoutSec 480
+      - name: Verify the preview slot
+        id: probe
+        shell: pwsh
+        env:
+          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $checks = [ordered]@{
+            health = 'Skipped'
+            version = 'Skipped'
+            seed = 'Skipped'
+            anonymous = 'Skipped'
+            authenticated = 'Skipped'
+          }
+          function Invoke-SlotRequest {
+            param([string]$Path, [string]$Method = 'GET', [hashtable]$Options = @{})
+            Invoke-WebRequest -Uri "$env:SLOT_ENDPOINT$Path" -Method $Method @Options `
+              -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+          }
+
+          try {
+            $checks.health = 'Failed (no response)'
+            $checks.version = 'Failed (no response)'
+            for ($attempt = 0; $attempt -lt 12; $attempt++) {
+              $health = $null
+              $version = $null
+              $checks.health = 'Failed (no response)'
+              $checks.version = 'Failed (no response)'
+              try { $health = Invoke-SlotRequest '/health' } catch {}
+              try { $version = Invoke-SlotRequest '/version' } catch {}
+              if ($health) {
+                $checks.health = if ($health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy') {
+                  'Passed (HTTP 200 Healthy)'
+                } else { "Failed (HTTP $($health.StatusCode) or unexpected body)" }
+              }
+              if ($version) {
+                $reportedCommit = $null
+                try { $reportedCommit = (ConvertFrom-Json -InputObject $version.Content).commitSha } catch {}
+                $checks.version = if ($version.StatusCode -eq 200 -and $reportedCommit -ceq $env:PREVIEW_COMMIT) {
+                  'Passed (HTTP 200, exact commit)'
+                } else { "Failed (HTTP $($version.StatusCode) or commit mismatch)" }
+              }
+              if ($checks.health.StartsWith('Passed') -and $checks.version.StartsWith('Passed')) { break }
+              if ($attempt -lt 11) { Start-Sleep -Seconds 5 }
+            }
+            if (!$checks.health.StartsWith('Passed') -or !$checks.version.StartsWith('Passed')) {
+              throw 'Preview slot readiness or commit verification failed.'
+            }
+            if ($env:PROBE_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
+              $checks.seed = 'Failed (preview key missing or invalid format)'
+              throw 'Configure the dedicated preview probe key.'
+            }
+            $headers = @{ 'X-API-Key' = $env:PROBE_API_KEY }
+            $fixtureName = "Release preview $env:GITHUB_RUN_ID/$env:GITHUB_RUN_ATTEMPT"
+            $checks.seed = 'Failed (request or response validation)'
+            $fixture = Invoke-SlotRequest '/api/products' 'POST' @{
+              Headers = $headers
+              ContentType = 'application/json'
+              Body = @{ name = $fixtureName; price = 1 } | ConvertTo-Json -Compress
+            }
+            if ($fixture.StatusCode -ne 201) {
+              $checks.seed = "Failed (HTTP $($fixture.StatusCode))"
+              throw 'Could not create the fixture in the isolated preview database.'
+            }
+            $fixtureId = [int](ConvertFrom-Json -InputObject $fixture.Content).id
+            if ($fixtureId -le 0) { throw 'Fixture did not return a valid product ID.' }
+            $checks.seed = 'Passed (HTTP 201)'
+
+            $checks.anonymous = 'Failed (no response)'
+            $anonymous = Invoke-SlotRequest "/api/products/$fixtureId"
+            $checks.anonymous = if ($anonymous.StatusCode -eq 401) {
+              'Passed (HTTP 401)'
+            } else { "Failed (HTTP $($anonymous.StatusCode))" }
+
+            $checks.authenticated = 'Failed (request or response validation)'
+            $authorized = Invoke-SlotRequest "/api/products/$fixtureId" 'GET' @{ Headers = $headers }
+            if ($authorized.StatusCode -eq 200) {
+              $product = ConvertFrom-Json -InputObject $authorized.Content
+              if ($product.id -eq $fixtureId -and $product.name -ceq $fixtureName -and $product.price -eq 1) {
+                $checks.authenticated = 'Passed (HTTP 200, fixture matched)'
+              } else { $checks.authenticated = 'Failed (fixture mismatch)' }
+            } else { $checks.authenticated = "Failed (HTTP $($authorized.StatusCode))" }
+            if (!$checks.anonymous.StartsWith('Passed') -or !$checks.authenticated.StartsWith('Passed')) {
+              throw 'Preview authentication verification failed.'
+            }
+          } finally {
+            foreach ($check in $checks.GetEnumerator()) {
+              "$($check.Key)=$($check.Value)" >> $env:GITHUB_OUTPUT
+            }
+          }
+
+  summary:
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    needs: [approval, package, preview]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Write branch preview results
+        shell: pwsh
+        env:
+          PREVIEW_COMMIT: ${{ inputs.commit }}
+          APPROVAL_RESULT: ${{ needs.approval.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
+          PREVIEW_RESULT: ${{ needs.preview.result }}
+          SLOT_ENDPOINT: ${{ needs.preview.outputs.endpoint }}
+          HEALTH_RESULT: ${{ needs.preview.outputs.health }}
+          VERSION_RESULT: ${{ needs.preview.outputs.version }}
+          SEED_RESULT: ${{ needs.preview.outputs.seed }}
+          ANONYMOUS_RESULT: ${{ needs.preview.outputs.anonymous }}
+          AUTH_RESULT: ${{ needs.preview.outputs.authenticated }}
+        run: |
+          $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
+          $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
+          $checks = @(
+            @{ name = 'Liveness and commit'; expected = 'GET /version returns HTTP 200 and the selected commit'; actual = $env:VERSION_RESULT }
+            @{ name = 'PostgreSQL readiness'; expected = 'GET /health returns HTTP 200 Healthy'; actual = $env:HEALTH_RESULT }
+            @{ name = 'Create preview fixture'; expected = 'POST /api/products returns HTTP 201'; actual = $env:SEED_RESULT }
+            @{ name = 'Authentication required'; expected = 'GET fixture without a key returns HTTP 401'; actual = $env:ANONYMOUS_RESULT }
+            @{ name = 'Authorized product read'; expected = 'GET fixture with the preview key returns HTTP 200 and the saved product'; actual = $env:AUTH_RESULT }
+          )
+          @(
+            '## Products branch preview'
+            ''
+            "**Commit** $commit"
+            "**Slot endpoint** $endpoint"
+            "**Azure plan and approval check** $env:APPROVAL_RESULT  "
+            "**Build and test** $env:PACKAGE_RESULT  "
+            "**Deploy and verify** $env:PREVIEW_RESULT"
+            ''
+            '| Check | Expected | Result |'
+            '| --- | --- | --- |'
+            foreach ($check in $checks) {
+              $actual = if ($check.actual) { $check.actual } else { 'Skipped' }
+              "| $($check.name) | $($check.expected) | $actual |"
+            }
+          ) >> $env:GITHUB_STEP_SUMMARY

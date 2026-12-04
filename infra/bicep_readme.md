@@ -18,6 +18,8 @@
 | `Microsoft.Network/publicIPAddresses@2024-05-01` | No |
 | `Microsoft.OperationalInsights/workspaces@2023-09-01` | No |
 | `Microsoft.Web/sites/config@2024-11-01` | No |
+| `Microsoft.Web/sites/slots/config@2024-11-01` | No |
+| `Microsoft.Web/sites/slots@2024-11-01` | Yes |
 | `Microsoft.Web/sites@2024-11-01` | Yes |
 
 ## Parameters
@@ -30,6 +32,7 @@
 | `environmentName` | `string` | No | Environment used in resource names and tags. |
 | `location` | `string` | No | Azure region for the workload resources. |
 | `owner` | `string` | Yes | Owner responsible for the workload. |
+| `previewProbeKeyHash` | `string` | No | SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure. |
 
 ### `apiKeyHashes`
 
@@ -57,6 +60,10 @@
 
 - Min length: 1
 
+### `previewProbeKeyHash`
+
+- Default value: `''`
+
 ## Outputs
 
 | Name | Type | Description |
@@ -65,6 +72,10 @@
 | `appUrl` | `string` |  |
 | `databaseBootstrapName` | `string` |  |
 | `postgresHost` | `string` |  |
+| `previewDatabaseBootstrapName` | `string` |  |
+| `previewPublisherClientId` | `string` |  |
+| `previewPublisherPrincipalId` | `string` |  |
+| `previewSlotResourceId` | `string` |  |
 | `workbookResourceId` | `string` |  |
 
 ## Cross-referenced Modules
@@ -77,4 +88,6 @@
 | `plan` | `br/public:avm/res/web/serverfarm:0.7.1` | This module deploys an App Service Plan. |
 | `postgres` | `br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2` | This module deploys a DBforPostgreSQL Flexible Server. |
 | `postgresDns` | `br/public:avm/res/network/private-dns-zone:0.8.1` | This module deploys a Private DNS zone. |
+| `previewPostgres` | `br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2` | This module deploys a DBforPostgreSQL Flexible Server. |
+| `previewPublisher` | `br/public:avm/res/managed-identity/user-assigned-identity:0.6.0` | This module deploys a User Assigned Identity. |
 | `workbook` | `./workbook.bicep` |  |

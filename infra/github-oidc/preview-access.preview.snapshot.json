@@ -1,0 +1,39 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Authorization/roleDefinitions/4db29ad1-46cc-514a-9221-a8977195b9ff",
+      "type": "Microsoft.Authorization/roleDefinitions",
+      "name": "4db29ad1-46cc-514a-9221-a8977195b9ff",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleName": "Products Preview Slot Publisher",
+        "description": "Read the preview slot hostname and publish a ZIP to its SCM endpoint.",
+        "type": "CustomRole",
+        "assignableScopes": [
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot"
+        ],
+        "permissions": [
+          {
+            "actions": [
+              "Microsoft.Web/sites/slots/read",
+              "Microsoft.Web/sites/slots/publish/action"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-preview-snapshot/slots/preview/providers/Microsoft.Authorization/roleAssignments/2a1ef9de-48ed-59f4-8d66-02278e5a0d5c",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "2a1ef9de-48ed-59f4-8d66-02278e5a0d5c",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Authorization/roleDefinitions/4db29ad1-46cc-514a-9221-a8977195b9ff",
+        "principalId": "bbbb0b0b-cc1c-dd2d-ee3e-ffffff5f5f5f",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {}
+}

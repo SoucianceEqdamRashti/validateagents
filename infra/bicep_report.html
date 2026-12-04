@@ -133,6 +133,19 @@
               </td>
             </tr>
 
+            <tr>
+              <th scope="row"><code>previewProbeKeyHash</code></th>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>
+                SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure.
+                <span class="detail">Default <code>&#39;&#39;</code></span>
+                
+                
+                
+              </td>
+            </tr>
+
           </tbody>
         </table>
       </div>
@@ -166,6 +179,30 @@
               <th scope="row"><code>postgresHost</code></th>
               <td><code>string</code></td>
               <td>Fully qualified hostname of the PostgreSQL Flexible Server.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewDatabaseBootstrapName</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewPublisherClientId</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewPublisherPrincipalId</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewSlotResourceId</code></th>
+              <td><code>string</code></td>
+              <td>&mdash;</td>
             </tr>
 
             <tr>
@@ -219,6 +256,18 @@
               <th scope="row"><code>postgresDns</code></th>
               <td><code>br/public:avm/res/network/private-dns-zone:0.8.1</code></td>
               <td>This module deploys a Private DNS zone.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewPostgres</code></th>
+              <td><code>br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2</code></td>
+              <td>This module deploys a DBforPostgreSQL Flexible Server.</td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewPublisher</code></th>
+              <td><code>br/public:avm/res/managed-identity/user-assigned-identity:0.6.0</code></td>
+              <td>This module deploys a User Assigned Identity.</td>
             </tr>
 
             <tr>
