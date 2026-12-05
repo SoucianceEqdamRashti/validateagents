@@ -51,9 +51,11 @@ Before finishing a code change, check whether it adds, removes, or renames a pro
 
 When changing any file in `docs/architecture`, validate and preview from the repository root using Docker and the LikeC4 version pinned in the architecture workflow. Downloading the matching image is allowed. Report an unavailable image tag, unavailable Docker engine, or failed preview and hold the push.
 
-```powershell
+On this Windows workstation, Docker runs inside WSL 2 Ubuntu. From PowerShell, use `wsl.exe --distribution Ubuntu -- docker version` to start the distribution and check its Docker engine. Run Docker commands in WSL using Linux paths for bind mounts. For this checkout, use `wsl.exe --distribution Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src` to open a shell at the repository root.
+
+```bash
 docker run --rm -v "${PWD}/docs/architecture:/data" likec4/likec4:1.61.1 validate --max-warnings 0
 docker run -d --rm --init --name likec4-preview -p 127.0.0.1:5173:5173 -e CHOKIDAR_USEPOLLING=1 -v "${PWD}/docs/architecture:/data" likec4/likec4:1.61.1 start --listen 0.0.0.0
 ```
 
-Use the polling option on a Windows drive. Confirm that http://localhost:5173 loads. Share the link and list the changed views and the reason for each change, then wait for approval before pushing or updating a pull request. Revalidate requested changes and wait for approval again. Ask before stopping an existing process or container if the preview port or name is in use. After approval, run `docker stop likec4-preview` and push the working branch.
+Use the polling option on a Windows drive. Keep the WSL shell open while the preview is running. When invoking Docker directly with `wsl.exe`, omit `-d` and keep that command running so WSL stays up. Confirm that http://localhost:5173 loads from Windows. Share the link and list the changed views and the reason for each change, then wait for approval before pushing or updating a pull request. Revalidate requested changes and wait for approval again. Ask before stopping an existing process or container if the preview port or name is in use. After approval, run `docker stop likec4-preview` in WSL and push the working branch.
