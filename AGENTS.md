@@ -40,3 +40,20 @@ Use the shared verification-governance Run and Check entry points with the froze
 
 - Flag any release path that can mutate Azure or publish the API without explicit approval of the Azure what-if for the exact commit being deployed. The deployment must recompute the plan and stop if its hash differs from the approved hash. Check new triggers, fallback paths, and retries for bypasses.
 - Flag changes that can detach or delete a resource intended to remain managed by the stack. Check resource names, scopes, conditional modules, and unmanage settings. Treat skipped nested deployments and unresolved what-if entries as inconclusive. Require a corrected preview before approval and explicit authorization for any intentional removal, with the full resource IDs in the plan.
+
+## Architecture diagrams
+
+The LikeC4 model in `docs/architecture/*.c4` is the source of truth. The architecture workflow generates `docs/architecture/README.md` on the `architecture-docs` branch. Do not edit the generated README or add Node.js manifests, lockfiles, or `node_modules` to this repository.
+
+Before finishing a code change, check whether it adds, removes, or renames a project, project reference, database, queue, cache, external API, call between services, or deployable unit. If so, update the model in the same pull request. Give each project element exactly one `csproj` metadata entry with its repository-relative path, such as `metadata { csproj 'Products.Api/Products.Api.csproj' }`. Base elements and relationships on code or configuration. Fix any failures reported by `architecture-check`. For changes with no architecture impact, use “No architecture change” in the pull request description.
+
+### Preview before pushing
+
+When changing any file in `docs/architecture`, validate and preview from the repository root using Docker and the LikeC4 version pinned in the architecture workflow. Downloading the matching image is allowed. Report an unavailable image tag, unavailable Docker engine, or failed preview and hold the push.
+
+```powershell
+docker run --rm -v "${PWD}/docs/architecture:/data" likec4/likec4:1.61.1 validate --max-warnings 0
+docker run -d --rm --init --name likec4-preview -p 127.0.0.1:5173:5173 -e CHOKIDAR_USEPOLLING=1 -v "${PWD}/docs/architecture:/data" likec4/likec4:1.61.1 start --listen 0.0.0.0
+```
+
+Use the polling option on a Windows drive. Confirm that http://localhost:5173 loads. Share the link and list the changed views and the reason for each change, then wait for approval before pushing or updating a pull request. Revalidate requested changes and wait for approval again. Ask before stopping an existing process or container if the preview port or name is in use. After approval, run `docker stop likec4-preview` and push the working branch.
