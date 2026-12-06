@@ -1,6 +1,6 @@
 # PROD-04 — Reliable product update publication PR summary
 
-[Requirements](requirements.md) · [Shared review](pr-review.md)
+[Requirements](requirements.md) · [Shared review](pr-review.md) · [Outbox model visualization](visualization/review.html)
 
 ## Requirements
 

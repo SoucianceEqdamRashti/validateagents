@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROD-04 | Outbox model review</title>
+<style>
+:root{color-scheme:light;--ink:#1a2c39;--muted:#4b6170;--accent:#116356;--line:#cbd9de;--paper:#f3f7f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header{background:#102e36;color:#fff;padding:3rem max(1.25rem,calc((100vw - 1060px)/2));border-bottom:5px solid #78c8aa}
+header p{max-width:66ch;margin:.7rem 0 0;color:#d4ede8}
+h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(2rem,4vw,3.2rem);margin:.35rem 0}
+main{max-width:1100px;margin:auto;padding:1.25rem 1.25rem 4rem}
+nav{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin:0 0 1.3rem}
+a{color:var(--accent);text-underline-offset:.18em}
+section{margin:1rem 0;background:white;border:1px solid var(--line);border-radius:.7rem;padding:clamp(1rem,3vw,2rem)}
+section>h2{margin-top:0}
+article{border-top:1px solid var(--line);padding:.75rem 0}
+article h3{margin:.5rem 0}
+summary{cursor:pointer;color:var(--accent);padding:.3rem 0}
+ul,ol{padding-left:1.4rem}
+.steps{padding-left:1.75rem;border-left:2px solid #9cc9bb}
+.steps li{padding:.45rem 0;margin:.22rem 0}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:.22rem .85rem;margin:.5rem 0}
+.facts dt{font-weight:600}.facts dd{margin:0}
+.raw{font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+thead{background:var(--paper)}
+details details{margin-left:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.65rem;background:var(--paper);font: .85rem/1.5 ui-monospace,monospace}
+.diagram{overflow:auto;border:1px solid var(--line);border-radius:.4rem;background:white}
+.diagram svg{display:block;width:var(--chart-width,1450px);max-width:none;height:auto}
+.tools{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.6rem 0}
+input,select,button{font:inherit;padding:.3rem .55rem;border:1px solid #758a93;background:white;color:var(--ink);border-radius:.25rem}
+button{cursor:pointer}
+button:hover{background:#e5f3ed}
+select{max-width:100%}
+label{font-weight:600}
+.edges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+.edges ul{margin:.35rem 0}
+.edges button{padding:.12rem .4rem}
+.note{color:var(--muted)}
+:focus-visible{outline:3px solid #008b74;outline-offset:3px}
+.playback{border-top:4px solid #168672}
+.scenarios{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+.scenarios button[aria-pressed=true]{color:white;background:#116356;border-color:#116356}
+.playback-stage{margin-top:1.2rem;padding:1rem;background:#edf6f3;border-radius:.5rem}
+.playback-stage h3{margin:.25rem 0}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.55rem;margin:.75rem 0}
+.lane{display:grid;gap:.2rem;padding:.65rem .75rem;border:1px solid #ccdadd;border-left:4px solid #829ba2;border-radius:.3rem;background:white}
+.lane.changed{background:#e2f5eb;border-left-color:#1b8067}
+.lane h4{margin:0;color:#365362;font-size:.86rem}
+.lane p{margin:0}
+.lane .previous{color:var(--muted);font-size:.85rem}
+.timeline{display:flex;gap:.35rem;overflow:auto;padding:.45rem .25rem .65rem}
+.timeline button{flex:0 0 2.45rem;border-radius:1.5rem}
+.timeline [aria-current=step]{background:#102e36;color:white}
+.playback-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.3rem}
+.playback-controls button:disabled{opacity:.55;cursor:default}
+.blueprint{
+  --write:#8ddaf4;--publish:#7ee9bc;--recover:#f4d07b;--fence:#d4adff;--stop:#ff9daf;--complete:#bedf7e;
+  --pele-bg:#102c49;--pele-fg:#f3f8ff;--pele-muted:#c2d7ee;--pele-line:#c8def4;
+  --pele-surface:#173d61;--pele-surface-alt:#0b2947;--pele-border:#87b6d6;--pele-accent:#8ddaf4;
+  background-color:#102f50;
+  background-image:linear-gradient(#c0e0ff14 1px,transparent 1px),linear-gradient(90deg,#c0e0ff14 1px,transparent 1px),linear-gradient(#c0e0ff0c 1px,transparent 1px),linear-gradient(90deg,#c0e0ff0c 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,20px 20px,20px 20px;
+  color:#f3f8ff;border-color:#41698b;
+}
+.blueprint p{color:#dbeafb}
+.blueprint a{color:#b4edff}
+.blueprint .legend{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:1rem 0;padding:.6rem .75rem;list-style:none;border:1px dashed #87b6d6;border-radius:.3rem}
+.blueprint .legend li{display:flex;align-items:center;gap:.4rem;font-size:.88rem}
+.blueprint .legend li::before{content:"";width:.82rem;height:.82rem;border:2px solid var(--phase);border-radius:.16rem;background:color-mix(in srgb,var(--phase) 17%,#102f50)}
+.blueprint .write{--phase:var(--write)}.blueprint .publish{--phase:var(--publish)}.blueprint .recover{--phase:var(--recover)}
+.blueprint .fence{--phase:var(--fence)}.blueprint .stop{--phase:var(--stop)}.blueprint .complete{--phase:var(--complete)}
+.blueprint .pele-node>rect{fill:color-mix(in srgb,var(--phase,#8ddaf4) 15%,#102f50);stroke:var(--phase,#8ddaf4);stroke-width:2}
+.blueprint .pele-cluster>rect{fill:#133454;fill-opacity:.32;stroke:var(--phase,#87b6d6);stroke-dasharray:7 5;stroke-width:1.4}
+.blueprint .pele-cluster>path{stroke:var(--phase,#87b6d6);stroke-dasharray:7 5}
+.blueprint .pele-cluster-label{fill:var(--phase,#dbeafb);font-weight:bold}
+.blueprint .pele-edge-label>rect{stroke:#6f99b5;stroke-opacity:.55}
+.blueprint .pele-edge-label>text{fill:#e2effd}
+.blueprint .pele-label,.blueprint .pele-edge-label>text{font-size:15px}
+.blueprint .diagram{border-color:#41698b;background:transparent}
+.blueprint .overview-diagram svg{width:100%;min-width:880px}
+.blueprint .reading-note{border-left:3px solid var(--fence);padding:.3rem .8rem;margin:1rem 0 0;background:#112a45}
+</style>
+</head>
+<body>
+<header>
+  <div>PROD-04</div>
+  <h1>Outbox model review</h1>
+  <p>Follow concrete TLC executions for atomic writes, retries, lease handoff, and concurrent updates. Inspect the state values behind each transition.</p>
+</header>
+<main>
+<nav aria-label="Report sections"><a href="#overview">Diagram overview</a><a href="#visual">Visual walkthrough</a><a href="#questions">Review questions</a><a href="#chart">Full statechart</a><a href="#concrete">Concrete graph</a><a href="#evidence">Verification evidence</a></nav>
+<section id="overview" class="blueprint">
+<h2>From product update to published event</h2>
+<p>Start at the dot. Boxes describe what is true. Read each arrow label to see what happened next. Dashed boundaries group the states by part of the workflow.</p>
+<ul class="legend" aria-label="State color legend">
+  <li class="write">Product transaction</li>
+  <li class="publish">Pending event and publication</li>
+  <li class="recover">Retry or reclaim</li>
+  <li class="fence">Confirmation from a former worker</li>
+  <li class="complete">Publication recorded</li>
+  <li class="stop">Write rejected or aborted</li>
+</ul>
+<div class="diagram overview-diagram" tabindex="0" aria-label="Scrollable annotated outbox overview">@@overview-svg@@</div>
+<p class="reading-note"><strong>Why the purple branch matters.</strong> When a former worker receives confirmation, its attempt ends without changing the new worker’s lease or marking the event published. <a href="#visual" id="open-handoff">Step through the handoff</a>.</p>
+<p>Selected transitions from the one-request, one-event, two-worker pilot. <a href="#chart">See the complete grouped statechart</a> or <a href="overview.mmd">open this diagram’s Mermaid source</a>.</p>
+</section>
+<section id="visual" class="playback">
+<h2>Step through an outbox scenario</h2>
+<p>Pick a scenario and use <strong>Next step</strong> to follow it. Green cards show what changed from the previous step. Each scenario follows one recorded PROD-04 execution.</p>
+<div class="scenarios" role="group" aria-label="Outbox scenario">
+  <button type="button" data-scenario="commit">Save product and event</button>
+  <button type="button" data-scenario="rollback">Abort the write</button>
+  <button type="button" data-scenario="publish">Publish successfully</button>
+  <button type="button" data-scenario="uncertain">Confirmation uncertain</button>
+  <button type="button" data-scenario="handoff">Late confirmation after handoff</button>
+  <button type="button" data-scenario="recover">Recover after a crash</button>
+</div>
+<div class="playback-controls">
+  <button type="button" id="step-previous">Previous step</button>
+  <button type="button" id="step-next">Next step</button>
+  <span id="step-count" class="note"></span>
+</div>
+<div class="timeline" id="timeline" role="group" aria-label="Jump to a step"></div>
+<div class="playback-stage">
+  <h3 id="step-title" aria-live="polite"></h3>
+  <p id="step-takeaway" hidden></p>
+  <div class="lanes" id="lanes"></div>
+</div>
+</section>
+<section id="questions">
+<h2>Review questions</h2>
+<p class="note">Each answer includes an example TLC execution. The walkthroughs start with the initial snapshot and show what changes at each step. Expand <strong>Model details</strong> to see the exact values. The last question uses the full configuration with two requests, two versions and two workers.</p>
+<article>
+<h3>Can the product change be saved without its event?</h3>
+<p><strong>No, within the checked model.</strong> The transaction saves the new product version and a pending outbox entry together. That entry is the durable instruction for a worker to publish the update later. If the transaction aborts, the product stays at its original version and there is no new event to publish.</p>
+<table>
+<thead><tr><th scope="col">Point in the example</th><th scope="col">Saved product</th><th scope="col">Saved outbox</th></tr></thead>
+<tbody>
+<tr><th scope="row">Before the request</th><td>Version 0</td><td>No event</td></tr>
+<tr><th scope="row">After the transaction succeeds</th><td>Version 1</td><td>Event 1 saved and ready for a worker to claim</td></tr>
+<tr><th scope="row">After the transaction aborts</th><td>Version 0</td><td>No event</td></tr>
+</tbody>
+</table>
+<p class="note">Both examples start from version 0 with an empty outbox. Preparing the write stages it inside the transaction. The saved product and outbox still show the starting values until the transaction succeeds. TLC checks <code>Atomic</code> and <code>RollbackUnaffected</code> across the explored states.</p>
+<details><summary>Success example · Product version 1 and event 1 are saved together</summary>@@commit@@</details>
+<details><summary>Abort example · The product stays at version 0 and no event is saved</summary>@@rollback@@</details>
+</article>
+<article>
+<h3>When can an event be marked published?</h3>
+<p>The current worker can complete the row after positive confirmation and a successful settlement write. An accepted send with an uncertain result remains pending for retry. The model checks <code>PositiveConfirmation</code> and <code>StableIdentity</code>.</p>
+<details><summary>Confirm and settle publication</summary>@@publish@@</details>
+<details><summary>Leave an accepted but uncertain send pending</summary>@@uncertain@@</details>
+</article>
+<article>
+<h3>What happens to a former worker’s late confirmation?</h3>
+<p>Worker 1’s lease becomes eligible for reclaim. Worker 2 takes ownership before worker 1 receives confirmation. Worker 1’s subsequent settlement clears its own attempt while the durable outbox and worker 2’s lease stay the same. TLC checks <code>FencedResults</code>.</p>
+<details><summary>Follow the lease handoff and late settlement</summary>@@handoff@@</details>
+</article>
+<article>
+<h3>What does eventual publication depend on?</h3>
+<p>The liveness property assumes the publisher eventually stays available. A continuously enabled recovery or release action must eventually occur. A claim, confirmation, or completion that becomes enabled repeatedly must eventually occur. The finite crash-and-recovery trace shows one execution under those assumptions. TLC checks <code>EventualPublication</code> over behaviors permitted by the specification and its fairness rules.</p>
+<details><summary>Recover after a worker crash</summary>@@recover@@</details>
+</article>
+<article>
+<h3>What changes when more than one update is modeled?</h3>
+<p>The full graph includes competing requests that read the same version and successive commits with their own event identities. In the first trace a competing request loses after one version-1 commit. In the second, version 1 and version 2 each have a separate event and both are published.</p>
+<details><summary>Full model · one winner from competing requests</summary>@@competing@@</details>
+<details><summary>Full model · two committed and published events</summary>@@two-events@@</details>
+</article>
+</section>
+<section id="chart" class="blueprint">
+<h2>Complete grouped statechart</h2>
+<p>Read the 13 states and 31 transitions as an overview of the pilot. Each arrow was observed, and successive arrows can come from different concrete executions. Use the walkthroughs or concrete graph to follow a single execution.</p>
+<div class="tools"><button id="zoom-out" type="button">Zoom out</button><button id="zoom-fit" type="button">Fit width</button><button id="zoom-in" type="button">Zoom in</button><a href="chart.mmd">Mermaid source</a></div>
+<div id="diagram" class="diagram" tabindex="0" aria-label="Scrollable outbox statechart">@@svg@@</div>
+</section>
+<section id="concrete">
+<h2>Explore the pilot snapshots</h2>
+<p>A snapshot is the product, outbox, requests, workers and publisher status at one point in the model. Start from a walkthrough’s <strong>Explore this snapshot</strong> link, or search for a condition such as <em>ready to claim</em>. The number identifies a snapshot within this report. Use the description and values to understand what it represents.</p>
+<div class="tools"><label for="filter">Find snapshot</label><input id="filter" type="search" placeholder="Try ready to claim"><label for="selection">Snapshot</label><select id="selection"></select></div>
+<p id="matches" class="note" role="status"></p>
+<h3 id="fingerprint" tabindex="-1"></h3>
+<dl id="snapshot" class="facts"></dl>
+<details id="raw-snapshot" class="raw"><summary>Exact TLC values and fingerprint</summary><p id="raw-id"></p><pre id="values"></pre></details>
+<div class="tools"><label><input type="checkbox" id="show-waits"> Include steps where the snapshot stays the same</label></div>
+<div class="edges">
+  <div><h3>How could we get here?</h3><p class="note">Each option is a previous snapshot and the action that can lead from it to this one.</p><ul id="incoming"></ul></div>
+  <div><h3>What could happen next?</h3><p class="note">Each option is an action available from this snapshot and the resulting snapshot.</p><ul id="outgoing"></ul></div>
+</div>
+<p class="note">These are possible one-step moves. A walkthrough shows one particular sequence. The native graph retains repeated entries and both kinds of steps that leave the state unchanged.</p>
+</section>
+<section id="evidence">
+<h2>Verification evidence</h2>
+<p>TLC completed the pilot and a separate run of the full configuration with no errors. The full graph contains @@full-count@@ distinct states. The reproduction notes describe how to regenerate and inspect the native graph exports and logs.</p>
+<ul>
+<li><a href="README.md">Reproduction notes</a></li>
+<li><a href="../models/product-update-outbox/specification.md">Literate specification</a> · <a href="../pr-review.md#formal-verification-and-model-based-test-design">Feature verification review</a></li>
+</ul>
+</section>
+</main>
+<script id="playback-data" type="application/json">@@playback@@</script>
+<script id="graph-data" type="application/json">@@graph@@</script>
+<script>
+const graph = JSON.parse(document.getElementById("graph-data").textContent);
+const element = id => document.getElementById(id);
+const playback = JSON.parse(element("playback-data").textContent);
+const scenarioButtons = [...document.querySelectorAll("[data-scenario]")];
+const stepButtons = [];
+const outcomes = {
+  commit: "The product version advances and its outbox event appears in the same step.",
+  rollback: "The saved product is still at version 0 and the outbox is empty.",
+  publish: "The worker with the current lease records the event as published.",
+  uncertain: "The outbox keeps the event pending for a later attempt.",
+  handoff: "Worker 1’s attempt is cleared. Worker 2 still holds the lease and the event is still pending.",
+  recover: "A second worker confirms and records publication of the same event."
+};
+let scenario = "handoff";
+let stepIndex = 0;
+const previousStep = element("step-previous");
+const nextStep = element("step-next");
+function renderStep() {
+  const steps = playback[scenario];
+  const step = steps[stepIndex];
+  const previous = steps[stepIndex - 1]?.values ?? {};
+  const atEnd = stepIndex === steps.length - 1;
+  element("step-title").textContent = step.title;
+  element("step-count").textContent = "Step " + (stepIndex + 1) + " of " + steps.length;
+  element("step-takeaway").textContent = atEnd ? outcomes[scenario] : "";
+  element("step-takeaway").hidden = !atEnd;
+  previousStep.disabled = stepIndex === 0;
+  nextStep.disabled = atEnd;
+  for (const [index, button] of stepButtons.entries()) {
+    if (index === stepIndex) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  }
+  const lanes = Object.entries(step.values).map(([field, value]) => {
+    const lane = document.createElement("article");
+    const changed = field in previous && previous[field] !== value;
+    lane.className = changed ? "lane changed" : "lane";
+    const title = document.createElement("h4");
+    title.textContent = field;
+    const current = document.createElement("p");
+    current.textContent = value;
+    lane.append(title, current);
+    if (changed) {
+      const before = document.createElement("p");
+      before.className = "previous";
+      before.textContent = "Before: " + previous[field];
+      lane.append(before);
+    }
+    return lane;
+  });
+  element("lanes").replaceChildren(...lanes);
+}
+function selectScenario(id) {
+  scenario = id;
+  stepIndex = 0;
+  for (const button of scenarioButtons) button.setAttribute("aria-pressed", String(button.dataset.scenario === id));
+  stepButtons.length = 0;
+  for (const [index, step] of playback[id].entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = index + 1;
+    button.setAttribute("aria-label", "Step " + (index + 1) + ": " + step.title);
+    button.title = step.title;
+    button.addEventListener("click", () => { stepIndex = index; renderStep(); });
+    stepButtons.push(button);
+  }
+  element("timeline").replaceChildren(...stepButtons);
+  renderStep();
+}
+for (const button of scenarioButtons) button.addEventListener("click", () => selectScenario(button.dataset.scenario));
+element("open-handoff").addEventListener("click", () => selectScenario("handoff"));
+previousStep.addEventListener("click", () => { stepIndex--; renderStep(); });
+nextStep.addEventListener("click", () => { stepIndex++; renderStep(); });
+selectScenario(scenario);
+const selection = element("selection");
+const filter = element("filter");
+const waits = element("show-waits");
+const keys = Object.keys(graph.states);
+const order = new Map(keys.map((key, index) => [key, index + 1]));
+const labels = new Map(keys.map(key => [key, graph.labels[key] + " (#" + order.get(key) + ")"]));
+const values = state => Object.entries(state).map(([field, value]) => field + " = " + value).join("\n");
+const search = new Map(keys.map(key => [key, [labels.get(key), key, ...Object.values(graph.snapshots[key]), values(graph.states[key])].join("\n").toLowerCase()]));
+const incoming = new Map(keys.map(key => [key, []]));
+for (const [source, outgoing] of Object.entries(graph.edges)) {
+  for (const [target, action] of outgoing) incoming.get(target).push([source, action]);
+}
+function show(key) {
+  element("fingerprint").textContent = key ? labels.get(key) : "No matching snapshot";
+  const facts = Object.entries(graph.snapshots[key] ?? {}).flatMap(([name, value]) => {
+    const term = document.createElement("dt");
+    const description = document.createElement("dd");
+    term.textContent = name;
+    description.textContent = value;
+    return [term, description];
+  });
+  element("snapshot").replaceChildren(...facts);
+  element("raw-id").textContent = key ? "TLC fingerprint " + key : "";
+  element("raw-snapshot").hidden = !key;
+  element("values").textContent = key ? values(graph.states[key]) : "";
+  renderEdges("incoming", key ? incoming.get(key) : [], key);
+  renderEdges("outgoing", key ? graph.edges[key] ?? [] : [], key);
+}
+function renderEdges(id, entries, current) {
+  const list = element(id);
+  list.replaceChildren();
+  const seen = new Set();
+  for (const [key, action] of entries) {
+    const identity = key + ":" + action;
+    if (seen.has(identity) || (key === current && !waits.checked)) continue;
+    seen.add(identity);
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    const change = Object.entries(graph.snapshots[key]).filter(([field, value]) => value !== graph.snapshots[current][field]);
+    const compared = change.map(([field, value]) => field + ": " + value).join(" · ");
+    const related = compared || (key === current ? "Same snapshot" : "See exact model values");
+    button.textContent = graph.actions[action] + " · " + related + " (#" + order.get(key) + ")";
+    button.title = labels.get(key);
+    button.addEventListener("click", () => { selectState(key); selection.focus(); });
+    item.append(button);
+    list.append(item);
+  }
+  if (!list.childElementCount) {
+    const item = document.createElement("li");
+    item.textContent = current ? "No changing steps in this direction." : "Select a snapshot to see possible steps.";
+    list.append(item);
+  }
+}
+function refresh(preferred) {
+  const query = filter.value.trim().toLowerCase();
+  const matches = keys.filter(key => search.get(key).includes(query));
+  selection.replaceChildren(...matches.map(key => new Option(labels.get(key), key)));
+  selection.disabled = matches.length === 0;
+  element("matches").textContent = matches.length + " of " + keys.length + " snapshots";
+  if (matches.includes(preferred)) selection.value = preferred;
+  show(selection.value);
+}
+function selectState(key) {
+  filter.value = "";
+  refresh(key);
+}
+filter.addEventListener("input", () => refresh(selection.value));
+selection.addEventListener("change", () => show(selection.value));
+waits.addEventListener("change", () => show(selection.value));
+for (const link of document.querySelectorAll("[data-state]")) {
+  link.addEventListener("click", () => {
+    selectState(link.dataset.state);
+    element("fingerprint").focus({preventScroll: true});
+  });
+}
+selectState(graph.initial);
+const diagram = element("diagram");
+let width = 1450;
+function zoom(next) {
+  width = Math.max(240, Math.min(5400, next));
+  diagram.style.setProperty("--chart-width", width + "px");
+}
+element("zoom-out").addEventListener("click", () => zoom(width / 1.25));
+element("zoom-in").addEventListener("click", () => zoom(width * 1.25));
+element("zoom-fit").addEventListener("click", () => zoom(diagram.clientWidth));
+</script>
+</body>
+</html>

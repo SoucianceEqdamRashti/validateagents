@@ -1,0 +1,49 @@
+---
+title: "PROD-04 - One product update, two outbox workers"
+---
+stateDiagram-v2
+  s0: No committed update
+  s1: Product update prepared
+  s2: Update rejected
+  s3: Event ready to claim
+  s4: Update rolled back
+  s5: Event claimed
+  s6: Lease expired or event ready to reclaim
+  s7: Worker stopped or settlement failed
+  s8: Waiting to retry
+  s9: Current worker received confirmation
+  s10: Event marked published
+  s11: Former worker received confirmation
+  s12: Both workers received confirmation
+  [*] --> s0
+  s0 --> s1: Prepare conditional write
+  s0 --> s2: Reject request
+  s1 --> s3: Commit product and event together
+  s1 --> s4: Roll back transaction
+  s3 --> s5: A worker takes the lease
+  s5 --> s6: Database clock reaches eligibility
+  s5 --> s7: Current attempt ends before durable settlement
+  s5 --> s8: Current worker schedules retry
+  s6 --> s5: Another worker takes the lease or A worker takes the lease
+  s7 --> s6: Database clock reaches eligibility
+  s5 --> s9: Publisher confirms current attempt
+  s6 --> s8: Current worker schedules retry
+  s8 --> s3: Database clock reaches eligibility
+  s9 --> s10: Current worker records confirmation
+  s9 --> s7: Current attempt ends before durable settlement
+  s6 --> s9: Publisher confirms current attempt
+  s9 --> s6: Crash or Resolve
+  s9 --> s11: Another worker takes the lease
+  s5 --> s11: Publisher confirms former attempt
+  s11 --> s5: Former attempt ends without changing the outbox
+  s11 --> s12: Publisher confirms current attempt
+  s9 --> s12: Publisher confirms former attempt
+  s6 --> s11: Publisher confirms former attempt
+  s7 --> s11: Publisher confirms former attempt
+  s11 --> s6: Former attempt ends without changing the outbox
+  s11 --> s7: Former attempt ends without changing the outbox
+  s12 --> s9: Former attempt ends without changing the outbox
+  s12 --> s11: Current attempt ends before durable settlement
+  s12 --> s10: Current worker records confirmation
+  s11 --> s8: Current worker schedules retry
+  s3 --> s11: A worker takes the lease

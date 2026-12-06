@@ -1,0 +1,36 @@
+stateDiagram-v2
+  state "1. Save the product and pending event" as Save {
+    s0: No update has been saved
+    s1: Product write staged in transaction
+    s2: Request rejected
+    s4: Transaction aborted
+    [*] --> s0
+    s0 --> s1: Request passes the version check
+    s0 --> s2: Request is rejected
+    s1 --> s4: Transaction rolls back
+  }
+  state "2. Publish, retry, and protect the lease" as Publish {
+    s3: Pending event ready to claim
+    s5: A worker holds the lease
+    s9: Lease holder has positive confirmation
+    s10: Event recorded as published
+    s6: Pending event eligible for reclaim
+    s8: Waiting for retry time
+    s11: Former worker has a late confirmation
+    s3 --> s5: Worker claims the event
+    s5 --> s9: Publisher confirms this attempt
+    s9 --> s10: Lease holder saves the confirmation
+    s5 --> s6: Lease expires
+    s5 --> s8: Worker schedules retry
+    s8 --> s3: Retry time arrives
+    s6 --> s5: Worker reclaims event
+    s5 --> s11: Former attempt confirmed
+    s11 --> s5: Former attempt cleared, lease stays
+  }
+  s1 --> s3: Commit the new product version and event together
+  class s0,s1,Save write
+  class s2,s4 stop
+  class s3,s5,s9,Publish publish
+  class s6,s8 recover
+  class s11 fence
+  class s10 complete
