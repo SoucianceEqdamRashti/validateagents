@@ -1,0 +1,103 @@
+specification {
+  element verificationCheck
+}
+
+model {
+  architectureCheck = verificationCheck 'Architecture validation' {
+    technology 'LikeC4 and GitHub Actions'
+    description 'Validates the diagrams and checks project mappings and references against the repository.'
+  }
+
+  authModel = verificationCheck 'AUTH-01 model checking' {
+    technology 'TLA+ and TLC'
+    description 'Checks bounded authentication and request-processing properties and verifies the generated scenario fixture.'
+  }
+
+  authDesign = verificationCheck 'Generated test design check' {
+    technology 'Python'
+    description 'Checks the deterministic authentication case matrix and its coverage report against the reviewed design.'
+  }
+
+  unitAndContract = verificationCheck 'Unit and contract cases' {
+    description 'Check precondition parsing, HTTP responses, and the OpenAPI contract.'
+  }
+
+  integration = verificationCheck 'PostgreSQL integration cases' {
+    technology 'WebApplicationFactory and PostgreSQL Testcontainers'
+    description 'Exercise the HTTP pipeline, EF Core migrations, persistence, authorization, and outbox behavior.'
+  }
+
+  matrix = verificationCheck 'Deterministic and model-derived cases' {
+    description 'Run named model scenarios and selected combinations of authentication inputs and update preconditions.'
+  }
+
+  propertyChecks = verificationCheck 'Property-based cases' {
+    technology 'FsCheck'
+    description 'Generate authentication headers and If-Match lists and compare behavior with executable rules.'
+  }
+
+  concurrency = verificationCheck 'Concurrency and recovery cases' {
+    description 'Coordinate competing writes, database isolation, outbox leases, cancellation, and host restart.'
+  }
+
+  infrastructure = verificationCheck 'Infrastructure checks' {
+    technology 'Bicep, Pester, and PostgreSQL'
+    description 'Lint and validate deployment definitions and snapshots, test stack workflows, and verify preview database isolation.'
+  }
+
+  featureModels = verificationCheck 'Feature model checking' {
+    technology 'Quint and TLA+ TLC'
+    description 'Check properties of the reviewed product update and outbox models within their declared bounds.'
+  }
+
+  modelMutations = verificationCheck 'Model mutation' {
+    technology 'Reviewed mutations and model checkers'
+    description 'Inject faults into the formal models to see whether their properties detect them.'
+  }
+
+  implementationMutations = verificationCheck 'Implementation mutation' {
+    technology 'Stryker.NET'
+    description 'Mutate affected production code and rerun selected cases to find changes the suite fails to detect.'
+  }
+
+  releaseChecks = verificationCheck 'Release and branch preview probes' {
+    technology 'GitHub Actions'
+    description 'Check the deployed version and PostgreSQL-backed health. Branch previews also check authentication, and live releases verify telemetry.'
+  }
+
+  authModel -> authDesign 'Supplies formal obligations'
+  authModel -> matrix 'Supplies checked scenario expectations'
+  authDesign -> matrix 'Verifies generated authentication cases'
+  tests -> unitAndContract 'Runs'
+  tests -> integration 'Runs'
+  tests -> matrix 'Runs'
+  tests -> propertyChecks 'Runs'
+  tests -> concurrency 'Runs'
+  modelMutations -> authModel 'Challenges authentication properties'
+  modelMutations -> featureModels 'Challenges update and outbox properties'
+  implementationMutations -> tests 'Reruns selected cases'
+}
+
+views {
+  view verification {
+    title 'Verification and testing'
+    description 'Where the repository validates its models, exercises behavior, and measures whether its checks catch faults.'
+
+    group 'Architecture workflow' {
+      include architectureCheck
+    }
+
+    group 'Main CI' {
+      include authModel, authDesign, tests, unitAndContract, integration
+      include matrix, propertyChecks, concurrency, infrastructure
+    }
+
+    group 'Local feature verification' {
+      include featureModels, modelMutations, implementationMutations
+    }
+
+    group 'Release workflows' {
+      include releaseChecks
+    }
+  }
+}

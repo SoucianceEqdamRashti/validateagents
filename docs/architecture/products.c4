@@ -1,0 +1,80 @@
+specification {
+  element client
+  element system
+  element api
+  element database {
+    style {
+      shape cylinder
+    }
+  }
+  element testSuite
+}
+
+model {
+  caller = client 'API client' {
+    description 'Calls the product endpoints with an API key and can check health and version.'
+  }
+
+  products = system 'Products' {
+    description 'Creates, retrieves, and updates products.'
+
+    api = api 'Products API' {
+      technology 'ASP.NET Core on Azure App Service'
+      description 'Serves the HTTP API, applies EF Core migrations at startup, and records product updates in a transactional outbox.'
+      metadata {
+        csproj 'Products.Api/Products.Api.csproj'
+      }
+    }
+
+    database = database 'Products database' {
+      technology 'Azure Database for PostgreSQL'
+      description 'Stores product records and pending product-update events.'
+    }
+  }
+
+  tests = testSuite 'Products API tests' {
+    technology 'xUnit v3 and WebApplicationFactory'
+    description 'Exercises the API in a test host.'
+    metadata {
+      csproj 'Products.Api.Tests/Products.Api.Tests.csproj'
+    }
+  }
+
+  testDatabase = database 'Test database' {
+    technology 'PostgreSQL Testcontainers'
+    description 'Provides an isolated database for each integration test case.'
+  }
+
+  identity = system 'Microsoft Entra ID' {
+    description 'Issues access tokens for the App Service managed identity.'
+  }
+
+  monitoring = system 'Application Insights' {
+    description 'Receives telemetry when Azure Monitor is configured.'
+  }
+
+  caller -> products.api 'Sends API requests' {
+    technology 'HTTP'
+  }
+  products.api -> products.database 'Reads and writes products and outbox records' {
+    technology 'EF Core and Npgsql'
+  }
+  products.api -> identity 'Obtains managed identity access tokens'
+  products.api -> monitoring 'Exports application telemetry' {
+    technology 'Azure Monitor OpenTelemetry'
+  }
+  tests -> products.api 'References the project and starts an in-process test host'
+  tests -> testDatabase 'Provisions and inspects isolated test databases'
+}
+
+views {
+  view index {
+    title 'Products system context'
+    include caller, products, identity, monitoring
+  }
+
+  view containers of products {
+    title 'Products containers and integration tests'
+    include products.*, caller, identity, monitoring, tests, testDatabase
+  }
+}

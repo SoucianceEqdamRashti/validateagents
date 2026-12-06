@@ -1,6 +1,7 @@
 Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json text eol=lf
 
 coverage-policy.yaml text eol=lf
+docs/architecture/Generate-DatabaseSchema.sh text eol=lf
 engineering/feature-index.json text eol=lf
 engineering/features/**/feature.json text eol=lf
 engineering/features/*/requirements.json text eol=lf

@@ -1,0 +1,158 @@
+name: Architecture
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  LIKEC4: likec4@1.61.1
+
+jobs:
+  architecture-check:
+    name: architecture-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Validate model
+        run: npx --yes "$LIKEC4" validate --max-warnings 0 docs/architecture
+      - name: Export model
+        run: npx --yes "$LIKEC4" export json --skip-layout -o "$RUNNER_TEMP/model.json" docs/architecture
+      - name: Model matches the .NET projects
+        shell: python
+        run: |
+          import json
+          import os
+          import posixpath
+          import subprocess
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+          from pathlib import Path
+
+          model_file = Path(os.environ["RUNNER_TEMP"]) / "model.json"
+          model = json.loads(model_file.read_text(encoding="utf-8"))
+          mapped = {}
+          problems = []
+          for element_id, element in model["elements"].items():
+              metadata = element.get("metadata") or {}
+              if "csproj" not in metadata:
+                  continue
+              project = metadata["csproj"]
+              if not isinstance(project, str):
+                  problems.append(f"Expected one csproj path on model element: {element_id}")
+                  continue
+              mapped[element_id] = project
+
+          declared = set()
+          for relation in model["relations"].values():
+              source = relation["source"]["model"]
+              target = relation["target"]["model"]
+              if source in mapped and target in mapped:
+                  declared.add((mapped[source], mapped[target]))
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "*.csproj"])
+          projects = {os.fsdecode(path) for path in tracked.split(b"\0") if path}
+          actual = set()
+          for project in projects:
+              for reference in ET.parse(project).iterfind(".//{*}ProjectReference"):
+                  include = reference.attrib["Include"].replace("\\", "/")
+                  target = posixpath.normpath(posixpath.join(posixpath.dirname(project), include))
+                  if target in projects:
+                      actual.add((project, target))
+
+          counts = Counter(mapped.values())
+          problems += [f"Project missing from model: {p}" for p in sorted(projects - counts.keys())]
+          problems += [f"Model project does not exist: {p}" for p in sorted(counts.keys() - projects)]
+          problems += [f"Project mapped more than once: {p}" for p, count in sorted(counts.items()) if count > 1]
+          problems += [f"Reference missing from model: {a} -> {b}" for a, b in sorted(actual - declared)]
+          problems += [f"Model reference not in code: {a} -> {b}" for a, b in sorted(declared - actual)]
+          print("\n".join(problems) or "Model matches the projects")
+          raise SystemExit(bool(problems))
+
+  database-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate the PostgreSQL schema report
+        run: bash docs/architecture/Generate-DatabaseSchema.sh "$RUNNER_TEMP/database-schema"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: database-schema
+          path: ${{ runner.temp }}/database-schema/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [architecture-check, database-schema]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: database-schema
+          path: ${{ runner.temp }}/database-schema
+      - name: Update the generated documentation branch
+        run: |
+          npx --yes "$LIKEC4" export markdown docs/architecture
+          docs_dir="$RUNNER_TEMP/architecture-docs"
+          docs_ref="$(git ls-remote origin refs/heads/architecture-docs)"
+          if [[ -n "$docs_ref" ]]; then
+            git fetch --depth=1 origin refs/heads/architecture-docs
+            git worktree add --detach "$docs_dir" FETCH_HEAD
+          else
+            git worktree add --detach "$docs_dir" HEAD
+            git -C "$docs_dir" switch --orphan architecture-docs
+          fi
+
+          mkdir -p "$docs_dir/docs/architecture"
+          cp docs/architecture/README.md "$docs_dir/docs/architecture/README.md"
+          git -C "$docs_dir" rm -r --ignore-unmatch -- database
+          mkdir -p "$docs_dir/database"
+          cp -a "$RUNNER_TEMP/database-schema/." "$docs_dir/database/"
+          git -C "$docs_dir" add -- docs/architecture/README.md database
+          if ! git -C "$docs_dir" diff --cached --quiet; then
+            git -C "$docs_dir" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update architecture documentation for ${GITHUB_SHA:0:7}"
+            docs_commit="$(git -C "$docs_dir" rev-parse HEAD)"
+            git push origin "$docs_commit:refs/heads/architecture-docs"
+          fi
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Build site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          npx --yes "$LIKEC4" build -o "$RUNNER_TEMP/site" --base "${PAGES_BASE_PATH}/" docs/architecture
+          cp "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/site/404.html"
+          cp -a "$RUNNER_TEMP/database-schema" "$RUNNER_TEMP/site/database"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
