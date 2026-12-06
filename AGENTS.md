@@ -59,3 +59,17 @@ docker run -d --rm --init --name likec4-preview -p 127.0.0.1:5173:5173 -e CHOKID
 ```
 
 Use the polling option on a Windows drive. Keep the WSL shell open while the preview is running. When invoking Docker directly with `wsl.exe`, omit `-d` and keep that command running so WSL stays up. Confirm that http://localhost:5173 loads from Windows. Share the link and list the changed views and the reason for each change, then wait for approval before pushing or updating a pull request. Revalidate requested changes and wait for approval again. Ask before stopping an existing process or container if the preview port or name is in use. After approval, run `docker stop likec4-preview` in WSL and push the working branch.
+
+### Database schema
+
+Generate the SchemaSpy report from an empty PostgreSQL database using the API's startup migrations. The generator creates and removes its own Docker containers and network. Run these commands from the repository root in WSL to generate and serve the report.
+
+```bash
+mkdir -p TestResults
+schema_preview="$(mktemp -d "$PWD/TestResults/schema-preview.XXXXXX")"
+bash docs/architecture/Generate-DatabaseSchema.sh "$schema_preview/database"
+docker run --rm --name products-schema-preview -p 127.0.0.1:5174:80 \
+  -v "$schema_preview:/usr/share/nginx/html:ro" nginx:1.28-alpine
+```
+
+Open http://localhost:5174/database/. Stop the preview when finished with Ctrl+C or run `docker stop products-schema-preview` from a second WSL shell. The architecture workflow publishes the generated report under `/database/` on the same GitHub Pages site and saves it in `database/` on the `architecture-docs` branch.
