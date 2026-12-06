@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<database name="products" schema="public" type="PostgreSQL - 17.12">
+   <tables>
+      <table name="__EFMigrationsHistory" numRows="3" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="MigrationId" nullable="false" remarks="" size="150" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductVersion" nullable="false" remarks="" size="32" type="varchar" typeCode="12"/>
+         <primaryKey column="MigrationId" sequenceNumberInPK="1"/>
+         <index name="PK___EFMigrationsHistory" unique="true">
+            <column ascending="true" name="MigrationId"/>
+         </index>
+      </table>
+      <table name="Products" numRows="0" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="Id" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="Name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="Price" nullable="false" remarks="" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="3" name="Version" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <primaryKey column="Id" sequenceNumberInPK="1"/>
+         <index name="PK_Products" unique="true">
+            <column ascending="true" name="Id"/>
+         </index>
+      </table>
+      <table name="ProductUpdateOutbox" numRows="0" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="EventId" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductId" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ProductVersion" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="Name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="Price" nullable="false" remarks="" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="statement_timestamp()" digits="6" id="5" name="OccurredAt" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="statement_timestamp()" digits="6" id="6" name="AvailableAt" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="ClaimToken" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="AttemptCount" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="PublishedAt" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <primaryKey column="EventId" sequenceNumberInPK="1"/>
+         <index name="PK_ProductUpdateOutbox" unique="true">
+            <column ascending="true" name="EventId"/>
+         </index>
+         <index name="IX_ProductUpdateOutbox_AvailableAt_EventId" unique="false">
+            <column ascending="true" name="AvailableAt"/>
+            <column ascending="true" name="EventId"/>
+         </index>
+         <index name="IX_ProductUpdateOutbox_ProductId_ProductVersion" unique="true">
+            <column ascending="true" name="ProductId"/>
+            <column ascending="true" name="ProductVersion"/>
+         </index>
+      </table>
+   </tables>
+</database>
