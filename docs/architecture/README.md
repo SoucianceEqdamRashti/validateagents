@@ -31,8 +31,9 @@ title: "Products containers and integration tests"
 graph TB
   Caller@{ shape: rectangle, label: "API client" }
   Tests@{ shape: rectangle, label: "Products API tests" }
-  ProductsApi@{ shape: rectangle, label: "Products API" }
+  ArchitectureTests@{ shape: rectangle, label: "Products architecture tests" }
   TestDatabase@{ shape: cylinder, label: "Test database" }
+  ProductsApi@{ shape: rectangle, label: "Products API" }
   ProductsDatabase@{ shape: cylinder, label: "Products database" }
   Identity@{ shape: rectangle, label: "Microsoft Entra ID" }
   Monitoring@{ shape: rectangle, label: "Application Insights" }
@@ -46,9 +47,11 @@ identity access tokens`" .-> Identity
 starts an in-process test host`" .-> ProductsApi
   Tests -. "`Provisions and inspects
 isolated test databases`" .-> TestDatabase
+  ArchitectureTests -. "`Loads the compiled API
+and checks dependencies`" .-> ProductsApi
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Caller,Tests,ProductsApi,TestDatabase,ProductsDatabase,Identity,Monitoring primary
-  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Caller,Tests,ArchitectureTests,TestDatabase,ProductsApi,ProductsDatabase,Identity,Monitoring primary
+  linkStyle 0,1,2,3,4,5,6 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 ### Verification and testing
@@ -72,6 +75,7 @@ graph TB
     _gr4.ReleaseChecks@{ shape: rectangle, label: "Release and branch preview probes" }
   end
   subgraph _gr2["`Main CI`"]
+    _gr2.ArchitectureTests@{ shape: rectangle, label: "Products architecture tests" }
     _gr2.Infrastructure@{ shape: rectangle, label: "Infrastructure checks" }
     _gr2.AuthModel@{ shape: rectangle, label: "AUTH-01 model checking" }
     _gr2.Tests@{ shape: rectangle, label: "Products API tests" }
@@ -98,7 +102,7 @@ authentication properties`" .-> _gr2.AuthModel
 and outbox properties`" .-> _gr3.FeatureModels
   _gr3.ImplementationMutations -. "`Reruns selected cases`" .-> _gr2.Tests
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class _gr1.ArchitectureCheck,_gr2.Infrastructure,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr3.FeatureModels,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix,_gr4.ReleaseChecks primary
+  class _gr1.ArchitectureCheck,_gr2.ArchitectureTests,_gr2.Infrastructure,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr3.FeatureModels,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix,_gr4.ReleaseChecks primary
   linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
