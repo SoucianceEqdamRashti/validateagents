@@ -1,7 +1,7 @@
 {
   "$schema": "./repository-policy.schema.json",
   "schemaVersion": "1.0",
-  "policyVersion": "1.2.0",
+  "policyVersion": "1.2.1",
   "rules": [
     {
       "id": "GOV-001",
@@ -158,6 +158,8 @@
       "severity": "error",
       "parameters": {
         "criteria": [
+          "Pending approval on the current PR commit. This governance check requires one human approver with repository write access who is someone other than the PR author.",
+          "If main is unprotected and this check is optional, an authorized maintainer can still merge while the check is failing.",
           "For a new project or changed production project reference, record the owner, the reason for the relationship and its effect on solution and architecture coverage."
         ],
         "when": {
@@ -166,7 +168,7 @@
           "projectReferenceSourceExclude": ["**/*.Tests.csproj"]
         }
       },
-      "remediation": "Document the change in the PR and update the LikeC4 mapping where it applies."
+      "remediation": "Have the eligible reviewer approve the current commit with GOV-003-REVIEW: approved on its own line. Document the change in the PR and update the LikeC4 mapping where it applies."
     },
     {
       "id": "GOV-003-SOLUTION",
