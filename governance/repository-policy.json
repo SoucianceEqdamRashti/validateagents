@@ -1,7 +1,7 @@
 {
   "$schema": "./repository-policy.schema.json",
   "schemaVersion": "1.0",
-  "policyVersion": "1.1.0",
+  "policyVersion": "1.2.0",
   "rules": [
     {
       "id": "GOV-001",
@@ -236,6 +236,45 @@
         ]
       },
       "remediation": "Move the executable case to its test-kind directory and owning use case or shared capability. Preserve its verification identity."
+    },
+    {
+      "id": "GOV-004-PROJECTS",
+      "description": "Place API behavior and integration tests in the API test project and architecture fitness tests in the architecture test project. Keep each suite's fixtures and runner configuration with its project.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.Tests.csproj"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api.Tests/Products.Api.Tests.csproj",
+          "Products.Architecture.Tests/Products.Architecture.Tests.csproj"
+        ]
+      },
+      "remediation": "Use the existing test project for the test's role. If a separate project is justified, review its role and add its repository-relative path to this policy in the same PR."
+    },
+    {
+      "id": "GOV-004-GUIDANCE",
+      "description": "Direct contributors to the canonical test-project layout policy from AGENTS.md.",
+      "type": "file-content",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "AGENTS.md"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "requiredPatterns": [
+          "\\]\\(governance/repository-policy\\.json\\)[^\\r\\n]*GOV-004-PROJECTS"
+        ]
+      },
+      "remediation": "Link to governance/repository-policy.json from AGENTS.md and name GOV-004-PROJECTS on the same line."
     },
     {
       "id": "GOV-005",

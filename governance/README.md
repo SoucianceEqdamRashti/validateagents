@@ -28,12 +28,14 @@ Exit code 0 means no blocking findings. Exit code 1 means an error-level violati
 | GOV-001 | Production source placement and semantic placement of EF contexts, migrations and snapshots. |
 | GOV-002 | Review the ownership reason for product Shared code. |
 | GOV-003 | Solution entry point, membership and production-to-test project references. LikeC4 parity stays with VER-001. |
-| GOV-004 | Test-kind and support folders for the API suite and the location of executable xUnit cases. The dedicated architecture suite has its own layout. |
+| GOV-004 | Test project roles and paths, API test-kind and support folders, executable xUnit case placement, and the contributor guidance link. |
 | GOV-005 | Living specifications, feature IDs, model ownership and verification sections. The shared runbook directory is outside feature discovery. Requirements and formal semantics stay with the feature and its existing verification. |
 | GOV-006 | Forbidden tracked PR records and disposable outputs. Maintained model, Bicep and visualization inputs stay in Git. |
 | GOV-007 | Portable filesystem references in tracked inputs and documentation. |
 | GOV-008 | Repository boundaries, tracked inputs, local Markdown targets, formal manifest paths and reproducible external tools. |
 | GOV-009 | Review the provenance and portability of required agent skills and how their guidance interacts with repository policy. |
+
+Use `GOV-004-PROJECTS` in the [policy](repository-policy.json) to choose the test project for a change. The validator checks the project path for every `*.Tests.csproj`. Reviewers check that tests, fixtures and runner configuration belong to the owning suite. Review any new test project and update the policy in the same PR. `GOV-004-GUIDANCE` checks that `AGENTS.md` directs contributors to this rule.
 
 ## Paths and scope
 

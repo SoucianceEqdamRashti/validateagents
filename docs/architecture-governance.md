@@ -58,16 +58,16 @@ The [versioned JSON policy](../governance/README.md) records the scopes, severit
 ### GOV-003 — Keep project direction and solution membership explicit
 **Error · Confirmed direction, inferred enforcement.** Tests may reference production. Production may depend on reviewed production projects. Every maintained .NET project belongs in the solution and the LikeC4 project map.
 
-- **Evidence** — The solution includes both projects and only the test project declares a `ProjectReference`. The current LikeC4 check compares mapped projects and references. [Solution](../Products.slnx) · [Test project](../Products.Api.Tests/Products.Api.Tests.csproj) · [Architecture workflow](../.github/workflows/architecture.yml)
+- **Evidence** — The solution includes the API and both test projects. The test projects reference the API. The LikeC4 check compares mapped projects and references. [Solution](../Products.slnx) · [Architecture workflow](../.github/workflows/architecture.yml)
 - **Examples** — Compliant — tests → API. Noncompliant — API → tests to reuse a fixture, or a new test project omitted from the solution.
 - **Enforcement** — Parse solution and evaluated MSBuild project roles and references. Delegate LikeC4 parity to VER-001. Require intentional review of new projects instead of pinning the project count.
 
 ### GOV-004 — Organize test source by kind and owning capability
-**Error · Confirmed.** Put executable tests under `UnitTests`, `PropertyTests` or `IntegrationTests` with the use case or shared capability as the next grouping. Put fixtures, test data and reusable support under `Support`. Classification by property technique can coexist with PostgreSQL execution.
+**Error · Confirmed.** Assign executable tests and fixtures to the test project that owns their role. Within the API suite, put executable tests under `UnitTests`, `PropertyTests` or `IntegrationTests` with the use case or shared capability as the next grouping. Put API fixtures, test data and reusable support under `Support`. Classification by property technique can coexist with PostgreSQL execution. [Canonical test layout rules](../governance/repository-policy.json)
 
 - **Evidence** — The physical tree and repository instructions distinguish test kind from execution metadata. [Test layout](../AGENTS.md#application-layout)
 - **Examples** — Compliant — `PropertyTests/Update/ProductUpdatePropertyTests.cs` using a fixture under `Support/`. Noncompliant — adding a discoverable test under `Support/Products/` or bringing back a parallel `Products.Api.Tests/Products/` tree.
-- **Enforcement** — Check tracked paths and locate discoverable test declarations through test attributes, including partial classes. Permit sparse folders and existing global namespaces.
+- **Enforcement** — Check test project paths and the policy link in `AGENTS.md`. Check API test paths and locate discoverable cases through test attributes, including partial classes. Permit sparse folders and existing global namespaces.
 
 ### GOV-005 — Require one living specification per feature
 **Error · Confirmed · partial guard.** Require `engineering/<feature>/requirements.md` and `verification.md`. Place applicable source, native configuration, and reusable generators under the owning `models/`. Cover invariants, requirement traceability, commands, and known limits in `verification.md`. Resolve inherited requirements at their owner.

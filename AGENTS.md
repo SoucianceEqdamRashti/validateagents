@@ -10,7 +10,7 @@ Use the [Products release runbook](infra/README.md#release-sequence) for the rel
 
 The Products application uses the shared vertical-slice conventions. Put operations under `Products/<UseCase>/`, cross-slice product code under `Products/Shared/`, and application capabilities under `Shared/<Capability>/`. Keep DbContext and migrations under `Shared/Persistence/`.
 
-In `Products.Api.Tests/`, place test classes under `UnitTests/`, `PropertyTests/`, or `IntegrationTests/`, then by use case or shared capability. Put reusable fixtures, helpers, and test data under `Support/`. Use the `Execution=PostgreSql` trait for every case that needs PostgreSQL, including property tests. Preserve test and obligation identities when moving cases referenced by verification plans.
+Follow the [repository policy](governance/repository-policy.json) for test project ownership and layout. Start with `GOV-004-PROJECTS`. Use the `Execution=PostgreSql` trait for every case that needs PostgreSQL, including property tests. Preserve test and obligation identities when moving cases referenced by verification plans.
 
 ## PostgreSQL integration tests
 
@@ -31,8 +31,6 @@ Use the shared .NET `TimeProvider` convention for application timers. PostgreSQL
 ## Local verification and review
 
 Keep each feature's living specification in `engineering/<feature>/requirements.md` and `verification.md`. The latter links the model inputs, invariants, requirement mappings, commands, and known limitations. Keep formal source and model tooling under the feature's `models/` directory. Store shared guidance under `engineering/verification/`.
-
-Keep API tests, their fixtures, and their runner configuration in `Products.Api.Tests/`. Keep architecture fitness tests, architecture fixtures, and their test project configuration in [Products.Architecture.Tests/](Products.Architecture.Tests/README.md).
 
 Use the approved root coverage policy and each feature's requirements and verification specification. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted and external acceptance separate.
 
