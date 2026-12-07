@@ -8,11 +8,13 @@ Use the [Products release runbook](infra/README.md#release-sequence) for the rel
 
 ## Application layout
 
-The Products application uses the shared vertical-slice conventions. Put operations under `Products/<UseCase>/`, cross-slice product code under `Products/Shared/`, and application capabilities under `Shared/<Capability>/`. Keep DbContext and migrations under `Shared/Persistence/`. Mirror these paths in tests while preserving existing test identities where verification plans refer to them.
+The Products application uses the shared vertical-slice conventions. Put operations under `Products/<UseCase>/`, cross-slice product code under `Products/Shared/`, and application capabilities under `Shared/<Capability>/`. Keep DbContext and migrations under `Shared/Persistence/`.
+
+In `Products.Api.Tests/`, place test classes under `UnitTests/`, `PropertyTests/`, or `IntegrationTests/`, then by use case or shared capability. Put reusable fixtures, helpers, and test data under `Support/`. Use the `Execution=PostgreSql` trait for every case that needs PostgreSQL, including property tests. Preserve test and obligation identities when moving cases referenced by verification plans.
 
 ## PostgreSQL integration tests
 
-Reuse `Products.Api.Tests/Shared/Persistence/PostgreSqlAssemblyFixture.cs` through `ProductEndpointTest` for new product integration tests. One lazily started Testcontainer serves a test assembly execution. Each case owns a fresh database and all hosts within that case share its connection string. Keep normal parallel test collections enabled. Dispose case hosts and connections before dropping the case database.
+Reuse `Products.Api.Tests/Support/Persistence/PostgreSqlAssemblyFixture.cs` through `ProductEndpointTest` for new product integration tests. One lazily started Testcontainer serves a test assembly execution. Each case owns a fresh database and all hosts within that case share its connection string. Keep normal parallel test collections enabled. Dispose case hosts and connections before dropping the case database.
 
 Let application startup apply EF Core migrations. Seed empty databases to the intended historical state for upgrade tests. A dedicated container is appropriate for a server-wide fault such as stopping PostgreSQL for the version endpoint test, for server configuration changes, or for proofs requiring separate instances. Document the reason next to the exception.
 
@@ -28,13 +30,13 @@ Use the shared .NET `TimeProvider` convention for application timers. PostgreSQL
 
 ## Local verification and review
 
-Keep feature-specific verification scripts, runner configuration, and evidence consumed as a checked-in workflow input under `engineering/features/<feature>/verification/`. Keep formal source and model-checker configuration under the feature's `models/`, test design under `test-design/`, and executable .NET tests in `Products.Api.Tests/`. Store repository-wide verification guidance under `engineering/verification/`. Main CI rejects a root-level `verification/` directory.
+Keep each feature's living specification in `engineering/<feature>/requirements.md` and `verification.md`. The latter links the model inputs, invariants, requirement mappings, commands, and known limitations. Keep formal source and model tooling under the feature's `models/` directory. Put executable .NET tests, their fixtures, and their runner configuration in `Products.Api.Tests/`. Store shared guidance under `engineering/verification/`.
 
-Use the approved root coverage policy and each feature's requirements.md, pr-review.md and pr-summary.md. Specialists work in assigned sections of the shared review. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted/external acceptance separate.
+Use the approved root coverage policy and each feature's requirements and verification specification. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted and external acceptance separate.
 
-Record a mutation verification summary in every feature's shared review. Attribute each observed survivor individually, explain the behavior difference and significance, distinguish confirmed evidence from hypotheses, and recommend a prioritized disposition. For features with no applicable campaign, record the reason or identify the owning feature and its evidence.
+Put the change summary and acceptance in the pull request description and specialist findings in its review. Include mutation scope, threshold, score, counts, and critical outcomes. Attribute each survivor's changed behavior, significance, and disposition. If mutation is inapplicable or covered by an owning feature, record that decision in the PR and link the applicable run.
 
-Use the shared verification-governance Run and Check entry points with the frozen plan. Keep native results in the ignored `TestResults/v/` directory while qualifying the change. Update the feature review and summary in place with final results, measured scope, remaining limitations, and acceptance. Remove superseded results, scratch inputs, and tool processes. Use repository-relative links to checked-in sources and final evidence. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
+Use the shared verification-governance Run and Check entry points with the frozen plan. Keep local native results in the ignored `TestResults/v/` directory during qualification and publish CI execution reports as run artifacts. Remove scratch inputs and tool processes. Use repository-relative links to checked-in inputs and link execution evidence from the PR. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
 
 [Local verification workflow](engineering/verification/README.md)
 

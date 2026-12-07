@@ -24,7 +24,10 @@ jobs:
         with:
           node-version: 22
       - name: Validate model
-        run: npx --yes "$LIKEC4" validate --max-warnings 0 docs/architecture
+        shell: bash
+        run: |
+          mkdir -p TestResults/architecture
+          npx --yes "$LIKEC4" validate --max-warnings 0 docs/architecture 2>&1 | tee TestResults/architecture/model-validation.log
       - name: Export model
         run: npx --yes "$LIKEC4" export json --skip-layout -o "$RUNNER_TEMP/model.json" docs/architecture
       - name: Model matches the .NET projects
@@ -75,8 +78,17 @@ jobs:
           problems += [f"Project mapped more than once: {p}" for p, count in sorted(counts.items()) if count > 1]
           problems += [f"Reference missing from model: {a} -> {b}" for a, b in sorted(actual - declared)]
           problems += [f"Model reference not in code: {a} -> {b}" for a, b in sorted(declared - actual)]
-          print("\n".join(problems) or "Model matches the projects")
+          report = "\n".join(problems) or "Model matches the projects"
+          Path("TestResults/architecture/project-references.log").write_text(report + "\n", encoding="utf-8")
+          print(report)
           raise SystemExit(bool(problems))
+      - name: Retain architecture validation reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: architecture-validation
+          path: TestResults/architecture/
+          if-no-files-found: warn
 
   database-schema:
     runs-on: ubuntu-latest

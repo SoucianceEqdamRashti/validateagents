@@ -30,11 +30,11 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
 
-All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](engineering/features/AUTH-01-api-key-authentication/requirements.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
+All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set `PRODUCTS_API_KEY` to the caller key in the HTTP client's process environment before opening the client. Health, version, and development OpenAPI remain anonymous. [AUTH-01](engineering/AUTH-01-api-key-authentication/requirements.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
 
 The initial migration creates the Products schema in PostgreSQL. Existing SQLite data requires a separate data transfer.
 
-Run the integration tests with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. The standard fixture starts one PostgreSQL 17 container per test assembly run and creates a fresh database for each case. Restart cases share the case database across API hosts. [PostgreSQL test fixture](Products.Api.Tests/Shared/Persistence/PostgreSqlAssemblyFixture.cs)
+Run the full suite with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. The `Execution=PostgreSql` trait selects Docker-dependent tests across `IntegrationTests/` and `PropertyTests/`. The shared fixture starts one PostgreSQL 17 container per test assembly run and creates a fresh database for each case. Restart cases share the case database across API hosts. [PostgreSQL test fixture](Products.Api.Tests/Support/Persistence/PostgreSqlAssemblyFixture.cs)
 
 ## Walkthrough of a concurrent product update
 
@@ -43,21 +43,21 @@ Two callers open the same product and edit it. PostgreSQL and the API work toget
 1. Use the example requests to create a product and read it by its returned ID. Both callers read the same version. The API sends a quoted `ETag`, an identifier for the version they read. [Example requests](Products.Api/Products.Api.http)
 2. The first caller sends a PUT with the new name and price and copies that `ETag` into `If-Match`. The update returns `204 No Content`. PostgreSQL commits the product change and one event record in the outbox table in the same transaction. [Update transaction](Products.Api/Products/Update/UpdateProductEndpoint.cs#L73) · [Outbox table](https://soucianceeqdamrashti.github.io/validateagents/database/tables/ProductUpdateOutbox.html)
 3. The second caller submits a PUT with the same original `If-Match` value. The API responds with `412 Precondition Failed` and leaves the saved product and outbox unchanged. To try it locally, send the update twice with the original tag. Retrieve the latest product and its new tag before deciding what to resubmit.
-4. The integration test blocks two writes that use the same tag, then releases them. It checks that one wins and that only the winning update records an event. In the demo, events remain pending in PostgreSQL because startup registers no production event publisher. [Two-writer outbox test](Products.Api.Tests/Products/Update/ProductOutboxTests.cs#L169) · [Dispatcher startup check](Products.Api/Products/Publish/ProductUpdateDispatcher.cs#L20)
+4. The integration test blocks two writes that use the same tag, then releases them. It checks that one wins and that only the winning update records an event. In the demo, events remain pending in PostgreSQL because startup registers no production event publisher. [Two-writer outbox test](Products.Api.Tests/IntegrationTests/Publish/ProductOutboxTests.cs#L169) · [Dispatcher startup check](Products.Api/Products/Publish/ProductUpdateDispatcher.cs#L20)
 
 A validated PUT targeting a missing product returns `404`. An existing product requires `If-Match` or the API returns `428`. Invalid input, a malformed header, or a wildcard returns `400`. A valid list needs at least one strong match. If the version changes before the write or none of the supplied tags match, the API returns `412`. A successful PUT consumes the version, even if the submitted values are identical.
 
 ## Feature verification index
 
-Main CI executes the .NET suite and checks the AUTH-01 formal model and generated case design. The feature reviews record the scope and outcomes of local model checking and mutation campaigns. Release acceptance has separate gates and is tracked in those reviews and the [Azure release runbook](infra/README.md#release-sequence).
+Each feature specifies how correctness is verified. Pull requests record changes and reviews, and GitHub Actions retains execution results.
 
-| Feature | What runs in Main CI | Recorded local evidence and open scope |
-| --- | --- | --- |
-| [Create a product (PROD-01)](engineering/features/PROD-01-create-product/requirements.md) | Input validation, durable creation, and request diagnostics | Regression and affected-code mutation passed. Hosted release acceptance is pending. [Create review](engineering/features/PROD-01-create-product/pr-summary.md) |
-| [Read a product (PROD-02)](engineering/features/PROD-02-get-product/requirements.md) | Lookup, missing products, ETags, and reads after restart | Regression and the shared ETag mutation check passed. Hosted release acceptance is pending. [Read review](engineering/features/PROD-02-get-product/pr-summary.md) |
-| [Update a product (PROD-03)](engineering/features/PROD-03-update-product/requirements.md) | Conditional HTTP behavior, generated ETag cases, and competing writes | The bounded model, model mutation, and implementation mutation checks passed in their recorded scopes. Dependency and release acceptance remain pending. [Update review](engineering/features/PROD-03-update-product/pr-summary.md) |
-| [Authenticate requests (AUTH-01)](engineering/features/AUTH-01-api-key-authentication/requirements.md) | TLC model checking, generated design verification, and authentication tests covering scenarios, generated inputs, and credential combinations | Recorded model and implementation mutation checks passed. The review tracks remaining hosted and live acceptance. [Authentication review](engineering/features/AUTH-01-api-key-authentication/pr-summary.md) |
-| [Record and dispatch update events (PROD-04)](engineering/features/PROD-04-reliable-product-update-event-publication/requirements.md) | Atomic outbox writes, worker retry, and recovery across restarts with a controlled publisher | The bounded model, model mutation, and implementation mutation checks passed. Live delivery and trace retention remain open. [Outbox review](engineering/features/PROD-04-reliable-product-update-event-publication/pr-summary.md) |
+| Feature | Verification |
+| --- | --- |
+| [Create a product (PROD-01)](engineering/PROD-01-create-product/requirements.md) | [Verification](engineering/PROD-01-create-product/verification.md) |
+| [Read a product (PROD-02)](engineering/PROD-02-get-product/requirements.md) | [Verification](engineering/PROD-02-get-product/verification.md) |
+| [Update a product (PROD-03)](engineering/PROD-03-update-product/requirements.md) | [Verification](engineering/PROD-03-update-product/verification.md) |
+| [Authenticate requests (AUTH-01)](engineering/AUTH-01-api-key-authentication/requirements.md) | [Verification](engineering/AUTH-01-api-key-authentication/verification.md) |
+| [Record and dispatch update events (PROD-04)](engineering/PROD-04-reliable-product-update-event-publication/requirements.md) | [Verification](engineering/PROD-04-reliable-product-update-event-publication/verification.md) |
 
 ## Continuous integration
 
@@ -67,13 +67,13 @@ Main CI checks local file links and section anchors in Markdown before building.
 
 Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
 
-The application check also reports one result per AUTH-01 scenario. The `auth-01-tlc-log` and `auth-01-trx-report` artifacts retain the available TLC log and .NET test report. [AUTH-01 verification commands and final results](engineering/features/AUTH-01-api-key-authentication/verification/README.md)
+Main CI retains available reports even when a check fails. Download `api-verification` for the .NET TRX, raw coverage, documentation link check, and AUTH-01 model log, design coverage, and scenario summary. Download `infrastructure-test-results` for Pester NUnit XML and the PostgreSQL preview isolation log. The Architecture workflow publishes its model and project-reference check reports as `architecture-validation`. [AUTH-01 verification](engineering/AUTH-01-api-key-authentication/verification.md) · [Architecture workflow](.github/workflows/architecture.yml)
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
 
 ## Generated files
 
-A clone includes the application, tests, model sources, final feature evidence, and the offline outbox visualization. The [verification guide](engineering/verification/README.md) gives the commands to reproduce the checks.
+A clone includes the application, tests, model sources, living verification specifications, and the offline outbox visualization. The [verification guide](engineering/verification/README.md) gives the commands to reproduce the checks.
 
 Build outputs go under `bin/` and `obj/`, native test output under `TestResults/`, and generated coverage reports, local previews, and diagram exports under `artifacts/`. These outputs are ignored and can be recreated. The architecture and schema site is generated from the checked-in model and database migrations.
 

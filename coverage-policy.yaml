@@ -1,8 +1,8 @@
 # Approved simplified local verification policy.
 # Review scope, risk, applicable obligations, and exact cases before execution.
-# The feature's requirements.md owns requirements, pr-review.md owns the frozen
-# verification plan and review, and pr-summary.md records the resulting decision.
-# Hosted verification qualification and external acceptance remain pending.
+# The feature's requirements.md and verification.md own the living specification
+# and verification plan. The pull request records review and acceptance, and the
+# workflow run retains execution evidence.
 version: 2
 approval:
   status: approved

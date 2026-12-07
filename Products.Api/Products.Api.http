@@ -1,11 +1,18 @@
 @baseUrl = http://localhost:5090
+# Set PRODUCTS_API_KEY in the environment before opening your HTTP client.
+# After Create, set productId from the response. After Get, copy the ETag with its quotes.
+@productId = replace-with-created-id
+@productEtag = "replace-with-current-etag"
+
+### Check database readiness
+GET {{baseUrl}}/health
 
 ### Get the API build commit
 GET {{baseUrl}}/version
 
 ### Create a product
 POST {{baseUrl}}/api/products
-X-API-Key: {{apiKey}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 Content-Type: application/json
 
 {
@@ -13,13 +20,13 @@ Content-Type: application/json
   "price": 19.95
 }
 
-### Get a product (use the ID returned by the POST)
-GET {{baseUrl}}/api/products/1
-X-API-Key: {{apiKey}}
+### Get a product and read its ETag
+GET {{baseUrl}}/api/products/{{productId}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 
-### Update a product (set productEtag to the quoted ETag from GET)
-PUT {{baseUrl}}/api/products/1
-X-API-Key: {{apiKey}}
+### Update a product with its current ETag
+PUT {{baseUrl}}/api/products/{{productId}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 If-Match: {{productEtag}}
 Content-Type: application/json
 
@@ -28,9 +35,12 @@ Content-Type: application/json
   "price": 24.95
 }
 
+### Get a product without a key (expects 401)
+GET {{baseUrl}}/api/products/{{productId}}
+
 ### Get a missing product
 GET {{baseUrl}}/api/products/0
-X-API-Key: {{apiKey}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 
 ### Read the development OpenAPI document
 GET {{baseUrl}}/openapi/v1.json

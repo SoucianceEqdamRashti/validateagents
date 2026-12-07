@@ -95,13 +95,28 @@ jobs:
           global-json-file: global.json
           dotnet-version: '10.0.x'
       - name: Test and package the branch
+        id: package_tests
         env:
           PREVIEW_COMMIT: ${{ inputs.commit }}
         run: |
-          dotnet test Products.slnx --configuration Release
+          results="$RUNNER_TEMP/preview-test-results"
+          mkdir -p "$results"
+          git rev-parse HEAD > "$results/tested-commit.txt"
+          dotnet test Products.slnx --configuration Release \
+            --logger "trx;LogFileName=api.trx" --results-directory "$results"
+          test -s "$results/api.trx"
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
+      - name: Retain the branch API test results
+        if: ${{ always() && (steps.package_tests.outcome == 'success' || steps.package_tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-preview-test-results
+          path: |
+            ${{ runner.temp }}/preview-test-results/api.trx
+            ${{ runner.temp }}/preview-test-results/tested-commit.txt
+          if-no-files-found: warn
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: products-preview-package
@@ -299,7 +314,7 @@ jobs:
             @{ name = 'Authentication required'; expected = 'GET fixture without a key returns HTTP 401'; actual = $env:ANONYMOUS_RESULT }
             @{ name = 'Authorized product read'; expected = 'GET fixture with the preview key returns HTTP 200 and the saved product'; actual = $env:AUTH_RESULT }
           )
-          @(
+          $report = @(
             '## Products branch preview'
             ''
             "**Commit** $commit"
@@ -314,4 +329,12 @@ jobs:
               $actual = if ($check.actual) { $check.actual } else { 'Skipped' }
               "| $($check.name) | $($check.expected) | $actual |"
             }
-          ) >> $env:GITHUB_STEP_SUMMARY
+          )
+          $report >> $env:GITHUB_STEP_SUMMARY
+          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'branch-preview-checks.md') -Value $report
+      - name: Retain branch preview check results
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-preview-checks
+          path: ${{ runner.temp }}/branch-preview-checks.md
+          if-no-files-found: error
