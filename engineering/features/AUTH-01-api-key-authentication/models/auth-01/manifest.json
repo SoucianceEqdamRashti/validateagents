@@ -3,7 +3,7 @@
   "modelId": "AUTH-01",
   "title": "Products API authentication, binding and protected effects",
   "domain": "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json",
-  "verification": "engineering/verification/model-verification.json",
+  "verification": "engineering/features/AUTH-01-api-key-authentication/verification/model-verification.json",
   "requirements": {
     "AUTH-01-ACCESS": {
       "modelled": ["AUTH-I01", "AUTH-I02"],

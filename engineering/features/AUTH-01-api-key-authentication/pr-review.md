@@ -1,6 +1,6 @@
 # AUTH-01 shared review
 
-[Requirements](requirements.md) · [Decision](pr-summary.md) · [Archive and local activation](../../verification/verification-architecture-review/migration-review.md)
+[Requirements](requirements.md) · [Decision](pr-summary.md)
 
 ## Architecture and security
 
@@ -12,23 +12,21 @@
 
 ## Formal and behavioral evidence
 
-The bounded model exercises admission, protected effects and response completion with fairness. Review credential shape, challenge, PostgreSQL effects, rotation and the absence of sensitive values. Authentication and its tests now live under Shared/Authentication. The updated verification commands read the moved fixture without changing its bytes or build-output name. The Products route group retains authorization before binding for all three HTTP slices.
+The bounded model exercises admission, protected effects and response completion with fairness. Review credential shape, challenge, PostgreSQL effects, rotation and the absence of sensitive values. The verification commands regenerate and compare the fixture consumed by the Shared/Authentication tests. The Products route group retains authorization before binding for all three HTTP slices.
 
-[Model and bounds](models/auth-01/manifest.json) · [Deterministic design](test-design/test-plan.json) · [Existing AUTH verification commands](../../../verification/auth-01/README.md)
+[Model and bounds](models/auth-01/manifest.json) · [Deterministic design](test-design/test-plan.json) · [Existing AUTH verification commands](verification/README.md)
 
 ## Acceptance boundaries
 
-Local authentication evidence is historical. AUTH owns live provisioning and the release process owns hosted trace retention. Both stay pending.
+Local authentication and the shared route-group regression passed. Live provisioning and hosted trace retention remain pending with AUTH and release, respectively.
 
 ## Mutation verification
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical results | Acceptance |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| Historical paired source mutation of registration, handler and OpenAPI configuration | 95% | 97.14% | 34 | 1 | 0 | 0 | Wrong challenge status and nonempty challenge both detected in separate controls | Historical local score passed. Full acceptance pending. |
-| Current path-only move of authentication implementation | Inapplicable | — | — | — | — | — | Application authorization regression and shared route-group verification | See [combined review](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification). |
+| Paired source mutation of registration, handler and OpenAPI configuration | 95% | 97.14% | 34 | 1 | 0 | 0 | Wrong challenge status and nonempty challenge both detected in separate controls | Local score passed. Full acceptance pending. |
+| Route-group subset in the [combined scope](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 100% subset | 5 | 0 | 0 | 0 | Required CAS detected at combined scope | Combined gate passed at 96.45%. |
 
-| Archived file, line and ID | Original → mutated behavior | Assessment and significance | Disposition |
+| Measured file, line and ID | Original → mutated behavior | Assessment and significance | Disposition |
 | --- | --- | --- | --- |
-| `ApiKeyAuthentication.cs:33`, 25 | Initialize security schemes only if absent → replace the dictionary unconditionally | Potential equivalence for this host. The archived full-document comparison confirmed equal output with the single configured transformer. A future cooperating transformer could lose its entries. | Retain, low. Reassess if OpenAPI composition changes. |
-| `ApiKeyAuthentication.cs:46`, 28 | Initialize operation security only if absent → replace it unconditionally | Potential equivalence for the registered Products transformer. The archived comparison confirmed equal output. Additional operation security contributors would change the impact. | Retain, low. Reassess if a second contributor is added. |
 | `ApiKeyAuthenticationHandler.cs:26`, 40 | Explicitly clear plaintext buffer after hashing → leave it uncleared | Genuine source-control weakness if introduced. The HTTP oracle cannot observe memory clearance. The source review confirmed the control remains present. | Retain, medium. Keep the explicit zeroing source review and avoid memory-internals tests solely to alter the score. |

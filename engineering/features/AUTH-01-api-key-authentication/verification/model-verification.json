@@ -1,73 +1,12 @@
 {
   "schemaVersion": 1,
   "modelId": "AUTH-01",
-  "producer": "tla-model",
-  "consumer": [
-    "primary",
-    "test-design"
-  ],
-  "status": "ready",
-  "inputRevision": "76e5418df16bec65df39969784c1181d9b9c7f58",
-  "inputs": {
-    "coverage-policy.yaml": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
-    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2",
-    "engineering/requirements/requirements.json": "01b74e647b4ad96561a7bc5832d1e530f26b9f928e99d05464efc2a0b00ad025",
-    "engineering/architecture/auth-01.json": "83cc8ab2d47ee13905c455a76b024c6d0b386473e552cafcd57e78e2d2cd755b",
-    "engineering/models/auth-01/Auth01.tla": "ddd82a1866a364cfa8743f8a0a6bd149bc9522f98f1072294a6c2f22b4b06345",
-    "engineering/models/auth-01/Auth01.cfg": "3746bd29dbde7d0cb9de098fe94c26564bf5142b2d8a78b1eaefe3690f04f13e",
-    "engineering/models/auth-01/domain.json": "18bbee74393bc3f7684d2be36c615048b0ee1bd12f3143b4e9d8fb510e52aebf",
-    "engineering/models/auth-01/manifest.json": "446e4727981d8120e6f755475b0b7b74e431f2ec79e6b2f942cae777e6b0d31c",
-    "engineering/models/auth-01/Test-ModelMutations.ps1": "62a1c094a8b516b5e56e7bbd18aaa677fba6dc1969ac9ac58237b3f92973d125",
-    "engineering/models/model-index.json": "49f5c2f123566fb656126d02818ce7ef4d636fca7f6f0b1663ad33216b7128d2",
-    "verification/auth-01/Invoke-Model.ps1": "f41f1508970b94933455bbc8e5d8c52791e6b28d47800dc2f0b5523bf026ec49",
-    "verification/auth-01/Export-Scenarios.ps1": "0cd6fdf55453a1195db8d344214ba031a168e3ed47901a21f63a32d08fa1347a",
-    "Products.Api.Tests/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
-  },
-  "outputs": [
-    "engineering/models/auth-01/Auth01.tla",
-    "engineering/models/auth-01/Auth01.cfg",
-    "engineering/models/auth-01/domain.json",
-    "engineering/models/auth-01/manifest.json",
-    "engineering/models/auth-01/Test-ModelMutations.ps1",
-    "engineering/models/model-index.json",
-    "engineering/verification/model-verification.json"
-  ],
-  "coveragePolicy": {
-    "path": "coverage-policy.yaml",
-    "sha256": "c106f59933bf9c41ac07327e6fca9958fa5452ebbf288b00f4fd478d86d2d290",
-    "approval": "pending"
-  },
   "tools": {
     "java": "Eclipse Adoptium Temurin 17.0.21+9",
     "tlc": "TLA+ tools v1.7.4, TLC2 2.19 (5a47802)",
     "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
   },
-  "before": {
-    "inputModelGitBlobSha256": "d0a0a525b50e91ecc833f55f5551ec74a279ecc8d213f7792aad44cba148799a",
-    "inputConfigGitBlobSha256": "17a23594eff66f68837d511cebe9a2417ef60f39997b9ce66c4eb3a41a283d0c",
-    "entryPoint": "Historical verification/auth-01/Invoke-Model.ps1 -TlcJar TestResults/auth-01/tla2tools.jar -ResultsDirectory TestResults/auth-refactor-before",
-    "inputDomain": "16 manually named endpoint/credential pairs. One pending and one decided state per case.",
-    "validatedSafetyInvariants": 3,
-    "validatedTemporalProperties": 1,
-    "deadlockCheck": "disabled",
-    "modelMutations": "not run on the historical specification",
-    "initialStates": 16,
-    "generatedStates": 32,
-    "distinctStates": 32,
-    "statesLeftOnQueue": 0,
-    "depth": 2,
-    "seed": 8181918030291573259,
-    "fingerprintIndex": 121,
-    "successDiagnostic": true,
-    "log": {
-      "path": "TestResults/auth-refactor-before/tlc.log",
-      "sha256": "46614b45b9278077fdcbd3f2dd218798a8ea28f76c278c90ddef28353e15264d"
-    }
-  },
-  "after": {
-    "entryPoint": "./verification/auth-01/Invoke-Model.ps1 -TlcJar TestResults/auth-01/tla2tools.jar -ResultsDirectory TestResults/auth-refactor-model/exact",
-    "tlcCommand": "java -XX:+UseParallelGC -Xmx512m -jar <pinned-tlc-jar> -workers 1 -metadir <results>/metadata -dump <results>/states -config Auth01.cfg Auth01.tla",
-    "workingDirectory": "engineering/models/auth-01",
+  "modelCheck": {
     "inputDomain": {
       "tokens": 18,
       "headers": 685,
@@ -140,15 +79,10 @@
     "seed": -216075930229223895,
     "fingerprintIndex": 10,
     "successDiagnostic": true,
-    "log": {
-      "path": "TestResults/auth-refactor-model/exact/tlc.log",
-      "sha256": "5c6a4287a913247e3463fe910607cfe9ce97bf48adf73df3fec045fb44e1dfd0"
-    }
+    "logSha256": "5c6a4287a913247e3463fe910607cfe9ce97bf48adf73df3fec045fb44e1dfd0"
   },
   "mutations": {
     "scope": "Controlled independent abstract specification changes in separate generated directories. The source model/config remained unchanged.",
-    "entryPoint": "./engineering/models/auth-01/Test-ModelMutations.ps1 -TlcJar TestResults/auth-01/tla2tools.jar -ResultsDirectory TestResults/auth-refactor-model/exact-mutations",
-    "tlcCommand": "java -XX:+UseParallelGC -Xmx512m -jar <pinned-tlc-jar> -workers 1 -metadir metadata -config Auth01.cfg Auth01.tla",
     "total": 13,
     "detected": 13,
     "survived": 0,
@@ -163,7 +97,6 @@
         "expectedDiagnostic": "Invariant AdmissionMatchesContract is violated.",
         "modelSha256": "2fc2124d4464bf144f4a162757b928a365d9fd274659c31555c0ca8cd3e28f43",
         "logSha256": "bdbe31a0e29057865ec3ecc82468d7d4d14419f131ad25b0ba6e2e7719388b05",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M01/tlc.log",
         "detectedBy": "AUTH-I02",
         "seed": 4739166349223269491,
         "fingerprintIndex": 74,
@@ -179,7 +112,6 @@
         "expectedDiagnostic": "Invariant AdmissionMatchesContract is violated.",
         "modelSha256": "fab2d2180f4dd0d4bcba75ee6e89a74c629aef299f7cc3aeafb9c693a60cb610",
         "logSha256": "4455ec372219ceb33f8e53896b69278a746232a06b046078717cd077a481be74",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M02/tlc.log",
         "detectedBy": "AUTH-I02",
         "seed": 1415251521282481666,
         "fingerprintIndex": 44,
@@ -195,7 +127,6 @@
         "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
         "modelSha256": "c8de2062f2605aaccaa7ad3eb022ff6df56f5d9306b36794e7a842d1f7fb5367",
         "logSha256": "e1c3dacdd5e4d324cfb2e0e3f1e5e4cf9fdd8e4d0d5da7098ca195c675dae138",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M03/tlc.log",
         "detectedBy": "AUTH-I03",
         "seed": -2035610990083331031,
         "fingerprintIndex": 88,
@@ -211,7 +142,6 @@
         "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
         "modelSha256": "7a02535477af5525631ca5eedafbf81ad8be55c17bfe9a4e283cbb1aff9bf1e2",
         "logSha256": "0b6458de2811ece0f6d5efd44aac5cb4afa95879ed5b9141d5faa9ab829e45fb",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M04/tlc.log",
         "detectedBy": "AUTH-I03",
         "seed": -3057069299376353590,
         "fingerprintIndex": 79,
@@ -227,7 +157,6 @@
         "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
         "modelSha256": "ced6c2fdf73954036b8e5cc4bd56b9fdf11adee87a67e7c6d6eb73eb374d13bb",
         "logSha256": "9db6c73333331cb26e0d90facdb70e7af4204713bd939dd5436e5628315c258b",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M05/tlc.log",
         "detectedBy": "AUTH-I03",
         "seed": -7631921024017512027,
         "fingerprintIndex": 130,
@@ -243,7 +172,6 @@
         "expectedDiagnostic": "Invariant DeniedRequestsAreIsolated is violated.",
         "modelSha256": "ca23c89774d13f6d985b65d6d6a8c05355a7fa5312e0364a11fe85ec323c4a8d",
         "logSha256": "b09541a23843aaa2b16160773127c100c0acf5e0841695890a6d0fe6ff230baa",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M06/tlc.log",
         "detectedBy": "AUTH-I03",
         "seed": 5658754590577393630,
         "fingerprintIndex": 45,
@@ -259,7 +187,6 @@
         "expectedDiagnostic": "Invariant ChallengeMatchesContract is violated.",
         "modelSha256": "967ddb1364e731420f823dcc7cbf74146a6387d5478fca21c8fe620b940279af",
         "logSha256": "f7030b18b628845b08753ea78f209885b0b88e4bd035e05a81ad2fd3b6674cfe",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M07/tlc.log",
         "detectedBy": "AUTH-I04",
         "seed": 2341682447809741123,
         "fingerprintIndex": 98,
@@ -275,7 +202,6 @@
         "expectedDiagnostic": "Invariant PipelineOrder is violated.",
         "modelSha256": "b4bed5030d536ab85335f864b89a2455a6c618103c0790ca19cbf5b195f21d59",
         "logSha256": "c35dca660116548464417a11840e030de730f54f90dcdaccbb1d05283bb6687a",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M08/tlc.log",
         "detectedBy": "AUTH-I05",
         "seed": 1109212538820668540,
         "fingerprintIndex": 82,
@@ -291,7 +217,6 @@
         "expectedDiagnostic": "Invariant ProtectedEffectsMatchContract is violated.",
         "modelSha256": "f6ef8a8bfbe87871d4ff00fe1c2476f1735ec03afba3a172e44f5ec2bb941e42",
         "logSha256": "12255e5f34b8b3358949accd937ace78a91e0a71eba4d086611909d44c6790f1",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M09/tlc.log",
         "detectedBy": "AUTH-I06",
         "seed": -5995855278215392185,
         "fingerprintIndex": 13,
@@ -307,7 +232,6 @@
         "expectedDiagnostic": "Invariant AuthorizedCompletionMatchesContract is violated.",
         "modelSha256": "16c31b5963f1e702f4d4267e8b4a057ffff8885f698c26b8ecd7c4ffaa1b17a6",
         "logSha256": "4ebb108bb8a106fe45778646ca45fd631a50f0fb8adda7cdbda3225bc71db440",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M10/tlc.log",
         "detectedBy": "AUTH-I07",
         "seed": -1422838276866945667,
         "fingerprintIndex": 63,
@@ -323,7 +247,6 @@
         "expectedDiagnostic": "Temporal properties were violated.",
         "modelSha256": "7d6457a2e320477ee2f9e803b1f839c6a6919ee8214f94f3cc45ee353e310ee3",
         "logSha256": "95dba18cfb1f2f6c3069f2d2f7668318225da6dac7061e49e478444f19e3da4e",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M11/tlc.log",
         "detectedBy": "AUTH-L01",
         "seed": 3214209074084831155,
         "fingerprintIndex": 9,
@@ -339,7 +262,6 @@
         "expectedDiagnostic": "Deadlock reached.",
         "modelSha256": "de6b9f408a8f34b4c3b8ff6b14019d2063920870d3078f2518201f22fb241d40",
         "logSha256": "2ba686ff41b3dc322a56031384f45cca1771a8d7d8c640d650ecf639c1c10abc",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M12/tlc.log",
         "detectedBy": "AUTH-D01",
         "seed": -2236497356607512030,
         "fingerprintIndex": 2,
@@ -355,7 +277,6 @@
         "expectedDiagnostic": "Invariant ChallengeMatchesContract is violated.",
         "modelSha256": "2ec1e7ebdf7e85b9414ac36ecfa1aadf288b816a49511c15a8308d786c77a0af",
         "logSha256": "b940dd04242e01bd829e19abd58addc2bede06c9f6ed55cac09a38508e5f36f9",
-        "log": "TestResults/auth-refactor-model/exact-mutations/AUTH-M13/tlc.log",
         "detectedBy": "AUTH-I04",
         "seed": -1422023740502820118,
         "fingerprintIndex": 43,
@@ -364,22 +285,13 @@
       }
     ]
   },
-  "assumptions": [
-    "Header cardinality counts parsed values, not raw header lines. A zero count means the application header is absent. For a present header, canonical and lowercase spellings refer to the same case-insensitive dictionary entry.",
-    "The bound of two values represents repeated values while retaining both orders, including identical values. At least two values always violate the singleton requirement. Cardinalities greater than two remain an implementation property obligation.",
-    "A comma-joined field value is one parsed value containing a comma. Ordinary HTTP wire parsing can strip leading and trailing optional whitespace before this model begins. RFC 9110 section 5.5 defines that boundary.",
-    "The digest symbol is exact parsed text identity with collisions abstracted away. The two configured identifiers are distinct and each host has one immutable snapshot. The full domain includes empty, either single, and overlapping allowlists.",
-    "Token widths and character categories summarize representative parsed values rather than enumerating all character strings. Character positions, headers with parser-rejected control bytes, additional spellings, and wider cardinalities remain outside explicit TLC enumeration."
-  ],
   "limitations": [
     "No model of TLS, intermediaries, transport-specific parser rejection, raw duplicate folding or on-wire optional whitespace. The boundary starts at the input delivered to the application.",
     "No cryptographic timing, entropy, collision construction or cryptographic correctness claim. Identities abstract digest membership of exact text.",
     "One request per behavior. Requests do not share modeled mutable auth state. Concurrent PostgreSQL effects, transaction failure, retries and non-unit sequence behavior remain outside this success-path model.",
     "No hot reload, clock or deployment mechanics. The per-host snapshots permit comparison of empty, individual and overlapping digest sets.",
-    "TLC proves the checked formulas within this abstraction and these bounds. Actual application behavior needs execution evidence.",
-    "The tla-modeling skill and repository model manifest schema were not available. The handover was validated structurally and against TLC and fixture evidence."
+    "TLC proves the checked formulas within this abstraction and these bounds. Actual application behavior needs execution evidence."
   ],
-  "blockers": [],
   "gateEvidence": {
     "modelScopeAndBounds": "passed",
     "independentInvariants": "passed",

@@ -1,8 +1,11 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
-    [string[]] $EntryPoint,
+    [string[]] $EntryPoint = @(
+        (Join-Path $PSScriptRoot 'main.bicep')
+        (Join-Path $PSScriptRoot 'github-oidc/main.bicep')
+        (Join-Path $PSScriptRoot 'github-oidc/preview-access.bicep')
+    ),
     [string] $BicepPath = 'bicep',
     [string] $HtmlConfig = (Join-Path $PSScriptRoot 'bicep-docs-html.json'),
     [switch] $NoRestore,

@@ -16,18 +16,18 @@ The update and event snapshot commit in one PostgreSQL transaction. The outbox w
 | --- | --- | --- | --- |
 | Formal verification | Bounded outbox safety, recovery and liveness model | Verified within the retained bounds. [Formal review](pr-review.md#formal-verification-and-model-based-test-design) | Reused — passed |
 | Formal mutation | 10 seeded model defects | All detected by the planned properties. [Formal review](pr-review.md#formal-verification-and-model-based-test-design) | Reused — passed |
-| Unit and integration tests | 77 cases, including 17 outbox and 6 request fallback cases | All passed. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Property-based tests | Generated credentials and If-Match lists | Both executable oracles passed. Counts overlap the regression. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Combinatorial tests | Inherited authentication matrix and four-factor Update interactions | Executed combinations passed. Counts overlap the regression. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Concurrency tests | Update races, lease takeover, cancellation and database isolation | Durable state and worker fencing behaved as required. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Security tests | Inherited authorization, isolated effects and safe publication diagnostics | Denied requests produced no protected effects. Diagnostics excluded sensitive values. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Implementation mutation | 169 scoreable affected candidates with per-host EF cache isolation | 96.45% and required CAS detection. [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) | Passed |
+| Unit and integration tests | 77 cases, including 17 outbox and 6 request fallback cases | All passed. | Passed |
+| Property-based tests | Generated credentials and If-Match lists | Both executable oracles passed. Counts overlap the regression. | Passed |
+| Combinatorial tests | Inherited authentication matrix and four-factor Update interactions | Executed combinations passed. Counts overlap the regression. | Passed |
+| Concurrency tests | Update races, lease takeover, cancellation and database isolation | Durable state and worker fencing behaved as required. | Passed |
+| Security tests | Inherited authorization, isolated effects and safe publication diagnostics | Denied requests produced no protected effects. Diagnostics excluded sensitive values. | Passed |
+| Implementation mutation | 169 scoreable affected candidates with per-host EF cache isolation | 96.45% and required CAS detection. | Passed |
 
 ## Mutation results
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical mutation detection |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Combined affected scope, including inherited behavior | 95% | 96.45% | 163 | 6 | 0 | 0 | Required CAS mutant 200 killed. Fallback name mutant 302 also killed. [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) |
+| Combined affected scope, including inherited behavior | 95% | 96.45% | 163 | 6 | 0 | 0 | Required CAS mutant 200 killed. Fallback name mutant 302 also killed. |
 
 ## Surviving mutations
 

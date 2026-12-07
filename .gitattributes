@@ -1,18 +1,10 @@
 Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json text eol=lf
 
 coverage-policy.yaml text eol=lf
-docs/architecture/Generate-DatabaseSchema.sh text eol=lf
-engineering/feature-index.json text eol=lf
-engineering/features/**/feature.json text eol=lf
-engineering/features/*/requirements.json text eol=lf
-engineering/features/*/architecture.* text eol=lf
-engineering/features/**/resolved/*.json -text
+*.sh text eol=lf
 engineering/features/PROD-03-update-product/models/** -text
-engineering/features/PROD-03-update-product/test-design/** -text
 engineering/features/PROD-03-update-product/verification/** -text
-engineering/features/PROD-03-update-product/official/** -text
 engineering/features/PROD-04-reliable-product-update-event-publication/** -text
-engineering/verification/postgres-test-infrastructure/** -text
 
 # Preserve checkout bytes pinned by the PROD-03 native verification records.
 global.json text eol=crlf
@@ -41,5 +33,3 @@ Products.Api/Shared/Versioning/VersionEndpoints.cs text eol=crlf
 Products.Api/appsettings*.json text eol=crlf
 engineering/features/AUTH-01-api-key-authentication/test-design/deterministic-cases.json text eol=lf
 engineering/features/AUTH-01-api-key-authentication/test-design/properties.json text eol=crlf
-engineering/reports/stryker-pr-review/coverage-policy-v2-*.yaml -text
-TestResults/prod03-candidate136-native-retry/** -text

@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$config = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../../engineering/features/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg')
+$config = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../models/auth-01/Auth01.cfg')
 $invariants = [regex]::Matches($config, '(?m)^    ([A-Za-z][A-Za-z0-9]+)\r?$').Groups |
     Where-Object Name -eq '1' | ForEach-Object Value
 $temporal = [regex]::Match($config, '(?m)^PROPERTY ([A-Za-z][A-Za-z0-9]+)\r?$').Groups[1].Value

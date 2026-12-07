@@ -16,7 +16,7 @@ $inputs = @{
     ResourceGroup = 'rg-products'
     StackName = 'products'
     TemplateFile = './infra/main.bicep'
-    OutputDirectory = './azure-stack-tool/stack-reports'
+    OutputDirectory = './artifacts/stack-reports'
 }
 
 & $workflow @inputs -WhatIfOnly -Markdown

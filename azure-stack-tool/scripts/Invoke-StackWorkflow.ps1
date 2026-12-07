@@ -15,7 +15,7 @@ param(
     [switch]$WhatIfOnly,
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ApprovedPlanHash,
     [switch]$Markdown,
-    [string]$OutputDirectory = './stack-reports',
+    [string]$OutputDirectory = './artifacts/stack-reports',
     [ValidateRange(1,10)][int]$VerificationAttempts = 3
 )
 $ErrorActionPreference = 'Stop'

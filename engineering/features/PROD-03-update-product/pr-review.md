@@ -1,6 +1,6 @@
 # PROD-03 shared review
 
-[Requirements](requirements.md) · [Decision](pr-summary.md) · [Archive and local activation](../../verification/verification-architecture-review/migration-review.md)
+[Requirements](requirements.md) · [Decision](pr-summary.md)
 
 ## Architecture
 
@@ -20,17 +20,14 @@ The [literate Update Product model](models/update-product/specification.md) maps
 
 ## Acceptance boundaries
 
-The preserved official local decision met the historical 95% unified threshold. See the summary and archive for covered consumer obligations and separately pending owner and hosted release evidence.
+The formal scope passed within its recorded bounds. Live key provisioning, hosted trace retention, and release acceptance remain pending.
 
-## Engineering refactor
+## Implementation
 
-The Update slice owns PUT registration, validation and If-Match parsing. The strong tag algorithm is reused with Get. The post-commit record identifies the product, version, durable event and request trace. The competing-write and rollback regressions continue to observe the real PostgreSQL boundary.
+The Update slice owns PUT registration, validation, and If-Match parsing. Get and Update share the strong tag algorithm. The post-commit record identifies the product, version, durable event, and request trace. The competing-write and rollback regressions observe the PostgreSQL boundary.
 
 ## Mutation verification
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical results | Acceptance |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| Historical unified Update Product gate | 95% | 95.00% | 95 | 1 | 0 | 0 credited | All five mandatory mutations detected | Historical local pass. Four unresolved candidates were included in the denominator. |
-| Current Update and inherited verification in the [combined review](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 87.72% combined | 150 | 13 | 8 | 0 | Required CAS mutant 197 detected | Combined gate failed. All 31 scoreable Update endpoint and 42 parser candidates were killed. |
-
-Archived survivor `ProductEndpoints.cs:33`, ID 87, changed response header initialization from conditional to unconditional. The best-supported explanation is potential equivalence for the generated GET 200 response when no previous transformer added headers. A later OpenAPI contributor could lose its metadata. Retain at low priority while this is the only contributor. Revisit when adding another response-header transformer. The four historical unresolved native dispositions remain in the archive and were scored under their original policy.
+| Update endpoint and parser subset in the [combined scope](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 100% subset | 73 | 0 | 0 | 0 | Required CAS mutant 200 detected | Combined gate passed at 96.45%. The subset killed all 31 Update endpoint and 42 parser candidates. |

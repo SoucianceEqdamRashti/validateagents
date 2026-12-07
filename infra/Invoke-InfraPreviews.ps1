@@ -10,7 +10,7 @@ param(
     [string]$SnapshotResourceGroup = 'rg-products-snapshot',
     [string]$SnapshotLocation = 'swedencentral',
     [string]$BicepCommand = 'bicep',
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../stack-reports')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../artifacts/stack-reports')
 )
 
 $ErrorActionPreference = 'Stop'

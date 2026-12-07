@@ -14,15 +14,15 @@ The Get endpoint projects the stored product into the shared response and return
 
 | Verification technique | Executed scope/count | Result | Status |
 | --- | --- | --- | --- |
-| Integration tests | Lookup, shared OpenAPI and create-then-read-after-restart cases | Missing lookup, response contract and durable reads passed. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Security tests | 8 lookup credential scenarios | Admission and protected read effects matched the approved cases. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Implementation mutation | Shared ETag candidate in the combined campaign | The tag candidate was killed. [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) | Reused — passed |
+| Integration tests | Lookup, shared OpenAPI and create-then-read-after-restart cases | Missing lookup, response contract and durable reads passed. | Passed |
+| Security tests | 8 lookup credential scenarios | Admission and protected read effects matched the approved cases. | Passed |
+| Implementation mutation | Shared ETag candidate in the combined campaign | The tag candidate was killed. | Reused — passed |
 
 ## Mutation results
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical mutation detection |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Shared ETag subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#fallback-operation-identity-and-parser-follow-up) | 95% combined | 100% subset | 1 | 0 | 0 | 0 | The combined gate detected its required CAS mutation. |
+| Shared ETag subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 100% subset | 1 | 0 | 0 | 0 | The combined gate detected its required CAS mutation. |
 
 ## Surviving mutations
 
