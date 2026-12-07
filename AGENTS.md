@@ -30,7 +30,9 @@ Use the shared .NET `TimeProvider` convention for application timers. PostgreSQL
 
 ## Local verification and review
 
-Keep each feature's living specification in `engineering/<feature>/requirements.md` and `verification.md`. The latter links the model inputs, invariants, requirement mappings, commands, and known limitations. Keep formal source and model tooling under the feature's `models/` directory. Put executable .NET tests, their fixtures, and their runner configuration in `Products.Api.Tests/`. Store shared guidance under `engineering/verification/`.
+Keep each feature's living specification in `engineering/<feature>/requirements.md` and `verification.md`. The latter links the model inputs, invariants, requirement mappings, commands, and known limitations. Keep formal source and model tooling under the feature's `models/` directory. Store shared guidance under `engineering/verification/`.
+
+Keep API tests, their fixtures, and their runner configuration in `Products.Api.Tests/`. Keep architecture fitness tests, architecture fixtures, and their test project configuration in [Products.Architecture.Tests/](Products.Architecture.Tests/README.md).
 
 Use the approved root coverage policy and each feature's requirements and verification specification. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted and external acceptance separate.
 
