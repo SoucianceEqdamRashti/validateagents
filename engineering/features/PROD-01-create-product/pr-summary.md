@@ -14,15 +14,15 @@ The Add endpoint validates and persists the product in PostgreSQL and returns a 
 
 | Verification technique | Executed scope/count | Result | Status |
 | --- | --- | --- | --- |
-| Integration tests | 13 Add, validation and request-correlation cases | Create, restart persistence, input rejection and safe diagnostics passed. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Security tests | 8 create credential scenarios | Admission and durable effects matched the approved cases. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Implementation mutation | 8 Add endpoint candidates in the combined campaign | All eight killed. [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) | Reused — passed |
+| Integration tests | 13 Add, validation and request-correlation cases | Create, restart persistence, input rejection and safe diagnostics passed. | Passed |
+| Security tests | 8 create credential scenarios | Admission and durable effects matched the approved cases. | Passed |
+| Implementation mutation | 8 Add endpoint candidates in the combined campaign | All eight killed. | Reused — passed |
 
 ## Mutation results
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical mutation detection |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Add endpoint subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#fallback-operation-identity-and-parser-follow-up) | 95% combined | 100% subset | 8 | 0 | 0 | 0 | The combined gate detected its required CAS mutation. |
+| Add endpoint subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 100% subset | 8 | 0 | 0 | 0 | The combined gate detected its required CAS mutation. |
 
 ## Surviving mutations
 

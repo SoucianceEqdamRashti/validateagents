@@ -2,7 +2,7 @@
 
 For Bicep infrastructure workflows involving Azure Deployment Stacks, use the proposed [azure-stack-tool skill](azure-stack-tool/SKILL.md) and its PowerShell workflow. Start with the stack what-if and obtain explicit approval of the reviewed plan before deployment. Use the mocked Pester suite for local workflow validation.
 
-When a Bicep deployment entrypoint or a Bicep dependency changes, use the `bicep-docs` skill and regenerate the affected Markdown and HTML with `./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep` before delivery. The script also works directly in PowerShell 7 with Bicep CLI 0.49.2. When adding an entrypoint, add it to the CI check as well.
+When a Bicep deployment entrypoint or dependency changes, use the `bicep-docs` skill and regenerate the Markdown and HTML with `./infra/Update-BicepDocs.ps1`. The script uses PowerShell 7 and Bicep CLI 0.49.2. Add new entrypoints to the script's default list so generation and CI use the same inputs.
 
 Use the [Products release runbook](infra/README.md#release-sequence) for the release sequence, recovery steps, and acceptance evidence.
 
@@ -28,13 +28,15 @@ Use the shared .NET `TimeProvider` convention for application timers. PostgreSQL
 
 ## Local verification and review
 
+Keep feature-specific verification scripts, runner configuration, and evidence consumed as a checked-in workflow input under `engineering/features/<feature>/verification/`. Keep formal source and model-checker configuration under the feature's `models/`, test design under `test-design/`, and executable .NET tests in `Products.Api.Tests/`. Store repository-wide verification guidance under `engineering/verification/`. Main CI rejects a root-level `verification/` directory.
+
 Use the approved root coverage policy and each feature's requirements.md, pr-review.md and pr-summary.md. Specialists work in assigned sections of the shared review. For new features or material requirement changes, obtain a Ready assessment from the requirements specialist before changing application code or tests. Keep inherited obligations under their owning requirements and hosted/external acceptance separate.
 
 Record a mutation verification summary in every feature's shared review. Attribute each observed survivor individually, explain the behavior difference and significance, distinguish confirmed evidence from hypotheses, and recommend a prioritized disposition. For features with no applicable campaign, record the reason or identify the owning feature and its evidence.
 
-Use the shared verification-governance Run and Check entry points with the frozen plan. Keep native results in a short ignored TestResults/v directory. Use an isolated copy and remove disposable inputs and tool processes after preserving the evidence. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
+Use the shared verification-governance Run and Check entry points with the frozen plan. Keep native results in the ignored `TestResults/v/` directory while qualifying the change. Update the feature review and summary in place with final results, measured scope, remaining limitations, and acceptance. Remove superseded results, scratch inputs, and tool processes. Use repository-relative links to checked-in sources and final evidence. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
 
-[Local workflow and archival rollback](engineering/verification/verification-architecture-review/migration-review.md)
+[Local verification workflow](engineering/verification/README.md)
 
 ## Code Review Rules
 
@@ -51,7 +53,14 @@ Before finishing a code change, check whether it adds, removes, or renames a pro
 
 When changing any file in `docs/architecture`, validate and preview from the repository root using Docker and the LikeC4 version pinned in the architecture workflow. Downloading the matching image is allowed. Report an unavailable image tag, unavailable Docker engine, or failed preview and hold the push.
 
-On this Windows workstation, Docker runs inside WSL 2 Ubuntu. From PowerShell, use `wsl.exe --distribution Ubuntu -- docker version` to start the distribution and check its Docker engine. Run Docker commands in WSL using Linux paths for bind mounts. For this checkout, use `wsl.exe --distribution Ubuntu --cd /mnt/c/playground/ffcg/github/validateagents/src` to open a shell at the repository root.
+On Windows with Docker in WSL 2 Ubuntu, start the distribution and open the current checkout from PowerShell. Run Docker commands in WSL using Linux paths for bind mounts.
+
+```powershell
+wsl.exe --distribution Ubuntu --exec docker version
+$repoRoot = (git rev-parse --show-toplevel).Trim()
+$wslRepo = (wsl.exe --distribution Ubuntu --exec wslpath -a $repoRoot).Trim()
+wsl.exe --distribution Ubuntu --cd $wslRepo
+```
 
 ```bash
 docker run --rm -v "${PWD}/docs/architecture:/data" likec4/likec4:1.61.1 validate --max-warnings 0
@@ -65,8 +74,8 @@ Use the polling option on a Windows drive. Keep the WSL shell open while the pre
 Generate the SchemaSpy report from an empty PostgreSQL database using the API's startup migrations. The generator creates and removes its own Docker containers and network. Run these commands from the repository root in WSL to generate and serve the report.
 
 ```bash
-mkdir -p TestResults
-schema_preview="$(mktemp -d "$PWD/TestResults/schema-preview.XXXXXX")"
+mkdir -p artifacts
+schema_preview="$(mktemp -d "$PWD/artifacts/schema-preview.XXXXXX")"
 bash docs/architecture/Generate-DatabaseSchema.sh "$schema_preview/database"
 docker run --rm --name products-schema-preview -p 127.0.0.1:5174:80 \
   -v "$schema_preview:/usr/share/nginx/html:ro" nginx:1.28-alpine

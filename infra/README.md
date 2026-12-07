@@ -29,7 +29,7 @@ Set these variables in the GitHub environment.
 | `AZURE_STACK_NAME` | Name of the Products deployment stack. Reuse the existing stack name for an upgrade. |
 | `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
 | `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
-| `PRODUCTS_API_KEY_HASHES` | JSON array of lowercase SHA-256 hex digests of active [AUTH-01](../docs/requirements/AUTH-01.md) caller keys, including the dedicated release telemetry key. |
+| `PRODUCTS_API_KEY_HASHES` | JSON array of lowercase SHA-256 hex digests of active [AUTH-01](../engineering/features/AUTH-01-api-key-authentication/requirements.md) caller keys, including the dedicated release telemetry key. |
 
 Generate a separate key per caller from 32 cryptographically random bytes and encode it as lowercase hex. Deliver the resulting 64 characters to each caller through a secret store. Compute SHA-256 over the ASCII text of each key and store its lowercase hex digest in `PRODUCTS_API_KEY_HASHES`. Store the plaintext release key as the `PRODUCTS_TELEMETRY_API_KEY` secret in the `azure-products` GitHub environment. The workflow checks that its digest is in the allowlist before an approved deployment can mutate Azure. The stack owns the indexed App Service digest settings and applies them as part of the reviewed plan.
 
@@ -84,7 +84,7 @@ Open **Azure Monitor → Workbooks** and select **Products workload health** in 
 Regenerate [Markdown](bicep_readme.md) and [HTML](bicep_report.html) after changing a deployment entrypoint, a Bicep dependency, or documentation inputs. From the solution directory in PowerShell 7 with Bicep CLI 0.49.2 on PATH, run:
 
 ```powershell
-./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep
+./infra/Update-BicepDocs.ps1
 ```
 
 Use `-Check` to detect missing or stale reports without writing to the repository.

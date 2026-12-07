@@ -13,7 +13,7 @@ DESIGN = Path(__file__).resolve().parent
 DOMAIN = ROOT / "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json"
 APPROVED = ROOT / "Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json"
 MANIFEST = ROOT / "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json"
-MODEL_REPORT = ROOT / "engineering/verification/model-verification.json"
+MODEL_REPORT = DESIGN.parent / "verification/model-verification.json"
 REQUIREMENTS = ROOT / "engineering/features/AUTH-01-api-key-authentication/requirements.md"
 
 

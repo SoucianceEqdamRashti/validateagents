@@ -17,21 +17,17 @@
     "implementationMutationScoreTargetPercent": 95
   },
   "inputs": {
-    "engineering/features/AUTH-01-api-key-authentication/requirements.md": "40d90a2d08dc42decf65b522fc2879cf047f49dfe734b1a76d081127cf1c3622",
-    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.md": "2e369862a660ef42e09810d63a558498a7b9818e9bbdf833e80e277e8ee7cf90",
     "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json": "569d34b577190c44c03f127ea6a4e4f47bfcb84dc190f6b86afe18b71526fcde",
-    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "2cb6af32acc423af37ef898475d16d976f5251dcf597ef222982c73e3915ded4",
-    "engineering/verification/model-verification.json": "df34978cd6b575393351539f651663db8af7ea62edca717bb2c1b35f080a369f",
-    "Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2",
-    "docs/requirements/AUTH-01.md": "b38fdf3b357f3685f240dfe38e6cdd27b8249d0f2a7fbf901699f6a63d61d2d2"
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "17eb9153f40562070214561bce201ccd75f5fa96ce06fcdf6653465a746e0754",
+    "engineering/features/AUTH-01-api-key-authentication/verification/model-verification.json": "414089762c10256200f110fea50804881527977876f775719f30b6e9b22e933f",
+    "Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
   },
   "canonicalLfInputHashes": {
-    "engineering/features/AUTH-01-api-key-authentication/requirements.md": "40d90a2d08dc42decf65b522fc2879cf047f49dfe734b1a76d081127cf1c3622",
-    "engineering/features/AUTH-01-api-key-authentication/architecture.json": "992ed3d30ba3f994d14ae6f43ff8cc5df770cf83ffca665b9c02439a230e239b",
-    "engineering/verification/model-verification.json": "cf88ba26e902ff0623960d3196b921ae8f3654ffac2ccff2e9eca972108672f0",
-    "docs/requirements/AUTH-01.md": "ee9c850b1887c2fcfa4b86b7b5edaa79e818aa5afe770af08223ea793832e7d8",
+    "engineering/features/AUTH-01-api-key-authentication/requirements.md": "2e369862a660ef42e09810d63a558498a7b9818e9bbdf833e80e277e8ee7cf90",
+    "engineering/features/AUTH-01-api-key-authentication/verification/model-verification.json": "414089762c10256200f110fea50804881527977876f775719f30b6e9b22e933f",
     "engineering/features/AUTH-01-api-key-authentication/models/auth-01/domain.json": "18bbee74393bc3f7684d2be36c615048b0ee1bd12f3143b4e9d8fb510e52aebf",
-    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "e20a6445a1f1e5cbee1b93a2d0d7a864172962faa3c6ba980eb0fca3a44cf0d3",
+    "engineering/features/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "50c178c64237b267a0cb8d49506e0102df7b50b30df5e418fc51acc8459ef475",
     "Products.Api.Tests/Shared/Authentication/Fixtures/AUTH-01.json": "6ebcf4b8919d25b21ff18c1a0ce326451d0c5e4db3fa34cae68ea1e2c5b35ff2"
   },
   "artifacts": {

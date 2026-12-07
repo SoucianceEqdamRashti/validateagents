@@ -14,19 +14,19 @@ The shared authentication handler validates key format, compares configured dige
 
 | Verification technique | Executed scope/count | Result | Status |
 | --- | --- | --- | --- |
-| Formal verification | Bounded admission, isolation and response completion model, 22,000 distinct states | Model checks passed within the recorded bounds. [Formal result](../../verification/model-verification.json) | Reused — passed |
-| Formal mutation | 13 seeded model faults | All detected. [Formal result](../../verification/model-verification.json) | Reused — passed |
-| Security and integration tests | 16 scenario cases and 8 authentication contract cases | Challenge, protected effects, rotation and safe logging passed. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Property-based tests | Generated parsed headers across create and lookup | Application outcomes and isolation matched the oracle. [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Combinatorial tests | Four allowlist groups covering 5,776 selected rows | Runtime matrix passed. [Case design](test-design/design-coverage.json) · [Regression TRX](../../../TestResults/v/trace/out/regression/regression.trx) | Passed |
-| Implementation mutation | Paired authentication source campaign and combined route-group scope | Both gates passed in their respective scopes. [Authentication evidence](pr-review.md#mutation-verification) · [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) | Reused — passed |
+| Formal verification | Bounded admission, isolation and response completion model, 22,000 distinct states | Model checks passed within the recorded bounds. [Formal result](verification/model-verification.json) | Reused — passed |
+| Formal mutation | 13 seeded model faults | All detected. [Formal result](verification/model-verification.json) | Reused — passed |
+| Security and integration tests | 16 scenario cases and 8 authentication contract cases | Challenge, protected effects, rotation and safe logging passed. | Passed |
+| Property-based tests | Generated parsed headers across create and lookup | Application outcomes and isolation matched the oracle. | Passed |
+| Combinatorial tests | Four allowlist groups covering 5,776 selected rows | Runtime matrix passed. [Case design](test-design/design-coverage.json) | Passed |
+| Implementation mutation | Paired authentication source campaign and combined route-group scope | Both gates passed in their respective scopes. [Authentication evidence](pr-review.md#mutation-verification) | Reused — passed |
 
 ## Mutation results
 
 | Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical mutation detection |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Paired authentication source campaign | 95% | 97.14% | 34 | 1 | 0 | 0 | Both controlled challenge regressions detected. [Details](pr-review.md#mutation-verification) |
-| Route-group subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#fallback-operation-identity-and-parser-follow-up) | 95% combined | 100% subset | 5 | 0 | 0 | 0 | Required CAS detected at combined scope. [Native mutation report](../../../TestResults/v/trace/out/affected/native/reports/mutation-report.json) |
+| Route-group subset of the [Combined PROD-04 gate](../PROD-04-reliable-product-update-event-publication/pr-review.md#mutation-verification) | 95% combined | 100% subset | 5 | 0 | 0 | 0 | Required CAS detected at combined scope. |
 
 ## Surviving mutations
 

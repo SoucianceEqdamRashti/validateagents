@@ -252,10 +252,6 @@ The existing outbox schema and published event contract remain authoritative. Du
 
 **Formal applicability** not-selected for diagnostic propagation. Use the existing formal properties for rollback and durable event identity, and verify request and worker diagnostics through the PostgreSQL retry and restart tests.
 
-## Original source references
-
-- ../docs/PROD-04.txt (requester story, SHA-256 13861aee416b7bbdeb55a426b4b32a978cf4a96aa41905f94b9ff7f1e496c8e5)
-
 ## Dependencies
 
 - [PROD-01](../PROD-01-create-product/requirements.md)

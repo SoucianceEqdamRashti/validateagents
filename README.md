@@ -30,7 +30,7 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
 
-All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](docs/requirements/AUTH-01.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
+All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set the HTTP client's private `apiKey` variable to the caller key when using the example requests. Health, version, and development OpenAPI remain anonymous. [AUTH-01](engineering/features/AUTH-01-api-key-authentication/requirements.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
 
 The initial migration creates the Products schema in PostgreSQL. Existing SQLite data requires a separate data transfer.
 
@@ -61,46 +61,24 @@ Main CI executes the .NET suite and checks the AUTH-01 formal model and generate
 
 ## Continuous integration
 
-[Main CI](.github/workflows/ci.yml) runs on pull requests targeting `main`, on pushes to `main`, and on manual dispatch. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, runs the mocked stack workflow tests, and checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context.
+Main CI checks local file links and section anchors in Markdown before building. Broken links fail the job, and the check runs offline.
+
+[Main CI](.github/workflows/ci.yml) runs on pull requests targeting `main`, on pushes to `main`, and on manual dispatch. It restores, builds, and tests the API using PostgreSQL Testcontainers. After those checks pass, it restores, lints, and compiles Bicep, validates the checked-in snapshot, and runs the mocked stack workflow tests. The dedicated [Bicep documentation workflow](.github/workflows/bicep-docs.yml) checks the generated Markdown and HTML for freshness. The snapshot uses a synthetic Azure context.
 
 Open the Main CI run's **Summary** in GitHub Actions to see API line and branch coverage and the class breakdown. The same run retains the full HTML report as the `api-coverage-html` artifact.
 
-The application check also reports one result per AUTH-01 scenario. The `auth-01-tlc-log` and `auth-01-trx-report` artifacts retain the available TLC log and .NET test report. [AUTH-01 verification commands and historical results](verification/auth-01/README.md)
+The application check also reports one result per AUTH-01 scenario. The `auth-01-tlc-log` and `auth-01-trx-report` artifacts retain the available TLC log and .NET test report. [AUTH-01 verification commands and final results](engineering/features/AUTH-01-api-key-authentication/verification/README.md)
 
 The API badge shows line coverage from the latest successful `main` run that published to the `coverage-badge` branch.
+
+## Generated files
+
+A clone includes the application, tests, model sources, final feature evidence, and the offline outbox visualization. The [verification guide](engineering/verification/README.md) gives the commands to reproduce the checks.
+
+Build outputs go under `bin/` and `obj/`, native test output under `TestResults/`, and generated coverage reports, local previews, and diagram exports under `artifacts/`. These outputs are ignored and can be recreated. The architecture and schema site is generated from the checked-in model and database migrations.
 
 ## Azure release
 
 Every push to `main` runs an Azure what-if through the [release workflow](.github/workflows/release.yml). Review the plan artifact and copy the plan hash and full commit SHA from the run summary. To approve deployment, manually run **Release Products to Azure** on `main` with both values. The workflow checks the commit SHA and compares the approved hash with a fresh Azure preview before deploying. An approved release tests and publishes the API, then verifies that `/health` can query PostgreSQL and `/version` reports the approved commit.
 
 After readiness passes, the workflow sends a read-only Products API request and runs the deployed Azure Monitor workbook's API request, PostgreSQL capacity, and PostgreSQL connection queries. Each query uses the workbook's Log Analytics workspace and a time range starting just before the probe. The verifier retries empty panes every 30 seconds for up to 30 attempts. If a pane stays empty, the verification step fails and names the missing signals. See the [infrastructure setup](infra/README.md) for release configuration and the workbook.
-
-### Deployment findings
-
-The [workbook filter release](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45280010313) reconciled all 23 managed resources, published the API, and verified fresh API and PostgreSQL telemetry. An independent `/health` check returned `200 Healthy`. The [earlier end-to-end telemetry release](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45237902992) confirmed the Azure OIDC refresh worked and all three telemetry panes passed on attempt 10.
-
-| Issue and action that exposed it | Finding and consequence | Carry forward |
-| --- | --- | --- |
-| The first GitHub preview attempted Azure login using the federated subject defined in Bicep. | Entra rejected the login and reported the subject GitHub actually sent, including immutable owner and repository IDs. Deployment could not start until the credential matched that subject. | Use the exact issuer, audience, and subject. Bootstrap GitHub OIDC once and keep the release identity separate from the App Service and database bootstrap identities. |
-| A GitHub what-if completed while Azure skipped nested App Service, PostgreSQL, and workbook evaluations. | Runtime references prevented Azure from resolving some module inputs during preview. A later plan showed potential detaches even though the resources were still declared in Bicep. | Inspect skipped evaluations and detaches before approving a plan. Pass resolvable resource IDs and the existing bootstrap principal ID where Azure needs them. |
-| An approved Azure CLI update succeeded, but the stack wrapper tried to parse the response. | Azure CLI wrote confirmation text before its JSON response, causing a false deployment failure. | Validate the reviewed plan hash before supplying `--yes`. Keep the regression that exercises CLI confirmation output. |
-| The private bootstrap connected to PostgreSQL and created the app role, then tried to verify its Entra mapping. | The live Entra extension exposed a different result column name, so database setup stopped after role creation. | Alias the extension result columns explicitly and make bootstrap safe to rerun after partial completion. |
-| Azure completed an update, and the workflow compared operations and live properties with what-if. | Some updates returned `Created`, and provider-normalized properties differed from preview values. The API publish stayed blocked even though Azure retained all resources and reported no remaining changes. | Use managed resource membership and definite post-deploy what-if results to reconcile resources. Keep failures, removals, and unexpected operations visible and blocking. |
-| After a successful publish, a live API probe and workspace queries returned data at different times. | `/health` proved database connectivity while API and PostgreSQL telemetry arrived on separate ingestion schedules. | Keep readiness and telemetry as separate checks. Verify the real workbook queries against fresh data and allow a bounded ingestion window. |
-| The telemetry step requested Azure access tokens after a long stack deploy and API publish. | The initial GitHub OIDC assertion had expired. The stack and API were healthy, but the workflow failed before it could query telemetry. | Refresh Azure OIDC login immediately before the telemetry check so the verifier can acquire its ARM and Log Analytics access tokens. |
-| The workbook showed App Service startup entries labeled `Error`. We inspected the surrounding console logs and correlated the database failure with PostgreSQL logs. | OpenSSL `rehash` warned about two duplicate certificates and a multi-certificate CA bundle. Certificate setup finished successfully. Separately, the first EF Core startup queried `__EFMigrationsHistory` before it existed, then created it and applied the initial migration. | In the workbook, exclude the three exact certificate warning messages and show rows with warning or error severity or failure text. This hides routine startup messages and still surfaces failures logged as informational. The deployed query hid all 18 known certificate warnings in the sampled logs and retained the EF Core failure. Keep other TLS errors visible and verify filters against live examples. |
-| GitHub rejected required environment reviewers on the current repository plan. | The workflow uses the reviewed plan hash as its release gate. The GitHub deployment identity has Contributor access across the shared resource group. | Keep the exact plan-hash check. Use a dedicated resource group to narrow access when expanding this pattern, and add an enforced independent approval control if required. |
-
-### November 24, 2026 release verification
-
-The [Products release](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45288919876) succeeded for commit `e3fccca`. After the API was published, `/health` confirmed it could query PostgreSQL. The Azure OIDC refresh succeeded, and all three deployed workbook queries returned fresh data on attempt 11. The queries returned one API requests and failures row, three PostgreSQL CPU, memory, and storage rows, and one PostgreSQL active and failed connections row. See the [verification logs](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45288919876/job/138092355186).
-
-The automatic Azure what-if for README-only commit `8520d24` reported all 23 resources unchanged, so we skipped redeployment. A live `/health` check returned `200 Healthy`, confirming that the API could query PostgreSQL. The deployed workbook queries passed on attempt 15 with fresh API request, PostgreSQL capacity, and PostgreSQL connection telemetry. See the [Azure what-if log](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45292280749/job/138103779525).
-
-### November 24, 2026 `/version` release
-
-The requirements agent set the acceptance checklist before implementation. The .NET agent implemented `GET /version`, and a separate test agent verified the one-field JSON response, the `"unknown"` fallback, and that the endpoint responds during a PostgreSQL outage. The primary agent checked that the package used the full checkout SHA, and the requirements agent independently reviewed the diff and test results. The primary agent merged after CI and automatic Codex review passed. [PR #2](https://github.com/SoucianceEqdamRashti/validateagents/pull/2) · [CI](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45438369019) · [Codex review](https://github.com/SoucianceEqdamRashti/validateagents/pull/2#issuecomment-7137835584)
-
-The automatic Azure what-if reported 23 unchanged resources. The primary agent presented the commit, plan hash, and resource counts in chat and paused for explicit approval. The Azure infrastructure agent then ran the existing release workflow, which recomputed and matched the approved hash and reconciled all 23 resources. [Azure what-if](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45439022956) · [Deployment](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45449842934)
-
-Live `/version` returned HTTP 200 with only `commitSha` set to `084a714faee73eab3b5683b996c0ce577b7f7ebf`. Live `/health` returned `200 Healthy`, confirming PostgreSQL connectivity. The deployed workbook returned 2 fresh API request rows, 3 PostgreSQL capacity rows, and 1 PostgreSQL connection row. The requirements agent verified the release evidence against the checklist. [Live verification logs](https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/45449842934/job/138643577106)

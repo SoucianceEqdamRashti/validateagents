@@ -1,6 +1,6 @@
 # AUTH-01 — API key authentication
 
-Readiness recorded at migration: ready.
+Approved on November 25, 2026.
 
 The statements and acceptance criteria below are the authoritative feature requirements.
 
@@ -218,12 +218,6 @@ When verification of a checkout applies, Products API shall produce the required
 - **AUTH-01-TRACE-AC1** Given verification of a checkout applies. When CI reviewer exercises the applicable operation. Then 16 approved IDs and outcomes remain a model projection, fixture stays fresh, TRX has one passing result per ID, and CI reports checkout and retains evidence. Evidence: Observable HTTP response, durable state, or existing verification evidence as applicable.
 
 **Formal applicability** not-selected. Use direct acceptance and regression evidence for this contract.
-
-
-## Original source references
-
-- docs/requirements/AUTH-01.md
-- docs/requirements/AUTH-01-pr.md
 
 ## Acceptance ownership
 

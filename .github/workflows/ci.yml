@@ -19,6 +19,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check verification layout
+        run: |
+          if [[ -e verification || -L verification ]]; then
+            echo "::error::Move feature verification inputs under engineering/features/<feature>/verification/ and repository-wide verification guidance under engineering/verification/."
+            exit 1
+          fi
+      - name: Check repository-relative documentation links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --offline --scheme file --include-fragments=anchor-only --no-progress './**/*.md'
+          token: ''
+          output: artifacts/documentation-links.md
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -32,7 +45,7 @@ jobs:
         id: auth01_model
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: ./verification/auth-01/Invoke-Model.ps1
+        run: ./engineering/features/AUTH-01-api-key-authentication/verification/Invoke-Model.ps1
       - name: Check the generated AUTH-01 test design
         if: ${{ !cancelled() }}
         run: python3 engineering/features/AUTH-01-api-key-authentication/test-design/generate-auth-cases.py --check
@@ -63,7 +76,7 @@ jobs:
             FixtureResult = $env:FIXTURE_RESULT
             TestStepResult = $env:INTEGRATION_RESULT
           }
-          ./verification/auth-01/Write-CheckSummary.ps1 @evidence
+          ./engineering/features/AUTH-01-api-key-authentication/verification/Write-CheckSummary.ps1 @evidence
       - name: Retain the AUTH-01 TLC log
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -82,17 +95,17 @@ jobs:
         uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # v5.5.11
         with:
           reports: 'TestResults/**/coverage.cobertura.xml'
-          targetdir: TestResults/coverage-report
+          targetdir: artifacts/coverage-report
           reporttypes: 'Html;MarkdownSummaryGithub;Badges'
       - name: Show coverage in the run summary
         run: |
-          test -s TestResults/coverage-report/index.html
-          cat TestResults/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          test -s artifacts/coverage-report/index.html
+          cat artifacts/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the HTML coverage report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: api-coverage-html
-          path: TestResults/coverage-report/
+          path: artifacts/coverage-report/
           if-no-files-found: error
 
   infrastructure:
@@ -136,9 +149,6 @@ jobs:
           Invoke-Pester -Configuration $config
       - name: Verify the preview database isolation on PostgreSQL
         run: bash infra/tests/Verify-PreviewIsolation.sh
-      - name: Check generated Bicep documentation
-        shell: pwsh
-        run: ./infra/Update-BicepDocs.ps1 -EntryPoint ./infra/main.bicep,./infra/github-oidc/main.bicep -NoRestore -Check
 
   coverage-badge:
     name: Update API coverage badge
