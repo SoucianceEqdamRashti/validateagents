@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Validate model
         shell: bash
         run: |
@@ -62,13 +65,22 @@ jobs:
               if source in mapped and target in mapped:
                   declared.add((mapped[source], mapped[target]))
 
-          tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "*.csproj"])
+          tracked = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.csproj"])
           projects = {os.fsdecode(path) for path in tracked.split(b"\0") if path}
           actual = set()
           for project in projects:
+              # Keep literal references that only apply in other configurations or target frameworks.
               for reference in ET.parse(project).iterfind(".//{*}ProjectReference"):
-                  include = reference.attrib["Include"].replace("\\", "/")
+                  include = reference.get("Include", "").replace("\\", "/")
                   target = posixpath.normpath(posixpath.join(posixpath.dirname(project), include))
+                  if target in projects:
+                      actual.add((project, target))
+              output = subprocess.check_output(
+                  ["dotnet", "msbuild", project, "-nologo", "-p:Configuration=Release", "-getItem:ProjectReference"],
+                  text=True,
+              )
+              for reference in json.loads(output)["Items"]["ProjectReference"]:
+                  target = Path(os.path.relpath(reference["FullPath"])).as_posix()
                   if target in projects:
                       actual.add((project, target))
 

@@ -1,0 +1,96 @@
+{
+  "$schema": "../repository-policy.schema.json",
+  "schemaVersion": "1.0",
+  "policyVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "REP-001",
+      "description": "Keep both feature documents together.",
+      "type": "required-children",
+      "scope": {
+        "kind": "directory",
+        "include": [
+          "specs/*"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "files": [
+          "requirements.md",
+          "verification.md"
+        ]
+      },
+      "remediation": "Add the missing document to the feature directory."
+    },
+    {
+      "id": "REP-002",
+      "description": "Keep each tool entry point beside its configuration.",
+      "type": "required-siblings",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "tools/*/index.md"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "files": [
+          "config.json"
+        ]
+      },
+      "remediation": "Place config.json next to index.md."
+    },
+    {
+      "id": "REP-003",
+      "description": "Allow application project references only to libraries.",
+      "type": "dependency-policy",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "apps/**/*.csproj"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "relation": "project-reference",
+        "direction": "outgoing",
+        "effect": "allow-only",
+        "otherEnd": [
+          "libraries/**/*.csproj"
+        ]
+      },
+      "remediation": "Move the dependency to an approved library or remove the reference."
+    },
+    {
+      "id": "REP-004",
+      "description": "Keep machine-generated test reports out of the repository.",
+      "type": "forbidden-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "**/*.trx"
+        ]
+      },
+      "remediation": "Remove the report from Git and retain it as a CI artifact."
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "EX-001",
+      "ruleId": "REP-004",
+      "path": "legacy/retained.trx",
+      "justification": "Temporary checked-in fixture for a reviewed report parser migration.",
+      "expiresOn": "2027-01-01"
+    }
+  ]
+}

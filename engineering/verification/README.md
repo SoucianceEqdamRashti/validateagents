@@ -7,7 +7,7 @@ Start from the repository root. The [coverage policy](../../coverage-policy.yaml
 Use the SDK selected by [global.json](../../global.json) and a reachable Linux Docker engine for PostgreSQL. Run the full API suite from the repository root with this command.
 
 ```powershell
-dotnet test Products.slnx --configuration Release --logger 'trx;LogFileName=api.trx' --results-directory TestResults
+python scripts/test-solution.py --results-directory TestResults
 ```
 
 The [AUTH-01 specification](../AUTH-01-api-key-authentication/verification.md) shows how to verify the formal model, regenerate the fixture, and check the deterministic case design. [Main CI](../../.github/workflows/ci.yml) runs those checks and the API and infrastructure suites. The [infrastructure guide](../../infra/README.md#local-validation) gives the local Bicep commands.

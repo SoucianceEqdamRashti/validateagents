@@ -1,0 +1,596 @@
+{
+  "$schema": "./repository-policy.schema.json",
+  "schemaVersion": "1.0",
+  "policyVersion": "1.1.0",
+  "rules": [
+    {
+      "id": "GOV-001",
+      "description": "Place Products API source in its use case, product Shared area, application-wide capability, or composition root.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api/**/*.cs"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api/Program.cs",
+          "Products.Api/Products/*/**/*.cs",
+          "Products.Api/Shared/*/**/*.cs"
+        ]
+      },
+      "remediation": "Move it into Products/<UseCase>/, Products/Shared/, Shared/<Capability>/, or Program.cs for host composition."
+    },
+    {
+      "id": "GOV-001-PERSISTENCE",
+      "description": "Keep EF contexts, migrations and snapshots in the dedicated persistence boundary.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api/**/*.cs"
+        ],
+        "declaration": {
+          "language": "csharp",
+          "assignableToAny": [
+            "Microsoft.EntityFrameworkCore.DbContext",
+            "Microsoft.EntityFrameworkCore.Migrations.Migration",
+            "Microsoft.EntityFrameworkCore.Infrastructure.ModelSnapshot"
+          ]
+        },
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api/Shared/Persistence/**/*.cs"
+        ]
+      },
+      "remediation": "Place DbContext under Shared/Persistence/ and migration classes and snapshots under Shared/Persistence/Migrations/. Slices can consume the context."
+    },
+    {
+      "id": "GOV-001-MIGRATIONS",
+      "description": "Keep migration classes and snapshots under the migrations directory.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api/**/*.cs"
+        ],
+        "declaration": {
+          "language": "csharp",
+          "assignableToAny": [
+            "Microsoft.EntityFrameworkCore.Migrations.Migration",
+            "Microsoft.EntityFrameworkCore.Infrastructure.ModelSnapshot"
+          ]
+        },
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api/Shared/Persistence/Migrations/**/*.cs"
+        ]
+      },
+      "remediation": "Move the migration or snapshot into Shared/Persistence/Migrations/ without changing its required EF identity."
+    },
+    {
+      "id": "GOV-002",
+      "description": "Require an ownership reason for reusable product code.",
+      "type": "review",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api/Products/Shared/**/*.cs"
+        ],
+        "onEmpty": "ignore"
+      },
+      "severity": "warning",
+      "parameters": {
+        "criteria": [
+          "Identify more than one owning consumer, a composition responsibility, or a stable contract shared between owners.",
+          "Include runtime registration and persisted contracts as ownership evidence when applicable."
+        ]
+      },
+      "remediation": "Move code with a single use-case owner to that slice or explain the shared responsibility in the PR."
+    },
+    {
+      "id": "GOV-003",
+      "description": "Prevent production projects from referencing test projects.",
+      "type": "dependency-policy",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.csproj"
+        ],
+        "exclude": [
+          "**/*.Tests.csproj"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "relation": "project-reference",
+        "direction": "outgoing",
+        "effect": "prohibit",
+        "otherEnd": [
+          "**/*.Tests.csproj"
+        ]
+      },
+      "remediation": "Remove the production-to-test project reference. Keep test fixtures and helpers in test projects."
+    },
+    {
+      "id": "GOV-003-MEMBERSHIP",
+      "description": "Include every maintained C# project in the repository solution.",
+      "type": "dependency-policy",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.csproj"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "relation": "solution-project",
+        "direction": "incoming",
+        "effect": "require",
+        "otherEnd": [
+          "Products.slnx"
+        ]
+      },
+      "remediation": "Register the project in Products.slnx. Update the LikeC4 map through its existing verification workflow."
+    },
+    {
+      "id": "GOV-003-REVIEW",
+      "description": "Review new projects and production project dependencies deliberately.",
+      "type": "review",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.csproj"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "criteria": [
+          "For a new project or changed production project reference, record the owner, the reason for the relationship and its effect on solution and architecture coverage."
+        ],
+        "when": {
+          "newEntries": true,
+          "projectReferencesChanged": true,
+          "projectReferenceSourceExclude": ["**/*.Tests.csproj"]
+        }
+      },
+      "remediation": "Document the change in the PR and update the LikeC4 mapping where it applies."
+    },
+    {
+      "id": "GOV-003-SOLUTION",
+      "description": "Keep the solution entry point at the repository root.",
+      "type": "required-paths",
+      "scope": {
+        "kind": "directory",
+        "include": [
+          "."
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "files": [
+          "Products.slnx"
+        ]
+      },
+      "remediation": "Restore the maintained solution entry point or review and update its policy and CI references together."
+    },
+    {
+      "id": "GOV-004",
+      "description": "Organize API test source by test kind and ownership and keep reusable support under Support.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api.Tests/**/*.cs"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api.Tests/UnitTests/*/**/*.cs",
+          "Products.Api.Tests/PropertyTests/*/**/*.cs",
+          "Products.Api.Tests/IntegrationTests/*/**/*.cs",
+          "Products.Api.Tests/Support/**/*.cs"
+        ]
+      },
+      "remediation": "Use UnitTests/, PropertyTests/ or IntegrationTests/ followed by a use case or Shared area. Put reusable helpers under Support/."
+    },
+    {
+      "id": "GOV-004-CASES",
+      "description": "Keep discoverable xUnit cases in test-kind directories.",
+      "type": "allowed-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "Products.Api.Tests/**/*.cs"
+        ],
+        "declaration": {
+          "language": "csharp",
+          "attributedWithAny": [
+            "Xunit.FactAttribute",
+            "Xunit.TheoryAttribute"
+          ]
+        },
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "Products.Api.Tests/UnitTests/*/**/*.cs",
+          "Products.Api.Tests/PropertyTests/*/**/*.cs",
+          "Products.Api.Tests/IntegrationTests/*/**/*.cs"
+        ]
+      },
+      "remediation": "Move the executable case to its test-kind directory and owning use case or shared capability. Preserve its verification identity."
+    },
+    {
+      "id": "GOV-005",
+      "description": "Keep requirements and verification together in each engineering feature directory.",
+      "type": "required-children",
+      "scope": {
+        "kind": "directory",
+        "include": [
+          "engineering/*"
+        ],
+        "exclude": [
+          "engineering/verification"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "files": [
+          "requirements.md",
+          "verification.md"
+        ]
+      },
+      "remediation": "Add the missing living specification to the feature directory. Keep shared workflow guidance under engineering/verification/."
+    },
+    {
+      "id": "GOV-005-IDENTITY",
+      "description": "Name each feature directory with a unique feature ID and readable slug.",
+      "type": "name-pattern",
+      "scope": {
+        "kind": "directory",
+        "include": [
+          "engineering/*"
+        ],
+        "exclude": [
+          "engineering/verification"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "pattern": "^([A-Z][A-Z0-9]*-[0-9]{2,})-[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "uniqueCapture": 1
+      },
+      "remediation": "Use an unused ID and lower-case hyphenated slug, such as PROD-05-example. Keep inherited IDs with their original owner."
+    },
+    {
+      "id": "GOV-005-MODELS",
+      "description": "Keep formal model sources and manifests under the owning feature's models directory.",
+      "type": "parent-child",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "engineering/**/*.tla",
+          "engineering/**/*.cfg",
+          "engineering/**/*.qnt",
+          "engineering/**/manifest.json",
+          "engineering/**/specification.md",
+          "engineering/**/*.ps1",
+          "engineering/**/*.py",
+          "engineering/**/*.mjs",
+          "engineering/**/*.mmd"
+        ],
+        "exclude": [
+          "engineering/verification/**"
+        ],
+        "onEmpty": "ignore"
+      },
+      "severity": "error",
+      "parameters": {
+        "relationship": "ancestor",
+        "parents": [
+          "engineering/*/models"
+        ]
+      },
+      "remediation": "Move the model input into its feature's models/ directory and update references. Leave the directory absent when modeling is inapplicable."
+    },
+    {
+      "id": "GOV-005-VERIFICATION",
+      "description": "Describe formal scope, invariants, requirement traceability, commands, and known limitations.",
+      "type": "file-content",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "engineering/*/verification.md"
+        ],
+        "exclude": [
+          "engineering/verification/**"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "region": "markdown-headings",
+        "requiredPatterns": [
+          "^## Formal models[ \\t]*$",
+          "^## Invariants[ \\t]*$",
+          "^## Requirement traceability[ \\t]*$",
+          "^## Verification commands[ \\t]*$",
+          "^## Known limitations[ \\t]*$"
+        ]
+      },
+      "remediation": "Add the missing section. Record inapplicability explicitly and link inherited requirements to their authoritative feature."
+    },
+    {
+      "id": "GOV-006",
+      "description": "Keep change-specific reviews and summaries out of Git.",
+      "type": "forbidden-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "**/pr-review.md",
+          "**/pr-summary.md"
+        ]
+      },
+      "remediation": "Put change summaries in PR descriptions and review findings in the PR. Use scratch compatibility files only in disposable roots."
+    },
+    {
+      "id": "GOV-006-OUTPUT",
+      "description": "Keep disposable outputs and native test execution reports out of Git.",
+      "type": "forbidden-paths",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "patterns": [
+          "**/TestResults/**",
+          "**/artifacts/**",
+          "**/bin/**",
+          "**/obj/**",
+          "**/StrykerOutput/**",
+          "**/*.trx",
+          "**/*.binlog",
+          "testResults.xml",
+          "**/coverage.cobertura.xml"
+        ]
+      },
+      "remediation": "Publish native reports to workflow artifacts or keep them in ignored local output paths. Retain deliberate deliverables at their documented source locations."
+    },
+    {
+      "id": "GOV-007",
+      "description": "Require portable filesystem inputs across scripts, build configuration, workflow steps and documentation.",
+      "type": "repository-boundary",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.csproj",
+          "**/*.props",
+          "**/*.targets",
+          "**/*.slnx",
+          ".github/workflows/*.yml",
+          ".github/workflows/*.yaml",
+          "**/*.ps1",
+          "**/*.psm1",
+          "**/*.sh",
+          "**/*.py",
+          "**/*.md"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "profiles": [
+          "solution-entries",
+          "project-items",
+          "workflow-local-inputs",
+          "script-file-inputs",
+          "markdown-links"
+        ],
+        "constraints": [
+          "portable-literal"
+        ]
+      },
+      "remediation": "Resolve local inputs from the checkout, containing file or an explicitly configured runtime root. Replace hard-coded machine paths and file URLs."
+    },
+    {
+      "id": "GOV-008",
+      "description": "Require static local build and workflow inputs to resolve inside the tracked repository.",
+      "type": "repository-boundary",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.csproj",
+          "**/*.props",
+          "**/*.targets",
+          "**/*.slnx",
+          ".github/workflows/*.yml",
+          ".github/workflows/*.yaml",
+          "**/*.ps1",
+          "**/*.psm1",
+          "**/*.sh",
+          "**/*.py"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "profiles": [
+          "solution-entries",
+          "project-items",
+          "workflow-local-inputs",
+          "script-file-inputs"
+        ],
+        "constraints": [
+          "inside-root",
+          "tracked-target"
+        ]
+      },
+      "remediation": "Use a tracked in-repository input, or declare the external tool or generated prerequisite with its producer and setup."
+    },
+    {
+      "id": "GOV-008-REFERENCES",
+      "description": "Require repository-relative documentation targets and heading fragments to resolve.",
+      "type": "reference-validation",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "**/*.md"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "profiles": [
+          "markdown-links"
+        ],
+        "requireAnchors": true
+      },
+      "remediation": "Correct the target or case and link to the current heading. Use the published URL for intentionally generated sites."
+    },
+    {
+      "id": "GOV-008-MANIFEST",
+      "description": "Require declared formal manifest inputs to use portable, tracked repository paths.",
+      "type": "repository-boundary",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "engineering/*/models/**/manifest.json"
+        ],
+        "onEmpty": "ignore"
+      },
+      "severity": "error",
+      "parameters": {
+        "profiles": [
+          "structured-file-inputs"
+        ],
+        "constraints": [
+          "portable-literal",
+          "inside-root",
+          "tracked-target"
+        ],
+        "bindings": [
+          {
+            "pointer": "/domain",
+            "base": "root"
+          },
+          {
+            "pointer": "/specification",
+            "base": "root"
+          },
+          {
+            "pointer": "/outputRoot",
+            "base": "root"
+          },
+          {
+            "pointer": "/requirementsArtifact",
+            "base": "root"
+          },
+          {
+            "pointer": "/architectureArtifact",
+            "base": "root"
+          },
+          {
+            "pointer": "/verification",
+            "base": "root"
+          },
+          {
+            "pointer": "/verification/entrypoint",
+            "base": "root"
+          },
+          {
+            "pointer": "/verification/configuration/*",
+            "base": "root"
+          },
+          {
+            "pointer": "/inputs/*",
+            "base": "root",
+            "value": "key"
+          },
+          {
+            "pointer": "/generated/*/path",
+            "base": "property",
+            "basePointer": "/outputRoot"
+          }
+        ]
+      },
+      "remediation": "Resolve the manifest reference from its declared base and commit the required input with the owning feature."
+    },
+    {
+      "id": "GOV-008-EXTERNAL",
+      "description": "Make required external tools and generated prerequisites reproducible.",
+      "type": "review",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "AGENTS.md",
+          "**/README.md",
+          "**/verification.md",
+          ".github/workflows/*.yml"
+        ],
+        "onEmpty": "warning"
+      },
+      "severity": "warning",
+      "parameters": {
+        "criteria": [
+          "Identify the tool, package or service, supported revision or version where applicable, and a reproducible procedure to obtain it.",
+          "Give required generated inputs a producer and distinguish them from checked-in inputs."
+        ]
+      },
+      "remediation": "Document the dependency and setup in the owning runbook. Do not rely on a neighboring checkout or an installed private copy."
+    },
+    {
+      "id": "GOV-009",
+      "description": "Keep required agent and skill references discoverable and aligned with repository retention rules.",
+      "type": "review",
+      "scope": {
+        "kind": "file",
+        "include": [
+          "AGENTS.md",
+          "**/SKILL.md",
+          "engineering/verification/README.md",
+          "engineering/*/models/**/README.md"
+        ],
+        "onEmpty": "warning"
+      },
+      "severity": "warning",
+      "parameters": {
+        "criteria": [
+          "Resolve the skill to a tracked file or a discoverable upstream source with a supported version, setup instructions and a declared role.",
+          "Check that agent and skill guidance keeps change-specific reviews in the PR and uses scratch compatibility filenames only in disposable workspaces."
+        ]
+      },
+      "remediation": "Link the skill to an accessible source and supported revision or document a repository-native command. Apply repository rules when skill guidance conflicts."
+    }
+  ],
+  "exceptions": []
+}
