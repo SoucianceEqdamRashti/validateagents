@@ -21,8 +21,12 @@ jobs:
           persist-credentials: false
       - name: Check verification layout
         run: |
-          if [[ -e verification || -L verification ]]; then
-            echo "::error::Move feature verification inputs under engineering/features/<feature>/verification/ and repository-wide verification guidance under engineering/verification/."
+          if [[ -e verification || -L verification || -e engineering/features || -L engineering/features ]]; then
+            echo "::error::Keep each feature directly under engineering/ with its requirements.md and verification.md."
+            exit 1
+          fi
+          if [[ -n $(git ls-files -- ':(glob)**/pr-review.md' ':(glob)**/pr-summary.md') ]]; then
+            echo "::error::Keep change summaries and reviews in the pull request."
             exit 1
           fi
       - name: Check repository-relative documentation links
@@ -45,10 +49,14 @@ jobs:
         id: auth01_model
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: ./engineering/features/AUTH-01-api-key-authentication/verification/Invoke-Model.ps1
+        run: ./engineering/AUTH-01-api-key-authentication/models/auth-01/Invoke-Model.ps1
       - name: Check the generated AUTH-01 test design
         if: ${{ !cancelled() }}
-        run: python3 engineering/features/AUTH-01-api-key-authentication/test-design/generate-auth-cases.py --check
+        shell: bash
+        run: |
+          mkdir -p TestResults/auth-01
+          python3 engineering/AUTH-01-api-key-authentication/models/auth-01/generate-auth-cases.py \
+            --check --report TestResults/auth-01/design-coverage.json 2>&1 | tee TestResults/auth-01/design-check.log
       - name: Run PostgreSQL integration tests with coverage
         id: integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -68,28 +76,35 @@ jobs:
         run: |
           $testedSha = git rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $testedSha -cne $env:GITHUB_SHA) { throw 'Could not verify the tested checkout SHA.' }
+          New-Item -ItemType Directory -Force -Path TestResults/auth-01 | Out-Null
           $evidence = @{
             TestedSha = $testedSha
             TrxPath = 'TestResults/api.trx'
-            SummaryPath = $env:GITHUB_STEP_SUMMARY
+            SummaryPath = 'TestResults/auth-01/summary.md'
             TlcResult = $env:TLC_RESULT
             FixtureResult = $env:FIXTURE_RESULT
             TestStepResult = $env:INTEGRATION_RESULT
           }
-          ./engineering/features/AUTH-01-api-key-authentication/verification/Write-CheckSummary.ps1 @evidence
-      - name: Retain the AUTH-01 TLC log
+          try {
+            ./engineering/AUTH-01-api-key-authentication/models/auth-01/Write-CheckSummary.ps1 @evidence
+          } finally {
+            if (Test-Path -LiteralPath $evidence.SummaryPath) {
+              Get-Content -LiteralPath $evidence.SummaryPath >> $env:GITHUB_STEP_SUMMARY
+            }
+          }
+      - name: Retain API verification reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: auth-01-tlc-log
-          path: TestResults/auth-01/tlc.log
-          if-no-files-found: warn
-      - name: Retain the AUTH-01 .NET test report
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: auth-01-trx-report
-          path: TestResults/api.trx
+          name: api-verification
+          path: |
+            TestResults/api.trx
+            TestResults/**/coverage.cobertura.xml
+            TestResults/auth-01/tlc.log
+            TestResults/auth-01/design-coverage.json
+            TestResults/auth-01/design-check.log
+            TestResults/auth-01/summary.md
+            artifacts/documentation-links.md
           if-no-files-found: warn
       - name: Generate coverage reports
         uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # v5.5.11
@@ -146,9 +161,23 @@ jobs:
           $config.Run.Path = './azure-stack-tool/tests', './infra/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
+          New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.TestResult.OutputPath = 'TestResults/infrastructure/pester.xml'
           Invoke-Pester -Configuration $config
       - name: Verify the preview database isolation on PostgreSQL
-        run: bash infra/tests/Verify-PreviewIsolation.sh
+        shell: bash
+        run: |
+          mkdir -p TestResults/infrastructure
+          bash infra/tests/Verify-PreviewIsolation.sh 2>&1 | tee TestResults/infrastructure/preview-isolation.log
+      - name: Retain infrastructure test reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: infrastructure-test-results
+          path: TestResults/infrastructure/
+          if-no-files-found: warn
 
   coverage-badge:
     name: Update API coverage badge

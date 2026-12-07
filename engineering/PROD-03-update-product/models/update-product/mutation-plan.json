@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/PROD-03-update-product/models/update-product/manifest.json",
+  "mutations": [
+    {
+      "id": "admit-denied",
+      "category": "authorization",
+      "action": "PROD-03-ADMIT",
+      "requirementIds": [
+        "PROD-03-ISOLATION"
+      ],
+      "intentIds": [
+        "PROD-03-ISOLATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-ISOLATION-INV"
+      ],
+      "critical": true,
+      "rationale": "A denied request reaches protected admission.",
+      "disposition": "run",
+      "before": "if (not(r.allowed)) 401",
+      "after": "if (not(r.allowed)) 0"
+    },
+    {
+      "id": "write-after-denial",
+      "category": "authorization",
+      "action": "PROD-03-ADMIT",
+      "requirementIds": [
+        "PROD-03-ISOLATION"
+      ],
+      "intentIds": [
+        "PROD-03-ISOLATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-COMMIT-INV"
+      ],
+      "critical": true,
+      "rationale": "A denied request produces a durable side effect during rejection.",
+      "disposition": "run",
+      "before": "s' = { ...s, requests: s.requests.set(actor, {\n        ...r, stage: if",
+      "after": "s' = { ...s, rows: if (code == 401) s.rows.set(1, nextRow(s.rows.get(1), actor)) else s.rows, requests: s.requests.set(actor, {\n        ...r, stage: if"
+    },
+    {
+      "id": "admit-invalid",
+      "category": "validation",
+      "action": "PROD-03-ADMIT",
+      "requirementIds": [
+        "PROD-03-VALIDATION"
+      ],
+      "intentIds": [
+        "PROD-03-VALIDATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-VALIDATION-INV"
+      ],
+      "critical": true,
+      "rationale": "A validation failure reaches protected admission.",
+      "disposition": "run",
+      "before": "else if (not(r.valid)) 400",
+      "after": "else if (not(r.valid)) 0"
+    },
+    {
+      "id": "accept-missing",
+      "category": "precondition",
+      "action": "PROD-03-ADMIT",
+      "requirementIds": [
+        "PROD-03-PRECONDITION"
+      ],
+      "intentIds": [
+        "PROD-03-PRECONDITION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-PRECONDITION-INV"
+      ],
+      "critical": true,
+      "rationale": "An unconditioned request becomes eligible to modify a product.",
+      "disposition": "run",
+      "before": "else if (r.token == \"missing\") 428",
+      "after": "else if (r.token == \"missing\") 0"
+    },
+    {
+      "id": "omit-cas",
+      "category": "lost-update",
+      "action": "PROD-03-WRITE",
+      "requirementIds": [
+        "PROD-03-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-03-CONFLICT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-CONFLICT-INV"
+      ],
+      "critical": true,
+      "rationale": "The second writer succeeds after a conflicting commit.",
+      "disposition": "run",
+      "before": "row.version == r.observed,",
+      "after": "true,"
+    },
+    {
+      "id": "skip-increment",
+      "category": "version",
+      "action": "PROD-03-WRITE",
+      "requirementIds": [
+        "PROD-03-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-03-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-COMMIT-INV"
+      ],
+      "critical": true,
+      "rationale": "A successful write leaves the old validator current.",
+      "disposition": "run",
+      "before": "price: actor * 10, version: row.version + 1",
+      "after": "price: actor * 10, version: row.version"
+    },
+    {
+      "id": "partial-write",
+      "category": "atomicity",
+      "action": "PROD-03-WRITE",
+      "requirementIds": [
+        "PROD-03-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-03-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-COMMIT-INV"
+      ],
+      "critical": true,
+      "rationale": "Version and name change with the old price left behind.",
+      "disposition": "run",
+      "before": "price: actor * 10, version: row.version + 1",
+      "after": "price: row.price, version: row.version + 1"
+    },
+    {
+      "id": "alter-identity",
+      "category": "identity",
+      "action": "PROD-03-WRITE",
+      "requirementIds": [
+        "PROD-03-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-03-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-COMMIT-INV"
+      ],
+      "critical": true,
+      "rationale": "A caller alters a product's immutable identity.",
+      "disposition": "run",
+      "before": "...row, name: actor, price: actor * 10",
+      "after": "...row, id: 3 - row.id, name: actor, price: actor * 10"
+    },
+    {
+      "id": "cross-request-target",
+      "category": "isolation",
+      "action": "PROD-03-WRITE",
+      "requirementIds": [
+        "PROD-03-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-03-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-03-COMMIT-INV"
+      ],
+      "critical": true,
+      "rationale": "Another caller's product receives the update.",
+      "disposition": "run",
+      "before": "rows: s.rows.set(r.target, nextRow(row, actor))",
+      "after": "rows: s.rows.set(3 - r.target, nextRow(row, actor))"
+    }
+  ]
+}

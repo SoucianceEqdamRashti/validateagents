@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-03-UPDATE",
+  "illustrative": false,
+  "language": "quint",
+  "specification": "engineering/PROD-03-update-product/models/update-product/specification.md",
+  "outputRoot": "engineering/PROD-03-update-product/models/update-product/generated",
+  "requirementsArtifact": "engineering/PROD-03-update-product/requirements.md",
+  "architectureArtifact": "engineering/PROD-03-update-product/verification.md",
+  "generated": [
+    {
+      "path": "UpdateProduct.qnt",
+      "sha256": "747aa23bbeaa986afdb32016ad6108e4f58b4511641d1ab791fb89d86c3ce1cf"
+    }
+  ],
+  "requirementIds": [
+    "PROD-03-ISOLATION",
+    "PROD-03-VALIDATION",
+    "PROD-03-PRECONDITION",
+    "PROD-03-CONFLICT",
+    "PROD-03-VERSION",
+    "PROD-03-COMMIT"
+  ],
+  "actions": [
+    {
+      "id": "PROD-03-SUBMIT",
+      "symbol": "submit",
+      "requirementIds": [
+        "PROD-03-PRECONDITION",
+        "PROD-03-VERSION"
+      ]
+    },
+    {
+      "id": "PROD-03-ADMIT",
+      "symbol": "admit",
+      "requirementIds": [
+        "PROD-03-ISOLATION",
+        "PROD-03-VALIDATION",
+        "PROD-03-PRECONDITION",
+        "PROD-03-CONFLICT"
+      ]
+    },
+    {
+      "id": "PROD-03-WRITE",
+      "symbol": "commit",
+      "requirementIds": [
+        "PROD-03-VERSION",
+        "PROD-03-CONFLICT",
+        "PROD-03-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-03-LOSER",
+      "symbol": "conflict",
+      "requirementIds": [
+        "PROD-03-CONFLICT"
+      ]
+    },
+    {
+      "id": "PROD-03-WRITE-FAILURE",
+      "symbol": "failWrite",
+      "requirementIds": [
+        "PROD-03-COMMIT"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-03-ISOLATION-INV",
+      "symbol": "DeniedIsolation",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-ISOLATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-03-VALIDATION-INV",
+      "symbol": "InvalidIsolation",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-VALIDATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-03-PRECONDITION-INV",
+      "symbol": "EligibleAdmission",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-PRECONDITION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-03-CONFLICT-INV",
+      "symbol": "StaleProtection",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-03-VERSION-INV",
+      "symbol": "SingleConsumption",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-VERSION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-03-COMMIT-INV",
+      "symbol": "AtomicSnapshot",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-03-COMMIT-PI1",
+        "PROD-03-ISOLATION-PI1"
+      ]
+    }
+  ],
+  "scope": "Protected PUT admission and conditional writes across two concurrent actors.",
+  "assumptions": [
+    "Authorization outcome abstracts the existing AUTH model.",
+    "Database write and version consumption form one atomic transition.",
+    "Fair progress assumes enabled work eventually advances."
+  ],
+  "bounds": {
+    "domain": "Two requests, two existing rows, one absent ID, seven symbolic precondition classes, versions 1 to 3.",
+    "extent": "One update invocation per actor; TLC finite exploration with no depth limit."
+  },
+  "observables": [
+    {
+      "id": "PROD-03-REJECTION",
+      "actionIds": [
+        "PROD-03-ADMIT"
+      ],
+      "description": "HTTP status and absence of protected read or durable change."
+    },
+    {
+      "id": "PROD-03-DURABLE",
+      "actionIds": [
+        "PROD-03-WRITE",
+        "PROD-03-LOSER",
+        "PROD-03-WRITE-FAILURE"
+      ],
+      "description": "Compare-and-swap result and fresh product snapshot or unchanged state."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt",
+    "configuration": [],
+    "arguments": [],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "00719c133ba61793cab74da1f61327adb14bd148a2890df265c25842c4c52c85",
+    "engineering/PROD-03-update-product/models/update-product/specification.md": "6003845315224198e1cf8e4c57ed2f95ac702ce19e0a15dc6de1a6952c6ce2c9",
+    "engineering/AUTH-01-api-key-authentication/models/auth-01/Auth01.tla": "ddd82a1866a364cfa8743f8a0a6bd149bc9522f98f1072294a6c2f22b4b06345",
+    "engineering/AUTH-01-api-key-authentication/models/auth-01/Auth01.cfg": "3746bd29dbde7d0cb9de098fe94c26564bf5142b2d8a78b1eaefe3690f04f13e",
+    "engineering/AUTH-01-api-key-authentication/models/auth-01/manifest.json": "73939e98eb0cf5a71d2011bb3544c31a71933a28d55d962b6eefe9ed6cf3c49a",
+    "engineering/PROD-03-update-product/requirements.md": "ec3edcaf1e437b23bb09e64a450ea218295d5f893daaf6af66397b4fcf41655d",
+    "engineering/PROD-03-update-product/verification.md": "499144cc37f3e4d3972fbf5f46b95c505180ad836e6b4e0e7f6e31d4e70ff542"
+  },
+  "evidence": [],
+  "limitations": [
+    "Authentication details are covered by AUTH-01.",
+    "HTTP parsing, GET response binding, database engine semantics, migration, process crashes and stalls require implementation-level evidence.",
+    "The optional finite progress corollary has no external latency guarantee."
+  ]
+}

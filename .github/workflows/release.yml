@@ -82,11 +82,17 @@ jobs:
         with:
           global-json-file: global.json
       - name: Test and package the API
+        id: test_package
         if: steps.mode.outputs.apply == 'true'
         run: |
           commit_sha=$(git rev-parse HEAD)
           test "$commit_sha" = "$GITHUB_SHA"
-          dotnet test Products.slnx --configuration Release
+          results="$RUNNER_TEMP/release-test-results"
+          mkdir -p "$results"
+          printf '%s\n' "$commit_sha" > "$results/tested-commit.txt"
+          dotnet test Products.slnx --configuration Release \
+            --logger "trx;LogFileName=api.trx" --results-directory "$results"
+          test -s "$results/api.trx"
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$commit_sha"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
@@ -234,6 +240,7 @@ jobs:
           "PRODUCTS_WORKBOOK_ID=$($outputs.workbookResourceId.value)" >> $env:GITHUB_ENV
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
+        id: database_bootstrap
         if: steps.mode.outputs.apply == 'true'
         run: |
           for attempt in {1..90}; do
@@ -251,6 +258,7 @@ jobs:
           echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
           exit 1
       - name: Deploy and verify PostgreSQL-backed readiness
+        id: app_readiness
         if: steps.mode.outputs.apply == 'true'
         run: |
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
@@ -259,6 +267,7 @@ jobs:
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
           test "$health" = Healthy
       - name: Verify the published API commit
+        id: app_version
         if: steps.mode.outputs.apply == 'true'
         run: |
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
@@ -273,9 +282,39 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Verify fresh API and PostgreSQL workbook telemetry
+        id: workbook_telemetry
         if: steps.mode.outputs.apply == 'true'
         timeout-minutes: 20
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID
+      - name: Write live release check outcomes
+        if: ${{ always() && steps.mode.outputs.apply == 'true' }}
+        shell: pwsh
+        env:
+          TEST_PACKAGE_RESULT: ${{ steps.test_package.outcome || 'skipped' }}
+          BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
+          READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
+          VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
+          TELEMETRY_RESULT: ${{ steps.workbook_telemetry.outcome || 'skipped' }}
+        run: |
+          $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
+          [ordered]@{
+            expectedCommit = $env:GITHUB_SHA
+            testAndPackage = $env:TEST_PACKAGE_RESULT
+            databaseBootstrap = $env:BOOTSTRAP_RESULT
+            publishAndReadiness = $env:READINESS_RESULT
+            verifyPublishedCommit = $env:VERSION_RESULT
+            workbookTelemetry = $env:TELEMETRY_RESULT
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
+      - name: Retain release verification reports
+        if: ${{ always() && steps.mode.outputs.apply == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-release-test-results
+          path: |
+            ${{ runner.temp }}/release-test-results/api.trx
+            ${{ runner.temp }}/release-test-results/tested-commit.txt
+            ${{ runner.temp }}/release-test-results/live-checks.json
+          if-no-files-found: warn

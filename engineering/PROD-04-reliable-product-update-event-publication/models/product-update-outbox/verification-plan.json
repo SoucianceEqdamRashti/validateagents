@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "module": "engineering/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.tla",
+  "config": "engineering/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/generated/ProductUpdateOutbox.cfg",
+  "dependencies": [],
+  "context": [
+    "engineering/AUTH-01-api-key-authentication/requirements.md",
+    "engineering/PROD-01-create-product/requirements.md",
+    "engineering/PROD-02-get-product/requirements.md",
+    "engineering/PROD-03-update-product/requirements.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/verification.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/models/product-update-outbox/specification.md",
+    "coverage-policy.yaml"
+  ],
+  "bounds": "One existing product, up to two new committed versions, two admitted or denied requests, two competing sequential worker instances. Exhaustive reachability and temporal cycles in the finite graph. Attempts have a finite abstraction that permits repeated observations without unbounded counters.",
+  "fairness": "Clock maturation and local cleanup are weakly fair; per-event claim, positive confirmation and durable completion are strongly fair when repeatedly enabled.",
+  "assumptions": [
+    "Product requests observe committed PostgreSQL versions and execution is serial while one updater holds the row lock.",
+    "Clock maturation and local cleanup are weakly fair; per-event claim, positive confirmation and durable completion are strongly fair when repeatedly enabled.",
+    "Publication recovery assumes a sustained available publisher and fair continued processing. The outbox remains durable across process restarts."
+  ],
+  "properties": [
+    {
+      "id": "PROD-04-REJECT-PROP",
+      "operator": "RejectedUnaffected",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-REJECT"
+      ],
+      "intentIds": [
+        "PROD-04-REJECT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-ROLLBACK-PROP",
+      "operator": "RollbackUnaffected",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-04-ROLLBACK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RESTART-PROP",
+      "operator": "RetainedOnRestart",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-RESTART"
+      ],
+      "intentIds": [
+        "PROD-04-RESTART-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-ATOMIC-PROP",
+      "operator": "Atomic",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-04-ATOMIC-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-OUTAGE-PROP",
+      "operator": "PublisherDoesNotGateWrite",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-OUTAGE"
+      ],
+      "intentIds": [
+        "PROD-04-OUTAGE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RACE-PROP",
+      "operator": "OneWinner",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-RACE"
+      ],
+      "intentIds": [
+        "PROD-04-RACE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RETRY-PROP",
+      "operator": "StableIdentity",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-RETRY"
+      ],
+      "intentIds": [
+        "PROD-04-RETRY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-CONFIRMED-PROP",
+      "operator": "PositiveConfirmation",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-PROCESS"
+      ],
+      "intentIds": [
+        "PROD-04-PROCESS-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-FENCED-PROP",
+      "operator": "FencedResults",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-04-PROCESS"
+      ],
+      "intentIds": [
+        "PROD-04-PROCESS-PI1"
+      ]
+    },
+    {
+      "id": "PROD-04-RECOVERY-PROP",
+      "operator": "EventualPublication",
+      "kind": "temporal",
+      "requirementIds": [
+        "PROD-04-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-04-RECOVERY-PI1"
+      ]
+    }
+  ]
+}

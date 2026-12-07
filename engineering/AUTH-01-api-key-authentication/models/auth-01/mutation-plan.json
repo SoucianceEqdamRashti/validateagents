@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "mutations": [
+    {
+      "id": "AUTH-M01",
+      "requirement": "AUTH-01-ACCESS",
+      "fault": "admit on a denied decision",
+      "from": "IF Allows(request)",
+      "to": "IF TRUE",
+      "expected": "Invariant AdmissionMatchesContract is violated."
+    },
+    {
+      "id": "AUTH-M02",
+      "requirement": "AUTH-01-ACCESS",
+      "fault": "deny an allowed decision",
+      "from": "IF Allows(request)",
+      "to": "IF FALSE",
+      "expected": "Invariant AdmissionMatchesContract is violated."
+    },
+    {
+      "id": "AUTH-M03",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record binding on denial",
+      "from": "Step([progress EXCEPT !.phase = \"completed\"], DenialReply)",
+      "to": "Step([progress EXCEPT !.phase = \"completed\", !.binding = TRUE], DenialReply)",
+      "expected": "Invariant DeniedRequestsAreIsolated is violated."
+    },
+    {
+      "id": "AUTH-M04",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a protected read on denial",
+      "from": "Step([progress EXCEPT !.phase = \"completed\"], DenialReply)",
+      "to": "Step([progress EXCEPT !.phase = \"completed\", !.reads = 1], DenialReply)",
+      "expected": "Invariant DeniedRequestsAreIsolated is violated."
+    },
+    {
+      "id": "AUTH-M05",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a row change on denial",
+      "from": "Step([progress EXCEPT !.phase = \"completed\"], DenialReply)",
+      "to": "Step([progress EXCEPT !.phase = \"completed\", !.rows = 1], DenialReply)",
+      "expected": "Invariant DeniedRequestsAreIsolated is violated."
+    },
+    {
+      "id": "AUTH-M06",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "record a sequence change on denial",
+      "from": "Step([progress EXCEPT !.phase = \"completed\"], DenialReply)",
+      "to": "Step([progress EXCEPT !.phase = \"completed\", !.sequence = 1], DenialReply)",
+      "expected": "Invariant DeniedRequestsAreIsolated is violated."
+    },
+    {
+      "id": "AUTH-M07",
+      "requirement": "AUTH-01-CHALLENGE",
+      "fault": "use the wrong denial status",
+      "from": "DenialReply == Reply(401",
+      "to": "DenialReply == Reply(403",
+      "expected": "Invariant ChallengeMatchesContract is violated."
+    },
+    {
+      "id": "AUTH-M08",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "enter the authorized handler without binding",
+      "from": "!.phase = \"executed\", !.handler = TRUE, !.reads = 1",
+      "to": "!.phase = \"executed\", !.handler = TRUE, !.binding = FALSE, !.reads = 1",
+      "expected": "Invariant PipelineOrder is violated."
+    },
+    {
+      "id": "AUTH-M09",
+      "requirement": "AUTH-01-CREATE",
+      "fault": "record two rows written by one create",
+      "from": "!.rows = 1, !.sequence = 1",
+      "to": "!.rows = 2, !.sequence = 1",
+      "expected": "Invariant ProtectedEffectsMatchContract is violated."
+    },
+    {
+      "id": "AUTH-M10",
+      "requirement": "AUTH-01-LOOKUP",
+      "fault": "use a success status when no product is found",
+      "from": "ELSE IF request.target = \"present\" THEN 200 ELSE 404",
+      "to": "ELSE 200",
+      "expected": "Invariant AuthorizedCompletionMatchesContract is violated."
+    },
+    {
+      "id": "AUTH-M11",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "allow the scheduler to stall indefinitely",
+      "from": " /\\ WF_vars(Advance)",
+      "to": "",
+      "expected": "Temporal properties were violated."
+    },
+    {
+      "id": "AUTH-M12",
+      "requirement": "AUTH-01-ISOLATION",
+      "fault": "omit the explicit completed self-loop",
+      "from": "Next == Advance \\/ StayCompleted",
+      "to": "Next == Advance",
+      "expected": "Deadlock reached."
+    },
+    {
+      "id": "AUTH-M13",
+      "requirement": "AUTH-01-CHALLENGE",
+      "fault": "add a second challenge to a denial",
+      "from": "DenialReply == Reply(401, <<\"ApiKey\">>",
+      "to": "DenialReply == Reply(401, <<\"ApiKey\", \"ApiKey\">>",
+      "expected": "Invariant ChallengeMatchesContract is violated."
+    }
+  ]
+}
