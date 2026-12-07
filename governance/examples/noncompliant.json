@@ -1,0 +1,36 @@
+{
+  "$schema": "../repository-policy.schema.json",
+  "schemaVersion": "1.0",
+  "policyVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "REP-001",
+      "description": "Keep feature documents together.",
+      "type": "required-children",
+      "scope": {
+        "kind": "directory",
+        "include": [
+          "C:/work/specs/*"
+        ],
+        "onEmpty": "error"
+      },
+      "severity": "error",
+      "parameters": {
+        "files": [
+          "../requirements.md"
+        ],
+        "optional": true
+      },
+      "remediation": "Put requirements.md in the feature folder."
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "EX-001",
+      "ruleId": "REP-001",
+      "path": "specs/billing",
+      "justification": "Legacy migration.",
+      "expiresOn": "2026-02-30"
+    }
+  ]
+}

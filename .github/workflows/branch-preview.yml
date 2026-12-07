@@ -90,6 +90,14 @@ jobs:
         env:
           PREVIEW_COMMIT: ${{ inputs.commit }}
         run: test "$(git rev-parse HEAD)" = "$PREVIEW_COMMIT"
+      - name: Check out the workflow revision's test runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .preview-workflow
+          persist-credentials: false
+          sparse-checkout: scripts/test-solution.py
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -102,9 +110,9 @@ jobs:
           results="$RUNNER_TEMP/preview-test-results"
           mkdir -p "$results"
           git rev-parse HEAD > "$results/tested-commit.txt"
-          dotnet test Products.slnx --configuration Release \
-            --logger "trx;LogFileName=api.trx" --results-directory "$results"
+          python3 .preview-workflow/scripts/test-solution.py --checkout "$GITHUB_WORKSPACE" --results-directory "$results"
           test -s "$results/api.trx"
+          test -s "$results/architecture.trx"
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
@@ -114,7 +122,7 @@ jobs:
         with:
           name: products-preview-test-results
           path: |
-            ${{ runner.temp }}/preview-test-results/api.trx
+            ${{ runner.temp }}/preview-test-results/*.trx
             ${{ runner.temp }}/preview-test-results/tested-commit.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

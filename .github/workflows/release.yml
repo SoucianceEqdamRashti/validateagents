@@ -90,9 +90,9 @@ jobs:
           results="$RUNNER_TEMP/release-test-results"
           mkdir -p "$results"
           printf '%s\n' "$commit_sha" > "$results/tested-commit.txt"
-          dotnet test Products.slnx --configuration Release \
-            --logger "trx;LogFileName=api.trx" --results-directory "$results"
+          python3 scripts/test-solution.py --results-directory "$results"
           test -s "$results/api.trx"
+          test -s "$results/architecture.trx"
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$commit_sha"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
@@ -314,7 +314,7 @@ jobs:
         with:
           name: products-release-test-results
           path: |
-            ${{ runner.temp }}/release-test-results/api.trx
+            ${{ runner.temp }}/release-test-results/*.trx
             ${{ runner.temp }}/release-test-results/tested-commit.txt
             ${{ runner.temp }}/release-test-results/live-checks.json
           if-no-files-found: warn

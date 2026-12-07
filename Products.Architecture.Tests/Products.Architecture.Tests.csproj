@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <ProjectReference Include="../**/*.csproj"
+                      Exclude="../**/*.Tests.csproj;../.*/**;../**/bin/**;../**/obj/**;../TestResults/**;../artifacts/**" />
+  </ItemGroup>
+  <Target Name="WriteArchitectureProjectInventory" AfterTargets="CopyFilesToOutputDirectory">
+    <WriteLinesToFile File="$(TargetDir)architecture-projects.txt"
+                      Lines="@(_ResolvedProjectReferencePaths->'%(MSBuildSourceProjectFile)|%(Filename)%(Extension)')"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>

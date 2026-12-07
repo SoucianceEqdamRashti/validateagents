@@ -40,6 +40,14 @@ model {
     }
   }
 
+  architectureTests = testSuite 'Products architecture tests' {
+    technology 'ArchUnitNET and xUnit v3'
+    description 'Checks dependencies across dynamically discovered production assemblies and use-case slices.'
+    metadata {
+      csproj 'Products.Architecture.Tests/Products.Architecture.Tests.csproj'
+    }
+  }
+
   testDatabase = database 'Test database' {
     technology 'PostgreSQL Testcontainers'
     description 'Provides an isolated database for each integration test case.'
@@ -64,6 +72,7 @@ model {
     technology 'Azure Monitor OpenTelemetry'
   }
   tests -> products.api 'References the project and starts an in-process test host'
+  architectureTests -> products.api 'Loads the compiled API and checks dependencies'
   tests -> testDatabase 'Provisions and inspects isolated test databases'
 }
 
@@ -75,6 +84,6 @@ views {
 
   view containers of products {
     title 'Products containers and integration tests'
-    include products.*, caller, identity, monitoring, tests, testDatabase
+    include products.*, caller, identity, monitoring, tests, testDatabase, architectureTests
   }
 }

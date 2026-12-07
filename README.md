@@ -36,6 +36,8 @@ The initial migration creates the Products schema in PostgreSQL. Existing SQLite
 
 Run the full suite with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. The `Execution=PostgreSql` trait selects Docker-dependent tests across `IntegrationTests/` and `PropertyTests/`. The shared fixture starts one PostgreSQL 17 container per test assembly run and creates a fresh database for each case. Restart cases share the case database across API hosts. [PostgreSQL test fixture](Products.Api.Tests/Support/Persistence/PostgreSqlAssemblyFixture.cs)
 
+The architecture tests run from their own project without Docker. New production projects join the architecture tests through the solution and the repository's project and folder conventions. [Architecture tests](Products.Architecture.Tests/README.md)
+
 ## Walkthrough of a concurrent product update
 
 Two callers open the same product and edit it. PostgreSQL and the API work together to keep the second caller from overwriting the first caller's saved changes.
