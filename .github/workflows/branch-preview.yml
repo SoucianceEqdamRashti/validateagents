@@ -2,8 +2,14 @@ name: Release Products branch preview
 
 on:
   workflow_run:
-    workflows: [Main CI, Attest Products migration rehearsal]
+    workflows: [Main CI]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      rehearsal_run:
+        description: Interrupted branch preview workflow run ID to restore and dispose
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read
       pull-requests: read
     outputs:
       pr: ${{ steps.request.outputs.pr }}
@@ -34,6 +41,7 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD: ${{ github.event.workflow_run.head_sha }}
           RUN_PATH: ${{ github.event.workflow_run.path }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
         run: |
           [[ "$HEAD" =~ ^[0-9a-f]{40}$ && "$BRANCH" != main ]]
           [[ "$RUN_PATH" == .github/workflows/ci.yml ]]
@@ -51,6 +59,9 @@ jobs:
           base=$(jq -er .base.sha <<< "$request")
           pr=$(jq -er .number <<< "$request")
           [[ "$base" =~ ^[0-9a-f]{40}$ && "$pr" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN" | jq -e --arg head "$HEAD" --arg base "$base" --argjson pr "$pr" '
+            any(.pull_requests[]; .number == $pr and .head.sha == $head and .base.sha == $base)
+          ' >/dev/null
           printf 'pr=%s\nhead=%s\nbase=%s\n' "$pr" "$HEAD" "$base" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.request.outputs.pr != ''
@@ -73,7 +84,7 @@ jobs:
         run: |
           git -C candidate merge-base --is-ancestor "$BASE" "$HEAD" ||
             { echo 'Update the draft branch to the current main before preview.'; exit 1; }
-          python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD"
+          python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD" --include-migration
 
   preflight:
     if: needs.candidate.outputs.scope == 'feature'
@@ -86,12 +97,14 @@ jobs:
       id-token: write
 
   package:
-    if: needs.candidate.outputs.scope == 'feature'
+    if: needs.candidate.outputs.scope == 'feature' || needs.candidate.outputs.scope == 'migration'
     needs: candidate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       digest: ${{ steps.package_tests.outputs.digest }}
+      baseline: ${{ steps.migration_sql.outputs.baseline }}
+      candidate: ${{ steps.migration_sql.outputs.candidate }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,6 +142,38 @@ jobs:
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
           sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1 >> "$results/package-sha256.txt"
           echo "digest=$(cat "$results/package-sha256.txt")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.candidate.outputs.scope == 'migration'
+        with:
+          ref: ${{ needs.candidate.outputs.base }}
+          path: .preview-base
+          persist-credentials: false
+      - name: Generate the exact baseline and candidate migration SQL
+        id: migration_sql
+        if: needs.candidate.outputs.scope == 'migration'
+        env:
+          ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
+        run: |
+          dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
+          dotnet restore .preview-base/Products.Api/Products.Api.csproj
+          ef="$RUNNER_TEMP/ef/dotnet-ef"
+          "$ef" migrations script --idempotent --project .preview-base/Products.Api --configuration Release \
+            --output "$RUNNER_TEMP/baseline.sql"
+          "$ef" migrations script --idempotent --project Products.Api --configuration Release --no-build \
+            --output "$RUNNER_TEMP/candidate.sql"
+          test -s "$RUNNER_TEMP/baseline.sql"
+          test -s "$RUNNER_TEMP/candidate.sql"
+          echo "baseline=$(sha256sum "$RUNNER_TEMP/baseline.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "candidate=$(sha256sum "$RUNNER_TEMP/candidate.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: needs.candidate.outputs.scope == 'migration'
+        with:
+          name: products-rehearsal-sql
+          path: |
+            ${{ runner.temp }}/baseline.sql
+            ${{ runner.temp }}/candidate.sql
+          if-no-files-found: error
+          retention-days: 7
       - name: Retain the branch API test results
         if: ${{ always() && (steps.package_tests.outcome == 'success' || steps.package_tests.outcome == 'failure') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -204,6 +249,8 @@ jobs:
           PR: ${{ needs.candidate.outputs.pr }}
           BASE: ${{ needs.candidate.outputs.base }}
           HEAD: ${{ needs.candidate.outputs.head }}
+          APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
         run: |
           $ErrorActionPreference = 'Stop'
           $request = gh api "repos/$env:GITHUB_REPOSITORY/pulls/$env:PR" | ConvertFrom-Json
@@ -214,6 +261,12 @@ jobs:
           }
           $package = Join-Path $env:RUNNER_TEMP 'products.zip'
           if ((Get-FileHash -LiteralPath $package).Hash -ine $env:PACKAGE_DIGEST) { throw 'Package hash mismatch.' }
+          $server = $env:APP_NAME.Replace('app-', 'psql-')
+          $connection = az webapp config appsettings list --name $env:APP_NAME --slot preview --resource-group $env:RESOURCE_GROUP `
+            --query "[?name=='ConnectionStrings__Products' && slotSetting].value | [0]" --output tsv --only-show-errors
+          if ($LASTEXITCODE -ne 0 -or $connection -cne "Host=$server.postgres.database.azure.com;Database=products_preview;Username=$env:APP_NAME-preview;SSL Mode=VerifyFull") {
+            throw 'The preview slot does not have its ordinary database binding. Finish recovery before publishing.'
+          }
       - name: Publish to the preview slot
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
         with:
@@ -320,7 +373,8 @@ jobs:
           SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
           PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
           PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
-        run: python3 scripts/hosted-preview.py run "$RUNNER_TEMP/preview-acceptance.json"
+        shell: pwsh
+        run: ./scripts/Invoke-HostedAcceptance.ps1 -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
       - name: Retain feature acceptance cases
         if: always() && steps.acceptance.outcome != 'skipped'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -329,15 +383,120 @@ jobs:
           path: ${{ runner.temp }}/preview-acceptance.json
           if-no-files-found: warn
 
+  migration:
+    if: needs.candidate.outputs.scope == 'migration'
+    needs: [candidate, package]
+    name: Rehearse the draft database migration in Azure
+    concurrency:
+      group: products-azure-release
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: azure-products-rehearsal
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    outputs:
+      endpoint: ${{ steps.deploy.outputs.endpoint }}
+      deployment: ${{ steps.deploy.outcome }}
+      acceptance: ${{ steps.acceptance.outcome }}
+      storage: ${{ steps.storage.outcome }}
+      disposal: ${{ steps.dispose.outcome }}
+      plan_hash: ${{ steps.result.outputs.plan_hash }}
+    env:
+      APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
+      AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
+      RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ needs.candidate.outputs.pr }}
+      HEAD: ${{ needs.candidate.outputs.head }}
+      BASE: ${{ needs.candidate.outputs.base }}
+    steps:
+      - name: Require the dedicated Azure rehearsal environment
+        env:
+          REHEARSAL_CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+        run: |
+          if [[ -z "$REHEARSAL_CLIENT" || -z "$RECOVERY_ACCOUNT" || -z "$RECOVERY_CONTAINER" ]]; then
+            echo '::error::Configure the reviewed azure-products-rehearsal identity and private recovery container before running migrations.'
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: products-preview-package
+          path: ${{ runner.temp }}/migration
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: products-rehearsal-sql
+          path: ${{ runner.temp }}/migration
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Install pinned Bicep CLI
+        run: az bicep install --version v0.49.2
+      - name: Create the disposable stack, migrate PostgreSQL and publish the draft
+        id: deploy
+        shell: pwsh
+        env:
+          PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
+          BASELINE_DIGEST: ${{ needs.package.outputs.baseline }}
+          CANDIDATE_DIGEST: ${{ needs.package.outputs.candidate }}
+          PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
+        run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Deploy -Directory (Join-Path $env:RUNNER_TEMP 'migration')
+      - name: Exercise the deployed endpoints from this runner
+        id: acceptance
+        shell: pwsh
+        env:
+          SLOT_ENDPOINT: ${{ steps.deploy.outputs.endpoint }}
+          PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
+          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
+        run: ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
+      - name: Verify the migrated database and preserved seed data
+        id: storage
+        shell: pwsh
+        run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase VerifyDatabase -Directory (Join-Path $env:RUNNER_TEMP 'migration')
+      - name: Restore the preview and dispose the rehearsal database and stack
+        id: dispose
+        if: ${{ always() && steps.deploy.outcome != 'skipped' }}
+        shell: pwsh
+        run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Dispose -Directory (Join-Path $env:RUNNER_TEMP 'migration')
+      - name: Record verified cleanup and the stack plan hash
+        id: result
+        if: ${{ steps.storage.outcome == 'success' && steps.dispose.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $directory = Join-Path $env:RUNNER_TEMP 'migration'
+          foreach ($check in 'storage-verified', 'restoration-verified', 'disposal-verified') {
+            if (!(Test-Path -LiteralPath (Join-Path $directory $check) -PathType Leaf)) { throw "Missing $check." }
+          }
+          $state = Get-Content -Raw -LiteralPath (Join-Path $directory 'rehearsal-state.json') | ConvertFrom-Json
+          if ($state.planHash -cnotmatch '^[a-f0-9]{64}$') { throw 'Missing verified stack plan hash.' }
+          "plan_hash=$($state.planHash)" >> $env:GITHUB_OUTPUT
+      - name: Retain the hosted verification cases
+        if: ${{ always() && steps.acceptance.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-preview-acceptance
+          path: ${{ runner.temp }}/preview-acceptance.json
+          if-no-files-found: warn
+
   summary:
     if: ${{ always() && needs.candidate.outputs.pr != '' }}
-    needs: [candidate, preflight, package, preview]
+    needs: [candidate, preflight, package, preview, migration]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        if: needs.preview.outputs.acceptance == 'success' || needs.preview.outputs.acceptance == 'failure'
+        if: needs.preview.outputs.acceptance == 'success' || needs.preview.outputs.acceptance == 'failure' || needs.migration.outputs.acceptance == 'success' || needs.migration.outputs.acceptance == 'failure'
         continue-on-error: true
         with:
           name: products-preview-acceptance
@@ -353,14 +512,20 @@ jobs:
           PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           PREFLIGHT_RESULT: ${{ needs.preflight.result }}
-          PREVIEW_RESULT: ${{ needs.preview.result }}
-          SLOT_ENDPOINT: ${{ needs.preview.outputs.endpoint }}
+          PREVIEW_RESULT: ${{ needs.candidate.outputs.scope == 'migration' && needs.migration.result || needs.preview.result }}
+          MIGRATION_DEPLOYMENT: ${{ needs.migration.outputs.deployment }}
+          SLOT_ENDPOINT: ${{ needs.migration.outputs.endpoint || needs.preview.outputs.endpoint }}
           HEALTH_RESULT: ${{ needs.preview.outputs.health }}
           VERSION_RESULT: ${{ needs.preview.outputs.version }}
           SEED_RESULT: ${{ needs.preview.outputs.seed }}
           ANONYMOUS_RESULT: ${{ needs.preview.outputs.anonymous }}
           AUTH_RESULT: ${{ needs.preview.outputs.authenticated }}
-          ACCEPTANCE_RESULT: ${{ needs.preview.outputs.acceptance }}
+          ACCEPTANCE_RESULT: ${{ needs.migration.outputs.acceptance || needs.preview.outputs.acceptance }}
+          STORAGE_RESULT: ${{ needs.migration.outputs.storage }}
+          DISPOSAL_RESULT: ${{ needs.migration.outputs.disposal }}
+          STACK_PLAN_HASH: ${{ needs.migration.outputs.plan_hash }}
+          CANDIDATE_SQL_DIGEST: ${{ needs.package.outputs.candidate }}
+          BASELINE_SQL_DIGEST: ${{ needs.package.outputs.baseline }}
         run: |
           $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
           $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
@@ -371,6 +536,14 @@ jobs:
             @{ name = 'Authentication required'; expected = 'GET fixture without a key returns HTTP 401'; actual = $env:ANONYMOUS_RESULT }
             @{ name = 'Authorized product read'; expected = 'GET fixture with the preview key returns HTTP 200 and the saved product'; actual = $env:AUTH_RESULT }
           )
+          if ($env:PREVIEW_SCOPE -eq 'migration') {
+            $checks = @(
+              @{ name = 'Schema upgrade and draft deploy'; expected = 'Apply EF migration and confirm healthy exact preview revision'; actual = $env:MIGRATION_DEPLOYMENT }
+              @{ name = 'Hosted endpoint cases'; expected = 'All committed HTTP steps pass against the disposable database'; actual = $env:ACCEPTANCE_RESULT }
+              @{ name = 'PostgreSQL assertions'; expected = 'Preserve seeded products and update events and verify expected deletion events'; actual = $env:STORAGE_RESULT }
+              @{ name = 'Preview restoration and disposal'; expected = 'Restore the baseline, remove the SQL role, and delete the temporary stack'; actual = $env:DISPOSAL_RESULT }
+            )
+          }
           $report = @(
             '## Products branch preview'
             ''
@@ -393,8 +566,13 @@ jobs:
               "| $($check.name) | $($check.expected) | $actual |"
             }
           )
-          if ($env:PREVIEW_SCOPE -in @('infrastructure', 'migration')) {
+          if ($env:PREVIEW_SCOPE -eq 'infrastructure') {
             $report += '', 'Separate sandbox rehearsal required. This slot run cannot certify an infrastructure apply or schema upgrade.'
+          }
+          if ($env:PREVIEW_SCOPE -eq 'migration') {
+            $report += '', "**Private PostgreSQL verification** $env:STORAGE_RESULT",
+              "**Preview restoration and temporary stack deletion** $env:DISPOSAL_RESULT",
+              "**Stack plan SHA-256** $env:STACK_PLAN_HASH", "**Candidate SQL SHA-256** $env:CANDIDATE_SQL_DIGEST"
           }
           if ($env:PREVIEW_SCOPE -eq 'unclassified') {
             $report += '', 'Azure scope needs review. The changed paths could not be classified.'
@@ -426,6 +604,11 @@ jobs:
             endpoint = $endpoint
             deployment = $env:PREVIEW_RESULT
             acceptance = $env:ACCEPTANCE_RESULT
+            storage = $env:STORAGE_RESULT
+            disposal = $env:DISPOSAL_RESULT
+            stackPlanSha256 = $env:STACK_PLAN_HASH
+            candidateSqlSha256 = $env:CANDIDATE_SQL_DIGEST
+            baselineSqlSha256 = $env:BASELINE_SQL_DIGEST
             checkedAt = [DateTimeOffset]::UtcNow.ToString('o')
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'preview-evidence.json')
           $report >> $env:GITHUB_STEP_SUMMARY
@@ -441,23 +624,17 @@ jobs:
 
   readiness:
     if: ${{ always() && github.ref == 'refs/heads/main' && needs.candidate.outputs.pr != '' && needs.candidate.outputs.base != '' }}
-    needs: [candidate, preview, summary]
+    needs: [candidate, preview, migration, summary]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
       group: products-azure-readiness
       queue: max
     permissions:
-      actions: read
       contents: read
       pull-requests: read
       statuses: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.candidate.outputs.scope == 'migration'
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
       - name: Record Azure readiness on the tested commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -467,6 +644,8 @@ jobs:
           SCOPE: ${{ needs.candidate.outputs.scope }}
           RESULT: ${{ needs.preview.result }}
           ACCEPTANCE: ${{ needs.preview.outputs.acceptance }}
+          MIGRATION: ${{ needs.migration.result }}
+          MIGRATION_PLAN: ${{ needs.migration.outputs.plan_hash }}
           SUMMARY: ${{ needs.summary.result }}
         run: |
           request=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
@@ -476,10 +655,11 @@ jobs:
             { echo 'The PR head or base changed. Start a fresh preview.'; exit 1; }
           if [[ "$SCOPE" == documentation && "$SUMMARY" == success ]]; then
             state=success note='Azure deployment inapplicable for this change'
-          elif [[ "$SCOPE" == infrastructure || "$SCOPE" == migration ]]; then
-            if [[ "$SCOPE" == migration ]] && python3 scripts/hosted-preview.py review-migration "$PR"; then
-              exit 0
-            fi
+          elif [[ "$SCOPE" == migration && "$MIGRATION" == success && "$SUMMARY" == success && "$MIGRATION_PLAN" =~ ^[0-9a-f]{64}$ ]]; then
+            state=success note='Azure migration rehearsal and disposal passed'
+          elif [[ "$SCOPE" == migration ]]; then
+            state=failure note='Azure migration rehearsal or disposal failed'
+          elif [[ "$SCOPE" == infrastructure ]]; then
             state=failure note='Separate Azure sandbox rehearsal required'
           elif [[ "$SCOPE" != feature ]]; then
             state=failure note='Azure scope could not be classified'
@@ -493,33 +673,61 @@ jobs:
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
           [[ "$state" != failure ]]
 
-  rehearsal-readiness:
+  recover:
     if: >-
-      github.ref == 'refs/heads/main' &&
-      github.event.workflow_run.event == 'workflow_dispatch' &&
-      github.event.workflow_run.path == '.github/workflows/attest-azure-migration.yml' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.run_attempt == 1 &&
-      github.event.workflow_run.actor.id == github.event.repository.owner.id &&
-      github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.actor_id == github.repository_owner_id
+    name: Recover an interrupted migration rehearsal
     concurrency:
-      group: products-azure-readiness
+      group: products-azure-release
       queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: azure-products-rehearsal
     permissions:
-      actions: read
       contents: read
-      pull-requests: read
-      statuses: write
+      actions: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REHEARSAL_RUN: ${{ inputs.rehearsal_run }}
+      APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
+      AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
+      RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
-      - name: Publish completed migration rehearsal readiness
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: python3 scripts/hosted-preview.py publish-rehearsal "$RUN_ID"
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Recover the recorded preview and dispose its stack
+        shell: pwsh
+        run: |
+          if ($env:REHEARSAL_RUN -notmatch '^[1-9][0-9]*$') { throw 'Expected a workflow run ID.' }
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:REHEARSAL_RUN" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.path -cne '.github/workflows/branch-preview.yml' -or
+              $run.event -cne 'workflow_run' -or $run.head_branch -cne 'main' -or $run.status -ne 'completed' -or
+              $run.conclusion -eq 'success') { throw 'Expected a completed, unsuccessful preview workflow from main.' }
+          $target = az storage blob list --account-name $env:RECOVERY_ACCOUNT --container-name $env:RECOVERY_CONTAINER `
+            --auth-mode login --query '[].name' --output json --only-show-errors | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list private recovery records.' }
+          $expected = '^pr-(\d+)-' + [regex]::Escape($env:REHEARSAL_RUN) + '-(\d+)/state\.json$'
+          $record = @($target | Where-Object { $_ -cmatch $expected })
+          if ($record.Count -ne 1 -or $record[0] -cnotmatch $expected) { throw 'Expected one active recovery record for this run.' }
+          $env:PR = $Matches[1]
+          $env:REHEARSAL_ATTEMPT = $Matches[2]
+          $directory = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'recovery')
+          $state = Join-Path $directory.FullName 'source.json'
+          az storage blob download --account-name $env:RECOVERY_ACCOUNT --container-name $env:RECOVERY_CONTAINER `
+            --name $record[0] --file $state --auth-mode login --output none --only-show-errors
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the recorded revision.' }
+          $revision = Get-Content -Raw -LiteralPath $state | ConvertFrom-Json
+          $env:HEAD = $revision.head
+          $env:BASE = $revision.base
+          ./infra/Invoke-ProductsRehearsal.ps1 -Phase Dispose -Directory $directory.FullName -Recover

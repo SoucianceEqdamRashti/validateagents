@@ -65,6 +65,11 @@ model {
     description 'Check the deployed version and PostgreSQL-backed health. Branch previews also check authentication, and live releases verify telemetry.'
   }
 
+  migrationRehearsal = verificationCheck 'Draft migration rehearsal' {
+    technology 'GitHub Actions, PowerShell, Azure Deployment Stacks and PostgreSQL'
+    description 'Migrate a disposable database on private dev PostgreSQL, exercise the draft preview API, verify storage, restore the original preview and remove the rehearsal stack.'
+  }
+
   authModel -> authDesign 'Supplies formal obligations'
   authModel -> matrix 'Supplies checked scenario expectations'
   authDesign -> matrix 'Verifies generated authentication cases'
@@ -97,7 +102,7 @@ views {
     }
 
     group 'Release workflows' {
-      include releaseChecks
+      include releaseChecks, migrationRehearsal
     }
   }
 }

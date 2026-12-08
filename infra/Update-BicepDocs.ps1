@@ -5,6 +5,7 @@ param(
         (Join-Path $PSScriptRoot 'main.bicep')
         (Join-Path $PSScriptRoot 'github-oidc/main.bicep')
         (Join-Path $PSScriptRoot 'github-oidc/preview-access.bicep')
+        (Join-Path $PSScriptRoot 'rehearsal/main.bicep')
     ),
     [string] $BicepPath = 'bicep',
     [string] $HtmlConfig = (Join-Path $PSScriptRoot 'bicep-docs-html.json'),
