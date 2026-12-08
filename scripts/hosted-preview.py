@@ -28,17 +28,20 @@ def deployment_scope(paths):
            or path.as_posix() in {"scripts/hosted-preview.py", "scripts/test-solution.py"}
            for path in paths):
         return "infrastructure"
-    if any(path.parts[:1] == ("Products.Api",) and "Migrations" in path.parts for path in paths):
-        return "migration"
+    migration = any(path.parts[:1] == ("Products.Api",) and "Migrations" in path.parts for path in paths)
     build_files = {"global.json", "Directory.Build.props", "Directory.Build.targets",
                    "Directory.Packages.props", "Products.slnx", "NuGet.config"}
     runtime = False
     for path in paths:
         if path.name in build_files or (path.parts[0] == "Products.Api" and path.suffix not in {".md", ".http"}):
             runtime = True
+        elif migration and path.as_posix() == ".gitattributes":
+            continue
         elif (path.suffix not in {".md", ".html", ".http", ".c4"}
               and path.parts[0] not in {"Products.Api.Tests", "Products.Architecture.Tests", "engineering"}):
             return "unclassified"
+    if migration:
+        return "migration"
     return "feature" if runtime else "documentation"
 
 

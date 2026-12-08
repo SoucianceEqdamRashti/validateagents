@@ -88,6 +88,8 @@ class HostedPreviewTests(unittest.TestCase):
         classify = MODULE["deployment_scope"]
         self.assertEqual("feature", classify(["Products.Api/Products/Delete/DeleteEndpoint.cs"]))
         self.assertEqual("migration", classify(["Products.Api/Shared/Persistence/Migrations/New.cs"]))
+        self.assertEqual("migration", classify(["Products.Api/Shared/Persistence/Migrations/New.cs", ".gitattributes"]))
+        self.assertEqual("unclassified", classify(["Products.Api/Shared/Persistence/Migrations/New.cs", "unowned-config.json"]))
         self.assertEqual("infrastructure", classify(["infra/main.bicep", "Products.Api/Program.cs"]))
         self.assertEqual("infrastructure", classify(["infra/workbook-queries.json"]))
         self.assertEqual("infrastructure", classify([".github/workflows/ci.yml", "Products.Api/Program.cs"]))
