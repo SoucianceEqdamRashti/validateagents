@@ -125,7 +125,7 @@ jobs:
           test -s "$results/api.trx"
           test -s "$results/architecture.trx"
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
-            --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT"
+            --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT" -p:PreviewVerifyMigrations=true
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
           sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1 >> "$results/package-sha256.txt"
           echo "digest=$(cat "$results/package-sha256.txt")" >> "$GITHUB_OUTPUT"
