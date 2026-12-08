@@ -1,0 +1,76 @@
+name: Attest Products migration rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open draft PR number
+        required: true
+        type: string
+      ci_run:
+        description: Successful Main CI run for the tested PR head and base
+        required: true
+        type: string
+      packet:
+        description: Rehearsal packet JSON from the operator-run Azure validation
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  attest:
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      github.event.repository.owner.type == 'User' && github.actor_id == github.repository_owner_id
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Confirm the same-repository draft and CI run input
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          CI_RUN: ${{ inputs.ci_run }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ && "$CI_RUN" =~ ^[1-9][0-9]*$ ]]
+          request=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .draft and .base.ref == "main" and .head.repo.full_name == $repo
+          ' <<< "$request" >/dev/null
+          head=$(jq -er .head.sha <<< "$request")
+          base=$(jq -er .base.sha <<< "$request")
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]]
+          printf 'head=%s\nbase=%s\n' "$head" "$base" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.candidate.outputs.head }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the owner-attested rehearsal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          CI_RUN: ${{ inputs.ci_run }}
+          REHEARSAL_PACKET: ${{ inputs.packet }}
+          BASE: ${{ steps.candidate.outputs.base }}
+          HEAD: ${{ steps.candidate.outputs.head }}
+        run: |
+          git -C candidate merge-base --is-ancestor "$BASE" "$HEAD"
+          python3 scripts/hosted-preview.py attest-rehearsal candidate "$PR" "$CI_RUN" "$RUNNER_TEMP/rehearsal-evidence.json"
+          jq -r '"## Verified operator-run Azure migration rehearsal\n\nPR #\(.receipt.pr) at `\(.receipt.head)` against `\(.receipt.base)`\n\nMigration, hosted acceptance, storage checks, restoration and cleanup passed."' \
+            "$RUNNER_TEMP/rehearsal-evidence.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-migration-rehearsal
+          path: ${{ runner.temp }}/rehearsal-evidence.json
+          if-no-files-found: error
