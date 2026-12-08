@@ -279,6 +279,77 @@ public sealed partial class ProductOutboxTests
         Assert.Equal(1L, confirmed.Attempts);
     }
 
+    [Fact]
+    [Trait("Obligation", "PROD-05-DELIVERY")]
+    [Trait("Obligation", "PROD-05-COMPATIBILITY")]
+    public async Task Given_both_outboxes_have_a_backlog_When_dispatching_Then_both_event_kinds_progress()
+    {
+        using var schedule = StartSchedule(TestContext.Current.CancellationToken);
+        var token = schedule.Token;
+        var clock = new DispatchTestClock();
+        var publisher = new MixedBacklogPublisher();
+        using var logs = new ProductOperationLogObserver();
+        await using var host = CreateDeletionPublisherFactory(publisher, logs, clock);
+        using var client = CreateAuthenticatedClient(host);
+        await using var connection = await OpenDatabaseAsync(token);
+        await clock.WaitForTimerAsync(IdlePoll, token);
+
+        for (var index = 0; index < 2; index++)
+        {
+            var product = await SeedProductAsync(connection, token);
+            var version = await ReadTagAsync(client, product.Id, token);
+            using var updated = await PutAsync(client, product.Id, "Backlog item", 42m, version, token);
+            Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
+            var current = await ReadTagAsync(client, product.Id, token);
+            using var deleted = await DeleteForPublicationAsync(client, product.Id, current, token, includeTraceParent: false);
+            Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        }
+
+        var queued = await ReadMixedBacklogAsync(connection, token);
+        Assert.Equal(2, queued.Count(row => row.IsDeletion));
+        Assert.Equal(2, queued.Count(row => !row.IsDeletion));
+        Assert.All(queued, row =>
+        {
+            Assert.False(row.Confirmed);
+            Assert.True(row.Eligible);
+        });
+
+        clock.Advance(IdlePoll);
+        var first = await publisher.NextAsync(token);
+        first.Confirm();
+        await logs.WaitForAsync(first.EventId, 1, token, "OutboxPublished");
+        var second = await publisher.NextAsync(token);
+        Assert.NotEqual(first.IsDeletion, second.IsDeletion);
+        second.Confirm();
+        await logs.WaitForAsync(second.EventId, 1, token, "OutboxPublished");
+
+        var after = await ReadMixedBacklogAsync(connection, token);
+        Assert.Contains(after, row => row.EventId == first.EventId && row.IsDeletion == first.IsDeletion && row.Confirmed);
+        Assert.Contains(after, row => row.EventId == second.EventId && row.IsDeletion == second.IsDeletion && row.Confirmed);
+        Assert.Single(after, row => row.IsDeletion && !row.Confirmed);
+        Assert.Single(after, row => !row.IsDeletion && !row.Confirmed);
+    }
+
+    private static async Task<IReadOnlyList<(Guid EventId, bool IsDeletion, bool Confirmed, bool Eligible)>> ReadMixedBacklogAsync(
+        NpgsqlConnection connection, CancellationToken token)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT "EventId", false, "PublishedAt" IS NOT NULL, "AvailableAt" <= statement_timestamp()
+            FROM "ProductUpdateOutbox"
+            UNION ALL
+            SELECT "EventId", true, "PublishedAt" IS NOT NULL, "AvailableAt" <= statement_timestamp()
+            FROM "ProductDeletionOutbox"
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(token);
+        var rows = new List<(Guid, bool, bool, bool)>();
+        while (await reader.ReadAsync(token))
+        {
+            rows.Add((reader.GetGuid(0), reader.GetBoolean(1), reader.GetBoolean(2), reader.GetBoolean(3)));
+        }
+        return rows;
+    }
+
     private static async Task<HttpResponseMessage> DeleteForPublicationAsync(
         HttpClient client, int productId, string tag, CancellationToken token, bool includeTraceParent)
     {
@@ -340,7 +411,7 @@ public sealed partial class ProductOutboxTests
         Assert.Null(attempt.Context.TraceState);
     }
 
-    private WebApplicationFactory<Program> CreateDeletionPublisherFactory(ControlledDeletionPublisher publisher,
+    private WebApplicationFactory<Program> CreateDeletionPublisherFactory(IProductEventPublisher publisher,
         ProductOperationLogObserver logs, DispatchTestClock clock) =>
         CreateFactory(DigestsFor("a"), logs.Configure).WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
@@ -351,6 +422,34 @@ public sealed partial class ProductOutboxTests
 
     private sealed record DeletionOutboxState(ProductDeletedEvent Event, string? RequestTraceParent, Guid? Claim,
         DateTimeOffset AvailableAt, long Attempts, DateTimeOffset? PublishedAt, bool ProductExists);
+
+    private sealed class MixedBacklogPublisher : IProductEventPublisher
+    {
+        private readonly Channel<BacklogAttempt> attempts = Channel.CreateUnbounded<BacklogAttempt>();
+
+        public Task PublishAsync(ProductUpdatedEvent productUpdated, CancellationToken cancellationToken) =>
+            PublishAsync(new BacklogAttempt(productUpdated.EventId, IsDeletion: false), cancellationToken);
+
+        public Task PublishAsync(ProductDeletedEvent productDeleted, CancellationToken cancellationToken) =>
+            PublishAsync(new BacklogAttempt(productDeleted.EventId, IsDeletion: true), cancellationToken);
+
+        private async Task PublishAsync(BacklogAttempt attempt, CancellationToken cancellationToken)
+        {
+            await attempts.Writer.WriteAsync(attempt, cancellationToken);
+            await attempt.Completion.WaitAsync(cancellationToken);
+        }
+
+        public ValueTask<BacklogAttempt> NextAsync(CancellationToken cancellationToken) =>
+            attempts.Reader.ReadAsync(cancellationToken);
+    }
+
+    private sealed record BacklogAttempt(Guid EventId, bool IsDeletion)
+    {
+        private readonly TaskCompletionSource confirmation = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal Task Completion => confirmation.Task;
+        internal void Confirm() => confirmation.SetResult();
+    }
 
     private sealed class ControlledDeletionPublisher(IProductEventPublisher? updatePublisher = null) : IProductEventPublisher
     {

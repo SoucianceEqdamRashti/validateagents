@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Npgsql;
 using Xunit;
 using static ProductOutboxRows;
@@ -101,6 +103,23 @@ public sealed partial class ProductDeleteTests(ITestOutputHelper output) : Produ
                 Assert.Null(response.Content.Headers.ContentType);
                 Assert.Empty(await response.Content.ReadAsByteArrayAsync(cancellationToken));
                 Assert.Equal(0, observer.Commands);
+            }
+            if (expected is HttpStatusCode.PreconditionRequired or HttpStatusCode.BadRequest)
+            {
+                Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+                var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+                Assert.Equal((int)expected, problem.GetProperty("status").GetInt32());
+                if (expected == HttpStatusCode.PreconditionRequired)
+                {
+                    var detail = problem.GetProperty("detail").GetString();
+                    Assert.Contains("ETag", detail);
+                    Assert.Contains("If-Match", detail);
+                }
+                else
+                {
+                    var error = Assert.Single(problem.GetProperty("errors").GetProperty("If-Match").EnumerateArray());
+                    Assert.Contains("wildcard", error.GetString());
+                }
             }
             Assert.Equal(current, await ReadAsync(client, product.Id, cancellationToken));
             Assert.Empty(await ReadDeletionEventsAsync(connection, cancellationToken));
