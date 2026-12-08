@@ -1,0 +1,75 @@
+BeforeAll {
+    $runner = Join-Path $PSScriptRoot '../../scripts/Invoke-HostedAcceptance.ps1'
+    $endpoint = 'https://app-products-dev-fixtures-preview.azurewebsites.net'
+    $key = 'a' * 64
+    $cases = @'
+[{"id":"AZURE-DELETE","requirement":"PROD-DELETE","steps":[{"action":"create","status":201},{"action":"read","status":200},{"action":"update","status":204,"precondition":"current"},{"action":"read","status":200},{"action":"delete","status":401,"anonymous":true,"precondition":"stale"},{"action":"delete","status":204,"precondition":"current"}]}]
+'@
+}
+
+Describe 'Hosted acceptance PowerShell runner' {
+    BeforeEach {
+        $script:fixtureName = $null
+        $script:readCount = 0
+        Mock Invoke-WebRequest {
+            switch ($Method) {
+                POST {
+                    $script:fixtureName = ($Body | ConvertFrom-Json).name
+                    @{ StatusCode = 201; Content = '{"id":42}'; Headers = @{} }
+                }
+                GET {
+                    $script:readCount++
+                    @{
+                        StatusCode = 200
+                        Content = @{ id = 42; name = $script:fixtureName; price = $script:readCount } | ConvertTo-Json
+                        Headers = @{ ETag = '"version-' + $script:readCount + '"' }
+                    }
+                }
+                PUT { @{ StatusCode = 204 } }
+                DELETE {
+                    if ($Headers.ContainsKey('X-API-Key')) { @{ StatusCode = 204 } }
+                    else { @{ StatusCode = 401 } }
+                }
+            }
+        }
+        $output = Join-Path $TestDrive 'preview-acceptance.json'
+    }
+
+    It 'Uses the fixture ETags and omits the probe key for anonymous requests' {
+        & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $cases
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.steps.Count | Should -Be 6
+        @($report.steps | Where-Object { !$_.passed }).Count | Should -Be 0
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Method -eq 'DELETE' -and !$Headers.ContainsKey('X-API-Key') -and
+            $Headers['If-Match'] -ceq '"version-1"' -and $Uri.AbsolutePath -ceq '/api/products/42'
+        }
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Method -eq 'DELETE' -and $Headers.ContainsKey('X-API-Key') -and
+            $Headers['If-Match'] -ceq '"version-2"' -and $MaximumRedirection -eq 0
+        }
+    }
+
+    It 'Fails with case evidence before mutation when the read fixture does not match' {
+        Mock Invoke-WebRequest { @{ StatusCode = 200; Content = '{"id":42,"name":"another fixture","price":1}'; Headers = @{} } } `
+            -ParameterFilter { $Method -eq 'GET' }
+        { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $cases } | Should -Throw
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.steps[1].passed | Should -BeFalse
+        $report.steps[2].observed | Should -Be 'Skipped'
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly -ParameterFilter { $Method -in 'PUT', 'DELETE' }
+    }
+
+    It 'Rejects an endpoint outside the designated preview before sending credentials' {
+        { & $runner -OutputPath $output -Endpoint 'https://elsewhere.test' -ApiKey $key -CasesJson $cases } | Should -Throw
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+    }
+
+    It 'Requires the created ID to match the deletion evidence fixture in a fresh rehearsal database' {
+        { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $cases -RequireSequentialFixtures } |
+            Should -Throw
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.steps[0].passed | Should -BeFalse
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly
+    }
+}
