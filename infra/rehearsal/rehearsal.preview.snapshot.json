@@ -1,0 +1,259 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
+      "name": "psql-products-dev-example1/products_pr_42_1234567_1",
+      "apiVersion": "2025-06-01-preview",
+      "properties": {
+        "collation": null,
+        "charset": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-pr-42-1234567-1-migration",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-pr-42-1234567-1-migration",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Environment": "dev",
+        "Workload": "Products",
+        "Purpose": "Draft migration rehearsal",
+        "Rehearsal": "pr-42-1234567-1",
+        "ManagedBy": "Bicep"
+      },
+      "properties": {}
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ContainerInstance/containerGroups/aci-pr-42-1234567-1-access",
+      "type": "Microsoft.ContainerInstance/containerGroups",
+      "name": "aci-pr-42-1234567-1-access",
+      "apiVersion": "2025-09-01",
+      "location": "swedencentral",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev": {}
+        }
+      },
+      "tags": {
+        "Environment": "dev",
+        "Workload": "Products",
+        "Purpose": "Draft migration rehearsal",
+        "Rehearsal": "pr-42-1234567-1",
+        "ManagedBy": "Bicep"
+      },
+      "properties": {
+        "containers": [
+          {
+            "name": "postgres-client",
+            "properties": {
+              "configMap": null,
+              "command": [
+                "/bin/sh",
+                "-ec",
+                "umask 077; printf %s \"$REHEARSAL_SCRIPT\" | base64 -d > /tmp/rehearsal.sh; if /bin/sh /tmp/rehearsal.sh \"$REHEARSAL_PHASE\"; then exit 0; fi; echo REHEARSAL_HELPER_FAILED; test \"$REHEARSAL_PHASE\" = access && exec sleep 7200; exit 1"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "REHEARSAL_SCRIPT",
+                  "value": "IyEvYmluL3NoCnNldCAtZXUKdW1hc2sgMDc3CgpkYXRhYmFzZT0ke1JFSEVBUlNBTF9EQVRBQkFTRTo/fQptaWdyYXRvcj0ke2RhdGFiYXNlfV9taWdyYXRvcgptYXJrZXI9cHJvZHVjdHMtZHJhZnQtcmVoZWFyc2FsOiRkYXRhYmFzZQpjYXNlICIkZGF0YWJhc2UiIGluIHByb2R1Y3RzX3ByXyopIDs7ICopIGV4aXQgMSA7OyBlc2FjCnByaW50ZiAnJXMnICIkZGF0YWJhc2UiIHwgZ3JlcCAtRXEgJ15wcm9kdWN0c19wcl9bMC05XStfWzAtOV0rX1swLTldKyQnCnByaW50ZiAnJXMnICIkUEdIT1NUIiB8IGdyZXAgLUVxICdecHNxbC1wcm9kdWN0cy1kZXYtW2EtejAtOV0rXC5wb3N0Z3Jlc1wuZGF0YWJhc2VcLmF6dXJlXC5jb20kJwpwcmludGYgJyVzJyAiJFBSRVZJRVdfUk9MRSIgfCBncmVwIC1FcSAnXmFwcC1wcm9kdWN0cy1kZXYtW2EtejAtOV0rLXByZXZpZXckJwpwcmludGYgJyVzJyAiJENMSUVOVF9JRCIgfCBncmVwIC1FcSAnXlswLTlhLWYtXXszNn0kJwpleHBvcnQgUEdTU0xNT0RFPXZlcmlmeS1mdWxsIFBHU1NMUk9PVENFUlQ9L2V0Yy9zc2wvY2VydHMvY2EtY2VydGlmaWNhdGVzLmNydCBQR0NPTk5FQ1RfVElNRU9VVD04CmV4cG9ydCBQR09QVElPTlM9Jy1jIHN0YXRlbWVudF90aW1lb3V0PTYwMDAwIC1jIGxvY2tfdGltZW91dD01MDAwJwoKbG9naW4oKSB7CiAgICB0YXJnZXQ9JDEKICAgIGZvciBhdHRlbXB0IGluICQoc2VxIDEgMzYpOyBkbwogICAgICAgIHRva2VuPSQod2dldCAtcU8tIC0tdGltZW91dD01IC0taGVhZGVyPU1ldGFkYXRhOnRydWUgXAogICAgICAgICAgICAiaHR0cDovLzE2OS4yNTQuMTY5LjI1NC9tZXRhZGF0YS9pZGVudGl0eS9vYXV0aDIvdG9rZW4/YXBpLXZlcnNpb249MjAxOC0wMi0wMSZyZXNvdXJjZT1odHRwcyUzQSUyRiUyRm9zc3JkYm1zLWFhZC5kYXRhYmFzZS53aW5kb3dzLm5ldCZjbGllbnRfaWQ9JENMSUVOVF9JRCIgfHwgOikKICAgICAgICBQR1BBU1NXT1JEPSQocHJpbnRmICclcycgIiR0b2tlbiIgfCBzZWQgLW4gJ3MvLioiYWNjZXNzX3Rva2VuIltbOnNwYWNlOl1dKjpbWzpzcGFjZTpdXSoiXChbXiJdKlwpIi4qL1wxL3AnKQogICAgICAgIGV4cG9ydCBQR1BBU1NXT1JECiAgICAgICAgaWYgWyAtbiAiJFBHUEFTU1dPUkQiIF0gJiYgcHNxbCAtWCAtdyAtZCAiJHRhcmdldCIgLUF0cWMgJ1NFTEVDVCAxJyA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgZmkKICAgICAgICBzbGVlcCA1CiAgICBkb25lCiAgICBlY2hvICdDb3VsZCBub3QgY29ubmVjdCB0byB0aGUgcmVoZWFyc2FsIFBvc3RncmVTUUwgdGFyZ2V0LicgPiYyCiAgICBleGl0IDEKfQoKc3FsKCkgewogICAgcHNxbCAtWCAtdyAtcSAtdiBPTl9FUlJPUl9TVE9QPTEgIiRAIgp9CgpjYXNlICIkezE6P30iIGluCiAgICBhY2Nlc3MpCiAgICAgICAgdGVzdCAiJFBHVVNFUiIgPSAnaWQtcHJvZHVjdHMtYm9vdHN0cmFwLWRldicKICAgICAgICB0ZXN0ICIkU1RBQ0tfREFUQUJBU0UiID0gIiRkYXRhYmFzZSIKICAgICAgICBwcmludGYgJyVzXG4nICcjIS9iaW4vc2gnICdleGVjIC9iaW4vc2ggL3RtcC9yZWhlYXJzYWwuc2ggY2xlYW51cCcgPiAvdG1wL3JlaGVhcnNhbC1jbGVhbnVwCiAgICAgICAgY2htb2QgNzAwIC90bXAvcmVoZWFyc2FsLWNsZWFudXAKICAgICAgICBlY2hvICdSRUhFQVJTQUxfQ0xFQU5VUF9BVkFJTEFCTEUnCiAgICAgICAgbG9naW4gcG9zdGdyZXMKICAgICAgICBwaGFzZT0kKHNxbCAtZCBwb3N0Z3JlcyAtQXQgLXYgZGI9IiRkYXRhYmFzZSIgLXYgcm9sZT0iJG1pZ3JhdG9yIiAtdiBtYXJrZXI9IiRtYXJrZXIiIDw8J1NRTCcKU0VMRUNUIENBU0UKICAgIFdIRU4gTk9UIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfcm9sZXMgV0hFUkUgcm9sbmFtZSA9IDoncm9sZScpIEFORCBFWElTVFMgKAogICAgICAgIFNFTEVDVCBGUk9NIHBnX2RhdGFiYXNlIFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfZGF0YWJhc2UnKSBJUyBOVUxMCiAgICApIFRIRU4gJ3ByZXBhcmUnCiAgICBXSEVOIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpID0gOidtYXJrZXInKQogICAgICAgIEFORCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfYXV0aGlkJykgSVMgRElTVElOQ1QgRlJPTSA6J21hcmtlcicpCiAgICAgICAgVEhFTiAncmVjb3ZlcicKICAgIFdIRU4gTk9UIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInKQogICAgICAgIEFORCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykgVEhFTiAncmVjb3ZlcicKICAgIEVMU0UgJ3VuZXhwZWN0ZWQnCkVORDsKU1FMCikKICAgICAgICBpZiBbICIkcGhhc2UiID0gcmVjb3ZlciBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9DTEVBTlVQX1JFQURZJwogICAgICAgICAgICBleGVjIHNsZWVwIDcyMDAKICAgICAgICBmaQogICAgICAgIHRlc3QgIiRwaGFzZSIgPSBwcmVwYXJlCiAgICAgICAgc3FsIC1kIHBvc3RncmVzIC12IGRiPSIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgLXYgbWFya2VyPSIkbWFya2VyIiBcCiAgICAgICAgICAgIC12IHNsb3Q9IiRQUkVWSUVXX1JPTEUiIC12IHByaW5jaXBhbD0iJE1JR1JBVElPTl9QUklOQ0lQQUxfSUQiIDw8J1NRTCcKQkVHSU47ClNFTEVDVCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykKICAgQU5EIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpIElTIE5VTEwpCiAgIEFORCBOT1QgaGFzX2RhdGFiYXNlX3ByaXZpbGVnZSg6J3Nsb3QnLCAncHJvZHVjdHMnLCAnQ09OTkVDVCcpIEFTIGlzb2xhdGVkIFxnc2V0ClxpZiA6aXNvbGF0ZWQKXGVsc2UKICAgIFNFTEVDVCAxIC8gMDsKXGVuZGlmCkNPTU1FTlQgT04gREFUQUJBU0UgOiJkYiIgSVMgOidtYXJrZXInOwpTRUxFQ1QgcGdfY2F0YWxvZy5wZ2FhZGF1dGhfY3JlYXRlX3ByaW5jaXBhbF93aXRoX29pZCg6J3JvbGUnLCA6J3ByaW5jaXBhbCcsICdzZXJ2aWNlJywgZmFsc2UsIGZhbHNlKTsKQ09NTUVOVCBPTiBST0xFIDoicm9sZSIgSVMgOidtYXJrZXInOwpBTFRFUiBST0xFIDoicm9sZSIgTk9MT0dJTjsKUkVWT0tFIEFMTCBPTiBEQVRBQkFTRSA6ImRiIiBGUk9NIFBVQkxJQzsKU0VMRUNUIE5PVCBoYXNfZGF0YWJhc2VfcHJpdmlsZWdlKDoncm9sZScsICdwcm9kdWN0cycsICdDT05ORUNUJykKICAgQU5EIE5PVCBoYXNfZGF0YWJhc2VfcHJpdmlsZWdlKDoncm9sZScsICdwcm9kdWN0c19wcmV2aWV3JywgJ0NPTk5FQ1QnKQogICBBTkQgTk9UIGhhc19kYXRhYmFzZV9wcml2aWxlZ2UocmVnZXhwX3JlcGxhY2UoOidzbG90JywgJy1wcmV2aWV3JCcsICcnKSwgOidkYicsICdDT05ORUNUJykgQVMgaXNvbGF0ZWQgXGdzZXQKXGlmIDppc29sYXRlZApcZWxzZQogICAgU0VMRUNUIDEgLyAwOwpcZW5kaWYKQ09NTUlUOwpTRUxFQ1QgTk9UIEVYSVNUUyAoCiAgICBTRUxFQ1QgRlJPTSBwZ19zdGF0X2FjdGl2aXR5IFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgcGlkIDw+IHBnX2JhY2tlbmRfcGlkKCkKICAgICAgQU5EIHVzZW5hbWUgTk9UIElOICg6J3JvbGUnLCA6J3Nsb3QnKSBBTkQgYmFja2VuZF90eXBlID0gJ2NsaWVudCBiYWNrZW5kJwopIEFTIHNlc3Npb25zX2lzb2xhdGVkIFxnc2V0ClxpZiA6c2Vzc2lvbnNfaXNvbGF0ZWQKXGVsc2UKICAgIFNFTEVDVCAxIC8gMDsKXGVuZGlmClNRTAogICAgICAgIHNxbCAtZCAiJGRhdGFiYXNlIiAtdiByb2xlPSIkbWlncmF0b3IiIC12IHNsb3Q9IiRQUkVWSUVXX1JPTEUiIDw8J1NRTCcKUkVWT0tFIEFMTCBPTiBTQ0hFTUEgcHVibGljIEZST00gUFVCTElDOwpHUkFOVCBVU0FHRSwgQ1JFQVRFIE9OIFNDSEVNQSBwdWJsaWMgVE8gOiJyb2xlIjsKR1JBTlQgVVNBR0UgT04gU0NIRU1BIHB1YmxpYyBUTyA6InNsb3QiOwpTUUwKICAgICAgICBzcWwgLWQgcG9zdGdyZXMgLXYgZGI9IiRkYXRhYmFzZSIgLXYgcm9sZT0iJG1pZ3JhdG9yIiAtdiBzbG90PSIkUFJFVklFV19ST0xFIiA8PCdTUUwnCkJFR0lOOwpHUkFOVCBDT05ORUNUIE9OIERBVEFCQVNFIDoiZGIiIFRPIDoicm9sZSIsIDoic2xvdCI7CkFMVEVSIFJPTEUgOiJyb2xlIiBMT0dJTjsKQ09NTUlUOwpTUUwKICAgICAgICBlY2hvICdSRUhFQVJTQUxfQUNDRVNTX1JFQURZJwogICAgICAgIGV4ZWMgc2xlZXAgNzIwMAogICAgICAgIDs7CiAgICBtaWdyYXRlKQogICAgICAgIHRlc3QgIiRQR1VTRVIiID0gIiRtaWdyYXRvciIKICAgICAgICBwcmludGYgJyVzXG4nICcjIS9iaW4vc2gnICdleGVjIC9iaW4vc2ggL3RtcC9yZWhlYXJzYWwuc2ggdmVyaWZ5JyA+IC90bXAvcmVoZWFyc2FsLXZlcmlmeQogICAgICAgIGNobW9kIDcwMCAvdG1wL3JlaGVhcnNhbC12ZXJpZnkKICAgICAgICBsb2dpbiAiJGRhdGFiYXNlIgogICAgICAgIHByaW50ZiAnJXMnICIkQkFTRUxJTkVfU1FMIiB8IGJhc2U2NCAtZCA+IC90bXAvYmFzZWxpbmUuc3FsCiAgICAgICAgcHJpbnRmICclcycgIiRDQU5ESURBVEVfU1FMIiB8IGJhc2U2NCAtZCA+IC90bXAvY2FuZGlkYXRlLnNxbAogICAgICAgIGZvciBpbnB1dCBpbiAvdG1wL2Jhc2VsaW5lLnNxbCAvdG1wL2NhbmRpZGF0ZS5zcWw7IGRvCiAgICAgICAgICAgIHRlc3QgLXMgIiRpbnB1dCIKICAgICAgICAgICAgaWYgZ3JlcCAtRnEgJ1wnICIkaW5wdXQiOyB0aGVuCiAgICAgICAgICAgICAgICBlY2hvICdSZWhlYXJzYWwgU1FMIG11c3Qgbm90IHVzZSBwc3FsIGNvbW1hbmRzLicgPiYyCiAgICAgICAgICAgICAgICBleGl0IDEKICAgICAgICAgICAgZmkKICAgICAgICBkb25lCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC1mIC90bXAvYmFzZWxpbmUuc3FsCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIDw8J1NRTCcKSU5TRVJUIElOVE8gIlByb2R1Y3RzIiAoIklkIiwgIk5hbWUiLCAiUHJpY2UiLCAiVmVyc2lvbiIpClZBTFVFUyAoMTEwMDAxLCAnQXp1cmUgbWlncmF0aW9uIHJlaGVhcnNhbCBiYXNlbGluZScsIDE5LCA3KTsKSU5TRVJUIElOVE8gIlByb2R1Y3RVcGRhdGVPdXRib3giCiAgICAoIkV2ZW50SWQiLCAiUHJvZHVjdElkIiwgIlByb2R1Y3RWZXJzaW9uIiwgIk5hbWUiLCAiUHJpY2UiLCAiT2NjdXJyZWRBdCIsICJBdmFpbGFibGVBdCIsICJBdHRlbXB0Q291bnQiLCAiUHVibGlzaGVkQXQiKQpTRUxFQ1QgZXZlbnRzLmlkLCBwcm9kdWN0LiJJZCIsIGV2ZW50cy52ZXJzaW9uLCBwcm9kdWN0LiJOYW1lIiwgcHJvZHVjdC4iUHJpY2UiLCAnMjAyNi0wMS0wMSAxMDowMDowMCswMCcsCiAgICAgICBldmVudHMuYXZhaWxhYmxlLCBldmVudHMuYXR0ZW1wdHMsIGV2ZW50cy5wdWJsaXNoZWQKRlJPTSAiUHJvZHVjdHMiIEFTIHByb2R1Y3QKQ1JPU1MgSk9JTiAoVkFMVUVTCiAgICAoJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSc6OnV1aWQsIDYsICcyMDI2LTAxLTAxIDEwOjAwOjAwKzAwJzo6dGltZXN0YW1wdHosIDEsICcyMDI2LTAxLTAxIDEwOjAwOjAxKzAwJzo6dGltZXN0YW1wdHopLAogICAgKCc3NTAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDInOjp1dWlkLCA3LCAnMjA5OS0wMS0wMSAxMDowMDowMCswMCc6OnRpbWVzdGFtcHR6LCAzLCBOVUxMKQopIEFTIGV2ZW50cyhpZCwgdmVyc2lvbiwgYXZhaWxhYmxlLCBhdHRlbXB0cywgcHVibGlzaGVkKQpXSEVSRSBwcm9kdWN0LiJOYW1lIiA9ICdBenVyZSBtaWdyYXRpb24gcmVoZWFyc2FsIGJhc2VsaW5lJzsKU1FMCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC1mIC90bXAvY2FuZGlkYXRlLnNxbAogICAgICAgIHNxbCAtZCAiJGRhdGFiYXNlIiAtdiBhcHA9IiRQUkVWSUVXX1JPTEUiIDw8J1NRTCcKR1JBTlQgU0VMRUNULCBJTlNFUlQsIFVQREFURSwgREVMRVRFIE9OIEFMTCBUQUJMRVMgSU4gU0NIRU1BIHB1YmxpYyBUTyA6ImFwcCI7ClJFVk9LRSBJTlNFUlQsIFVQREFURSwgREVMRVRFIE9OICJfX0VGTWlncmF0aW9uc0hpc3RvcnkiIEZST00gOiJhcHAiOwpHUkFOVCBVU0FHRSwgU0VMRUNUIE9OIEFMTCBTRVFVRU5DRVMgSU4gU0NIRU1BIHB1YmxpYyBUTyA6ImFwcCI7ClNRTAogICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9NSUdSQVRJT05fUkVBRFknCiAgICAgICAgZXhlYyBzbGVlcCA3MjAwCiAgICAgICAgOzsKICAgIHZlcmlmeSkKICAgICAgICB0ZXN0ICIkUEdVU0VSIiA9ICIkbWlncmF0b3IiCiAgICAgICAgbG9naW4gIiRkYXRhYmFzZSIKICAgICAgICBzcWwgLWQgIiRkYXRhYmFzZSIgLXYgZGVsZXRlcz0iJEVYUEVDVEVEX0RFTEVURVMiIDw8J1NRTCcKQkVHSU4gUkVBRCBPTkxZOwpTRUxFQ1Qgc2V0X2NvbmZpZygncmVoZWFyc2FsLmV4cGVjdGVkX2RlbGV0ZXMnLCA6J2RlbGV0ZXMnLCB0cnVlKTsKRE8gJCQKREVDTEFSRSBleHBlY3RlZF9kZWxldGVzIGpzb25iIDo9IGN1cnJlbnRfc2V0dGluZygncmVoZWFyc2FsLmV4cGVjdGVkX2RlbGV0ZXMnKTo6anNvbmI7CkJFR0lOCiAgICBJRiBOT1QgRVhJU1RTICgKICAgICAgICBTRUxFQ1QgRlJPTSAiUHJvZHVjdHMiIFdIRVJFICJOYW1lIiA9ICdBenVyZSBtaWdyYXRpb24gcmVoZWFyc2FsIGJhc2VsaW5lJwogICAgICAgICAgQU5EICJJZCIgPSAxMTAwMDEgQU5EICJQcmljZSIgPSAxOSBBTkQgIlZlcnNpb24iID0gNwogICAgKSBUSEVOCiAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgcmVoZWFyc2FsIGJhc2VsaW5lIHByb2R1Y3Qgd2FzIG5vdCBwcmVzZXJ2ZWQnOwogICAgRU5EIElGOwogICAgSUYgKFNFTEVDVCBjb3VudCgqKSBGUk9NICJQcm9kdWN0VXBkYXRlT3V0Ym94IiBXSEVSRSAiUHJvZHVjdElkIiA9IDExMDAwMQogICAgICAgIEFORCAiTmFtZSIgPSAnQXp1cmUgbWlncmF0aW9uIHJlaGVhcnNhbCBiYXNlbGluZScgQU5EICJQcmljZSIgPSAxOSBBTkQgKAogICAgICAgICAgICAoIkV2ZW50SWQiID0gJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMScgQU5EICJQcm9kdWN0VmVyc2lvbiIgPSA2CiAgICAgICAgICAgICAgICBBTkQgIlB1Ymxpc2hlZEF0IiA9ICcyMDI2LTAxLTAxIDEwOjAwOjAxKzAwJyBBTkQgIkF0dGVtcHRDb3VudCIgPSAxKQogICAgICAgICAgICBPUiAoIkV2ZW50SWQiID0gJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMicgQU5EICJQcm9kdWN0VmVyc2lvbiIgPSA3CiAgICAgICAgICAgICAgICBBTkQgIlB1Ymxpc2hlZEF0IiBJUyBOVUxMIEFORCAiQXR0ZW1wdENvdW50IiA9IDMpKSkgPD4gMiBUSEVOCiAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgaGlzdG9yaWNhbCBwZW5kaW5nIGFuZCBjb25maXJtZWQgZXZlbnRzIHdlcmUgbm90IHByZXNlcnZlZCc7CiAgICBFTkQgSUY7CiAgICBJRiBqc29uYl9hcnJheV9sZW5ndGgoZXhwZWN0ZWRfZGVsZXRlcykgPiAwIFRIRU4KICAgICAgICBJRiAoU0VMRUNUIGNvdW50KCopIEZST00gIlByb2R1Y3REZWxldGlvbk91dGJveCIpIDw+IGpzb25iX2FycmF5X2xlbmd0aChleHBlY3RlZF9kZWxldGVzKQogICAgICAgICAgIE9SIEVYSVNUUyAoU0VMRUNUICJQcm9kdWN0SWQiLCAiUHJvZHVjdFZlcnNpb24iIEZST00gIlByb2R1Y3REZWxldGlvbk91dGJveCIKICAgICAgICAgICAgICAgIEVYQ0VQVCBBTEwgU0VMRUNUIGlkLCB2ZXJzaW9uIEZST00ganNvbmJfdG9fcmVjb3Jkc2V0KGV4cGVjdGVkX2RlbGV0ZXMpIEFTIGV2ZW50cyhpZCBpbnRlZ2VyLCB2ZXJzaW9uIGJpZ2ludCkpCiAgICAgICAgICAgT1IgRVhJU1RTIChTRUxFQ1QgRlJPTSAiUHJvZHVjdERlbGV0aW9uT3V0Ym94IiBXSEVSRSAiUHJvZHVjdFZlcnNpb24iIDwgMQogICAgICAgICAgICAgICBPUiAiRXZlbnRJZCIgPSAnMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwJzo6dXVpZAogICAgICAgICAgICAgICBPUiAiUmVxdWVzdFRyYWNlUGFyZW50IiBJUyBOVUxMIE9SIGxlbmd0aCgiUmVxdWVzdFRyYWNlUGFyZW50IikgPD4gNTUpIFRIRU4KICAgICAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgZXhwZWN0ZWQgZGVsZXRpb24gZXZlbnRzIHdlcmUgbm90IGR1cmFibHkgcmVjb3JkZWQgYW5kIGNvcnJlbGF0ZWQnOwogICAgICAgIEVORCBJRjsKICAgIEVORCBJRjsKRU5EICQkOwpDT01NSVQ7ClNRTAogICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9EQVRBQkFTRV9WRVJJRklFRCcKICAgICAgICA7OwogICAgY2xlYW51cCkKICAgICAgICB0ZXN0ICIkUEdVU0VSIiA9ICdpZC1wcm9kdWN0cy1ib290c3RyYXAtZGV2JwogICAgICAgIGxvZ2luIHBvc3RncmVzCiAgICAgICAgcm9sZV9zdGF0dXM9JChzcWwgLWQgcG9zdGdyZXMgLUF0IC12IGRiPSIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgLXYgbWFya2VyPSIkbWFya2VyIiA8PCdTUUwnClNFTEVDVCBDQVNFCiAgICBXSEVOIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpIDw+IDonbWFya2VyJykKICAgICAgICBUSEVOICd1bmV4cGVjdGVkJwogICAgV0hFTiBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykgVEhFTiAnYWJzZW50JwogICAgV0hFTiBFWElTVFMgKFNFTEVDVCBGUk9NIHBnX2RhdGFiYXNlIFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfZGF0YWJhc2UnKSA9IDonbWFya2VyJykKICAgICBBTkQgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfYXV0aGlkJykgPSA6J21hcmtlcicpCiAgICAgICAgVEhFTiAnb3duZWQnCiAgICBFTFNFICd1bmV4cGVjdGVkJwpFTkQ7ClNRTAopCiAgICAgICAgaWYgWyAiJHJvbGVfc3RhdHVzIiA9IG93bmVkIF07IHRoZW4KICAgICAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgPDwnU1FMJwpHUkFOVCA6InJvbGUiIFRPIENVUlJFTlRfVVNFUjsKRFJPUCBPV05FRCBCWSA6InJvbGUiOwpTUUwKICAgICAgICAgICAgc3FsIC1kIHBvc3RncmVzIC12IHJvbGU9IiRtaWdyYXRvciIgPDwnU1FMJwpEUk9QIFJPTEUgOiJyb2xlIjsKU1FMCiAgICAgICAgZWxzZQogICAgICAgICAgICB0ZXN0ICIkcm9sZV9zdGF0dXMiID0gYWJzZW50CiAgICAgICAgZmkKICAgICAgICBlY2hvICdSRUhFQVJTQUxfUk9MRVNfUkVNT1ZFRCcKICAgICAgICA7OwogICAgKikgZXhpdCAxIDs7CmVzYWMK"
+                },
+                {
+                  "name": "PGHOST",
+                  "value": "psql-products-dev-example1.postgres.database.azure.com"
+                },
+                {
+                  "name": "REHEARSAL_DATABASE",
+                  "value": "products_pr_42_1234567_1"
+                },
+                {
+                  "name": "PREVIEW_ROLE",
+                  "value": "app-products-dev-example1-preview"
+                },
+                {
+                  "name": "REHEARSAL_PHASE",
+                  "value": "access"
+                },
+                {
+                  "name": "PGUSER",
+                  "value": "id-products-bootstrap-dev"
+                },
+                {
+                  "name": "CLIENT_ID",
+                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2023-01-31').clientId]"
+                },
+                {
+                  "name": "MIGRATION_PRINCIPAL_ID",
+                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-pr-42-1234567-1-migration', '2024-11-30').principalId]"
+                },
+                {
+                  "name": "STACK_DATABASE",
+                  "value": "products_pr_42_1234567_1"
+                }
+              ],
+              "image": "docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f",
+              "livenessProbe": null,
+              "ports": null,
+              "readinessProbe": null,
+              "securityContext": null,
+              "volumeMounts": null,
+              "resources": {
+                "requests": {
+                  "cpu": 1,
+                  "gpu": null,
+                  "memoryInGB": 1
+                },
+                "limits": null
+              }
+            }
+          }
+        ],
+        "subnetIds": [
+          {
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+            "name": null
+          }
+        ],
+        "diagnostics": null,
+        "encryptionProperties": null,
+        "restartPolicy": "Never",
+        "sku": "Standard",
+        "osType": "Linux",
+        "priority": "Regular",
+        "containerGroupProfile": null,
+        "standbyPoolProfile": null,
+        "imageRegistryCredentials": null,
+        "initContainers": null,
+        "volumes": null,
+        "ipAddress": null,
+        "dnsConfig": null,
+        "confidentialComputeProperties": null,
+        "extensions": null,
+        "identityAcls": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ContainerInstance/containerGroups/aci-pr-42-1234567-1-migration",
+      "type": "Microsoft.ContainerInstance/containerGroups",
+      "name": "aci-pr-42-1234567-1-migration",
+      "apiVersion": "2025-09-01",
+      "location": "swedencentral",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-pr-42-1234567-1-migration": {}
+        }
+      },
+      "tags": {
+        "Environment": "dev",
+        "Workload": "Products",
+        "Purpose": "Draft migration rehearsal",
+        "Rehearsal": "pr-42-1234567-1",
+        "ManagedBy": "Bicep"
+      },
+      "properties": {
+        "containers": [
+          {
+            "name": "postgres-client",
+            "properties": {
+              "configMap": null,
+              "command": [
+                "/bin/sh",
+                "-ec",
+                "umask 077; printf %s \"$REHEARSAL_SCRIPT\" | base64 -d > /tmp/rehearsal.sh; if /bin/sh /tmp/rehearsal.sh \"$REHEARSAL_PHASE\"; then exit 0; fi; echo REHEARSAL_HELPER_FAILED; test \"$REHEARSAL_PHASE\" = access && exec sleep 7200; exit 1"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "REHEARSAL_SCRIPT",
+                  "value": "IyEvYmluL3NoCnNldCAtZXUKdW1hc2sgMDc3CgpkYXRhYmFzZT0ke1JFSEVBUlNBTF9EQVRBQkFTRTo/fQptaWdyYXRvcj0ke2RhdGFiYXNlfV9taWdyYXRvcgptYXJrZXI9cHJvZHVjdHMtZHJhZnQtcmVoZWFyc2FsOiRkYXRhYmFzZQpjYXNlICIkZGF0YWJhc2UiIGluIHByb2R1Y3RzX3ByXyopIDs7ICopIGV4aXQgMSA7OyBlc2FjCnByaW50ZiAnJXMnICIkZGF0YWJhc2UiIHwgZ3JlcCAtRXEgJ15wcm9kdWN0c19wcl9bMC05XStfWzAtOV0rX1swLTldKyQnCnByaW50ZiAnJXMnICIkUEdIT1NUIiB8IGdyZXAgLUVxICdecHNxbC1wcm9kdWN0cy1kZXYtW2EtejAtOV0rXC5wb3N0Z3Jlc1wuZGF0YWJhc2VcLmF6dXJlXC5jb20kJwpwcmludGYgJyVzJyAiJFBSRVZJRVdfUk9MRSIgfCBncmVwIC1FcSAnXmFwcC1wcm9kdWN0cy1kZXYtW2EtejAtOV0rLXByZXZpZXckJwpwcmludGYgJyVzJyAiJENMSUVOVF9JRCIgfCBncmVwIC1FcSAnXlswLTlhLWYtXXszNn0kJwpleHBvcnQgUEdTU0xNT0RFPXZlcmlmeS1mdWxsIFBHU1NMUk9PVENFUlQ9L2V0Yy9zc2wvY2VydHMvY2EtY2VydGlmaWNhdGVzLmNydCBQR0NPTk5FQ1RfVElNRU9VVD04CmV4cG9ydCBQR09QVElPTlM9Jy1jIHN0YXRlbWVudF90aW1lb3V0PTYwMDAwIC1jIGxvY2tfdGltZW91dD01MDAwJwoKbG9naW4oKSB7CiAgICB0YXJnZXQ9JDEKICAgIGZvciBhdHRlbXB0IGluICQoc2VxIDEgMzYpOyBkbwogICAgICAgIHRva2VuPSQod2dldCAtcU8tIC0tdGltZW91dD01IC0taGVhZGVyPU1ldGFkYXRhOnRydWUgXAogICAgICAgICAgICAiaHR0cDovLzE2OS4yNTQuMTY5LjI1NC9tZXRhZGF0YS9pZGVudGl0eS9vYXV0aDIvdG9rZW4/YXBpLXZlcnNpb249MjAxOC0wMi0wMSZyZXNvdXJjZT1odHRwcyUzQSUyRiUyRm9zc3JkYm1zLWFhZC5kYXRhYmFzZS53aW5kb3dzLm5ldCZjbGllbnRfaWQ9JENMSUVOVF9JRCIgfHwgOikKICAgICAgICBQR1BBU1NXT1JEPSQocHJpbnRmICclcycgIiR0b2tlbiIgfCBzZWQgLW4gJ3MvLioiYWNjZXNzX3Rva2VuIltbOnNwYWNlOl1dKjpbWzpzcGFjZTpdXSoiXChbXiJdKlwpIi4qL1wxL3AnKQogICAgICAgIGV4cG9ydCBQR1BBU1NXT1JECiAgICAgICAgaWYgWyAtbiAiJFBHUEFTU1dPUkQiIF0gJiYgcHNxbCAtWCAtdyAtZCAiJHRhcmdldCIgLUF0cWMgJ1NFTEVDVCAxJyA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgZmkKICAgICAgICBzbGVlcCA1CiAgICBkb25lCiAgICBlY2hvICdDb3VsZCBub3QgY29ubmVjdCB0byB0aGUgcmVoZWFyc2FsIFBvc3RncmVTUUwgdGFyZ2V0LicgPiYyCiAgICBleGl0IDEKfQoKc3FsKCkgewogICAgcHNxbCAtWCAtdyAtcSAtdiBPTl9FUlJPUl9TVE9QPTEgIiRAIgp9CgpjYXNlICIkezE6P30iIGluCiAgICBhY2Nlc3MpCiAgICAgICAgdGVzdCAiJFBHVVNFUiIgPSAnaWQtcHJvZHVjdHMtYm9vdHN0cmFwLWRldicKICAgICAgICB0ZXN0ICIkU1RBQ0tfREFUQUJBU0UiID0gIiRkYXRhYmFzZSIKICAgICAgICBwcmludGYgJyVzXG4nICcjIS9iaW4vc2gnICdleGVjIC9iaW4vc2ggL3RtcC9yZWhlYXJzYWwuc2ggY2xlYW51cCcgPiAvdG1wL3JlaGVhcnNhbC1jbGVhbnVwCiAgICAgICAgY2htb2QgNzAwIC90bXAvcmVoZWFyc2FsLWNsZWFudXAKICAgICAgICBlY2hvICdSRUhFQVJTQUxfQ0xFQU5VUF9BVkFJTEFCTEUnCiAgICAgICAgbG9naW4gcG9zdGdyZXMKICAgICAgICBwaGFzZT0kKHNxbCAtZCBwb3N0Z3JlcyAtQXQgLXYgZGI9IiRkYXRhYmFzZSIgLXYgcm9sZT0iJG1pZ3JhdG9yIiAtdiBtYXJrZXI9IiRtYXJrZXIiIDw8J1NRTCcKU0VMRUNUIENBU0UKICAgIFdIRU4gTk9UIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfcm9sZXMgV0hFUkUgcm9sbmFtZSA9IDoncm9sZScpIEFORCBFWElTVFMgKAogICAgICAgIFNFTEVDVCBGUk9NIHBnX2RhdGFiYXNlIFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfZGF0YWJhc2UnKSBJUyBOVUxMCiAgICApIFRIRU4gJ3ByZXBhcmUnCiAgICBXSEVOIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpID0gOidtYXJrZXInKQogICAgICAgIEFORCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfYXV0aGlkJykgSVMgRElTVElOQ1QgRlJPTSA6J21hcmtlcicpCiAgICAgICAgVEhFTiAncmVjb3ZlcicKICAgIFdIRU4gTk9UIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInKQogICAgICAgIEFORCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykgVEhFTiAncmVjb3ZlcicKICAgIEVMU0UgJ3VuZXhwZWN0ZWQnCkVORDsKU1FMCikKICAgICAgICBpZiBbICIkcGhhc2UiID0gcmVjb3ZlciBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9DTEVBTlVQX1JFQURZJwogICAgICAgICAgICBleGVjIHNsZWVwIDcyMDAKICAgICAgICBmaQogICAgICAgIHRlc3QgIiRwaGFzZSIgPSBwcmVwYXJlCiAgICAgICAgc3FsIC1kIHBvc3RncmVzIC12IGRiPSIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgLXYgbWFya2VyPSIkbWFya2VyIiBcCiAgICAgICAgICAgIC12IHNsb3Q9IiRQUkVWSUVXX1JPTEUiIC12IHByaW5jaXBhbD0iJE1JR1JBVElPTl9QUklOQ0lQQUxfSUQiIDw8J1NRTCcKQkVHSU47ClNFTEVDVCBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykKICAgQU5EIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpIElTIE5VTEwpCiAgIEFORCBOT1QgaGFzX2RhdGFiYXNlX3ByaXZpbGVnZSg6J3Nsb3QnLCAncHJvZHVjdHMnLCAnQ09OTkVDVCcpIEFTIGlzb2xhdGVkIFxnc2V0ClxpZiA6aXNvbGF0ZWQKXGVsc2UKICAgIFNFTEVDVCAxIC8gMDsKXGVuZGlmCkNPTU1FTlQgT04gREFUQUJBU0UgOiJkYiIgSVMgOidtYXJrZXInOwpTRUxFQ1QgcGdfY2F0YWxvZy5wZ2FhZGF1dGhfY3JlYXRlX3ByaW5jaXBhbF93aXRoX29pZCg6J3JvbGUnLCA6J3ByaW5jaXBhbCcsICdzZXJ2aWNlJywgZmFsc2UsIGZhbHNlKTsKQ09NTUVOVCBPTiBST0xFIDoicm9sZSIgSVMgOidtYXJrZXInOwpBTFRFUiBST0xFIDoicm9sZSIgTk9MT0dJTjsKUkVWT0tFIEFMTCBPTiBEQVRBQkFTRSA6ImRiIiBGUk9NIFBVQkxJQzsKU0VMRUNUIE5PVCBoYXNfZGF0YWJhc2VfcHJpdmlsZWdlKDoncm9sZScsICdwcm9kdWN0cycsICdDT05ORUNUJykKICAgQU5EIE5PVCBoYXNfZGF0YWJhc2VfcHJpdmlsZWdlKDoncm9sZScsICdwcm9kdWN0c19wcmV2aWV3JywgJ0NPTk5FQ1QnKQogICBBTkQgTk9UIGhhc19kYXRhYmFzZV9wcml2aWxlZ2UocmVnZXhwX3JlcGxhY2UoOidzbG90JywgJy1wcmV2aWV3JCcsICcnKSwgOidkYicsICdDT05ORUNUJykgQVMgaXNvbGF0ZWQgXGdzZXQKXGlmIDppc29sYXRlZApcZWxzZQogICAgU0VMRUNUIDEgLyAwOwpcZW5kaWYKQ09NTUlUOwpTRUxFQ1QgTk9UIEVYSVNUUyAoCiAgICBTRUxFQ1QgRlJPTSBwZ19zdGF0X2FjdGl2aXR5IFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgcGlkIDw+IHBnX2JhY2tlbmRfcGlkKCkKICAgICAgQU5EIHVzZW5hbWUgTk9UIElOICg6J3JvbGUnLCA6J3Nsb3QnKSBBTkQgYmFja2VuZF90eXBlID0gJ2NsaWVudCBiYWNrZW5kJwopIEFTIHNlc3Npb25zX2lzb2xhdGVkIFxnc2V0ClxpZiA6c2Vzc2lvbnNfaXNvbGF0ZWQKXGVsc2UKICAgIFNFTEVDVCAxIC8gMDsKXGVuZGlmClNRTAogICAgICAgIHNxbCAtZCAiJGRhdGFiYXNlIiAtdiByb2xlPSIkbWlncmF0b3IiIC12IHNsb3Q9IiRQUkVWSUVXX1JPTEUiIDw8J1NRTCcKUkVWT0tFIEFMTCBPTiBTQ0hFTUEgcHVibGljIEZST00gUFVCTElDOwpHUkFOVCBVU0FHRSwgQ1JFQVRFIE9OIFNDSEVNQSBwdWJsaWMgVE8gOiJyb2xlIjsKR1JBTlQgVVNBR0UgT04gU0NIRU1BIHB1YmxpYyBUTyA6InNsb3QiOwpTUUwKICAgICAgICBzcWwgLWQgcG9zdGdyZXMgLXYgZGI9IiRkYXRhYmFzZSIgLXYgcm9sZT0iJG1pZ3JhdG9yIiAtdiBzbG90PSIkUFJFVklFV19ST0xFIiA8PCdTUUwnCkJFR0lOOwpHUkFOVCBDT05ORUNUIE9OIERBVEFCQVNFIDoiZGIiIFRPIDoicm9sZSIsIDoic2xvdCI7CkFMVEVSIFJPTEUgOiJyb2xlIiBMT0dJTjsKQ09NTUlUOwpTUUwKICAgICAgICBlY2hvICdSRUhFQVJTQUxfQUNDRVNTX1JFQURZJwogICAgICAgIGV4ZWMgc2xlZXAgNzIwMAogICAgICAgIDs7CiAgICBtaWdyYXRlKQogICAgICAgIHRlc3QgIiRQR1VTRVIiID0gIiRtaWdyYXRvciIKICAgICAgICBwcmludGYgJyVzXG4nICcjIS9iaW4vc2gnICdleGVjIC9iaW4vc2ggL3RtcC9yZWhlYXJzYWwuc2ggdmVyaWZ5JyA+IC90bXAvcmVoZWFyc2FsLXZlcmlmeQogICAgICAgIGNobW9kIDcwMCAvdG1wL3JlaGVhcnNhbC12ZXJpZnkKICAgICAgICBsb2dpbiAiJGRhdGFiYXNlIgogICAgICAgIHByaW50ZiAnJXMnICIkQkFTRUxJTkVfU1FMIiB8IGJhc2U2NCAtZCA+IC90bXAvYmFzZWxpbmUuc3FsCiAgICAgICAgcHJpbnRmICclcycgIiRDQU5ESURBVEVfU1FMIiB8IGJhc2U2NCAtZCA+IC90bXAvY2FuZGlkYXRlLnNxbAogICAgICAgIGZvciBpbnB1dCBpbiAvdG1wL2Jhc2VsaW5lLnNxbCAvdG1wL2NhbmRpZGF0ZS5zcWw7IGRvCiAgICAgICAgICAgIHRlc3QgLXMgIiRpbnB1dCIKICAgICAgICAgICAgaWYgZ3JlcCAtRnEgJ1wnICIkaW5wdXQiOyB0aGVuCiAgICAgICAgICAgICAgICBlY2hvICdSZWhlYXJzYWwgU1FMIG11c3Qgbm90IHVzZSBwc3FsIGNvbW1hbmRzLicgPiYyCiAgICAgICAgICAgICAgICBleGl0IDEKICAgICAgICAgICAgZmkKICAgICAgICBkb25lCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC1mIC90bXAvYmFzZWxpbmUuc3FsCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIDw8J1NRTCcKSU5TRVJUIElOVE8gIlByb2R1Y3RzIiAoIklkIiwgIk5hbWUiLCAiUHJpY2UiLCAiVmVyc2lvbiIpClZBTFVFUyAoMTEwMDAxLCAnQXp1cmUgbWlncmF0aW9uIHJlaGVhcnNhbCBiYXNlbGluZScsIDE5LCA3KTsKSU5TRVJUIElOVE8gIlByb2R1Y3RVcGRhdGVPdXRib3giCiAgICAoIkV2ZW50SWQiLCAiUHJvZHVjdElkIiwgIlByb2R1Y3RWZXJzaW9uIiwgIk5hbWUiLCAiUHJpY2UiLCAiT2NjdXJyZWRBdCIsICJBdmFpbGFibGVBdCIsICJBdHRlbXB0Q291bnQiLCAiUHVibGlzaGVkQXQiKQpTRUxFQ1QgZXZlbnRzLmlkLCBwcm9kdWN0LiJJZCIsIGV2ZW50cy52ZXJzaW9uLCBwcm9kdWN0LiJOYW1lIiwgcHJvZHVjdC4iUHJpY2UiLCAnMjAyNi0wMS0wMSAxMDowMDowMCswMCcsCiAgICAgICBldmVudHMuYXZhaWxhYmxlLCBldmVudHMuYXR0ZW1wdHMsIGV2ZW50cy5wdWJsaXNoZWQKRlJPTSAiUHJvZHVjdHMiIEFTIHByb2R1Y3QKQ1JPU1MgSk9JTiAoVkFMVUVTCiAgICAoJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSc6OnV1aWQsIDYsICcyMDI2LTAxLTAxIDEwOjAwOjAwKzAwJzo6dGltZXN0YW1wdHosIDEsICcyMDI2LTAxLTAxIDEwOjAwOjAxKzAwJzo6dGltZXN0YW1wdHopLAogICAgKCc3NTAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDInOjp1dWlkLCA3LCAnMjA5OS0wMS0wMSAxMDowMDowMCswMCc6OnRpbWVzdGFtcHR6LCAzLCBOVUxMKQopIEFTIGV2ZW50cyhpZCwgdmVyc2lvbiwgYXZhaWxhYmxlLCBhdHRlbXB0cywgcHVibGlzaGVkKQpXSEVSRSBwcm9kdWN0LiJOYW1lIiA9ICdBenVyZSBtaWdyYXRpb24gcmVoZWFyc2FsIGJhc2VsaW5lJzsKU1FMCiAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC1mIC90bXAvY2FuZGlkYXRlLnNxbAogICAgICAgIHNxbCAtZCAiJGRhdGFiYXNlIiAtdiBhcHA9IiRQUkVWSUVXX1JPTEUiIDw8J1NRTCcKR1JBTlQgU0VMRUNULCBJTlNFUlQsIFVQREFURSwgREVMRVRFIE9OIEFMTCBUQUJMRVMgSU4gU0NIRU1BIHB1YmxpYyBUTyA6ImFwcCI7ClJFVk9LRSBJTlNFUlQsIFVQREFURSwgREVMRVRFIE9OICJfX0VGTWlncmF0aW9uc0hpc3RvcnkiIEZST00gOiJhcHAiOwpHUkFOVCBVU0FHRSwgU0VMRUNUIE9OIEFMTCBTRVFVRU5DRVMgSU4gU0NIRU1BIHB1YmxpYyBUTyA6ImFwcCI7ClNRTAogICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9NSUdSQVRJT05fUkVBRFknCiAgICAgICAgZXhlYyBzbGVlcCA3MjAwCiAgICAgICAgOzsKICAgIHZlcmlmeSkKICAgICAgICB0ZXN0ICIkUEdVU0VSIiA9ICIkbWlncmF0b3IiCiAgICAgICAgbG9naW4gIiRkYXRhYmFzZSIKICAgICAgICBzcWwgLWQgIiRkYXRhYmFzZSIgLXYgZGVsZXRlcz0iJEVYUEVDVEVEX0RFTEVURVMiIDw8J1NRTCcKQkVHSU4gUkVBRCBPTkxZOwpTRUxFQ1Qgc2V0X2NvbmZpZygncmVoZWFyc2FsLmV4cGVjdGVkX2RlbGV0ZXMnLCA6J2RlbGV0ZXMnLCB0cnVlKTsKRE8gJCQKREVDTEFSRSBleHBlY3RlZF9kZWxldGVzIGpzb25iIDo9IGN1cnJlbnRfc2V0dGluZygncmVoZWFyc2FsLmV4cGVjdGVkX2RlbGV0ZXMnKTo6anNvbmI7CkJFR0lOCiAgICBJRiBOT1QgRVhJU1RTICgKICAgICAgICBTRUxFQ1QgRlJPTSAiUHJvZHVjdHMiIFdIRVJFICJOYW1lIiA9ICdBenVyZSBtaWdyYXRpb24gcmVoZWFyc2FsIGJhc2VsaW5lJwogICAgICAgICAgQU5EICJJZCIgPSAxMTAwMDEgQU5EICJQcmljZSIgPSAxOSBBTkQgIlZlcnNpb24iID0gNwogICAgKSBUSEVOCiAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgcmVoZWFyc2FsIGJhc2VsaW5lIHByb2R1Y3Qgd2FzIG5vdCBwcmVzZXJ2ZWQnOwogICAgRU5EIElGOwogICAgSUYgKFNFTEVDVCBjb3VudCgqKSBGUk9NICJQcm9kdWN0VXBkYXRlT3V0Ym94IiBXSEVSRSAiUHJvZHVjdElkIiA9IDExMDAwMQogICAgICAgIEFORCAiTmFtZSIgPSAnQXp1cmUgbWlncmF0aW9uIHJlaGVhcnNhbCBiYXNlbGluZScgQU5EICJQcmljZSIgPSAxOSBBTkQgKAogICAgICAgICAgICAoIkV2ZW50SWQiID0gJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMScgQU5EICJQcm9kdWN0VmVyc2lvbiIgPSA2CiAgICAgICAgICAgICAgICBBTkQgIlB1Ymxpc2hlZEF0IiA9ICcyMDI2LTAxLTAxIDEwOjAwOjAxKzAwJyBBTkQgIkF0dGVtcHRDb3VudCIgPSAxKQogICAgICAgICAgICBPUiAoIkV2ZW50SWQiID0gJzc1MDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMicgQU5EICJQcm9kdWN0VmVyc2lvbiIgPSA3CiAgICAgICAgICAgICAgICBBTkQgIlB1Ymxpc2hlZEF0IiBJUyBOVUxMIEFORCAiQXR0ZW1wdENvdW50IiA9IDMpKSkgPD4gMiBUSEVOCiAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgaGlzdG9yaWNhbCBwZW5kaW5nIGFuZCBjb25maXJtZWQgZXZlbnRzIHdlcmUgbm90IHByZXNlcnZlZCc7CiAgICBFTkQgSUY7CiAgICBJRiBqc29uYl9hcnJheV9sZW5ndGgoZXhwZWN0ZWRfZGVsZXRlcykgPiAwIFRIRU4KICAgICAgICBJRiAoU0VMRUNUIGNvdW50KCopIEZST00gIlByb2R1Y3REZWxldGlvbk91dGJveCIpIDw+IGpzb25iX2FycmF5X2xlbmd0aChleHBlY3RlZF9kZWxldGVzKQogICAgICAgICAgIE9SIEVYSVNUUyAoU0VMRUNUICJQcm9kdWN0SWQiLCAiUHJvZHVjdFZlcnNpb24iIEZST00gIlByb2R1Y3REZWxldGlvbk91dGJveCIKICAgICAgICAgICAgICAgIEVYQ0VQVCBBTEwgU0VMRUNUIGlkLCB2ZXJzaW9uIEZST00ganNvbmJfdG9fcmVjb3Jkc2V0KGV4cGVjdGVkX2RlbGV0ZXMpIEFTIGV2ZW50cyhpZCBpbnRlZ2VyLCB2ZXJzaW9uIGJpZ2ludCkpCiAgICAgICAgICAgT1IgRVhJU1RTIChTRUxFQ1QgRlJPTSAiUHJvZHVjdERlbGV0aW9uT3V0Ym94IiBXSEVSRSAiUHJvZHVjdFZlcnNpb24iIDwgMQogICAgICAgICAgICAgICBPUiAiRXZlbnRJZCIgPSAnMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwJzo6dXVpZAogICAgICAgICAgICAgICBPUiAiUmVxdWVzdFRyYWNlUGFyZW50IiBJUyBOVUxMIE9SIGxlbmd0aCgiUmVxdWVzdFRyYWNlUGFyZW50IikgPD4gNTUpIFRIRU4KICAgICAgICAgICAgUkFJU0UgRVhDRVBUSU9OICdUaGUgZXhwZWN0ZWQgZGVsZXRpb24gZXZlbnRzIHdlcmUgbm90IGR1cmFibHkgcmVjb3JkZWQgYW5kIGNvcnJlbGF0ZWQnOwogICAgICAgIEVORCBJRjsKICAgIEVORCBJRjsKRU5EICQkOwpDT01NSVQ7ClNRTAogICAgICAgIGVjaG8gJ1JFSEVBUlNBTF9EQVRBQkFTRV9WRVJJRklFRCcKICAgICAgICA7OwogICAgY2xlYW51cCkKICAgICAgICB0ZXN0ICIkUEdVU0VSIiA9ICdpZC1wcm9kdWN0cy1ib290c3RyYXAtZGV2JwogICAgICAgIGxvZ2luIHBvc3RncmVzCiAgICAgICAgcm9sZV9zdGF0dXM9JChzcWwgLWQgcG9zdGdyZXMgLUF0IC12IGRiPSIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgLXYgbWFya2VyPSIkbWFya2VyIiA8PCdTUUwnClNFTEVDVCBDQVNFCiAgICBXSEVOIEVYSVNUUyAoU0VMRUNUIEZST00gcGdfZGF0YWJhc2UgV0hFUkUgZGF0bmFtZSA9IDonZGInIEFORCBzaG9ial9kZXNjcmlwdGlvbihvaWQsICdwZ19kYXRhYmFzZScpIDw+IDonbWFya2VyJykKICAgICAgICBUSEVOICd1bmV4cGVjdGVkJwogICAgV0hFTiBOT1QgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJykgVEhFTiAnYWJzZW50JwogICAgV0hFTiBFWElTVFMgKFNFTEVDVCBGUk9NIHBnX2RhdGFiYXNlIFdIRVJFIGRhdG5hbWUgPSA6J2RiJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfZGF0YWJhc2UnKSA9IDonbWFya2VyJykKICAgICBBTkQgRVhJU1RTIChTRUxFQ1QgRlJPTSBwZ19yb2xlcyBXSEVSRSByb2xuYW1lID0gOidyb2xlJyBBTkQgc2hvYmpfZGVzY3JpcHRpb24ob2lkLCAncGdfYXV0aGlkJykgPSA6J21hcmtlcicpCiAgICAgICAgVEhFTiAnb3duZWQnCiAgICBFTFNFICd1bmV4cGVjdGVkJwpFTkQ7ClNRTAopCiAgICAgICAgaWYgWyAiJHJvbGVfc3RhdHVzIiA9IG93bmVkIF07IHRoZW4KICAgICAgICAgICAgc3FsIC1kICIkZGF0YWJhc2UiIC12IHJvbGU9IiRtaWdyYXRvciIgPDwnU1FMJwpHUkFOVCA6InJvbGUiIFRPIENVUlJFTlRfVVNFUjsKRFJPUCBPV05FRCBCWSA6InJvbGUiOwpTUUwKICAgICAgICAgICAgc3FsIC1kIHBvc3RncmVzIC12IHJvbGU9IiRtaWdyYXRvciIgPDwnU1FMJwpEUk9QIFJPTEUgOiJyb2xlIjsKU1FMCiAgICAgICAgZWxzZQogICAgICAgICAgICB0ZXN0ICIkcm9sZV9zdGF0dXMiID0gYWJzZW50CiAgICAgICAgZmkKICAgICAgICBlY2hvICdSRUhFQVJTQUxfUk9MRVNfUkVNT1ZFRCcKICAgICAgICA7OwogICAgKikgZXhpdCAxIDs7CmVzYWMK"
+                },
+                {
+                  "name": "PGHOST",
+                  "value": "psql-products-dev-example1.postgres.database.azure.com"
+                },
+                {
+                  "name": "REHEARSAL_DATABASE",
+                  "value": "products_pr_42_1234567_1"
+                },
+                {
+                  "name": "PREVIEW_ROLE",
+                  "value": "app-products-dev-example1-preview"
+                },
+                {
+                  "name": "REHEARSAL_PHASE",
+                  "value": "migrate"
+                },
+                {
+                  "name": "PGUSER",
+                  "value": "products_pr_42_1234567_1_migrator"
+                },
+                {
+                  "name": "CLIENT_ID",
+                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-pr-42-1234567-1-migration', '2024-11-30').clientId]"
+                },
+                {
+                  "name": "BASELINE_SQL",
+                  "value": "U0VMRUNUIDE7"
+                },
+                {
+                  "name": "CANDIDATE_SQL",
+                  "value": "U0VMRUNUIDI7"
+                },
+                {
+                  "name": "EXPECTED_DELETES",
+                  "value": "[]"
+                },
+                {
+                  "name": "ACCESS_HELPER",
+                  "value": "aci-pr-42-1234567-1-access"
+                }
+              ],
+              "image": "docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f",
+              "livenessProbe": null,
+              "ports": null,
+              "readinessProbe": null,
+              "securityContext": null,
+              "volumeMounts": null,
+              "resources": {
+                "requests": {
+                  "cpu": 1,
+                  "gpu": null,
+                  "memoryInGB": 1
+                },
+                "limits": null
+              }
+            }
+          }
+        ],
+        "subnetIds": [
+          {
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+            "name": null
+          }
+        ],
+        "diagnostics": null,
+        "encryptionProperties": null,
+        "restartPolicy": "Never",
+        "sku": "Standard",
+        "osType": "Linux",
+        "priority": "Regular",
+        "containerGroupProfile": null,
+        "standbyPoolProfile": null,
+        "imageRegistryCredentials": null,
+        "initContainers": null,
+        "volumes": null,
+        "ipAddress": null,
+        "dnsConfig": null,
+        "confidentialComputeProperties": null,
+        "extensions": null,
+        "identityAcls": null
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {
+    "databaseResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1"
+  }
+}

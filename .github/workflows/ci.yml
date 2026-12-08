@@ -139,12 +139,23 @@ jobs:
           bicep restore infra/github-oidc/main.bicep
           bicep lint infra/github-oidc/main.bicep --no-restore
           bicep build infra/github-oidc/main.bicep --no-restore --stdout > /dev/null
+          bicep restore infra/github-oidc/rehearsal-access.bicep
+          bicep lint infra/github-oidc/rehearsal-access.bicep --no-restore
+          bicep build infra/github-oidc/rehearsal-access.bicep --no-restore --stdout > /dev/null
+          bicep restore infra/rehearsal/main.bicep
+          bicep lint infra/rehearsal/main.bicep --no-restore
+          bicep build infra/rehearsal/main.bicep --no-restore --stdout > /dev/null
       - name: Validate the checked-in Bicep snapshot
         run: |
           bicep snapshot infra/products.preview.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
           bicep snapshot infra/github-oidc/bootstrap.preview.bicepparam --mode validate \
+            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
+            --resource-group rg-products-snapshot --location swedencentral
+          bicep snapshot infra/github-oidc/rehearsal-access.preview.bicepparam --mode validate \
+            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e --location swedencentral
+          bicep snapshot infra/rehearsal/rehearsal.preview.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
       - name: Enforce AVM-first for local infrastructure modules
