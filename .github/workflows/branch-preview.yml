@@ -1,42 +1,83 @@
-# Run from main with a non-main branch and its exact commit. An empty plan hash
-# runs the Azure what-if and read-only access checks. An approved hash publishes
-# the branch package to the preview slot and checks its version and health.
-#
-# For the authentication check, the workflow uses the preview API key to POST
-# a dummy product to /api/products on the slot. The API saves it normally in
-# products_preview with name "Release preview <run-id>/<attempt>" and price 1.
-# Using the returned ID, the workflow expects GET without a key to return 401
-# and GET with the preview key to return 200 and match the product it created.
-# The GitHub Actions run summary shows all results under Products branch preview.
-
 name: Release Products branch preview
 
 on:
-  workflow_dispatch:
-    inputs:
-      branch:
-        description: Non-main branch to build and deploy.
-        required: true
-        type: string
-      commit:
-        description: Full commit SHA at the selected branch tip.
-        required: true
-        type: string
-      approved_plan_hash:
-        description: Leave blank to preview. Supply the reviewed branch plan hash to publish.
-        required: false
-        type: string
+  workflow_run:
+    workflows: [Main CI]
+    types: [completed]
 
 permissions:
   contents: read
 
-concurrency:
-  group: products-azure-release
-  cancel-in-progress: false
-
 jobs:
-  plan:
-    if: github.ref == 'refs/heads/main'
+  candidate:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.request.outputs.pr }}
+      head: ${{ steps.request.outputs.head }}
+      base: ${{ steps.request.outputs.base }}
+      scope: ${{ steps.select.outputs.scope }}
+      cases: ${{ steps.select.outputs.cases }}
+    steps:
+      - name: Confirm successful CI belongs to a current same-repository draft
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+        run: |
+          [[ "$HEAD" =~ ^[0-9a-f]{40}$ && "$BRANCH" != main ]]
+          [[ "$RUN_PATH" == .github/workflows/ci.yml ]]
+          git check-ref-format "refs/heads/$BRANCH"
+          requests=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f per_page=100)
+          request=$(jq -c --arg repo "$GITHUB_REPOSITORY" --arg head "$HEAD" --arg branch "$BRANCH" '
+            [.[] | select(.draft and .head.repo.full_name == $repo and
+                          .head.ref == $branch and .head.sha == $head)]
+            | if length == 1 then .[0] else empty end' <<< "$requests")
+          if [[ -z "$request" ]]; then
+            echo 'No current same-repository draft matches this successful CI run.'
+            exit 0
+          fi
+          base=$(jq -er .base.sha <<< "$request")
+          pr=$(jq -er .number <<< "$request")
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$pr" =~ ^[1-9][0-9]*$ ]]
+          printf 'pr=%s\nhead=%s\nbase=%s\n' "$pr" "$HEAD" "$base" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.request.outputs.pr != ''
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.request.outputs.pr != ''
+        with:
+          ref: ${{ steps.request.outputs.head }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select declarative acceptance cases
+        id: select
+        if: steps.request.outputs.pr != ''
+        env:
+          BASE: ${{ steps.request.outputs.base }}
+          HEAD: ${{ steps.request.outputs.head }}
+        run: |
+          git -C candidate merge-base --is-ancestor "$BASE" "$HEAD" ||
+            { echo 'Update the draft branch to the current main before preview.'; exit 1; }
+          python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD"
+
+  preflight:
+    if: needs.candidate.outputs.scope == 'feature'
+    needs: candidate
     uses: ./.github/workflows/release.yml
     with:
       preview_only: true
@@ -44,51 +85,21 @@ jobs:
       contents: read
       id-token: write
 
-  approval:
-    needs: plan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    permissions: {}
-    steps:
-      - name: Bind Azure what-if to the exact branch commit
-        env:
-          PREVIEW_BRANCH: ${{ inputs.branch }}
-          PREVIEW_COMMIT: ${{ inputs.commit }}
-          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
-          STACK_PLAN_HASH: ${{ needs.plan.outputs.stack_plan_hash }}
-        run: |
-          [[ "$PREVIEW_BRANCH" != main && "$PREVIEW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          git check-ref-format "refs/heads/$PREVIEW_BRANCH"
-          [[ "$STACK_PLAN_HASH" =~ ^[A-Fa-f0-9]{64}$ ]]
-          hash=$(printf '%s\n' "$STACK_PLAN_HASH" "$GITHUB_SHA" "$PREVIEW_BRANCH" "$PREVIEW_COMMIT" preview |
-            sha256sum | cut -d ' ' -f 1)
-          echo "Azure branch plan hash **$hash** for commit **$PREVIEW_COMMIT**." >> "$GITHUB_STEP_SUMMARY"
-          if [[ -z "$APPROVED_PLAN_HASH" ]]; then
-            echo 'Review the Azure stack what-if artifact. Dispatch again with the reviewed branch plan hash to publish.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            test "$hash" = "$APPROVED_PLAN_HASH"
-          fi
-
   package:
-    if: inputs.approved_plan_hash != ''
-    needs: approval
+    if: needs.candidate.outputs.scope == 'feature'
+    needs: candidate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.package_tests.outputs.digest }}
     steps:
-      - name: Validate release inputs
-        env:
-          PREVIEW_BRANCH: ${{ inputs.branch }}
-          PREVIEW_COMMIT: ${{ inputs.commit }}
-        run: |
-          [[ "$PREVIEW_BRANCH" != main && "$PREVIEW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          git check-ref-format "refs/heads/$PREVIEW_BRANCH"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/heads/${{ inputs.branch }}
+          ref: ${{ needs.candidate.outputs.head }}
           persist-credentials: false
       - name: Confirm the reviewed branch commit
         env:
-          PREVIEW_COMMIT: ${{ inputs.commit }}
+          PREVIEW_COMMIT: ${{ needs.candidate.outputs.head }}
         run: test "$(git rev-parse HEAD)" = "$PREVIEW_COMMIT"
       - name: Check out the workflow revision's test runner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,7 +116,7 @@ jobs:
       - name: Test and package the branch
         id: package_tests
         env:
-          PREVIEW_COMMIT: ${{ inputs.commit }}
+          PREVIEW_COMMIT: ${{ needs.candidate.outputs.head }}
         run: |
           results="$RUNNER_TEMP/preview-test-results"
           mkdir -p "$results"
@@ -116,6 +127,8 @@ jobs:
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$PREVIEW_COMMIT"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
+          sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1 >> "$results/package-sha256.txt"
+          echo "digest=$(cat "$results/package-sha256.txt")" >> "$GITHUB_OUTPUT"
       - name: Retain the branch API test results
         if: ${{ always() && (steps.package_tests.outcome == 'success' || steps.package_tests.outcome == 'failure') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -124,6 +137,7 @@ jobs:
           path: |
             ${{ runner.temp }}/preview-test-results/*.trx
             ${{ runner.temp }}/preview-test-results/tested-commit.txt
+            ${{ runner.temp }}/preview-test-results/package-sha256.txt
           if-no-files-found: warn
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -133,13 +147,16 @@ jobs:
           retention-days: 1
 
   preview:
-    if: ${{ !cancelled() && needs.approval.result == 'success' && (inputs.approved_plan_hash == '' || needs.package.result == 'success') }}
-    needs: [approval, package]
+    needs: [candidate, preflight, package]
+    concurrency:
+      group: products-azure-release
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: azure-products-preview
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
     outputs:
       endpoint: ${{ steps.slot.outputs.endpoint }}
@@ -148,9 +165,13 @@ jobs:
       seed: ${{ steps.probe.outputs.seed }}
       anonymous: ${{ steps.probe.outputs.anonymous }}
       authenticated: ${{ steps.probe.outputs.authenticated }}
+      acceptance: ${{ steps.acceptance.outcome }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        if: inputs.approved_plan_hash != ''
         with:
           name: products-preview-package
           path: ${{ runner.temp }}
@@ -174,22 +195,26 @@ jobs:
             --query properties.defaultHostName --output tsv)
           test "$hostname" = "$APP_NAME-preview.azurewebsites.net"
           echo "endpoint=https://$hostname" >> "$GITHUB_OUTPUT"
-      - name: Check preview SCM access
-        if: inputs.approved_plan_hash == ''
+      - name: Confirm the draft and verified package before publishing
         shell: pwsh
         env:
           SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
+          PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.candidate.outputs.pr }}
+          BASE: ${{ needs.candidate.outputs.base }}
+          HEAD: ${{ needs.candidate.outputs.head }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $slotHost = ([uri]$env:SLOT_ENDPOINT).Host
-          $scmHost = $slotHost.Replace('.azurewebsites.net', '.scm.azurewebsites.net')
-          $token = az account get-access-token --query accessToken -o tsv
-          if ($LASTEXITCODE -ne 0 -or !$token) { throw 'Could not authorize the preview SCM check.' }
-          $null = Invoke-WebRequest -Method Get -Uri "https://$scmHost/api/deployments" `
-            -Headers @{ Authorization = "Bearer $token" } -MaximumRedirection 0 -TimeoutSec 45
-          Write-Host 'The dedicated preview identity successfully read the SCM deployment inventory.'
+          $request = gh api "repos/$env:GITHUB_REPOSITORY/pulls/$env:PR" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $request.state -ne 'open' -or !$request.draft -or
+              $request.base.ref -cne 'main' -or $request.head.repo.full_name -cne $env:GITHUB_REPOSITORY -or
+              $request.head.sha -cne $env:HEAD -or $request.base.sha -cne $env:BASE) {
+            throw 'The draft PR head or base changed. Start a fresh preview.'
+          }
+          $package = Join-Path $env:RUNNER_TEMP 'products.zip'
+          if ((Get-FileHash -LiteralPath $package).Hash -ine $env:PACKAGE_DIGEST) { throw 'Package hash mismatch.' }
       - name: Publish to the preview slot
-        if: inputs.approved_plan_hash != ''
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
         with:
           app-name: ${{ vars.PRODUCTS_APP_NAME }}
@@ -197,12 +222,11 @@ jobs:
           slot-name: preview
           package: ${{ runner.temp }}/products.zip
       - name: Verify the preview slot
-        if: inputs.approved_plan_hash != ''
         id: probe
         shell: pwsh
         env:
           SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
-          PREVIEW_COMMIT: ${{ inputs.commit }}
+          PREVIEW_COMMIT: ${{ needs.candidate.outputs.head }}
           PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -290,31 +314,56 @@ jobs:
             }
           }
 
+      - name: Verify the changed feature against Azure
+        id: acceptance
+        env:
+          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
+          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
+          PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
+        run: python3 scripts/hosted-preview.py run "$RUNNER_TEMP/preview-acceptance.json"
+      - name: Retain feature acceptance cases
+        if: always() && steps.acceptance.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-preview-acceptance
+          path: ${{ runner.temp }}/preview-acceptance.json
+          if-no-files-found: warn
+
   summary:
-    if: ${{ always() && github.ref == 'refs/heads/main' }}
-    needs: [approval, package, preview]
+    if: ${{ always() && needs.candidate.outputs.pr != '' }}
+    needs: [candidate, preflight, package, preview]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.preview.outputs.acceptance == 'success' || needs.preview.outputs.acceptance == 'failure'
+        continue-on-error: true
+        with:
+          name: products-preview-acceptance
+          path: ${{ runner.temp }}
       - name: Write branch preview results
         shell: pwsh
         env:
-          PREVIEW_COMMIT: ${{ inputs.commit }}
-          APPROVAL_RESULT: ${{ needs.approval.result }}
+          PREVIEW_COMMIT: ${{ needs.candidate.outputs.head }}
+          PREVIEW_PR: ${{ needs.candidate.outputs.pr }}
+          PREVIEW_BASE: ${{ needs.candidate.outputs.base }}
+          PREVIEW_SCOPE: ${{ needs.candidate.outputs.scope }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+          PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
           PACKAGE_RESULT: ${{ needs.package.result }}
+          PREFLIGHT_RESULT: ${{ needs.preflight.result }}
           PREVIEW_RESULT: ${{ needs.preview.result }}
-          PUBLISH_APPROVED: ${{ inputs.approved_plan_hash != '' }}
           SLOT_ENDPOINT: ${{ needs.preview.outputs.endpoint }}
           HEALTH_RESULT: ${{ needs.preview.outputs.health }}
           VERSION_RESULT: ${{ needs.preview.outputs.version }}
           SEED_RESULT: ${{ needs.preview.outputs.seed }}
           ANONYMOUS_RESULT: ${{ needs.preview.outputs.anonymous }}
           AUTH_RESULT: ${{ needs.preview.outputs.authenticated }}
+          ACCEPTANCE_RESULT: ${{ needs.preview.outputs.acceptance }}
         run: |
           $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
           $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
-          $previewMode = if ($env:PUBLISH_APPROVED -eq 'true') { 'Deploy and verify' } else { 'Read-only slot access check' }
           $checks = @(
             @{ name = 'Liveness and commit'; expected = 'GET /version returns HTTP 200 and the selected commit'; actual = $env:VERSION_RESULT }
             @{ name = 'PostgreSQL readiness'; expected = 'GET /health returns HTTP 200 Healthy'; actual = $env:HEALTH_RESULT }
@@ -326,10 +375,16 @@ jobs:
             '## Products branch preview'
             ''
             "**Commit** $commit"
+            "**PR** $env:PREVIEW_PR"
+            "**Base commit** $env:PREVIEW_BASE"
+            "**Scope** $env:PREVIEW_SCOPE"
+            "**Main CI run** [$env:CI_RUN_ID]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:CI_RUN_ID)"
+            "**Package SHA-256** $env:PACKAGE_DIGEST"
             "**Slot endpoint** $endpoint"
-            "**Azure plan and approval check** $env:APPROVAL_RESULT  "
             "**Build and test** $env:PACKAGE_RESULT  "
-            "**$previewMode** $env:PREVIEW_RESULT"
+            "**Azure read-only preflight** $env:PREFLIGHT_RESULT"
+            "**Deploy and verify** $env:PREVIEW_RESULT"
+            "**Feature acceptance** $env:ACCEPTANCE_RESULT"
             ''
             '| Check | Expected | Result |'
             '| --- | --- | --- |'
@@ -338,11 +393,89 @@ jobs:
               "| $($check.name) | $($check.expected) | $actual |"
             }
           )
+          if ($env:PREVIEW_SCOPE -in @('infrastructure', 'migration')) {
+            $report += '', 'Separate sandbox rehearsal required. This slot run cannot certify an infrastructure apply or schema upgrade.'
+          }
+          if ($env:PREVIEW_SCOPE -eq 'unclassified') {
+            $report += '', 'Azure scope needs review. The changed paths could not be classified.'
+          }
+          $acceptancePath = Join-Path $env:RUNNER_TEMP 'preview-acceptance.json'
+          $cases = @()
+          if (Test-Path -LiteralPath $acceptancePath) {
+            $cases = @(Get-Content -LiteralPath $acceptancePath -Raw | ConvertFrom-Json)
+            $report += '', '| Case | Requirement | Action | Expected | Observed | Result |',
+              '| --- | --- | --- | --- | --- | --- |'
+            foreach ($case in $cases) {
+              foreach ($step in $case.steps) {
+                $result = if ($step.passed) { 'Passed' } else { 'Failed or skipped' }
+                $report += "| $($case.id) | $($case.requirement) | $($step.action) | $($step.expected) | $($step.observed) | $result |"
+              }
+            }
+          }
+          if ($env:ACCEPTANCE_RESULT -eq 'success' -and !$cases.Count) {
+            throw 'Successful feature acceptance must have recorded case results.'
+          }
+          [ordered]@{
+            pr = $env:PREVIEW_PR
+            commit = $commit
+            base = $env:PREVIEW_BASE
+            scope = $env:PREVIEW_SCOPE
+            workflowSha = $env:GITHUB_SHA
+            ciRunId = $env:CI_RUN_ID
+            packageSha256 = $env:PACKAGE_DIGEST
+            endpoint = $endpoint
+            deployment = $env:PREVIEW_RESULT
+            acceptance = $env:ACCEPTANCE_RESULT
+            checkedAt = [DateTimeOffset]::UtcNow.ToString('o')
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'preview-evidence.json')
           $report >> $env:GITHUB_STEP_SUMMARY
           Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'branch-preview-checks.md') -Value $report
       - name: Retain branch preview check results
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: products-preview-checks
-          path: ${{ runner.temp }}/branch-preview-checks.md
+          path: |
+            ${{ runner.temp }}/branch-preview-checks.md
+            ${{ runner.temp }}/preview-evidence.json
           if-no-files-found: error
+
+  readiness:
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.candidate.outputs.pr != '' && needs.candidate.outputs.base != '' }}
+    needs: [candidate, preview, summary]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Record Azure readiness on the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.candidate.outputs.pr }}
+          HEAD: ${{ needs.candidate.outputs.head }}
+          BASE: ${{ needs.candidate.outputs.base }}
+          SCOPE: ${{ needs.candidate.outputs.scope }}
+          RESULT: ${{ needs.preview.result }}
+          ACCEPTANCE: ${{ needs.preview.outputs.acceptance }}
+          SUMMARY: ${{ needs.summary.result }}
+        run: |
+          request=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          jq -e --arg head "$HEAD" --arg base "$BASE" --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .base.ref == "main" and .head.repo.full_name == $repo and
+            .head.sha == $head and .base.sha == $base' <<< "$request" >/dev/null ||
+            { echo 'The PR head or base changed. Start a fresh preview.'; exit 1; }
+          if [[ "$SCOPE" == documentation && "$SUMMARY" == success ]]; then
+            state=success note='Azure deployment inapplicable for this change'
+          elif [[ "$SCOPE" == infrastructure || "$SCOPE" == migration ]]; then
+            state=failure note='Separate Azure sandbox rehearsal required'
+          elif [[ "$SCOPE" != feature ]]; then
+            state=failure note='Azure scope could not be classified'
+          elif [[ "$RESULT" == success && "$ACCEPTANCE" == success && "$SUMMARY" == success ]]; then
+            state=success note='Azure deployment and feature acceptance passed'
+          else
+            state=failure note='Azure preview or feature acceptance failed'
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+            -f state="$state" -f context=products/azure-preview -f description="$note" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          [[ "$state" != failure ]]

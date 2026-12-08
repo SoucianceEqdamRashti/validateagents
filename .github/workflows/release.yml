@@ -32,7 +32,7 @@ permissions:
 
 concurrency:
   group: ${{ inputs.preview_only && 'products-azure-plan' || 'products-azure-release' }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
