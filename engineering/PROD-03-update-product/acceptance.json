@@ -1,0 +1,16 @@
+[
+  {
+    "id": "PROD-03-AZURE-UPDATE",
+    "requirement": "PROD-03-COMMIT",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 401, "anonymous": true },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 412, "precondition": "stale" },
+      { "action": "read", "status": 200 }
+    ]
+  }
+]

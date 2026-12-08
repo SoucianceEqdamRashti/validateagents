@@ -36,13 +36,15 @@ Use the approved root coverage policy and each feature's requirements and verifi
 
 Put the change summary and acceptance in the pull request description and specialist findings in its review. Include mutation scope, threshold, score, counts, and critical outcomes. Attribute each survivor's changed behavior, significance, and disposition. If mutation is inapplicable or covered by an owning feature, record that decision in the PR and link the applicable run.
 
+Open application feature PRs as drafts. After Main CI succeeds, the trusted preview workflow automatically deploys the tested feature package and runs the approved feature cases. Before requesting review, verify the Azure evidence matches the current PR head and base and link it in the PR description. Follow the [hosted feature acceptance runbook](infra/README.md#hosted-feature-acceptance).
+
 Use the shared verification-governance Run and Check entry points with the frozen plan. Keep local native results in the ignored `TestResults/v/` directory during qualification and publish CI execution reports as run artifacts. Remove scratch inputs and tool processes. Use repository-relative links to checked-in inputs and link execution evidence from the PR. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
 
 [Local verification workflow](engineering/verification/README.md)
 
 ## Code Review Rules
 
-- Flag any release path that can mutate Azure or publish the API without explicit approval of the Azure what-if for the exact commit being deployed. The deployment must recompute the plan and stop if its hash differs from the approved hash. Check new triggers, fallback paths, and retries for bypasses.
+- An application-only build from a same-repository draft PR has standing approval for automated publishing to the designated dev preview slot through the trusted workflow on `main`. Require successful CI, an exact tested commit, and a verified package. Live publishing and changes to Azure infrastructure or database migrations require explicit approval of the applicable reviewed plan. Azure stack deployment must recompute the what-if and stop if its hash differs from the approved hash. Check new triggers, fallback paths, and retries for bypasses.
 - Flag changes that can detach or delete a resource intended to remain managed by the stack. Check resource names, scopes, conditional modules, and unmanage settings. Treat skipped nested deployments and unresolved what-if entries as inconclusive. Require a corrected preview before approval and explicit authorization for any intentional removal, with the full resource IDs in the plan.
 
 ## Architecture diagrams

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.EntityFrameworkCore;
@@ -50,7 +51,22 @@ app.MapHealthChecks("/health").AllowAnonymous();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
-    await database.Database.MigrateAsync(app.Lifetime.ApplicationStopping);
+    var verifyMigrationsOnly = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Any(attribute => attribute is { Key: "PreviewVerifyMigrations", Value: "true" })
+        || app.Configuration.GetValue<bool>("Database:VerifyMigrationsOnly");
+    if (verifyMigrationsOnly)
+    {
+        var pendingMigrations = await database.Database.GetPendingMigrationsAsync(app.Lifetime.ApplicationStopping);
+        if (pendingMigrations.Any())
+        {
+            throw new InvalidOperationException(
+                "The preview database has pending migrations. Complete the approved preview database preparation and retry.");
+        }
+    }
+    else
+    {
+        await database.Database.MigrateAsync(app.Lifetime.ApplicationStopping);
+    }
 }
 
 await app.RunAsync();

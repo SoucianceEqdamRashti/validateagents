@@ -45,14 +45,15 @@ public abstract class ProductEndpointTest : IAsyncLifetime
     protected NpgsqlConnection CreateDatabaseConnection() =>
         new(new NpgsqlConnectionStringBuilder(DatabaseConnectionString) { Pooling = false }.ConnectionString);
 
-    protected WebApplicationFactory<Program> CreateFactory(bool configureApiKey = true) =>
-        CreateFactory(configureApiKey ? [Digest(ApiKey)] : []);
+    protected WebApplicationFactory<Program> CreateFactory(bool configureApiKey = true, bool verifyMigrationsOnly = false) =>
+        CreateFactory(configureApiKey ? [Digest(ApiKey)] : [], verifyMigrationsOnly: verifyMigrationsOnly);
 
     protected static string Digest(string key) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(key)));
 
     protected WebApplicationFactory<Program> CreateFactory(IReadOnlyList<string> hashes,
-        Action<ILoggingBuilder>? configureLogging = null, string environment = "Development") =>
+        Action<ILoggingBuilder>? configureLogging = null, string environment = "Development",
+        bool verifyMigrationsOnly = false) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
@@ -75,6 +76,7 @@ public abstract class ProductEndpointTest : IAsyncLifetime
 
                 settings["ConnectionStrings:Products"] = DatabaseConnectionString;
                 settings["Database:UseManagedIdentity"] = "false";
+                settings["Database:VerifyMigrationsOnly"] = verifyMigrationsOnly ? "true" : "false";
                 settings["APPLICATIONINSIGHTS_CONNECTION_STRING"] = null;
                 configuration.AddInMemoryCollection(settings);
             });

@@ -1,6 +1,6 @@
 # PROD-03 — Verification
 
-[Requirements](requirements.md)
+[Requirements](requirements.md) · [Hosted acceptance cases](acceptance.json)
 
 ## Formal models
 

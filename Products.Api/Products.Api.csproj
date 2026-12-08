@@ -7,6 +7,9 @@
   <ItemGroup Condition="'$(ReleaseCommitSha)' != ''">
     <AssemblyMetadata Include="ReleaseCommitSha" Value="$(ReleaseCommitSha)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(PreviewVerifyMigrations)' == 'true'">
+    <AssemblyMetadata Include="PreviewVerifyMigrations" Value="true" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
