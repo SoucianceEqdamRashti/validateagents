@@ -1,7 +1,7 @@
 {
   "predictedResources": [
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1",
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1",
       "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
       "name": "psql-products-dev-example1/products_pr_42_1234567_1",
       "apiVersion": "2025-06-01-preview",
@@ -34,7 +34,7 @@
       "identity": {
         "type": "UserAssigned",
         "userAssignedIdentities": {
-          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev": {}
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev": {}
         }
       },
       "tags": {
@@ -82,7 +82,7 @@
                 },
                 {
                   "name": "CLIENT_ID",
-                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2023-01-31').clientId]"
+                  "value": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev', '2023-01-31').clientId]"
                 },
                 {
                   "name": "MIGRATION_PRINCIPAL_ID",
@@ -112,7 +112,7 @@
         ],
         "subnetIds": [
           {
-            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
             "name": null
           }
         ],
@@ -229,7 +229,7 @@
         ],
         "subnetIds": [
           {
-            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+            "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
             "name": null
           }
         ],
@@ -254,6 +254,6 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "databaseResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1"
+    "databaseResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-example1/databases/products_pr_42_1234567_1"
   }
 }

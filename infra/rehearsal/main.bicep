@@ -8,6 +8,9 @@ param runName string
 @description('Name of the existing private dev PostgreSQL server.')
 param serverName string
 
+@description('Resource group containing the existing dev PostgreSQL server and bootstrap identity.')
+param appResourceGroupName string
+
 @description('Resource ID of the existing private database helper subnet.')
 param subnetId string
 
@@ -52,10 +55,12 @@ var commonEnvironment = [
 
 resource bootstrap 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: bootstrapIdentityName
+  scope: resourceGroup(appResourceGroupName)
 }
 
 module database 'br/public:avm/res/db-for-postgre-sql/flexible-server/database:0.1.0' = {
   name: '${runName}-database'
+  scope: resourceGroup(appResourceGroupName)
   params: {
     name: databaseName
     flexibleServerName: serverName

@@ -4,6 +4,7 @@
     "infra/main.bicep",
     "infra/github-oidc/main.bicep",
     "infra/github-oidc/preview-access.bicep",
+    "infra/github-oidc/rehearsal-access.bicep",
     "infra/rehearsal/main.bicep"
   ]
 }

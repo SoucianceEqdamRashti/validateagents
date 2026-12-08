@@ -67,7 +67,7 @@ model {
 
   migrationRehearsal = verificationCheck 'Draft migration rehearsal' {
     technology 'GitHub Actions, PowerShell, Azure Deployment Stacks and PostgreSQL'
-    description 'Migrate a disposable database on private dev PostgreSQL, exercise the draft preview API, verify storage, restore the original preview and remove the rehearsal stack.'
+    description 'Use the dedicated Azure identity to migrate a disposable database and exercise the draft preview API. Keep the original preview in private recovery storage until restoration and cleanup are verified.'
   }
 
   authModel -> authDesign 'Supplies formal obligations'

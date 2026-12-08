@@ -409,6 +409,7 @@ jobs:
       AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
+      REHEARSAL_GROUP: ${{ vars.AZURE_REHEARSAL_RESOURCE_GROUP }}
       RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ needs.candidate.outputs.pr }}
@@ -419,7 +420,7 @@ jobs:
         env:
           REHEARSAL_CLIENT: ${{ vars.AZURE_CLIENT_ID }}
         run: |
-          if [[ -z "$REHEARSAL_CLIENT" || -z "$RECOVERY_ACCOUNT" || -z "$RECOVERY_CONTAINER" ]]; then
+          if [[ -z "$REHEARSAL_CLIENT" || -z "$REHEARSAL_GROUP" || -z "$RECOVERY_ACCOUNT" || -z "$RECOVERY_CONTAINER" ]]; then
             echo '::error::Configure the reviewed azure-products-rehearsal identity and private recovery container before running migrations.'
             exit 1
           fi
@@ -457,8 +458,15 @@ jobs:
         env:
           SLOT_ENDPOINT: ${{ steps.deploy.outputs.endpoint }}
           PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
-          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
-        run: ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
+        run: |
+          $keyFile = Join-Path $env:RUNNER_TEMP 'migration/probe.key'
+          try {
+            $env:PROBE_API_KEY = Get-Content -Raw -LiteralPath $keyFile
+            ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
+          } finally {
+            Remove-Item Env:PROBE_API_KEY -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $keyFile -PathType Leaf) { Remove-Item -LiteralPath $keyFile }
+          }
       - name: Verify the migrated database and preserved seed data
         id: storage
         shell: pwsh
@@ -695,6 +703,7 @@ jobs:
       AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
+      REHEARSAL_GROUP: ${{ vars.AZURE_REHEARSAL_RESOURCE_GROUP }}
       RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

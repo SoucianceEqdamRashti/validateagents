@@ -17,6 +17,7 @@
 
 | Name | Type | Required | Description |
 | :-- | :-- | :-- | :-- |
+| `appResourceGroupName` | `string` | Yes | Resource group containing the existing dev PostgreSQL server and bootstrap identity. |
 | `baselineSql` | `string` | Yes | Base64 encoded EF SQL for the schema at the PR base. |
 | `bootstrapIdentityName` | `string` | Yes | Name of the existing PostgreSQL bootstrap identity. |
 | `candidateSql` | `string` | Yes | Base64 encoded candidate EF migration SQL. |

@@ -6,8 +6,10 @@ param(
     [switch]$Recover
 )
 $ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -cne 'true') { throw 'Run the Azure rehearsal through the trusted GitHub Actions workflow.' }
 if ($env:APP_NAME -cnotmatch '^app-products-dev-[a-z0-9]+$' -or
     $env:AZURE_GROUP -notmatch '^[A-Za-z0-9_.()-]+$' -or $env:AZURE_SUBSCRIPTION -notmatch '^[a-f0-9-]{36}$' -or
+    $env:REHEARSAL_GROUP -notmatch '^rg-products-rehearsal-[a-z0-9-]+$' -or $env:REHEARSAL_GROUP -ieq $env:AZURE_GROUP -or
     $env:RECOVERY_ACCOUNT -cnotmatch '^[a-z0-9]{3,24}$' -or $env:RECOVERY_CONTAINER -cnotmatch '^[a-z0-9-]{3,63}$' -or
     $env:PR -notmatch '^[1-9][0-9]*$' -or $env:HEAD -cnotmatch '^[a-f0-9]{40}$' -or $env:BASE -cnotmatch '^[a-f0-9]{40}$' -or
     $env:GITHUB_RUN_ID -notmatch '^[1-9][0-9]*$' -or $env:GITHUB_RUN_ATTEMPT -notmatch '^[1-9][0-9]*$') {
@@ -29,14 +31,16 @@ $server = $env:APP_NAME.Replace('app-', 'psql-')
 $access = "aci-$runName-access"
 $migration = "aci-$runName-migration"
 $identity = "id-$runName-migration"
-$scope = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:AZURE_GROUP"
+$appScope = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:AZURE_GROUP"
+$scope = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:REHEARSAL_GROUP"
 $stack = "products-rehearsal-$runName"
-$slot = "$scope/providers/Microsoft.Web/sites/$env:APP_NAME/slots/preview"
+$slot = "$appScope/providers/Microsoft.Web/sites/$env:APP_NAME/slots/preview"
 $endpoint = "https://$env:APP_NAME-preview.azurewebsites.net"
-$groupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP)
-$slotArgs = $groupArgs + @('--name', $env:APP_NAME, '--slot', 'preview')
+$groupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:REHEARSAL_GROUP)
+$appGroupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP)
+$slotArgs = $appGroupArgs + @('--name', $env:APP_NAME, '--slot', 'preview')
 $expected = @(
-    "$scope/providers/Microsoft.DBforPostgreSQL/flexibleServers/$server/databases/$db"
+    "$appScope/providers/Microsoft.DBforPostgreSQL/flexibleServers/$server/databases/$db"
     "$scope/providers/Microsoft.ManagedIdentity/userAssignedIdentities/$identity"
     "$scope/providers/Microsoft.ContainerInstance/containerGroups/$access"
     "$scope/providers/Microsoft.ContainerInstance/containerGroups/$migration"
@@ -46,7 +50,10 @@ $backup = Join-Path $Directory 'recovery.zip'
 $storageCheck = Join-Path $Directory 'storage-verified'
 $restorationCheck = Join-Path $Directory 'restoration-verified'
 $disposalCheck = Join-Path $Directory 'disposal-verified'
+$probeFile = Join-Path $Directory 'probe.key'
 $blobArgs = @('--account-name', $env:RECOVERY_ACCOUNT, '--container-name', $env:RECOVERY_CONTAINER, '--auth-mode', 'login')
+$connectionSetting = 'ConnectionStrings__Products'
+$probeSetting = 'Authentication__ApiKey__KeyHashes__0'
 
 function Invoke-Azure {
     param([Parameter(ValueFromRemainingArguments)][string[]]$Arguments)
@@ -89,18 +96,20 @@ function Wait-SlotCommit([string]$Commit, [switch]$VersionOnly) {
     throw 'Preview slot did not become healthy at the expected revision.'
 }
 
-function Get-DatabaseSetting {
+function Get-SlotSetting([string]$Name) {
     $setting = Invoke-Azure webapp config appsettings list @slotArgs --output json |
-        ConvertFrom-Json | Where-Object name -CEQ 'ConnectionStrings__Products'
+        ConvertFrom-Json | Where-Object name -CEQ $Name
     if ($null -eq $setting -or @($setting).Count -ne 1 -or !$setting.slotSetting) {
-        throw 'The dev preview connection must be a sticky slot setting.'
+        throw "The dev preview requires the sticky slot setting $Name."
     }
     $setting.value
 }
 
-function Set-DatabaseSetting([string]$Value) {
-    Invoke-Azure webapp config appsettings set @slotArgs --slot-settings "ConnectionStrings__Products=$Value" --output none
-    if ((Get-DatabaseSetting) -cne $Value) { throw 'The preview database binding could not be verified.' }
+function Set-PreviewSettings([string]$Connection, [string]$ProbeDigest) {
+    Invoke-Azure webapp config appsettings set @slotArgs --settings "$connectionSetting=$Connection" "$probeSetting=$ProbeDigest" --output none
+    if ((Get-SlotSetting $connectionSetting) -cne $Connection -or (Get-SlotSetting $probeSetting) -cne $ProbeDigest) {
+        throw 'The preview database binding and probe digest could not be verified.'
+    }
 }
 
 function Publish-Preview([string]$Archive) {
@@ -186,8 +195,8 @@ if ($Phase -eq 'Deploy') {
     $resolved = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" |
         ConvertFrom-Json
     if ($resolved.id -ine $slot -or $resolved.properties.defaultHostName -cne "$env:APP_NAME-preview.azurewebsites.net" -or
-        (Get-DatabaseSetting) -cne $baselineConnection) { throw 'Unexpected Azure slot or existing database binding.' }
-    $databaseServer = Invoke-Azure postgres flexible-server show @groupArgs --name $server --output json | ConvertFrom-Json
+        (Get-SlotSetting $connectionSetting) -cne $baselineConnection) { throw 'Unexpected Azure slot or existing database binding.' }
+    $databaseServer = Invoke-Azure postgres flexible-server show @appGroupArgs --name $server --output json | ConvertFrom-Json
     if ($databaseServer.network.publicNetworkAccess -ne 'Disabled') { throw 'The rehearsal requires private dev PostgreSQL.' }
 
     $bundle = Join-Path $Directory 'products.zip'
@@ -205,6 +214,11 @@ if ($Phase -eq 'Deploy') {
     }
 
     $baselineCommit = Get-SlotCommit
+    $baselineProbe = Get-SlotSetting $probeSetting
+    if ($baselineProbe -cnotmatch '^[a-f0-9]{64}$') { throw 'The existing preview probe digest is invalid.' }
+    $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    Write-Output "::add-mask::$probeKey"
+    $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
     $container = Invoke-Azure storage container show --account-name $env:RECOVERY_ACCOUNT --name $env:RECOVERY_CONTAINER `
         --auth-mode login --output json | ConvertFrom-Json
     if ($container.properties.publicAccess -or $container.publicAccess) { throw 'The preview backup container must be private.' }
@@ -240,7 +254,8 @@ if ($Phase -eq 'Deploy') {
     $parameters = @{
         runName = $runName
         serverName = $server
-        subnetId = "$scope/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap"
+        appResourceGroupName = $env:AZURE_GROUP
+        subnetId = "$appScope/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap"
         bootstrapIdentityName = 'id-products-bootstrap-dev'
         previewRole = "$env:APP_NAME-preview"
         baselineSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes($baselineSql))
@@ -260,7 +275,7 @@ if ($Phase -eq 'Deploy') {
 
     Import-Module (Join-Path $PSScriptRoot '../azure-stack-tool/scripts/AzureStackTool.psm1') -Force
     $stackInputs = @{
-        Scope = 'group'; Subscription = $env:AZURE_SUBSCRIPTION; ResourceGroup = $env:AZURE_GROUP
+        Scope = 'group'; Subscription = $env:AZURE_SUBSCRIPTION; ResourceGroup = $env:REHEARSAL_GROUP
         StackName = $stack; TemplateFile = (Join-Path $PSScriptRoot 'rehearsal/main.bicep')
         ParameterFile = $parameterPath; ActionOnUnmanage = 'deleteResources'; OutputDirectory = (Join-Path $Directory 'stack')
     }
@@ -272,6 +287,7 @@ if ($Phase -eq 'Deploy') {
     @{
         stack = $stack; head = $env:HEAD; base = $env:BASE; baselineCommit = $baselineCommit
         backupDigest = (Get-FileHash -LiteralPath $backup).Hash
+        baselineProbe = $baselineProbe; probeDigest = $probeDigest
         planHash = $plan.PlanHash.ToLowerInvariant(); slotTouched = $false; slotRestored = $false
     } | ConvertTo-Json | Set-Content -LiteralPath $statePath
     Assert-Draft
@@ -284,16 +300,20 @@ if ($Phase -eq 'Deploy') {
     Wait-Helper $migration 'REHEARSAL_MIGRATION_READY'
 
     Assert-Draft
-    if ((Get-SlotCommit) -cne $baselineCommit -or (Get-DatabaseSetting) -cne $baselineConnection) {
+    if ((Get-SlotCommit) -cne $baselineCommit -or (Get-SlotSetting $connectionSetting) -cne $baselineConnection -or
+        (Get-SlotSetting $probeSetting) -cne $baselineProbe) {
         throw 'The preview slot changed before deployment.'
     }
     $state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json -AsHashtable
     $state.slotTouched = $true
     $state | ConvertTo-Json | Set-Content -LiteralPath $statePath
     Save-RecoveryState
-    Set-DatabaseSetting $branchConnection
+    Set-PreviewSettings $branchConnection $probeDigest
     Publish-Preview $bundle
     Wait-SlotCommit $env:HEAD
+    New-Item -ItemType File -Path $probeFile | Out-Null
+    if ($IsLinux) { [IO.File]::SetUnixFileMode($probeFile, 'UserRead,UserWrite') }
+    Set-Content -LiteralPath $probeFile -Value $probeKey -NoNewline
     "endpoint=$endpoint" >> $env:GITHUB_OUTPUT
     return
 }
@@ -309,7 +329,8 @@ if ($state.stack -cne $stack -or $state.head -cne $env:HEAD -or $state.base -cne
 
 if ($Phase -eq 'VerifyDatabase') {
     Assert-Draft
-    if (!$state.slotTouched -or (Get-DatabaseSetting) -cne $branchConnection -or (Get-SlotCommit) -cne $env:HEAD) {
+    if (!$state.slotTouched -or (Get-SlotSetting $connectionSetting) -cne $branchConnection -or
+        (Get-SlotSetting $probeSetting) -cne $state.probeDigest -or (Get-SlotCommit) -cne $env:HEAD) {
         throw 'The verified candidate is not on its isolated database.'
     }
     Invoke-HelperCheck $migration '/tmp/rehearsal-verify' 'REHEARSAL_DATABASE_VERIFIED'
@@ -317,13 +338,19 @@ if ($Phase -eq 'VerifyDatabase') {
     return
 }
 
+if (Test-Path -LiteralPath $probeFile -PathType Leaf) { Remove-Item -LiteralPath $probeFile }
+
 if ($state.slotTouched -and !$state.slotRestored) {
     if ((Get-FileHash -LiteralPath $backup).Hash -cne $state.backupDigest) {
         throw 'Recovery ZIP changed. Retaining the temporary database.'
     }
-    $setting = Get-DatabaseSetting
+    $setting = Get-SlotSetting $connectionSetting
     if ($setting -cne $branchConnection -and $setting -cne $baselineConnection) {
         throw 'The slot database binding changed unexpectedly. Retaining the temporary database.'
+    }
+    if ($state.baselineProbe -cnotmatch '^[a-f0-9]{64}$' -or $state.probeDigest -cnotmatch '^[a-f0-9]{64}$' -or
+        (Get-SlotSetting $probeSetting) -cnotin @($state.baselineProbe, $state.probeDigest)) {
+        throw 'The slot probe digest changed unexpectedly. Retaining the temporary database.'
     }
     if ($Recover -and $setting -ceq $baselineConnection -and
         (Get-SlotCommit -VersionOnly) -cnotin @($state.baselineCommit, $state.head)) {
@@ -332,14 +359,16 @@ if ($state.slotTouched -and !$state.slotRestored) {
     Publish-Preview $backup
     # Keep the draft package away from the persistent preview database even when redeploy restarts the slot.
     Wait-SlotCommit $state.baselineCommit -VersionOnly
-    Set-DatabaseSetting $baselineConnection
+    Set-PreviewSettings $baselineConnection $state.baselineProbe
     Wait-SlotCommit $state.baselineCommit
-    if ((Get-DatabaseSetting) -cne $baselineConnection) { throw 'The original preview database binding did not recover.' }
+    if ((Get-SlotSetting $connectionSetting) -cne $baselineConnection -or (Get-SlotSetting $probeSetting) -cne $state.baselineProbe) {
+        throw 'The original preview settings did not recover.'
+    }
     $state.slotRestored = $true
     $state | ConvertTo-Json | Set-Content -LiteralPath $statePath
     Save-RecoveryState
 } else {
-    if ((Get-DatabaseSetting) -cne $baselineConnection) { throw 'The preview slot does not have its ordinary database binding.' }
+    if ((Get-SlotSetting $connectionSetting) -cne $baselineConnection) { throw 'The preview slot does not have its ordinary database binding.' }
     [void](Get-SlotCommit)
 }
 New-Item -ItemType File -Path $restorationCheck -Force | Out-Null
@@ -356,7 +385,7 @@ if ($current) {
     }
     Invoke-Azure stack group delete @groupArgs --name $stack --action-on-unmanage deleteResources --yes --output none
 }
-$databases = Invoke-Azure postgres flexible-server db list @groupArgs --server-name $server --output json | ConvertFrom-Json
+$databases = Invoke-Azure postgres flexible-server db list @appGroupArgs --server-name $server --output json | ConvertFrom-Json
 $remaining = Invoke-Azure resource list @groupArgs --output json | ConvertFrom-Json
 if ((Get-RehearsalStack) -or $db -in $databases.name -or @($remaining | Where-Object id -In $expected).Count) {
     throw 'Some rehearsal resources remain after stack cleanup.'
