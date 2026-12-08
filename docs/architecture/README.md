@@ -73,6 +73,7 @@ graph TB
   end
   subgraph _gr4["`Release workflows`"]
     _gr4.ReleaseChecks@{ shape: rectangle, label: "Release and branch preview probes" }
+    _gr4.MigrationRehearsal@{ shape: rectangle, label: "Draft migration rehearsal" }
   end
   subgraph _gr2["`Main CI`"]
     _gr2.ArchitectureTests@{ shape: rectangle, label: "Products architecture tests" }
@@ -102,7 +103,7 @@ authentication properties`" .-> _gr2.AuthModel
 and outbox properties`" .-> _gr3.FeatureModels
   _gr3.ImplementationMutations -. "`Reruns selected cases`" .-> _gr2.Tests
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class _gr1.ArchitectureCheck,_gr2.ArchitectureTests,_gr2.Infrastructure,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr3.FeatureModels,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix,_gr4.ReleaseChecks primary
+  class _gr1.ArchitectureCheck,_gr2.ArchitectureTests,_gr2.Infrastructure,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr3.FeatureModels,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix,_gr4.ReleaseChecks,_gr4.MigrationRehearsal primary
   linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
