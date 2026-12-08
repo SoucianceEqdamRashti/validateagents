@@ -18,24 +18,28 @@ public sealed partial class ProductOutboxTests
     private const string SensitiveTraceState = "synthetic-private-tracestate";
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
     [Trait("Obligation", "PROD-05-DELIVERY")]
     [Trait("Obligation", "PROD-05-RETRY")]
     [Trait("Obligation", "PROD-05-DIAGNOSTICS")]
     public async Task Given_a_deleted_product_When_publication_retries_and_restarts_Then_the_same_event_and_trace_are_confirmed(
-        bool includeTraceParent)
+        bool includeTraceParent, bool samplePublicationSpans)
     {
         using var schedule = StartSchedule(TestContext.Current.CancellationToken);
         var token = schedule.Token;
         using var requestLogs = new ProductOperationLogObserver();
         using var recoveryLogs = new ProductOperationLogObserver();
-        using var listener = new ActivityListener
+        using var listener = samplePublicationSpans ? new ActivityListener
         {
             ShouldListenTo = source => source.Name == "Products.Api.Products.Publish",
-            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
-        };
-        ActivitySource.AddActivityListener(listener);
+            Sample = (ref ActivityCreationOptions<ActivityContext> options) => options.Parent.IsRemote
+                ? ActivitySamplingResult.AllData : ActivitySamplingResult.None
+        } : null;
+        if (listener is not null)
+        {
+            ActivitySource.AddActivityListener(listener);
+        }
         var clock = new DispatchTestClock();
         var publisher = new ControlledDeletionPublisher();
         await using var connection = await OpenDatabaseAsync(token);
@@ -83,7 +87,7 @@ public sealed partial class ProductOutboxTests
 
             clock.Advance(IdlePoll);
             first = await publisher.NextAsync(token);
-            AssertDeletionAttempt(first, pending.Event, committed, 1);
+            AssertDeletionAttempt(first, pending.Event, committed, 1, samplePublicationSpans);
             await clock.WaitForTimerAsync(PublishDeadline, token);
             first.Fail();
             await requestLogs.WaitForAsync(pending.Event.EventId, 1, token, "OutboxRetryScheduled");
@@ -99,7 +103,7 @@ public sealed partial class ProductOutboxTests
             await MakeDeletionEligibleAsync(connection, pending.Event.EventId, token);
             clock.Advance(IdlePoll);
             second = await publisher.NextAsync(token);
-            AssertDeletionAttempt(second, pending.Event, committed, 2);
+            AssertDeletionAttempt(second, pending.Event, committed, 2, samplePublicationSpans);
             await clock.WaitForTimerAsync(PublishDeadline, token);
             interrupted = await ReadDeletionOutboxAsync(connection, token);
             Assert.Equal(2L, interrupted.Attempts);
@@ -119,8 +123,8 @@ public sealed partial class ProductOutboxTests
         await MakeDeletionEligibleAsync(connection, interrupted.Event.EventId, token);
         recoveryClock.Advance(IdlePoll);
         var third = await recoveryPublisher.NextAsync(token);
-        AssertDeletionAttempt(third, interrupted.Event, committed, 3);
-        Assert.Equal(3, new[] { first.Context.SpanId, second.Context.SpanId, third.Context.SpanId }.Distinct().Count());
+        AssertDeletionAttempt(third, interrupted.Event, committed, 3, samplePublicationSpans);
+        Assert.Equal(3, new[] { first.Activity.SpanId, second.Activity.SpanId, third.Activity.SpanId }.Distinct().Count());
         var beforeConfirmation = await ReadDeletionOutboxAsync(connection, token);
         Assert.Equal(3L, beforeConfirmation.Attempts);
         Assert.Null(beforeConfirmation.PublishedAt);
@@ -316,10 +320,12 @@ public sealed partial class ProductOutboxTests
 
         clock.Advance(IdlePoll);
         var first = await publisher.NextAsync(token);
+        AssertBacklogActivity(first);
         first.Confirm();
         await logs.WaitForAsync(first.EventId, 1, token, "OutboxPublished");
         var second = await publisher.NextAsync(token);
         Assert.NotEqual(first.IsDeletion, second.IsDeletion);
+        AssertBacklogActivity(second);
         second.Confirm();
         await logs.WaitForAsync(second.EventId, 1, token, "OutboxPublished");
 
@@ -328,6 +334,44 @@ public sealed partial class ProductOutboxTests
         Assert.Contains(after, row => row.EventId == second.EventId && row.IsDeletion == second.IsDeletion && row.Confirmed);
         Assert.Single(after, row => row.IsDeletion && !row.Confirmed);
         Assert.Single(after, row => !row.IsDeletion && !row.Confirmed);
+    }
+
+    [Fact]
+    [Trait("Obligation", "PROD-05-DELIVERY")]
+    [Trait("Obligation", "PROD-05-DIAGNOSTICS")]
+    public async Task Given_a_pending_deletion_has_no_trace_context_When_published_Then_it_starts_a_new_trace()
+    {
+        using var schedule = StartSchedule(TestContext.Current.CancellationToken);
+        var token = schedule.Token;
+        var clock = new DispatchTestClock();
+        var publisher = new ControlledDeletionPublisher();
+        using var logs = new ProductOperationLogObserver();
+        await using var host = CreateDeletionPublisherFactory(publisher, logs, clock);
+        using var client = CreateAuthenticatedClient(host);
+        await using var connection = await OpenDatabaseAsync(token);
+        var product = await SeedProductAsync(connection, token);
+        var tag = await ReadTagAsync(client, product.Id, token);
+        await clock.WaitForTimerAsync(IdlePoll, token);
+        using var response = await DeleteForPublicationAsync(client, product.Id, tag, token, includeTraceParent: false);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        // This case owns the database and has exactly one pending deletion event.
+        await ExecuteAsync(connection, """UPDATE "ProductDeletionOutbox" SET "RequestTraceParent" = NULL""", token);
+        var pending = await ReadDeletionOutboxAsync(connection, token);
+        Assert.Null(pending.RequestTraceParent);
+        Assert.Null(pending.PublishedAt);
+        clock.Advance(IdlePoll);
+        var attempt = await publisher.NextAsync(token);
+        Assert.Equal(pending.Event, attempt.Event);
+        AssertPublicationActivity(attempt.Activity, "Publish product deletion", attempt.Event.EventId, product.Id, 1);
+        Assert.Equal(default, attempt.Activity.ParentSpanId);
+        attempt.Confirm();
+        await logs.WaitForAsync(attempt.Event.EventId, 1, token, "OutboxPublished");
+
+        var confirmed = await ReadDeletionOutboxAsync(connection, token);
+        Assert.Equal(pending.Event, confirmed.Event);
+        Assert.Null(confirmed.RequestTraceParent);
+        Assert.NotNull(confirmed.PublishedAt);
     }
 
     private static async Task<IReadOnlyList<(Guid EventId, bool IsDeletion, bool Confirmed, bool Eligible)>> ReadMixedBacklogAsync(
@@ -399,16 +443,32 @@ public sealed partial class ProductOutboxTests
     }
 
     private static void AssertDeletionAttempt(DeletionPublication attempt, ProductDeletedEvent expected,
-        ProductOperationLog committed, long number)
+        ProductOperationLog committed, long number, bool samplePublicationSpans)
     {
         Assert.Equal(expected, attempt.Event);
-        Assert.Equal(ActivityKind.Producer, attempt.Kind);
-        Assert.Equal(expected.EventId.ToString(), attempt.MessageId);
-        Assert.Equal(number, Assert.IsType<long>(attempt.Number));
-        Assert.Equal(committed.Context.TraceId, attempt.Context.TraceId);
-        Assert.Equal(committed.Context.SpanId, attempt.ParentSpan);
-        Assert.NotEqual(default, attempt.Context.SpanId);
-        Assert.Null(attempt.Context.TraceState);
+        var activity = attempt.Activity;
+        Assert.Equal(samplePublicationSpans ? ActivityKind.Producer : ActivityKind.Internal, activity.Kind);
+        AssertPublicationActivity(activity, "Publish product deletion", expected.EventId, expected.ProductId, number);
+        Assert.Equal(committed.Context.TraceId, activity.TraceId);
+        Assert.Equal(committed.Context.SpanId, activity.ParentSpanId);
+        Assert.Null(activity.TraceStateString);
+    }
+
+    private static void AssertBacklogActivity(BacklogAttempt attempt) =>
+        AssertPublicationActivity(attempt.Activity,
+            attempt.IsDeletion ? "Publish product deletion" : "Publish product update",
+            attempt.EventId, attempt.ProductId, 1);
+
+    private static void AssertPublicationActivity(Activity activity, string operation, Guid eventId, int productId,
+        long attempt)
+    {
+        Assert.Equal(ActivityIdFormat.W3C, activity.IdFormat);
+        Assert.NotEqual(default, activity.TraceId);
+        Assert.NotEqual(default, activity.SpanId);
+        Assert.Equal(operation, activity.OperationName);
+        Assert.Equal(eventId.ToString(), Assert.IsType<string>(activity.GetTagItem("messaging.message.id")));
+        Assert.Equal(productId, Assert.IsType<int>(activity.GetTagItem("product.id")));
+        Assert.Equal(attempt, Assert.IsType<long>(activity.GetTagItem("product.outbox.attempt")));
     }
 
     private WebApplicationFactory<Program> CreateDeletionPublisherFactory(IProductEventPublisher publisher,
@@ -428,10 +488,12 @@ public sealed partial class ProductOutboxTests
         private readonly Channel<BacklogAttempt> attempts = Channel.CreateUnbounded<BacklogAttempt>();
 
         public Task PublishAsync(ProductUpdatedEvent productUpdated, CancellationToken cancellationToken) =>
-            PublishAsync(new BacklogAttempt(productUpdated.EventId, IsDeletion: false), cancellationToken);
+            PublishAsync(new BacklogAttempt(productUpdated.EventId, productUpdated.ProductId, IsDeletion: false,
+                Assert.IsType<Activity>(Activity.Current)), cancellationToken);
 
         public Task PublishAsync(ProductDeletedEvent productDeleted, CancellationToken cancellationToken) =>
-            PublishAsync(new BacklogAttempt(productDeleted.EventId, IsDeletion: true), cancellationToken);
+            PublishAsync(new BacklogAttempt(productDeleted.EventId, productDeleted.ProductId, IsDeletion: true,
+                Assert.IsType<Activity>(Activity.Current)), cancellationToken);
 
         private async Task PublishAsync(BacklogAttempt attempt, CancellationToken cancellationToken)
         {
@@ -443,7 +505,7 @@ public sealed partial class ProductOutboxTests
             attempts.Reader.ReadAsync(cancellationToken);
     }
 
-    private sealed record BacklogAttempt(Guid EventId, bool IsDeletion)
+    private sealed record BacklogAttempt(Guid EventId, int ProductId, bool IsDeletion, Activity Activity)
     {
         private readonly TaskCompletionSource confirmation = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -461,9 +523,7 @@ public sealed partial class ProductOutboxTests
 
         public async Task PublishAsync(ProductDeletedEvent productDeleted, CancellationToken cancellationToken)
         {
-            var activity = Assert.IsType<Activity>(Activity.Current);
-            var attempt = new DeletionPublication(productDeleted, cancellationToken, activity.Context, activity.ParentSpanId,
-                activity.Kind, activity.GetTagItem("messaging.message.id") as string, activity.GetTagItem("product.outbox.attempt"));
+            var attempt = new DeletionPublication(productDeleted, cancellationToken, Assert.IsType<Activity>(Activity.Current));
             await attempts.Writer.WriteAsync(attempt, cancellationToken);
             await attempt.Completion.WaitAsync(cancellationToken);
         }
@@ -472,8 +532,7 @@ public sealed partial class ProductOutboxTests
             attempts.Reader.ReadAsync(cancellationToken);
     }
 
-    private sealed record DeletionPublication(ProductDeletedEvent Event, CancellationToken CancellationToken,
-        ActivityContext Context, ActivitySpanId ParentSpan, ActivityKind Kind, string? MessageId, object? Number)
+    private sealed record DeletionPublication(ProductDeletedEvent Event, CancellationToken CancellationToken, Activity Activity)
     {
         private readonly TaskCompletionSource confirmation = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
