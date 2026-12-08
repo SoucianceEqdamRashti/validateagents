@@ -47,6 +47,7 @@ Describe 'Migration rehearsal disposal safeguards' {
         $parameters = @{
             APP_NAME = 'app-products-dev-fixtures'
             AZURE_GROUP = 'rg-preview-fixtures'
+            REHEARSAL_GROUP = 'rg-products-rehearsal-fixtures'
             AZURE_SUBSCRIPTION = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
             RECOVERY_ACCOUNT = 'rehearsalfixtures'
             RECOVERY_CONTAINER = 'recovery'
@@ -55,6 +56,7 @@ Describe 'Migration rehearsal disposal safeguards' {
             BASE = 'b' * 40
             GITHUB_RUN_ID = '1234567'
             GITHUB_RUN_ATTEMPT = '1'
+            GITHUB_ACTIONS = 'true'
         }
         $old = @{}
         foreach ($name in $parameters.Keys) {
@@ -79,6 +81,12 @@ Describe 'Migration rehearsal disposal safeguards' {
     It 'Retains the database when the recovery ZIP digest differs' {
         $state | ConvertTo-Json | Set-Content -LiteralPath $stateFile
         { & $scriptPath -Phase Dispose -Directory $scratch } | Should -Throw '*Recovery ZIP changed*'
+        Should -Invoke az -Times 0 -Exactly
+    }
+
+    It 'Requires GitHub Actions before invoking any Azure command' {
+        $env:GITHUB_ACTIONS = 'false'
+        { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*trusted GitHub Actions workflow*'
         Should -Invoke az -Times 0 -Exactly
     }
 
