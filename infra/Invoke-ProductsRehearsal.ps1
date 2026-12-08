@@ -108,20 +108,36 @@ function Publish-Preview([string]$Archive) {
     Invoke-Azure webapp restart @slotArgs --output none
 }
 
-function Wait-Helper([string]$Name, [string]$Marker) {
+function Wait-Helper([string]$Name, [string]$Marker, [switch]$ForCleanup) {
     $deadline = [DateTimeOffset]::UtcNow.AddMinutes(5)
     do {
         $helper = Invoke-Azure container show @groupArgs --name $Name --output json | ConvertFrom-Json
         if ($helper.tags.Rehearsal -cne $runName) { throw 'The container is outside this rehearsal.' }
-        $log = Invoke-Azure container logs @groupArgs --name $Name --container-name postgres-client --output tsv
-        if ($log -ccontains $Marker) { return }
-        if ($log -ccontains 'REHEARSAL_HELPER_FAILED') { throw "Rehearsal helper $Name reported a database preparation failure." }
-        if ($helper.containers[0].instanceView.currentState.state -eq 'Terminated') {
+        $containerState = $helper.containers[0].instanceView.currentState.state
+        if ($containerState -eq 'Terminated') {
             throw "Rehearsal helper $Name stopped before it reported success."
+        }
+        if ($containerState -eq 'Running') {
+            $log = Invoke-Azure container logs @groupArgs --name $Name --container-name postgres-client --output tsv
+            if ($log -ccontains $Marker) { return }
+            if ($ForCleanup -and $log -ccontains 'REHEARSAL_CLEANUP_AVAILABLE' -and
+                ($log -ccontains 'REHEARSAL_CLEANUP_READY' -or $log -ccontains 'REHEARSAL_HELPER_FAILED')) { return }
+            if ($log -ccontains 'REHEARSAL_HELPER_FAILED') { throw "Rehearsal helper $Name reported a database preparation failure." }
         }
         Start-Sleep -Seconds 5
     } while ([DateTimeOffset]::UtcNow -lt $deadline)
     throw "Rehearsal helper $Name did not produce its ready marker."
+}
+
+function Start-CleanupHelper {
+    $helper = Invoke-Azure container show @groupArgs --name $access --output json | ConvertFrom-Json
+    if ($helper.id -ine $expected[2] -or $helper.tags.Rehearsal -cne $runName) {
+        throw 'Refusing to restart a cleanup helper outside this rehearsal.'
+    }
+    if ($helper.instanceView.state -eq 'Stopped' -or $helper.containers[0].instanceView.currentState.state -eq 'Terminated') {
+        Invoke-Azure container start @groupArgs --name $access --output none
+    }
+    Wait-Helper $access 'REHEARSAL_ACCESS_READY' -ForCleanup
 }
 
 function Invoke-HelperCheck([string]$Name, [string]$Command, [string]$Marker) {
@@ -333,6 +349,7 @@ if ($current) {
     Assert-StackResources $current
     $resources = @($current.resources ?? $current.properties.resources)
     if ($expected[2] -in $resources.id) {
+        Start-CleanupHelper
         Invoke-HelperCheck $access '/tmp/rehearsal-cleanup' 'REHEARSAL_ROLES_REMOVED'
     } elseif ($expected[0] -in $resources.id -and $expected[1] -in $resources.id) {
         throw 'Unable to verify PostgreSQL role cleanup. Retaining the rehearsal stack for recovery.'

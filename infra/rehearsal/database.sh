@@ -39,7 +39,27 @@ case "${1:?}" in
         test "$STACK_DATABASE" = "$database"
         printf '%s\n' '#!/bin/sh' 'exec /bin/sh /tmp/rehearsal.sh cleanup' > /tmp/rehearsal-cleanup
         chmod 700 /tmp/rehearsal-cleanup
+        echo 'REHEARSAL_CLEANUP_AVAILABLE'
         login postgres
+        phase=$(sql -d postgres -At -v db="$database" -v role="$migrator" -v marker="$marker" <<'SQL'
+SELECT CASE
+    WHEN NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') AND EXISTS (
+        SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') IS NULL
+    ) THEN 'prepare'
+    WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') = :'marker')
+        AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role' AND shobj_description(oid, 'pg_authid') IS DISTINCT FROM :'marker')
+        THEN 'recover'
+    WHEN NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')
+        AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') THEN 'recover'
+    ELSE 'unexpected'
+END;
+SQL
+)
+        if [ "$phase" = recover ]; then
+            echo 'REHEARSAL_CLEANUP_READY'
+            exec sleep 7200
+        fi
+        test "$phase" = prepare
         sql -d postgres -v db="$database" -v role="$migrator" -v marker="$marker" \
             -v slot="$PREVIEW_ROLE" -v principal="$MIGRATION_PRINCIPAL_ID" <<'SQL'
 BEGIN;
@@ -167,6 +187,8 @@ SQL
         login postgres
         role_status=$(sql -d postgres -At -v db="$database" -v role="$migrator" -v marker="$marker" <<'SQL'
 SELECT CASE
+    WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') <> :'marker')
+        THEN 'unexpected'
     WHEN NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') THEN 'absent'
     WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') = :'marker')
      AND EXISTS (SELECT FROM pg_roles WHERE rolname = :'role' AND shobj_description(oid, 'pg_authid') = :'marker')

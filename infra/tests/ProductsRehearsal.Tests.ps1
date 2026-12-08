@@ -3,6 +3,45 @@ BeforeAll {
     function az { throw 'This test must never call Azure.' }
 }
 
+Describe 'Expired rehearsal cleanup helper' {
+    BeforeAll {
+        $source = [Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$null, [ref]$null)
+        $definition = $source.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+            $node.Name -eq 'Start-CleanupHelper' }, $false)
+        . ([scriptblock]::Create($definition.Extent.Text))
+        function Invoke-Azure { param([Parameter(ValueFromRemainingArguments)][string[]]$Arguments) }
+        function Wait-Helper([string]$Name, [string]$Marker, [switch]$ForCleanup) {}
+    }
+
+    BeforeEach {
+        $runName = 'pr-42-1234567-1'
+        $access = "aci-$runName-access"
+        $expected = @('', '', "/subscriptions/example/resourceGroups/rg/providers/Microsoft.ContainerInstance/containerGroups/$access")
+        $groupArgs = @('--resource-group', 'rg')
+        Mock Wait-Helper {}
+        Mock Invoke-Azure {
+            if ($Arguments[1] -eq 'show') {
+                @{ id = $expected[2]; tags = @{ Rehearsal = $runName }; containers = @(
+                    @{ instanceView = @{ currentState = @{ state = 'Terminated' } } }
+                ) } | ConvertTo-Json -Depth 6
+            }
+        }
+    }
+
+    It 'Starts the terminated run-owned helper before waiting for cleanup availability' {
+        Start-CleanupHelper
+        Should -Invoke Invoke-Azure -Times 1 -Exactly -ParameterFilter { $Arguments[1] -eq 'start' -and $Arguments -contains $access }
+        Should -Invoke Wait-Helper -Times 1 -Exactly -ParameterFilter { $Name -eq $access -and $ForCleanup }
+    }
+
+    It 'Refuses to start an access helper owned by a different rehearsal' {
+        Mock Invoke-Azure { '{"id":"another helper","tags":{"Rehearsal":"another run"}}' }
+        { Start-CleanupHelper } | Should -Throw '*outside this rehearsal*'
+        Should -Invoke Invoke-Azure -Times 0 -Exactly -ParameterFilter { $Arguments[1] -eq 'start' }
+        Should -Invoke Wait-Helper -Times 0 -Exactly
+    }
+}
+
 Describe 'Migration rehearsal disposal safeguards' {
     BeforeEach {
         $parameters = @{
