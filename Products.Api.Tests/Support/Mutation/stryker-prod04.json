@@ -13,7 +13,7 @@
       "**/Products/Shared/ProductEndpoints.cs",
       "**/Products/Add/AddProductEndpoint.cs",
       "**/Products/Update/UpdateProductEndpoint.cs",
-      "**/Products/Update/ProductPreconditions.cs",
+      "**/Products/Shared/ProductPreconditions.cs",
       "**/Products/Shared/ProductEntityTag.cs",
       "**/Shared/Persistence/ProductsDbContext.cs{546..1141}",
       "**/Shared/Observability/RequestTracing.cs",

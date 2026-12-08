@@ -4,27 +4,30 @@ namespace Products.Api.Products.Events;
 
 internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
 {
-    public async Task<OutboxClaim?> ClaimAsync(TimeSpan lease, CancellationToken cancellationToken)
+    public async Task<OutboxClaim?> ClaimAsync(ProductEventKind kind, TimeSpan lease, CancellationToken cancellationToken)
     {
         var claimToken = Guid.NewGuid();
-        await using var command = dataSource.CreateCommand(
-            """
+        var table = Table(kind);
+        var payloadColumns = kind == ProductEventKind.Deletion
+            ? "entry.\"OccurredAt\", entry.\"RequestTraceParent\""
+            : "entry.\"Name\", entry.\"Price\"";
+        await using var command = dataSource.CreateCommand($"""
             WITH candidate AS (
                 SELECT "EventId"
-                FROM "ProductUpdateOutbox"
+                FROM {table}
                 WHERE "PublishedAt" IS NULL AND "AvailableAt" <= statement_timestamp()
                 ORDER BY "AvailableAt", "EventId"
                 LIMIT 1
                 FOR UPDATE SKIP LOCKED
             )
-            UPDATE "ProductUpdateOutbox" AS entry
+            UPDATE {table} AS entry
             SET "ClaimToken" = $1,
                 "AvailableAt" = statement_timestamp() + $2,
                 "AttemptCount" = entry."AttemptCount" + 1
             FROM candidate
             WHERE entry."EventId" = candidate."EventId"
-            RETURNING entry."EventId", entry."ProductId", entry."ProductVersion",
-                      entry."Name", entry."Price", entry."AttemptCount"
+            RETURNING entry."EventId", entry."ProductId", entry."ProductVersion", entry."AttemptCount",
+                      {payloadColumns}
             """);
         command.Parameters.Add(new NpgsqlParameter<Guid> { TypedValue = claimToken });
         command.Parameters.Add(new NpgsqlParameter<TimeSpan> { TypedValue = lease });
@@ -35,16 +38,27 @@ internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
             return null;
         }
 
-        var productUpdated = new ProductUpdatedEvent(
-            reader.GetGuid(0), reader.GetInt32(1), reader.GetInt64(2), reader.GetString(3), reader.GetDecimal(4));
-        return new OutboxClaim(productUpdated, claimToken, reader.GetInt64(5));
+        var eventId = reader.GetGuid(0);
+        var productId = reader.GetInt32(1);
+        var version = reader.GetInt64(2);
+        var attempt = reader.GetInt64(3);
+        if (kind == ProductEventKind.Deletion)
+        {
+            var deleted = new ProductDeletedEvent(eventId, productId, version, reader.GetFieldValue<DateTimeOffset>(4));
+            var traceParent = reader.IsDBNull(5) ? null : reader.GetString(5);
+            return new OutboxClaim(kind, eventId, productId, claimToken, attempt, traceParent,
+                (publisher, token) => publisher.PublishAsync(deleted, token));
+        }
+
+        var updated = new ProductUpdatedEvent(eventId, productId, version, reader.GetString(4), reader.GetDecimal(5));
+        return new OutboxClaim(kind, eventId, productId, claimToken, attempt, null,
+            (publisher, token) => publisher.PublishAsync(updated, token));
     }
 
     public async Task<bool> MarkPublishedAsync(OutboxClaim claim, CancellationToken cancellationToken)
     {
-        await using var command = dataSource.CreateCommand(
-            """
-            UPDATE "ProductUpdateOutbox"
+        await using var command = dataSource.CreateCommand($"""
+            UPDATE {Table(claim.Kind)}
             SET "PublishedAt" = statement_timestamp(), "ClaimToken" = NULL
             WHERE "EventId" = $1 AND "ClaimToken" = $2 AND "PublishedAt" IS NULL
             """);
@@ -54,9 +68,8 @@ internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
 
     public async Task<bool> RescheduleAsync(OutboxClaim claim, TimeSpan delay, CancellationToken cancellationToken)
     {
-        await using var command = dataSource.CreateCommand(
-            """
-            UPDATE "ProductUpdateOutbox"
+        await using var command = dataSource.CreateCommand($"""
+            UPDATE {Table(claim.Kind)}
             SET "AvailableAt" = statement_timestamp() + $3, "ClaimToken" = NULL
             WHERE "EventId" = $1 AND "ClaimToken" = $2 AND "PublishedAt" IS NULL
             """);
@@ -67,9 +80,17 @@ internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
 
     private static void BindClaim(NpgsqlCommand command, OutboxClaim claim)
     {
-        command.Parameters.Add(new NpgsqlParameter<Guid> { TypedValue = claim.Event.EventId });
+        command.Parameters.Add(new NpgsqlParameter<Guid> { TypedValue = claim.EventId });
         command.Parameters.Add(new NpgsqlParameter<Guid> { TypedValue = claim.Token });
     }
+
+    // Both identifiers are application-owned SQL, independent of stored or caller input.
+    private static string Table(ProductEventKind kind) => kind == ProductEventKind.Deletion
+        ? "\"ProductDeletionOutbox\""
+        : "\"ProductUpdateOutbox\"";
 }
 
-internal sealed record OutboxClaim(ProductUpdatedEvent Event, Guid Token, long Attempt);
+internal enum ProductEventKind { Update, Deletion }
+
+internal sealed record OutboxClaim(ProductEventKind Kind, Guid EventId, int ProductId, Guid Token, long Attempt,
+    string? RequestTraceParent, Func<IProductEventPublisher, CancellationToken, Task> PublishAsync);

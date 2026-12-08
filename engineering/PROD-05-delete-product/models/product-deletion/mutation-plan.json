@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/PROD-05-delete-product/models/product-deletion/verification-plan.json",
+  "mutations": [
+    {
+      "id": "delete-without-event",
+      "category": "atomicity",
+      "action": "CommitDelete",
+      "requirementIds": [
+        "PROD-05-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-05-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-ATOMIC-PROP"
+      ],
+      "critical": true,
+      "rationale": "The product is removed while the deletion record is omitted.",
+      "disposition": "run",
+      "before": "/\\ deletion' = Event(r, version, t)",
+      "after": "/\\ UNCHANGED deletion"
+    },
+    {
+      "id": "rejected-event",
+      "category": "admission",
+      "action": "Reject",
+      "requirementIds": [
+        "PROD-05-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-05-ROLLBACK-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-ATOMIC-PROP"
+      ],
+      "critical": true,
+      "rationale": "A rejected delete persists an event even though the catalogue write was never admitted.",
+      "disposition": "run",
+      "before": "/\\ request' = [request EXCEPT ![r].stage = \"rejected\"]\n    /\\ UNCHANGED <<catalogue, relay>>",
+      "after": "/\\ request' = [request EXCEPT ![r].stage = \"rejected\"]\n    /\\ deletion' = IF r \\in Deletes THEN Event(r, version, 1) ELSE deletion\n    /\\ UNCHANGED <<version, updateEventVersion, deletionTime, relay>>"
+    },
+    {
+      "id": "partial-rollback",
+      "category": "atomicity",
+      "action": "Rollback",
+      "requirementIds": [
+        "PROD-05-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-05-ROLLBACK-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-ATOMIC-PROP"
+      ],
+      "critical": true,
+      "rationale": "The catalogue deletion survives rollback after an event-write failure.",
+      "disposition": "run",
+      "before": "/\\ request' = [request EXCEPT ![r].stage = \"rolledBack\"]\n    /\\ UNCHANGED <<catalogue, relay>>",
+      "after": "/\\ request' = [request EXCEPT ![r].stage = \"rolledBack\"]\n    /\\ version' = IF r \\in Deletes THEN 0 ELSE version\n    /\\ UNCHANGED <<updateEventVersion, deletion, deletionTime, relay>>"
+    },
+    {
+      "id": "omit-delete-version-match",
+      "category": "lost-update",
+      "action": "CommitDelete",
+      "requirementIds": [
+        "PROD-05-RACE"
+      ],
+      "intentIds": [
+        "PROD-05-RACE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-RACE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A stale delete succeeds after a competing update consumes the version.",
+      "disposition": "run",
+      "before": "/\\ r \\in Deletes /\\ request[r].stage = \"matched\"\n    /\\ request[r].base = version",
+      "after": "/\\ r \\in Deletes /\\ request[r].stage = \"matched\""
+    },
+    {
+      "id": "erase-update-evidence",
+      "category": "compatibility",
+      "action": "CommitDelete",
+      "requirementIds": [
+        "PROD-05-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-05-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-UPDATE-HISTORY-PROP"
+      ],
+      "critical": true,
+      "rationale": "Deletion of a current version erases the prior durable update event for that version.",
+      "disposition": "run",
+      "before": "/\\ eligible' = TRUE\n    /\\ UNCHANGED <<updateEventVersion, owner, delivery>>",
+      "after": "/\\ eligible' = TRUE\n    /\\ updateEventVersion' = 0\n    /\\ UNCHANGED <<owner, delivery>>"
+    },
+    {
+      "id": "forget-event-on-restart",
+      "category": "recovery",
+      "action": "Restart",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI2"
+      ],
+      "propertyIds": [
+        "PROD-05-ATOMIC-PROP"
+      ],
+      "critical": true,
+      "rationale": "Worker restart makes a committed deletion event unrecoverable.",
+      "disposition": "run",
+      "before": "/\\ worker[w] # \"idle\"\n    /\\ worker' = [worker EXCEPT ![w] = \"idle\"]\n    /\\ UNCHANGED <<request, catalogue, schedule, available, sent, published, settlement>>",
+      "after": "/\\ worker[w] # \"idle\"\n    /\\ worker' = [worker EXCEPT ![w] = \"idle\"]\n    /\\ deletion' = NoEvent\n    /\\ UNCHANGED <<request, version, updateEventVersion, deletionTime, schedule, available, sent, published, settlement>>"
+    },
+    {
+      "id": "replace-identity-on-retry",
+      "category": "identity",
+      "action": "BeginSend",
+      "requirementIds": [
+        "PROD-05-RETRY"
+      ],
+      "intentIds": [
+        "PROD-05-RETRY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-STABLE-RETRY-PROP"
+      ],
+      "critical": true,
+      "rationale": "A subsequent attempt reconstructs the event with a new identity.",
+      "disposition": "run",
+      "before": "/\\ sent' = sent \\cup {deletion}",
+      "after": "/\\ sent' = sent \\cup {IF sent = {} THEN deletion ELSE [deletion EXCEPT !.id = \"replacement\"]}"
+    },
+    {
+      "id": "accept-stale-confirmation",
+      "category": "claim-fencing",
+      "action": "Settle",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI2"
+      ],
+      "propertyIds": [
+        "PROD-05-CONFIRMED-PROP"
+      ],
+      "critical": true,
+      "rationale": "A superseded claim settles a newer worker's event.",
+      "disposition": "run",
+      "before": "/\\ IF owner = w\n          THEN /\\ published' = TRUE",
+      "after": "/\\ IF TRUE\n          THEN /\\ published' = TRUE"
+    },
+    {
+      "id": "settle-unconfirmed-attempt",
+      "category": "confirmation",
+      "action": "Settle",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI2"
+      ],
+      "propertyIds": [
+        "PROD-05-CONFIRMED-PROP"
+      ],
+      "critical": true,
+      "rationale": "The worker marks an in-flight attempt complete without positive acknowledgement.",
+      "disposition": "run",
+      "before": "Settle(w) ==\n    /\\ worker[w] = \"confirmed\"",
+      "after": "Settle(w) ==\n    /\\ worker[w] \\in {\"sending\", \"confirmed\"}"
+    },
+    {
+      "id": "disable-positive-confirmation",
+      "category": "liveness",
+      "action": "Confirm",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-05-EVENTUAL-PROP"
+      ],
+      "critical": true,
+      "rationale": "Worker never processes a positive response even after the publisher recovers.",
+      "disposition": "run",
+      "before": "/\\ worker[w] = \"sending\" /\\ available",
+      "after": "/\\ worker[w] = \"sending\" /\\ FALSE"
+    }
+  ]
+}

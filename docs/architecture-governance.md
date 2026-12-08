@@ -45,7 +45,7 @@ The [versioned JSON policy](../governance/README.md) records the scopes, severit
 **Error · Confirmed.** Put operation code in `Products.Api/Products/<UseCase>/`, reusable product code in `Products/Shared/`, and app-wide code in `Shared/<Capability>/`. Preserve the explicit composition root and persistence boundary.
 
 - **Evidence** — The repository instructions define these boundaries. `ProductEndpoints.cs` composes the product routes and the DbContext and migrations sit under `Shared/Persistence/`. [Application layout](../AGENTS.md#application-layout)
-- **Examples** — Compliant — `Products/Update/ProductPreconditions.cs`, `Products/Shared/ProductEndpoints.cs`. Noncompliant — a new `Controllers/ProductsController.cs` for one slice, or a migration in `Products/Update/`.
+- **Examples** — Compliant — `Products/Shared/ProductPreconditions.cs`, `Products/Shared/ProductEndpoints.cs`. Noncompliant — a new `Controllers/ProductsController.cs` for one slice, or a migration in `Products/Update/`.
 - **Enforcement** — Check tracked paths and declared source owners. Permit new use-case and capability names without requiring empty folders.
 
 ### GOV-002 — Require an ownership reason for shared code

@@ -38,6 +38,11 @@ Content-Type: application/json
 ### Get a product without a key (expects 401)
 GET {{baseUrl}}/api/products/{{productId}}
 
+### Delete a product with its current ETag (run Get again after Update)
+DELETE {{baseUrl}}/api/products/{{productId}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+If-Match: {{productEtag}}
+
 ### Get a missing product
 GET {{baseUrl}}/api/products/0
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}

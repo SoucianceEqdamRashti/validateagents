@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "module": "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.tla",
+  "config": "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.cfg",
+  "dependencies": [],
+  "context": [
+    "engineering/PROD-05-delete-product/models/product-deletion/specification.md",
+    "engineering/PROD-05-delete-product/models/product-deletion/manifest.json",
+    "engineering/PROD-05-delete-product/requirements.md",
+    "engineering/PROD-05-delete-product/verification.md",
+    "engineering/PROD-03-update-product/requirements.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md"
+  ],
+  "bounds": "One product, one update request, two delete requests, two versions, two symbolic commit timestamps and two worker slots. TLC checks the complete reachable graph and its temporal cycles.",
+  "fairness": "Weak fairness of retry and lease maturity and strong fairness of claim, start, confirm and settle for the current attempt under sustained availability. Availability remains controlled by the environment.",
+  "assumptions": [
+    "PostgreSQL conditional mutation compares the version actually visible to the write; success commits product and event together.",
+    "Each worker slot has one active attempt and represents claim-token equality within this bound.",
+    "Event time is assigned at the durable boundary and is immutable. A confirmed adapter may have accepted the same event on an earlier unconfirmed attempt."
+  ],
+  "properties": [
+    {
+      "id": "PROD-05-RACE-PROP",
+      "operator": "OneWinner",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-05-RACE"
+      ],
+      "intentIds": [
+        "PROD-05-RACE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-ATOMIC-PROP",
+      "operator": "AtomicDeletion",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-05-COMMIT",
+        "PROD-05-ROLLBACK",
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-COMMIT-PI1",
+        "PROD-05-ROLLBACK-PI1",
+        "PROD-05-DELIVERY-PI2"
+      ]
+    },
+    {
+      "id": "PROD-05-UPDATE-HISTORY-PROP",
+      "operator": "UpdateHistory",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-05-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-05-COMMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-STABLE-RETRY-PROP",
+      "operator": "StableAttempts",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-05-RETRY"
+      ],
+      "intentIds": [
+        "PROD-05-RETRY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-CONFIRMED-PROP",
+      "operator": "ValidCompletion",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI2"
+      ]
+    },
+    {
+      "id": "PROD-05-EVENTUAL-PROP",
+      "operator": "EventuallyPublished",
+      "kind": "temporal",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ],
+      "intentIds": [
+        "PROD-05-DELIVERY-PI1"
+      ]
+    }
+  ],
+  "deadlockRationale": "Deadlock detection is enabled. PublisherMode can advance independent of application work, so it checks state evaluation while the temporal property establishes downstream processing progress."
+}
