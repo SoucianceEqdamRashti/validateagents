@@ -22,6 +22,18 @@ function Get-AzureToken([string]$Resource) {
     return $token
 }
 
+function Test-RequestTimeout([Exception]$Exception) {
+    for ($failure = $Exception; $failure; $failure = $failure.InnerException) {
+        if ($failure -is [System.TimeoutException] -or
+            $failure -is [System.Threading.Tasks.TaskCanceledException] -or
+            ($failure -is [Microsoft.PowerShell.Commands.HttpResponseException] -and
+                $failure.Response.StatusCode -eq [System.Net.HttpStatusCode]::GatewayTimeout)) {
+            return $true
+        }
+    }
+    return $false
+}
+
 $armHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://management.azure.com/')" }
 $workbook = Invoke-RestMethod -Headers $armHeaders -TimeoutSec 20 `
     -Uri "https://management.azure.com${WorkbookResourceId}?api-version=2023-06-01&canFetchContent=true"
@@ -47,14 +59,25 @@ $panes = foreach ($title in $paneTitles) {
 
 $logHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://api.loganalytics.io')" }
 $queryUri = "https://api.loganalytics.io/v1/workspaces/$workspaceCustomerId/query"
-$started = [DateTimeOffset]::UtcNow.ToString('o')
 $probeUri = "$($AppUrl.AbsoluteUri.TrimEnd('/'))/api/products/-1"
-try {
-    $probe = Invoke-WebRequest -Uri $probeUri -Headers @{ 'X-API-Key' = $env:PRODUCTS_TELEMETRY_API_KEY } `
-        -MaximumRedirection 0 -TimeoutSec 15 -SkipHttpErrorCheck
-}
-catch {
-    throw 'The HTTPS Products API telemetry probe could not complete.'
+$probeAttempts = 3
+for ($probeAttempt = 1; $probeAttempt -le $probeAttempts; $probeAttempt++) {
+    $started = [DateTimeOffset]::UtcNow.ToString('o')
+    try {
+        $probe = Invoke-WebRequest -Uri $probeUri -Headers @{ 'X-API-Key' = $env:PRODUCTS_TELEMETRY_API_KEY } `
+            -MaximumRedirection 0 -TimeoutSec 30 -SkipHttpErrorCheck
+        break
+    }
+    catch {
+        if (!(Test-RequestTimeout $_.Exception)) {
+            throw "The HTTPS Products API telemetry probe could not complete ($($_.Exception.GetType().Name))."
+        }
+        if ($probeAttempt -eq $probeAttempts) {
+            throw "The HTTPS Products API telemetry probe timed out after $probeAttempts attempts."
+        }
+        Write-Warning "Products API telemetry probe attempt $probeAttempt timed out."
+        Start-Sleep -Seconds $RetryDelaySeconds
+    }
 }
 if ($probe.StatusCode -notin 200, 404) {
     throw "Products API telemetry probe returned HTTP $($probe.StatusCode)."
@@ -70,17 +93,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
                 -ContentType 'application/json' -Body $body -TimeoutSec 20
         }
         catch {
-            $timedOut = $false
-            for ($failure = $_.Exception; $failure; $failure = $failure.InnerException) {
-                if ($failure -is [System.TimeoutException] -or
-                    $failure -is [System.Threading.Tasks.TaskCanceledException] -or
-                    ($failure -is [Microsoft.PowerShell.Commands.HttpResponseException] -and
-                    $failure.Response.StatusCode -eq [System.Net.HttpStatusCode]::GatewayTimeout)) {
-                    $timedOut = $true
-                    break
-                }
-            }
-            if (!$timedOut) { throw }
+            if (!(Test-RequestTimeout $_.Exception)) { throw }
             Write-Warning "Attempt $attempt. '$($pane.title)' query timed out."
             "$($pane.title) (query timed out)"
             continue
