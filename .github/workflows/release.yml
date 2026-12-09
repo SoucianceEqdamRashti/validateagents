@@ -1,51 +1,66 @@
 name: Release Products to Azure
 
 on:
-  push:
+  workflow_run:
+    workflows: [Main CI]
+    types: [completed]
     branches: [main]
-  workflow_call:
-    inputs:
-      preview_only:
-        description: Plan a branch release without applying infrastructure or publishing.
-        type: boolean
-        required: true
-    outputs:
-      stack_plan_hash:
-        value: ${{ jobs.release.outputs.stack_plan_hash }}
-  workflow_dispatch:
-    inputs:
-      approved_plan_hash:
-        description: Leave blank to preview. Enter the reviewed plan hash to release.
-        type: string
-        required: false
-      approved_commit:
-        description: Full commit SHA from the reviewed preview summary. Required when deploying.
-        type: string
-        required: false
-      allow_unmanage:
-        description: Acknowledge resource detachments or uncertain changes in the reviewed plan.
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ inputs.preview_only && 'products-azure-plan' || 'products-azure-release' }}
+  group: products-azure-release
   queue: max
 
 jobs:
+  candidate:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      eligible: ${{ steps.merge.outputs.eligible }}
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Verify the tested commit came from a merge to main
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != "$RELEASE_SHA" ]]; then
+            echo 'A newer revision of main superseded this release.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          requests=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/pulls")
+          jq -e --arg sha "$RELEASE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            any(.[]; .merged_at != null and .merge_commit_sha == $sha and
+              .base.ref == "main" and .base.repo.full_name == $repo)
+          ' <<< "$requests" >/dev/null || { echo '::error::Release requires a merged PR for the tested commit.'; exit 1; }
+          echo 'eligible=true' >> "$GITHUB_OUTPUT"
+
   release:
-    if: github.ref == 'refs/heads/main'
+    needs: candidate
+    if: needs.candidate.outputs.eligible == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: azure-products
     permissions:
       contents: read
       id-token: write
-    outputs:
-      stack_plan_hash: ${{ steps.stack.outputs.plan_hash }}
     env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
@@ -56,38 +71,18 @@ jobs:
       PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
       PRODUCTS_VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
     steps:
-      - name: Select the release mode
-        id: mode
-        shell: pwsh
-        env:
-          APPROVED_COMMIT: ${{ inputs.approved_commit }}
-          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
-          BRANCH_PREVIEW_ONLY: ${{ inputs.preview_only }}
-        run: |
-          $directRelease = $env:GITHUB_WORKFLOW_REF -ceq "$env:GITHUB_REPOSITORY/.github/workflows/release.yml@refs/heads/main"
-          $branchPlan = $env:BRANCH_PREVIEW_ONLY -eq 'true'
-          if (!$directRelease -and !$branchPlan) {
-            throw 'Reusable release calls must select preview-only mode.'
-          }
-          $apply = $directRelease -and !$branchPlan -and
-              $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and !!$env:APPROVED_PLAN_HASH
-          if ($apply -and $env:APPROVED_COMMIT -cne $env:GITHUB_SHA) {
-            throw 'The approved commit must match the full commit SHA of this release run. Review the latest preview on main.'
-          }
-          "apply=$("$apply".ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.RELEASE_SHA }}
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: steps.mode.outputs.apply == 'true'
         with:
           global-json-file: global.json
       - name: Test and package the API
         id: test_package
-        if: steps.mode.outputs.apply == 'true'
         run: |
           commit_sha=$(git rev-parse HEAD)
-          test "$commit_sha" = "$GITHUB_SHA"
+          test "$commit_sha" = "$RELEASE_SHA"
           results="$RUNNER_TEMP/release-test-results"
           mkdir -p "$results"
           printf '%s\n' "$commit_sha" > "$results/tested-commit.txt"
@@ -107,13 +102,12 @@ jobs:
           az bicep install --version v0.49.2
           "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
       - name: Verify the release probe credentials
-        if: steps.mode.outputs.apply == 'true'
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: |
           if ($env:PRODUCTS_TELEMETRY_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
-            throw 'Configure a valid Products telemetry API key before approving a release.'
+            throw 'Configure a valid Products telemetry API key before releasing.'
           }
           $probeBytes = [Text.Encoding]::ASCII.GetBytes($env:PRODUCTS_TELEMETRY_API_KEY)
           $probeDigest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($probeBytes)).ToLowerInvariant()
@@ -122,14 +116,11 @@ jobs:
           if ($hashes -isnot [array] -or $hashes -cnotcontains $probeDigest) {
             throw 'The Products telemetry API key digest must be included in PRODUCTS_API_KEY_HASHES.'
           }
-      - name: Preview or deploy the reviewed Azure stack
+      - name: Check and reconcile the Azure application stack
         id: stack
         shell: pwsh
         env:
-          APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
-          ALLOW_UNMANAGE: ${{ inputs.allow_unmanage }}
-          BRANCH_PREVIEW_ONLY: ${{ inputs.preview_only }}
-          APPLY_RELEASE: ${{ steps.mode.outputs.apply }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
@@ -144,15 +135,43 @@ jobs:
               $previewHash -cnotmatch '\A[0-9a-f]{64}\z' -or $previewHash -cin $hashes)) {
             throw 'The preview probe requires a distinct SHA-256 digest and a dev stack.'
           }
-          if ($env:BRANCH_PREVIEW_ONLY -eq 'true' -and !$previewHash) {
-            throw 'The dev preview slot must be enabled before planning a branch release.'
-          }
           $verificationServer = $env:PRODUCTS_VERIFICATION_SERVER
           if ($verificationServer -and (!$previewHash -or $verificationServer -cnotmatch '^psql-products-verification-[a-z0-9-]+$')) {
             throw 'The verification server requires an enabled dev preview slot and a dedicated server name.'
           }
-          if ($env:APPLY_RELEASE -eq 'true' -and $previewHash -and !$verificationServer) {
-            throw 'Set the dedicated verification server before applying a dev release with preview enabled.'
+          function Get-VerifiedPreviewBinding([string]$SlotId) {
+            $appName = ($SlotId -split '/')[-3]
+            $slot = az rest --method get --url "https://management.azure.com${slotId}?api-version=2024-11-01" --output json | ConvertFrom-Json
+            $principal = $slot.tags.ProductsPreviewCutoverPrincipalId
+            if ($LASTEXITCODE -ne 0 -or $slot.id -ine $slotId -or $slot.identity.type -ne 'SystemAssigned' -or
+                $principal -notmatch '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' -or
+                $principal -ine $slot.identity.principalId) {
+              throw 'The preview slot must have a verified cutover tag for its current identity.'
+            }
+            $settings = az webapp config appsettings list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $appName --slot preview --output json | ConvertFrom-Json
+            $binding = @($settings | Where-Object name -CEQ 'ConnectionStrings__Products')
+            $connectionPattern = "^Host=(psql-products-verification-[a-z0-9-]+)\.postgres\.database\.azure\.com;Database=products_verification;Username=$([regex]::Escape("$appName-preview"));SSL Mode=VerifyFull$"
+            if ($LASTEXITCODE -ne 0 -or $binding.Count -ne 1 -or $binding[0].slotSetting -ne $true -or
+                $binding[0].value -cnotmatch $connectionPattern) {
+              throw 'The preview slot must use its sticky dedicated verification database binding.'
+            }
+            @{ Server = $Matches[1]; Principal = $principal }
+          }
+          $cutoverPrincipal = ''
+          if ($previewHash) {
+            $stack = az stack group show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $env:STACK_NAME --output json | ConvertFrom-Json
+            $scope = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/providers/Microsoft.Web/sites"
+            $slots = @($stack.resources | Where-Object { $_.status -eq 'managed' -and $_.id -imatch "^$([regex]::Escape($scope))/app-products-dev-[a-z0-9]+/slots/preview$" })
+            if ($LASTEXITCODE -ne 0 -or $slots.Count -ne 1) {
+              throw 'The release stack must manage exactly one dev Products preview slot.'
+            }
+            $slotId = $slots[0].id
+            $preview = Get-VerifiedPreviewBinding $slotId
+            if ($verificationServer -and $verificationServer -cne $preview.Server) {
+              throw 'The configured verification server does not match the preview slot binding.'
+            }
+            $verificationServer = $preview.Server
+            $cutoverPrincipal = $preview.Principal
           }
           $parameters = [ordered]@{
             environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
@@ -161,6 +180,7 @@ jobs:
             apiKeyHashes = @{ value = $hashes }
             previewProbeKeyHash = @{ value = $previewHash ?? '' }
             verificationServerName = @{ value = $verificationServer ?? '' }
+            previewCutoverPrincipalId = @{ value = $cutoverPrincipal }
           }
           $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
           $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
@@ -186,33 +206,33 @@ jobs:
             ParameterFile = $parameterFile
             OutputDirectory = Join-Path $env:RUNNER_TEMP 'products-stack'
             Markdown = $true
-            AllowUnmanage = $env:ALLOW_UNMANAGE -eq 'true'
-          }
-          if ($env:APPLY_RELEASE -eq 'true') {
-            $deploymentInputs.ApprovedPlanHash = $env:APPROVED_PLAN_HASH
-          } else {
-            $deploymentInputs.WhatIfOnly = $true
           }
           Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
-          $report = Invoke-StackWorkflow @deploymentInputs
-          if ($report.PlanHash) {
-            "Azure stack plan hash: **$($report.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
-            "Preview commit **$env:GITHUB_SHA**" >> $env:GITHUB_STEP_SUMMARY
-            if ($deploymentInputs.WhatIfOnly -and $env:BRANCH_PREVIEW_ONLY -ne 'true') {
-              'Review the stack plan artifact, then manually run this workflow on main with the plan hash and commit SHA above to approve deployment.' >> $env:GITHUB_STEP_SUMMARY
-            }
+          $plan = Invoke-StackWorkflow @deploymentInputs -WhatIfOnly
+          "Release commit **$env:RELEASE_SHA**" >> $env:GITHUB_STEP_SUMMARY
+          "Azure stack plan hash **$($plan.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
+          if ($plan.ExitCode -ne 0 -or $plan.PlanHash -cnotmatch '^[a-fA-F0-9]{64}$' -or
+              !$plan.Plan.Count -or $plan.Totals.Deleted -or $plan.Totals.Detached -or $plan.Totals.Uncertain) {
+            throw 'The automatic release requires a definitive plan without resource deletions or detachments.'
           }
+          $current = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
+          if ($LASTEXITCODE -ne 0 -or $current -cne $env:RELEASE_SHA) {
+            throw 'The release commit no longer matches main. The newer revision must pass CI before deployment.'
+          }
+          $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
           if ($report.ExitCode -ne 0) {
             throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
           }
-          if ($env:BRANCH_PREVIEW_ONLY -eq 'true' -and
-              ($report.Totals.Created -or $report.Totals.Deleted -or $report.Totals.Detached -or $report.Totals.Uncertain)) {
-            throw 'Resolve pending provisioning, removals and uncertain changes in the dev stack before releasing a branch.'
+          if (!$report.Deployment.DeploymentId) {
+            throw 'Azure did not report a reconciled deployment ID.'
           }
-          "plan_hash=$($report.PlanHash)" >> $env:GITHUB_OUTPUT
-          if ($deploymentInputs.ApprovedPlanHash) {
-            "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
+          if ($previewHash) {
+            $preview = Get-VerifiedPreviewBinding $slotId
+            if ($preview.Server -cne $verificationServer -or $preview.Principal -ine $cutoverPrincipal) {
+              throw 'The application stack changed the preview database binding or identity.'
+            }
           }
+          "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
       - name: Retain the stack preview and results
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -220,21 +240,7 @@ jobs:
           name: products-stack
           path: ${{ runner.temp }}/products-stack/*/summary.md
           if-no-files-found: ignore
-      - name: Confirm preview database isolation is ready
-        if: inputs.preview_only
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $bootstrap = "aci-products-preview-bootstrap-$env:PRODUCTS_ENVIRONMENT"
-          $state = az container show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP `
-            --name $bootstrap --query 'containers[0].instanceView.currentState' --output json
-          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the preview database bootstrap.' }
-          $status = ConvertFrom-Json -InputObject ($state -join "`n")
-          if ($status.state -ne 'Terminated' -or $status.exitCode -ne 0) {
-            throw 'The preview database bootstrap must successfully verify database isolation before publishing.'
-          }
       - name: Resolve the successful deployment outputs
-        if: steps.mode.outputs.apply == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -250,7 +256,6 @@ jobs:
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
         id: database_bootstrap
-        if: steps.mode.outputs.apply == 'true'
         run: |
           for attempt in {1..90}; do
             status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
@@ -268,7 +273,6 @@ jobs:
           exit 1
       - name: Deploy and verify PostgreSQL-backed readiness
         id: app_readiness
-        if: steps.mode.outputs.apply == 'true'
         run: |
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$RUNNER_TEMP/products.zip" --type zip
@@ -277,14 +281,12 @@ jobs:
           test "$health" = Healthy
       - name: Verify the published API commit
         id: app_version
-        if: steps.mode.outputs.apply == 'true'
         run: |
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
-          jq -e --arg sha "$GITHUB_SHA" '. == {commitSha: $sha}' <<< "$version"
-          echo "Live API commit **$GITHUB_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
+          jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version"
+          echo "Live API commit **$RELEASE_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
       - name: Refresh Azure OIDC login for telemetry verification
-        if: steps.mode.outputs.apply == 'true'
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -292,14 +294,13 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Verify fresh API and PostgreSQL workbook telemetry
         id: workbook_telemetry
-        if: steps.mode.outputs.apply == 'true'
         timeout-minutes: 20
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID
       - name: Write live release check outcomes
-        if: ${{ always() && steps.mode.outputs.apply == 'true' }}
+        if: always()
         shell: pwsh
         env:
           TEST_PACKAGE_RESULT: ${{ steps.test_package.outcome || 'skipped' }}
@@ -310,7 +311,7 @@ jobs:
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
           [ordered]@{
-            expectedCommit = $env:GITHUB_SHA
+            expectedCommit = $env:RELEASE_SHA
             testAndPackage = $env:TEST_PACKAGE_RESULT
             databaseBootstrap = $env:BOOTSTRAP_RESULT
             publishAndReadiness = $env:READINESS_RESULT
@@ -318,7 +319,7 @@ jobs:
             workbookTelemetry = $env:TELEMETRY_RESULT
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports
-        if: ${{ always() && steps.mode.outputs.apply == 'true' }}
+        if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: products-release-test-results

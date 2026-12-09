@@ -348,7 +348,8 @@
         "Environment": "dev",
         "ManagedBy": "Bicep",
         "Owner": "preview-owner",
-        "CostCenter": "preview-cost-center"
+        "CostCenter": "preview-cost-center",
+        "ProductsPreviewCutoverPrincipalId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
       },
       "properties": {
         "managedEnvironmentId": null,
@@ -887,14 +888,14 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "previewPublisherClientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-preview', '2024-11-30').clientId]",
-    "previewSlotResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/slots/preview",
-    "appName": "app-products-dev-5xx5rdx2",
-    "postgresHost": null,
     "workbookResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Insights/workbooks/6ce5fe7f-4093-5157-83da-92653d24a48e",
-    "databaseBootstrapName": "aci-products-bootstrap-dev",
+    "previewSlotResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2/slots/preview",
+    "postgresHost": null,
     "previewDatabaseBootstrapName": "aci-products-preview-bootstrap-dev",
+    "appName": "app-products-dev-5xx5rdx2",
+    "previewPublisherClientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-preview', '2024-11-30').clientId]",
+    "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]",
     "previewPublisherPrincipalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-preview', '2024-11-30').principalId]",
-    "appUrl": "[format('https://{0}', reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Web/sites/app-products-dev-5xx5rdx2', '2025-03-01').defaultHostName)]"
+    "databaseBootstrapName": "aci-products-bootstrap-dev"
   }
 }
