@@ -138,6 +138,7 @@ jobs:
       CI_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
       CI_ARTIFACT_ATTEMPT: ${{ needs.candidate.outputs.artifact_attempt }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
       PRODUCTS_ENVIRONMENT: ${{ vars.PRODUCTS_ENVIRONMENT }}
@@ -278,6 +279,7 @@ jobs:
           }
           $parameters = [ordered]@{
             environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
+            githubSubjectPrefix = @{ value = (./infra/github-oidc/Get-GitHubSubjectPrefix.ps1 -Repository $env:GITHUB_REPOSITORY) }
             owner = @{ value = $env:PRODUCTS_OWNER }
             costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
             apiKeyHashes = @{ value = $hashes }
@@ -285,6 +287,7 @@ jobs:
             verificationServerName = @{ value = $verificationServer ?? '' }
             previewCutoverPrincipalId = @{ value = $cutoverPrincipal }
           }
+          if ($env:AZURE_LOCATION) { $parameters.location = @{ value = $env:AZURE_LOCATION } }
           if ($env:CANARY_PR) {
             $parameters.useGeneralPurposePostgres = @{ value = $true }
           }

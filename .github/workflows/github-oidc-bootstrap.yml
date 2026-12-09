@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 30
     environment: azure-oidc-bootstrap
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
@@ -40,17 +41,31 @@ jobs:
       - name: Preview or deploy the reviewed bootstrap stack
         shell: pwsh
         env:
+          GH_TOKEN: ${{ github.token }}
           SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
           APPROVED_PLAN_HASH: ${{ inputs.approved_plan_hash }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $githubSubjectPrefix = ./infra/github-oidc/Get-GitHubSubjectPrefix.ps1 -Repository $env:GITHUB_REPOSITORY
+          $parameters = [ordered]@{
+            githubSubjectPrefix = @{ value = $githubSubjectPrefix }
+          }
+          if ($env:AZURE_LOCATION) { $parameters.location = @{ value = $env:AZURE_LOCATION } }
+          $parameterFile = Join-Path $env:RUNNER_TEMP 'github-oidc.parameters.json'
+          [ordered]@{
+            '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
+            contentVersion = '1.0.0.0'
+            parameters = $parameters
+          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $parameterFile -Encoding utf8
           $stackInputs = @{
             Scope = 'group'
             Subscription = $env:SUBSCRIPTION_ID
             ResourceGroup = $env:RESOURCE_GROUP
             StackName = 'products-github-oidc'
             TemplateFile = Join-Path $env:RUNNER_TEMP 'github-oidc.arm.json'
+            ParameterFile = $parameterFile
             OutputDirectory = Join-Path $env:RUNNER_TEMP 'github-oidc-stack'
             Markdown = $true
           }

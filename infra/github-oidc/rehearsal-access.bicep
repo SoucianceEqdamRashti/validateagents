@@ -7,13 +7,14 @@ param appResourceGroupName string
 param appName string
 
 @description('Region of the dedicated rehearsal resources.')
-param location string = 'swedencentral'
+param location string
 
 @description('Separate resource group for verification server and disposable SQL helpers.')
-param rehearsalResourceGroupName string = 'rg-products-rehearsal-dev'
+param rehearsalResourceGroupName string
 
-@description('Immutable GitHub OIDC repository subject prefix.')
-param githubSubjectPrefix string = 'repo:SoucianceEqdamRashti@6192200/validateagents@1467993735'
+@description('Default OIDC subject prefix reported by the target GitHub repository, including immutable IDs when enabled.')
+@minLength(7)
+param githubSubjectPrefix string
 
 var appGroup = resourceGroup(appResourceGroupName)
 var appGroupId = subscriptionResourceId('Microsoft.Resources/resourceGroups', appResourceGroupName)

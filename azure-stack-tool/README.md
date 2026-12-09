@@ -6,7 +6,7 @@ A preview creates a separate Azure what-if result with one-day retention. `-What
 
 ## Local examples
 
-Run these commands from the repository root. Set `$subscription` to the target subscription GUID and use your own stack and template values.
+Run these commands from the repository root. Set `$subscription` to the target subscription GUID and use your own stack and template values. Set `$productsParameterFile` to a target-specific `.bicepparam` or JSON parameter file containing the workload owner, cost center, and `githubSubjectPrefix` described in the [GitHub OIDC setup](../infra/github-oidc/README.md).
 
 ```powershell
 $workflow = './azure-stack-tool/scripts/Invoke-StackWorkflow.ps1'
@@ -16,6 +16,7 @@ $inputs = @{
     ResourceGroup = 'rg-products'
     StackName = 'products'
     TemplateFile = './infra/main.bicep'
+    ParameterFile = $productsParameterFile
     OutputDirectory = './artifacts/stack-reports'
 }
 

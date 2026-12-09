@@ -144,7 +144,7 @@
           "api://AzureADTokenExchange"
         ],
         "issuer": "https://token.actions.githubusercontent.com",
-        "subject": "repo:SoucianceEqdamRashti@6192200/validateagents@1467993735:environment:azure-products-rehearsal"
+        "subject": "repo:example-engineering@12345/example-products@67890:environment:azure-products-rehearsal"
       }
     },
     {
@@ -329,8 +329,8 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').clientId]",
     "rehearsalResourceGroup": "rg-products-rehearsal-snapshot",
-    "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]"
+    "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
+    "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').clientId]"
   }
 }
