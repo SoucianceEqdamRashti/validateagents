@@ -77,6 +77,27 @@
       }
     },
     {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/a514e639-a77d-59da-86cc-701f23cf97e2",
+      "type": "Microsoft.Authorization/roleDefinitions",
+      "name": "a514e639-a77d-59da-86cc-701f23cf97e2",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleName": "Products Rehearsal App Publisher",
+        "description": "Authorize Kudu publishing on the Products App Service.",
+        "type": "CustomRole",
+        "assignableScopes": [
+          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot"
+        ],
+        "permissions": [
+          {
+            "actions": [
+              "Microsoft.Web/sites/publish/action"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/52ab2ae6-ab52-51c5-bde8-f39b7ff125d3",
       "type": "Microsoft.Authorization/roleDefinitions",
       "name": "52ab2ae6-ab52-51c5-bde8-f39b7ff125d3",
@@ -145,6 +166,18 @@
       "apiVersion": "2022-04-01",
       "properties": {
         "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
+        "principalType": "ServicePrincipal",
+        "description": ""
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Web/sites/app-products-dev-snapshot/providers/Microsoft.Authorization/roleAssignments/89a980cf-149b-5d34-b78b-dc98db0b86a9",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "89a980cf-149b-5d34-b78b-dc98db0b86a9",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/a514e639-a77d-59da-86cc-701f23cf97e2",
         "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
         "principalType": "ServicePrincipal",
         "description": ""
@@ -297,7 +330,7 @@
   "diagnostics": [],
   "outputs": {
     "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').clientId]",
-    "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
-    "rehearsalResourceGroup": "rg-products-rehearsal-snapshot"
+    "rehearsalResourceGroup": "rg-products-rehearsal-snapshot",
+    "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]"
   }
 }

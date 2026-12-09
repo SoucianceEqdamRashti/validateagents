@@ -15,6 +15,9 @@ param subnetRoleId string
 @description('Role definition for the dev preview slot only.')
 param slotRoleId string
 
+@description('Role definition for Kudu publishing on the Products App Service.')
+param appPublishRoleId string
+
 resource app 'Microsoft.Web/sites@2024-11-01' existing = { name: appName }
 resource preview 'Microsoft.Web/sites/slots@2024-11-01' existing = {
   parent: app
@@ -32,6 +35,7 @@ var reader = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '
 var resourceGrants = [
   { label: 'subnet', scopeId: helperSubnet.id, roleId: subnetRoleId }
   { label: 'app-metadata', scopeId: app.id, roleId: reader }
+  { label: 'app-publish', scopeId: app.id, roleId: appPublishRoleId }
   { label: 'legacy-preview-cutover', scopeId: legacyPreviewBootstrap.id, roleId: reader }
   { label: 'preview', scopeId: preview.id, roleId: slotRoleId }
 ]
