@@ -44,7 +44,9 @@ jobs:
         run: dotnet restore Products.slnx
       - name: Build Release
         id: build
-        run: dotnet build Products.slnx --configuration Release --no-restore
+        run: |
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          dotnet build Products.slnx --configuration Release --no-restore -p:ReleaseCommitSha="$GITHUB_SHA"
       - name: Check the AUTH-01 model and generated fixture
         id: auth01_model
         if: ${{ !cancelled() }}
@@ -60,6 +62,8 @@ jobs:
       - name: Run the solution tests and collect API coverage
         id: integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PRODUCTS_EXPECTED_RELEASE_COMMIT: ${{ github.sha }}
         run: python3 scripts/test-solution.py --no-build --coverage --results-directory TestResults --github-output "$GITHUB_OUTPUT"
       - name: Report AUTH-01 verification
         if: always()
@@ -117,6 +121,31 @@ jobs:
           name: api-coverage-html
           path: artifacts/coverage-report/
           if-no-files-found: error
+      - name: Package the tested Products API
+        shell: bash
+        run: |
+          package="$RUNNER_TEMP/release-package"
+          published="$RUNNER_TEMP/published-products"
+          mkdir -p "$package"
+          dotnet publish Products.Api/Products.Api.csproj --configuration Release --no-build --output "$published"
+          shopt -s nullglob
+          tested=(Products.Api.Tests/bin/Release/*/Products.Api.dll)
+          [[ ${#tested[@]} -eq 1 ]]
+          cmp -- "${tested[0]}" "$published/Products.Api.dll"
+          (cd "$published" && zip -qr "$package/products.zip" .)
+          digest=$(sha256sum "$package/products.zip" | cut -d ' ' -f 1)
+          jq -n --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg digest "$digest" \
+            '{commit: $commit, ciRunId: $run, ciRunAttempt: $attempt, packageSha256: $digest}' > "$package/manifest.json"
+      - name: Retain the exact main release package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-live-package-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/release-package/products.zip
+            ${{ runner.temp }}/release-package/manifest.json
+          if-no-files-found: error
+          compression-level: 0
 
   infrastructure:
     name: Validate infrastructure and documentation
