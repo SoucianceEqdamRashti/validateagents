@@ -25,8 +25,8 @@ param baselineSql string
 @secure()
 param candidateSql string
 
-@description('JSON product IDs and versions for successful deletes in the hosted cases.')
-param expectedDeletes string = '[]'
+@description('Base64 encoded JSON product IDs and versions for successful deletes in the hosted cases.')
+param expectedDeletesBase64 string = base64('[]')
 
 @description('Location of the existing helper subnet.')
 param location string = resourceGroup().location
@@ -76,7 +76,7 @@ module helper 'br/public:avm/res/container-instance/container-group:0.7.0' = {
           { name: 'MIGRATOR_PRINCIPAL_ID', value: migrator.properties.principalId }
           { name: 'BASELINE_SQL', secureValue: baselineSql }
           { name: 'CANDIDATE_SQL', secureValue: candidateSql }
-          { name: 'EXPECTED_DELETES', value: expectedDeletes }
+          { name: 'EXPECTED_DELETES_BASE64', value: expectedDeletesBase64 }
         ]
       }
     }]
