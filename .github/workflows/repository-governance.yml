@@ -3,12 +3,9 @@ name: Repository governance
 on:
   pull_request:
     branches: [main]
-  pull_request_review:
-    types: [submitted, edited, dismissed]
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: repository-governance-pr-${{ github.event.pull_request.number }}
@@ -30,49 +27,23 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: '10.0.x'
-      - name: Test review evidence selection
+      - name: Test repository workflow scripts
         run: python3 -B -m unittest discover -s scripts/tests
       - name: Restore pinned governance tool
         run: dotnet tool restore --configfile .config/nuget-tools.config
       - name: Evaluate repository policy
-        id: evaluate
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           base="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
-          echo "base=$base" >> "$GITHUB_OUTPUT"
           mkdir -p TestResults/governance
-          result=0
           dotnet tool run dotnet-governance-validator -- validate \
             --policy governance/repository-policy.json --snapshot head --base "$base" --trust-msbuild \
-            --console --output-file TestResults/governance/report.json || result=$?
-          if [[ "$result" != 0 && "$result" != 1 ]]; then
-            exit "$result"
-          fi
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-      - name: Read applicable GitHub approval
-        if: steps.evaluate.outputs.result == '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 scripts/governance-review-evidence.py \
-            TestResults/governance/report.json "$RUNNER_TEMP/governance-review.json"
-      - name: Apply review evidence and enforce the final result
-        if: steps.evaluate.outputs.result == '1'
-        env:
-          BASE_SHA: ${{ steps.evaluate.outputs.base }}
-        run: |
-          evidence="$RUNNER_TEMP/governance-review.json"
-          if [[ ! -s "$evidence" ]]; then
-            exit 1
-          fi
-          dotnet tool run dotnet-governance-validator -- validate \
-            --policy governance/repository-policy.json --snapshot head --base "$BASE_SHA" --trust-msbuild \
-            --review-evidence "$evidence" --console --output-file TestResults/governance/report.json
+            --console --output-file TestResults/governance/report.json
       - name: Retain the governance report
-        if: ${{ !cancelled() && steps.evaluate.outcome != 'skipped' }}
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: repository-governance
