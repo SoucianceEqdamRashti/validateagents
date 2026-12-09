@@ -55,6 +55,49 @@ Describe 'Post-release workbook telemetry' {
             Should -Throw '*No fresh telemetry*'
     }
 
+    It 'retries a timed-out API probe before checking fresh telemetry' {
+        $queryState.Probes = 0
+        Mock Invoke-WebRequest {
+            $queryState.Probes++
+            if ($queryState.Probes -eq 1) {
+                throw [System.Threading.Tasks.TaskCanceledException]::new(
+                    'The request exceeded HttpClient.Timeout.', [System.TimeoutException]::new())
+            }
+            @{ StatusCode = 404 }
+        }
+
+        & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 2 -RetryDelaySeconds 1
+
+        Should -Invoke Invoke-WebRequest -Exactly 2 -ParameterFilter { $TimeoutSec -eq 30 -and $MaximumRedirection -eq 0 }
+        Should -Invoke Start-Sleep -Exactly 2
+        $queryState.Calls | Should -Be 6
+    }
+
+    It 'bounds repeated API probe timeouts before failing' {
+        Mock Invoke-WebRequest { throw [System.TimeoutException]::new('The request exceeded the client timeout.') }
+
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -RetryDelaySeconds 1 } |
+            Should -Throw '*telemetry probe timed out after 3 attempts*'
+
+        Should -Invoke Invoke-WebRequest -Exactly 3
+        Should -Invoke Start-Sleep -Exactly 2
+        $queryState.Calls | Should -Be 0
+    }
+
+    It 'fails immediately when the API probe receives HTTP <Code>' -ForEach @(
+        @{ Code = 401 }
+        @{ Code = 403 }
+    ) {
+        Mock Invoke-WebRequest { @{ StatusCode = $Code } }
+
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId } |
+            Should -Throw "*telemetry probe returned HTTP $Code*"
+
+        Should -Invoke Invoke-WebRequest -Exactly 1
+        Should -Invoke Start-Sleep -Exactly 0
+        $queryState.Calls | Should -Be 0
+    }
+
     It 'retries a <Kind> timeout without skipping the other panes' -TestCases @(
         @{ Kind = 'client' }
         @{ Kind = 'gateway' }
