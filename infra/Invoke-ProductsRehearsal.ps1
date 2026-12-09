@@ -58,10 +58,25 @@ function Get-SlotSetting([string]$Name) {
     $setting.value
 }
 
-function Assert-VerificationBinding {
+function Get-VerifiedPreviewSlot {
     if ((Get-SlotSetting $connectionSetting) -cne $connection) {
         throw 'The preview slot is not bound to the dedicated verification database. Apply the reviewed slot configuration before running verification.'
     }
+    $slotResource = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" --output json |
+        ConvertFrom-Json
+    if ($slotResource.id -ine $slot -or $slotResource.properties.defaultHostName -cne "$env:APP_NAME-preview.azurewebsites.net" -or
+        $slotResource.identity.type -ne 'SystemAssigned' -or
+        $slotResource.identity.principalId -notmatch '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') {
+        throw 'The dedicated preview slot must use only its system-assigned identity.'
+    }
+    $cutoverPrincipal = $slotResource.tags.ProductsPreviewCutoverPrincipalId
+    if ($cutoverPrincipal -notmatch '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') {
+        throw 'Verify the old preview login is disabled and record the preview slot identity in the ProductsPreviewCutoverPrincipalId slot tag.'
+    }
+    if ($slotResource.identity.principalId -ine $cutoverPrincipal) {
+        throw 'The current preview slot identity does not match the recorded cutover. Verify the replacement identity before updating the record.'
+    }
+    $slotResource
 }
 
 function Stop-VerificationSlot {
@@ -96,15 +111,7 @@ function Assert-RunHelper($Container) {
 
 if ($Phase -eq 'Deploy') {
     Assert-Draft
-    Assert-VerificationBinding
-    $legacy = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP,
-        '--name', 'aci-products-preview-bootstrap-dev')
-    $retirement = Invoke-Azure container show @legacy --query 'containers[0].instanceView.currentState' --output json |
-        ConvertFrom-Json
-    if ($retirement.state -ne 'Terminated' -or $retirement.exitCode -ne 0 -or
-        (Invoke-Azure container logs @legacy --container-name preview-postgres-role --output tsv) -cnotcontains 'LEGACY_PREVIEW_LOGIN_DISABLED') {
-        throw 'The preview identity still needs its reviewed application-server access cutover.'
-    }
+    $slotResource = Get-VerifiedPreviewSlot
     $previousStacks = Invoke-Azure stack group list @groupArgs --output json | ConvertFrom-Json
     $previousHelpers = Invoke-Azure container list @groupArgs --output json | ConvertFrom-Json
     if (@($previousStacks | Where-Object name -CMatch '^products-(verification|rehearsal)-pr-\d+-\d+-\d+$').Count -or
@@ -150,9 +157,6 @@ if ($Phase -eq 'Deploy') {
         expectedDeletes = if ($null -eq $deletions) { '[]' } else { ConvertTo-Json -InputObject @($deletions) -Compress }
         location = $server.location
     }
-    $slotResource = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" --output json | ConvertFrom-Json
-    if ($slotResource.id -ine $slot -or $slotResource.properties.defaultHostName -cne "$env:APP_NAME-preview.azurewebsites.net" -or
-        $slotResource.identity.principalId -notmatch '^[a-f0-9-]{36}$') { throw 'Cannot identify the dedicated preview slot and its identity.' }
     $parameters.previewPrincipalId = $slotResource.identity.principalId
 
     $parameterPath = Join-Path $Directory 'verification.parameters.json'
@@ -179,7 +183,7 @@ if ($Phase -eq 'Deploy') {
     }
 
     Assert-Draft
-    Assert-VerificationBinding
+    $null = Get-VerifiedPreviewSlot
     Stop-VerificationSlot
     @{
         stack = $stack; head = $env:HEAD; base = $env:BASE; planHash = $plan.PlanHash.ToLowerInvariant()
@@ -202,7 +206,7 @@ if ($Phase -eq 'Deploy') {
     if ($logs -cnotcontains 'VERIFICATION_DATABASE_READY') { throw 'The verification database did not become ready.' }
 
     Assert-Draft
-    Assert-VerificationBinding
+    $null = Get-VerifiedPreviewSlot
     $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     Write-Output "::add-mask::$probeKey"
     $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
@@ -211,7 +215,7 @@ if ($Phase -eq 'Deploy') {
     if ($IsLinux) { [IO.File]::SetUnixFileMode($probePath, 'UserRead,UserWrite') }
     Invoke-Azure webapp config appsettings set @slotArgs --settings "$probeSetting=$probeDigest" --output none
     if ((Get-SlotSetting $probeSetting) -cne $probeDigest) { throw 'The verification probe digest was not applied.' }
-    Assert-VerificationBinding
+    $null = Get-VerifiedPreviewSlot
     Invoke-Azure webapp start @slotArgs --output none
     Invoke-Azure webapp deployment source config-zip @slotArgs --src (Join-Path $Directory 'products.zip') --timeout 180 --output none
 
@@ -241,7 +245,7 @@ if ($state.stack -cne $stack -or $state.head -cne $env:HEAD -or $state.base -cne
 
 if ($Phase -eq 'VerifyDatabase') {
     Assert-Draft
-    Assert-VerificationBinding
+    $null = Get-VerifiedPreviewSlot
     $container = Invoke-Azure container show @groupArgs --name $helper --output json | ConvertFrom-Json
     Assert-RunHelper $container
     $execArgs = @('container', 'exec') + $groupArgs + @('--name', $helper, '--container-name', 'postgres-client', '--exec-command', '/tmp/verify-database')

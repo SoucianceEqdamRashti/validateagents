@@ -68,19 +68,54 @@ Describe 'Dedicated verification database safeguards' {
         Should -Invoke az -Times 1 -Exactly
     }
 
-    It 'Requires proof that the legacy preview login was disabled before a draft runs' {
-        Mock az {
-            $global:LASTEXITCODE = 0
-            '[{"name":"ConnectionStrings__Products","slotSetting":true,"value":"Host=psql-products-verification-fixtures.postgres.database.azure.com;Database=products_verification;Username=app-products-dev-fixtures-preview;SSL Mode=VerifyFull"}]'
-        } -ParameterFilter { $args[0] -eq 'webapp' -and $args[3] -eq 'list' }
-        Mock az { $global:LASTEXITCODE = 0; '{"state":"Terminated","exitCode":0}' } -ParameterFilter {
-            $args[0] -eq 'container' -and $args[1] -eq 'show'
+    Context 'One-time preview cutover' {
+        BeforeEach {
+            $slotPrincipal = '12345678-9abc-4def-8123-456789abcdef'
+            $cutoverPrincipal = $slotPrincipal
+            $identityType = 'SystemAssigned'
+            Mock az {
+                $global:LASTEXITCODE = 0
+                '[{"name":"ConnectionStrings__Products","slotSetting":true,"value":"Host=psql-products-verification-fixtures.postgres.database.azure.com;Database=products_verification;Username=app-products-dev-fixtures-preview;SSL Mode=VerifyFull"}]'
+            } -ParameterFilter { $args[0] -eq 'webapp' -and $args[3] -eq 'list' }
+            Mock az {
+                $global:LASTEXITCODE = 0
+                @{
+                    id = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:AZURE_GROUP/providers/Microsoft.Web/sites/$env:APP_NAME/slots/preview"
+                    properties = @{ defaultHostName = "$env:APP_NAME-preview.azurewebsites.net" }
+                    identity = @{ principalId = $slotPrincipal; type = $identityType }
+                    tags = @{ ProductsPreviewCutoverPrincipalId = $cutoverPrincipal }
+                } | ConvertTo-Json
+            } -ParameterFilter { $args[0] -eq 'rest' }
         }
-        Mock az { $global:LASTEXITCODE = 0; 'PostgreSQL workload identity is ready.' } -ParameterFilter {
-            $args[0] -eq 'container' -and $args[1] -eq 'logs'
+
+        It 'Stops before reset when the cutover record is missing' {
+            $cutoverPrincipal = $null
+            { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*record the preview slot identity*'
+            Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args[0] -eq 'stack' -or $args[1] -eq 'stop' }
         }
-        { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*application-server access cutover*'
-        Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args[0] -eq 'stack' -or $args[1] -eq 'stop' }
+
+        It 'Stops before reset after the preview slot identity changes' {
+            $cutoverPrincipal = '87654321-9abc-4def-8123-456789abcdef'
+            { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*does not match the recorded cutover*'
+            Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args[0] -eq 'stack' -or $args[1] -eq 'stop' }
+        }
+
+        It 'Stops before reset if the preview slot gains another identity' {
+            $identityType = 'SystemAssigned, UserAssigned'
+            { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*only its system-assigned identity*'
+            Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args[0] -eq 'stack' -or $args[1] -eq 'stop' }
+        }
+
+        It 'Continues to the verification stack checks without reading the legacy helper' {
+            Mock az { $global:LASTEXITCODE = 0; '[{"name":"products-verification-pr-42-1234567-2"}]' } -ParameterFilter {
+                $args[0] -eq 'stack' -and $args[2] -eq 'list'
+            }
+            Mock az { $global:LASTEXITCODE = 0; '[]' } -ParameterFilter {
+                $args[0] -eq 'container' -and $args[1] -eq 'list'
+            }
+            { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*previous verification helper or stack*'
+            Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args -contains 'aci-products-preview-bootstrap-dev' }
+        }
     }
 
     It 'Refuses to clean up resources belonging to another workflow revision' {
