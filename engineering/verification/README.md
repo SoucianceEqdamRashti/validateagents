@@ -19,3 +19,17 @@ The [AUTH-01 specification](../AUTH-01-api-key-authentication/verification.md) s
 3. Record final scope, results, surviving mutations, and outstanding acceptance in the PR and link its run artifacts. Remove disposable inputs and processes. Release acceptance follows the [release runbook](../../infra/README.md#release-sequence).
 
 Generated build output, test output, and previews can be recreated locally. The [repository layout](../../AGENTS.md#local-verification-and-review) gives their locations and the ownership of persistent files.
+
+## Qualify PostgreSQL migrations
+
+Keep the migration with its application change. In the feature verification specification, name the baseline migration, candidate migration, affected data, and the recovery action if the new version fails after the schema advances. Record the compatibility decision and evidence in the PR.
+
+| Migration impact | Verification before the PR is ready |
+| --- | --- |
+| Compatible with the running version | Prove a fresh install and upgrade from the previous release schema with PostgreSQL Testcontainers. Show that existing reads, writes, and data still work after the upgrade, including behavior used by the running version. |
+| Backfill or lock-sensitive change | In addition, exercise a representative nonempty baseline. Record the expected lock and transaction behavior, how progress is observed, and how an interrupted backfill is retried or completed. |
+| Incompatible or destructive change | Stage the rollout. Add the new shape while the old version can still run, move or backfill data, verify the transition, then remove the old shape in a separately reviewed change. Record the recovery boundary and authorization for destructive operations. |
+
+Use the [Azure rehearsal](../../infra/README.md#hosted-feature-acceptance) to apply the baseline and candidate SQL in the dedicated verification database, then check the candidate and the persisted results. Local Testcontainers and Azure rehearsal provide separate evidence. For an outbox feature, state separately whether durable recording, controlled retries, and actual delivery to a consumer were verified.
+
+Prefer a forward repair when the schema has advanced. Redeploy a previous application version only when its compatibility with the deployed schema has been verified. Rehearse any recovery that would restore data or reverse schema changes in an isolated database before proposing it for live use.
