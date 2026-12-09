@@ -28,6 +28,8 @@ public sealed class VersionEndpointTests : ProductEndpointTest
         var property = Assert.Single(document.RootElement.EnumerateObject());
         Assert.Equal("commitSha", property.Name);
         Assert.Equal(JsonValueKind.String, property.Value.ValueKind);
-        Assert.Equal("unknown", property.Value.GetString());
+        // Keep the existing test identity for the PROD-04 verification plan. CI also verifies stamped builds.
+        var expectedCommit = Environment.GetEnvironmentVariable("PRODUCTS_EXPECTED_RELEASE_COMMIT") ?? "unknown";
+        Assert.Equal(expectedCommit, property.Value.GetString());
     }
 }
