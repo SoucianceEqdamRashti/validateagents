@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-05-DELETION",
+  "illustrative": false,
+  "language": "tla",
+  "specification": "engineering/PROD-05-delete-product/models/product-deletion/specification.md",
+  "outputRoot": "engineering/PROD-05-delete-product/models/product-deletion/generated",
+  "requirementsArtifact": "engineering/PROD-05-delete-product/requirements.md",
+  "architectureArtifact": "engineering/PROD-05-delete-product/verification.md",
+  "generated": [
+    {
+      "path": "ProductDeletion.tla",
+      "sha256": "c56549e0c4c1b105664febfe472426adf7e8ec061150d3d54865fdbc211ce2c0"
+    },
+    {
+      "path": "ProductDeletion.cfg",
+      "sha256": "25efd43994771dcbfdc75b3f0d9fb0620d5af8ba045ca014ce8512b61f08016a"
+    }
+  ],
+  "requirementIds": [
+    "PROD-05-RACE",
+    "PROD-05-COMMIT",
+    "PROD-05-ROLLBACK",
+    "PROD-05-RETRY",
+    "PROD-05-DELIVERY"
+  ],
+  "actions": [
+    {
+      "id": "PROD-05-MODEL-OBSERVE",
+      "symbol": "Admit",
+      "requirementIds": [
+        "PROD-05-RACE",
+        "PROD-05-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-REJECT",
+      "symbol": "Reject",
+      "requirementIds": [
+        "PROD-05-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-LOSE",
+      "symbol": "Lose",
+      "requirementIds": [
+        "PROD-05-RACE",
+        "PROD-05-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-ROLLBACK",
+      "symbol": "Rollback",
+      "requirementIds": [
+        "PROD-05-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-UPDATE",
+      "symbol": "CommitUpdate",
+      "requirementIds": [
+        "PROD-05-RACE",
+        "PROD-05-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-DELETE",
+      "symbol": "CommitDelete",
+      "requirementIds": [
+        "PROD-05-RACE",
+        "PROD-05-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-CLAIM",
+      "symbol": "Claim",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-MATURITY",
+      "symbol": "Mature",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-RESTART",
+      "symbol": "Restart",
+      "requirementIds": [
+        "PROD-05-DELIVERY",
+        "PROD-05-RETRY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-SEND",
+      "symbol": "BeginSend",
+      "requirementIds": [
+        "PROD-05-RETRY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-CONFIRM",
+      "symbol": "Confirm",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-RETRY",
+      "symbol": "Unconfirmed",
+      "requirementIds": [
+        "PROD-05-RETRY",
+        "PROD-05-DELIVERY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-SETTLE",
+      "symbol": "Settle",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ]
+    },
+    {
+      "id": "PROD-05-MODEL-PUBLISHER-MODE",
+      "symbol": "PublisherMode",
+      "requirementIds": [
+        "PROD-05-DELIVERY"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-05-RACE-PROP",
+      "symbol": "OneWinner",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-05-RACE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-ATOMIC-PROP",
+      "symbol": "AtomicDeletion",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-05-COMMIT-PI1",
+        "PROD-05-ROLLBACK-PI1",
+        "PROD-05-DELIVERY-PI2"
+      ]
+    },
+    {
+      "id": "PROD-05-UPDATE-HISTORY-PROP",
+      "symbol": "UpdateHistory",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-05-COMMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-STABLE-RETRY-PROP",
+      "symbol": "StableAttempts",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-05-RETRY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-05-CONFIRMED-PROP",
+      "symbol": "ValidCompletion",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-05-DELIVERY-PI2"
+      ]
+    },
+    {
+      "id": "PROD-05-EVENTUAL-PROP",
+      "symbol": "EventuallyPublished",
+      "kind": "temporal",
+      "propertyIntentIds": [
+        "PROD-05-DELIVERY-PI1"
+      ]
+    }
+  ],
+  "scope": "Conditional hard deletion, its durable event, the update/delete race and recovery through a broker-neutral publisher.",
+  "assumptions": [
+    "PostgreSQL conditional mutation compares the version actually visible to the write; success commits product and event together.",
+    "Each worker slot has one active attempt and represents claim-token equality within this bound.",
+    "Event time is assigned at the durable boundary and is immutable. A confirmed adapter may have accepted the same event on an earlier unconfirmed attempt.",
+    "Weak fairness of retry and lease maturity and strong fairness of claim, start, confirm and settle for the current attempt under sustained availability. Availability remains controlled by the environment."
+  ],
+  "bounds": {
+    "domain": "One product, one update, two deletes, two product versions, two symbolic timestamps and two worker slots.",
+    "extent": "Exhaustive reachability and temporal cycles in the finite graph, with repeated attempts represented by a finite observation set."
+  },
+  "observables": [
+    {
+      "id": "PROD-05-CATALOGUE-STATE",
+      "actionIds": [
+        "PROD-05-MODEL-OBSERVE",
+        "PROD-05-MODEL-REJECT",
+        "PROD-05-MODEL-LOSE",
+        "PROD-05-MODEL-ROLLBACK",
+        "PROD-05-MODEL-UPDATE",
+        "PROD-05-MODEL-DELETE"
+      ],
+      "description": "HTTP outcomes and the durable product and outbox records read through a separate PostgreSQL session."
+    },
+    {
+      "id": "PROD-05-PUBLICATION-STATE",
+      "actionIds": [
+        "PROD-05-MODEL-CLAIM",
+        "PROD-05-MODEL-MATURITY",
+        "PROD-05-MODEL-RESTART",
+        "PROD-05-MODEL-SEND",
+        "PROD-05-MODEL-CONFIRM",
+        "PROD-05-MODEL-RETRY",
+        "PROD-05-MODEL-SETTLE",
+        "PROD-05-MODEL-PUBLISHER-MODE"
+      ],
+      "description": "The controlled publisher sees the exact payload at every attempt. PostgreSQL records retry eligibility, active claim and confirmed completion."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.tla",
+    "configuration": [
+      "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.cfg"
+    ],
+    "arguments": [
+      "-tool",
+      "-workers",
+      "1",
+      "-fp",
+      "0"
+    ],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "00719c133ba61793cab74da1f61327adb14bd148a2890df265c25842c4c52c85",
+    "engineering/PROD-05-delete-product/models/product-deletion/specification.md": "5c5b864f7b4056e163b8bf8c51b199be07a70fc3b6ef768dcba9ffa5820fbf2f",
+    "engineering/PROD-05-delete-product/models/product-deletion/verification-plan.json": "4a76846f5032aee97a822c694fc5b55f1829443161ed2fc61714b0052040b09f",
+    "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.tla": "c56549e0c4c1b105664febfe472426adf7e8ec061150d3d54865fdbc211ce2c0",
+    "engineering/PROD-05-delete-product/models/product-deletion/generated/ProductDeletion.cfg": "25efd43994771dcbfdc75b3f0d9fb0620d5af8ba045ca014ce8512b61f08016a",
+    "engineering/PROD-05-delete-product/requirements.md": "0ff0d0798ba9b7908ec7b91a3ee55ac6c62bb94c20905de07bc7c09eac1a0f37",
+    "engineering/PROD-05-delete-product/verification.md": "ad006f8c083b9adda04efd9b8b08928152ea69404b767b749fee31e5d9659624",
+    "engineering/PROD-03-update-product/requirements.md": "ec3edcaf1e437b23bb09e64a450ea218295d5f893daaf6af66397b4fcf41655d",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md": "bc5359bad0c320dccd5b6a1804bb04ab8590ddea842443a90c0f904947d46cfb"
+  },
+  "evidence": [],
+  "limitations": [
+    "One product and finite observers. UUID creation, SQL execution, migration, authentication, diagnostics and external transport are separate obligations.",
+    "Availability is a liveness premise. The event is eligible for repeat delivery with its durable identity, and publication has no cross-kind ordering requirement."
+  ]
+}

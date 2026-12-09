@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "PROD-05-DELETION",
+      "manifest": "product-deletion/manifest.json",
+      "verificationPlan": "product-deletion/verification-plan.json",
+      "mutationPlan": "product-deletion/mutation-plan.json"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "PROD-05-AZURE-ISOLATION",
+    "requirement": "PROD-05-ISOLATION",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 401, "anonymous": true, "precondition": "current" },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 404 }
+    ]
+  },
+  {
+    "id": "PROD-05-AZURE-PRECONDITION",
+    "requirement": "PROD-05-PRECONDITION",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 428 },
+      { "action": "update", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 412, "precondition": "stale" },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 404 },
+      { "action": "delete", "status": 404, "precondition": "current" }
+    ]
+  }
+]

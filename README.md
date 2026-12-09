@@ -1,6 +1,6 @@
 # Products API
 
-Products API is a demo catalog where clients can create, look up, and update products. It shows how an ASP.NET Core service stores data in PostgreSQL, protects updates when two callers edit the same product, and checks its behavior before release to Azure.
+Products API is a demo catalog where clients can create, look up, update, and delete products. It shows how an ASP.NET Core service uses PostgreSQL to protect concurrent writes, record durable product events, and verify behavior before release to Azure.
 
 [![Main CI](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/ci.yml)
 [![Bicep documentation](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/bicep-docs.yml/badge.svg)](https://github.com/SoucianceEqdamRashti/validateagents/actions/workflows/bicep-docs.yml)
@@ -8,7 +8,7 @@ Products API is a demo catalog where clients can create, look up, and update pro
 
 - **Understand the system.** See the [interactive architecture diagrams](https://soucianceeqdamrashti.github.io/validateagents/), [Markdown diagrams](https://github.com/SoucianceEqdamRashti/validateagents/blob/architecture-docs/docs/architecture/README.md), and [database schema](https://soucianceeqdamrashti.github.io/validateagents/database/).
 - **Try it yourself.** [Run the API locally](#run-locally) and follow [a product update](#walkthrough-of-a-concurrent-product-update).
-- **Review the evidence.** Find all five features in the [verification index](#feature-verification-index) and see how releases are approved in the [Azure release runbook](infra/README.md#release-sequence).
+- **Review the evidence.** Find the [feature verification index](#feature-verification-index) and see how releases are approved in the [Azure release runbook](infra/README.md#release-sequence).
 
 ## Run locally
 
@@ -25,6 +25,7 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 | `POST /api/products` | Accepts a JSON body with `name` and `price`. Returns `201 Created` with the product and its `Location`. Invalid input returns `400 Bad Request`. |
 | `GET /api/products/{id}` | Returns the product and its current strong `ETag` with `200 OK` or returns `404 Not Found`. |
 | `PUT /api/products/{id}` | Replaces the product's name and price when `If-Match` matches the current version. Returns `204 No Content` after the update. |
+| `DELETE /api/products/{id}` | Removes the product when `If-Match` matches the current version. Returns `204 No Content` after the deletion and its outbox event commit. |
 | `GET /health` | Returns `200 OK` when the application can query PostgreSQL, or `503 Service Unavailable` when the database check fails. |
 | `GET /version` | Returns `200 OK` with JSON containing only `commitSha`. GitHub release packages report the full source commit SHA. Local builds without release metadata report `"unknown"`. This endpoint does not query PostgreSQL. |
 
@@ -60,6 +61,7 @@ Each feature specifies how correctness is verified. Pull requests record changes
 | [Update a product (PROD-03)](engineering/PROD-03-update-product/requirements.md) | [Verification](engineering/PROD-03-update-product/verification.md) |
 | [Authenticate requests (AUTH-01)](engineering/AUTH-01-api-key-authentication/requirements.md) | [Verification](engineering/AUTH-01-api-key-authentication/verification.md) |
 | [Record and dispatch update events (PROD-04)](engineering/PROD-04-reliable-product-update-event-publication/requirements.md) | [Verification](engineering/PROD-04-reliable-product-update-event-publication/verification.md) |
+| [Delete a product (PROD-05)](engineering/PROD-05-delete-product/requirements.md) | [Verification](engineering/PROD-05-delete-product/verification.md) |
 
 ## Continuous integration
 

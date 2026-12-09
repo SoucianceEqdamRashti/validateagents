@@ -8,6 +8,7 @@ engineering/AUTH-01-api-key-authentication/models/auth-01/* text eol=lf
 engineering/PROD-03-update-product/models/** -text
 Products.Api.Tests/Support/Mutation/** -text
 engineering/PROD-04-reliable-product-update-event-publication/models/** -text
+engineering/PROD-05-delete-product/models/** -text
 
 # Preserve checkout bytes pinned by the PROD-03 native verification records.
 global.json text eol=crlf
@@ -30,7 +31,7 @@ Products.Api/Products.Api.http text eol=crlf
 Products.Api/Shared/Persistence/Migrations/*.cs text eol=crlf
 Products.Api/Products/Publish/*.cs -text
 Products.Api/Products/Shared/ProductEndpoints.cs text eol=crlf
-Products.Api/Products/Update/ProductPreconditions.cs -text
+Products.Api/Products/Shared/ProductPreconditions.cs -text
 Products.Api/Shared/Persistence/ProductsDbContext.cs -text
 Products.Api/Program.cs text eol=crlf
 Products.Api/Properties/launchSettings.json -text
