@@ -26,6 +26,9 @@ param costCenter string
 @description('Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID.')
 param bootstrapPrincipalId string = ''
 
+@description('Use the two-vCore General Purpose PostgreSQL SKU for the isolated delivery canary.')
+param useGeneralPurposePostgres bool = false
+
 @description('Lowercase SHA-256 hex digests of the Products API keys to allow. An empty array denies all Products API requests.')
 param apiKeyHashes string[] = []
 
@@ -115,8 +118,8 @@ module postgres 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = 
     location: location
     tags: tags
     enableTelemetry: false
-    skuName: 'Standard_B1ms'
-    tier: 'Burstable'
+    skuName: useGeneralPurposePostgres ? 'Standard_D2s_v3' : 'Standard_B1ms'
+    tier: useGeneralPurposePostgres ? 'GeneralPurpose' : 'Burstable'
     availabilityZone: -1
     highAvailability: 'Disabled'
     geoRedundantBackup: 'Disabled'

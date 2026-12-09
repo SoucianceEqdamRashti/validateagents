@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][uri]$AppUrl,
     [Parameter(Mandatory)][string]$WorkbookResourceId,
-    [ValidateRange(1, 60)][int]$MaxAttempts = 30,
+    [ValidateRange(1, 60)][int]$MaxAttempts = 60,
     [ValidateRange(1, 60)][int]$RetryDelaySeconds = 30
 )
 
@@ -47,7 +47,8 @@ $workspaceCustomerId = $workspace.properties.customerId
 if (!$workspaceCustomerId) { throw 'Could not resolve the workbook workspace ID.' }
 
 $definition = $workbook.properties.serializedData | ConvertFrom-Json -Depth 100
-$paneTitles = 'API requests and failures', 'PostgreSQL CPU, memory and storage', 'PostgreSQL active and failed connections'
+$apiPaneTitle = 'API requests and failures'
+$paneTitles = $apiPaneTitle, 'PostgreSQL CPU, memory and storage', 'PostgreSQL active and failed connections'
 $panes = foreach ($title in $paneTitles) {
     $pane = $definition.items | Where-Object { $_.content.title -eq $title }
     if (@($pane).Count -ne 1 -or !$pane.content.query -or
@@ -60,29 +61,37 @@ $panes = foreach ($title in $paneTitles) {
 $logHeaders = @{ Authorization = "Bearer $(Get-AzureToken 'https://api.loganalytics.io')" }
 $queryUri = "https://api.loganalytics.io/v1/workspaces/$workspaceCustomerId/query"
 $probeUri = "$($AppUrl.AbsoluteUri.TrimEnd('/'))/api/products/-1"
-$probeAttempts = 3
-for ($probeAttempt = 1; $probeAttempt -le $probeAttempts; $probeAttempt++) {
-    $started = [DateTimeOffset]::UtcNow.ToString('o')
-    try {
-        $probe = Invoke-WebRequest -Uri $probeUri -Headers @{ 'X-API-Key' = $env:PRODUCTS_TELEMETRY_API_KEY } `
-            -MaximumRedirection 0 -TimeoutSec 30 -SkipHttpErrorCheck
-        break
-    }
-    catch {
-        if (!(Test-RequestTimeout $_.Exception)) {
-            throw "The HTTPS Products API telemetry probe could not complete ($($_.Exception.GetType().Name))."
+function Invoke-ProductsTelemetryProbe {
+    $probeAttempts = 3
+    for ($probeAttempt = 1; $probeAttempt -le $probeAttempts; $probeAttempt++) {
+        $probeStarted = [DateTimeOffset]::UtcNow.ToString('o')
+        try {
+            $probe = Invoke-WebRequest -Uri $probeUri -Headers @{ 'X-API-Key' = $env:PRODUCTS_TELEMETRY_API_KEY } `
+                -MaximumRedirection 0 -TimeoutSec 30 -SkipHttpErrorCheck
+            break
         }
-        if ($probeAttempt -eq $probeAttempts) {
-            throw "The HTTPS Products API telemetry probe timed out after $probeAttempts attempts."
+        catch {
+            if (!(Test-RequestTimeout $_.Exception)) {
+                throw "The HTTPS Products API telemetry probe could not complete ($($_.Exception.GetType().Name))."
+            }
+            if ($probeAttempt -eq $probeAttempts) {
+                throw "The HTTPS Products API telemetry probe timed out after $probeAttempts attempts."
+            }
+            Write-Warning "Products API telemetry probe attempt $probeAttempt timed out."
+            Start-Sleep -Seconds $RetryDelaySeconds
         }
-        Write-Warning "Products API telemetry probe attempt $probeAttempt timed out."
-        Start-Sleep -Seconds $RetryDelaySeconds
     }
+
+    if ($probe.StatusCode -notin 200, 404) {
+        throw "Products API telemetry probe returned HTTP $($probe.StatusCode)."
+    }
+
+    Write-Host "Products API probe returned HTTP $($probe.StatusCode) at $probeStarted."
+    return $probeStarted
 }
-if ($probe.StatusCode -notin 200, 404) {
-    throw "Products API telemetry probe returned HTTP $($probe.StatusCode)."
-}
-Write-Host "Products API probe returned HTTP $($probe.StatusCode). Looking for records generated from $started."
+
+$started = Invoke-ProductsTelemetryProbe
+Write-Host "Looking for records generated from $started."
 
 for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
     $timeRange = "$started/$([DateTimeOffset]::UtcNow.ToString('o'))"
@@ -107,7 +116,13 @@ for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
         Write-Host 'Fresh API and PostgreSQL telemetry verified in the deployed workbook queries.'
         return
     }
-    if ($attempt -lt $MaxAttempts) { Start-Sleep -Seconds $RetryDelaySeconds }
+    if ($attempt -lt $MaxAttempts) {
+        # A newly provisioned workspace can reject early exports instead of retrying them.
+        if ($attempt % 5 -eq 0 -and $apiPaneTitle -in $missing) {
+            $null = Invoke-ProductsTelemetryProbe
+        }
+        Start-Sleep -Seconds $RetryDelaySeconds
+    }
 }
 
 throw "No fresh telemetry in the following workbook panes after $MaxAttempts attempts: $($missing -join ', ')."
