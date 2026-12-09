@@ -43,7 +43,7 @@ For rotation, include both digests in a reviewed release, move the caller to its
 4. The workflow recomputes the what-if before deployment and requires its hash to match. It stops before applying a plan with deletions, detachments, or uncertain entries. The application stack deploys and reconciles before the workflow publishes the API. Application startup applies the EF Core migrations before serving traffic.
 5. Verify the run for the merged commit. Check the stack reconciliation, PostgreSQL role bootstrap, API publish, database-backed `/health`, exact version, and fresh workbook queries. Record the run link and last successful stage. For a passwordless access change, also verify the deployed identity and PostgreSQL authentication configuration.
 
-Download `products-stack` for the plan and reconciliation and `products-release-test-results` for test results, tested commit, and live check outcomes.
+Download `products-stack` for the plan and reconciliation and `products-release-test-results` for test results, tested commit, ZIP digest, and deployment outcomes. The separate **Verify live workbook telemetry** job records the verified commit and telemetry status in its summary.
 
 ### Recovery
 
@@ -55,6 +55,8 @@ Download `products-stack` for the plan and reconciliation and `products-release-
 | The stack succeeded but bootstrap, publish, or readiness failed | Identify the last successful step and inspect the bootstrap container or App Service logs for the failing step. Verify live `/health` after recovery. | The step passes or the blocker is identified. The current GitHub workflow has no publish-only continuation. |
 | OIDC refresh or a workbook query returns an error other than a timeout | Inspect the login, federated subject, role scope, or query error. Once corrected, run the read-only verifier against the deployed app and workbook. | Authentication and queries succeed, or the remaining error is reported. |
 | A workbook query times out or returns zero fresh rows | Allow the verifier's 30 attempts with 30 seconds between attempts. Both conditions use the same retry budget. | All three queries return fresh rows, or the verifier reports which panes were empty or timed out on the final attempt. |
+
+If deployment passed and only the telemetry job failed, rerun failed jobs for that release in GitHub Actions. The telemetry job checks that the original commit is still live before it probes the API and reads Log Analytics. If a newer release is live, use that release's evidence. [GitHub Actions reruns](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
 
 ### Release a branch to dev preview
 
