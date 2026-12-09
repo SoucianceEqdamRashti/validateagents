@@ -1,0 +1,202 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-db",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-verification-db",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "Purpose": "Draft migration verification",
+        "ManagedBy": "Bicep",
+        "Owner": "Products Platform",
+        "CostCenter": "Products Verification"
+      },
+      "properties": {}
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-db/providers/Microsoft.Authorization/roleAssignments/3d607207-a735-5f9d-b8fe-9243e431ba40",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "3d607207-a735-5f9d-b8fe-9243e431ba40",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/f1a07417-d97a-45cb-824c-7a7467783830",
+        "principalId": "c0ffee00-cafe-4000-8000-000000000001",
+        "description": null,
+        "principalType": "ServicePrincipal",
+        "condition": null,
+        "conditionVersion": null,
+        "delegatedManagedIdentityResourceId": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-migrator",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "name": "id-products-verification-migrator",
+      "apiVersion": "2024-11-30",
+      "location": "swedencentral",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "Purpose": "Draft migration verification",
+        "ManagedBy": "Bicep",
+        "Owner": "Products Platform",
+        "CostCenter": "Products Verification"
+      },
+      "properties": {}
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-migrator/providers/Microsoft.Authorization/roleAssignments/1b73aeb8-ca46-5517-a3c8-9756bc5b6eb9",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "1b73aeb8-ca46-5517-a3c8-9756bc5b6eb9",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/f1a07417-d97a-45cb-824c-7a7467783830",
+        "principalId": "c0ffee00-cafe-4000-8000-000000000001",
+        "description": null,
+        "principalType": "ServicePrincipal",
+        "condition": null,
+        "conditionVersion": null,
+        "delegatedManagedIdentityResourceId": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-verification-5xx5rdx2.private.postgres.database.azure.com",
+      "type": "Microsoft.Network/privateDnsZones",
+      "name": "products-verification-5xx5rdx2.private.postgres.database.azure.com",
+      "apiVersion": "2020-06-01",
+      "location": "global",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "Purpose": "Draft migration verification",
+        "ManagedBy": "Bicep",
+        "Owner": "Products Platform",
+        "CostCenter": "Products Verification"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-verification-5xx5rdx2.private.postgres.database.azure.com/virtualNetworkLinks/products-dev",
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "name": "products-verification-5xx5rdx2.private.postgres.database.azure.com/products-dev",
+      "apiVersion": "2024-06-01",
+      "location": "global",
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "Purpose": "Draft migration verification",
+        "ManagedBy": "Bicep",
+        "Owner": "Products Platform",
+        "CostCenter": "Products Verification"
+      },
+      "properties": {
+        "registrationEnabled": false,
+        "virtualNetwork": {
+          "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev"
+        },
+        "resolutionPolicy": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-verification-5xx5rdx2",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "name": "psql-products-verification-5xx5rdx2",
+      "apiVersion": "2026-01-01-preview",
+      "location": "swedencentral",
+      "sku": {
+        "name": "Standard_D2s_v3",
+        "tier": "GeneralPurpose"
+      },
+      "tags": {
+        "Workload": "Products API",
+        "Environment": "dev",
+        "Purpose": "Draft migration verification",
+        "ManagedBy": "Bicep",
+        "Owner": "Products Platform",
+        "CostCenter": "Products Verification"
+      },
+      "properties": {
+        "administratorLogin": null,
+        "administratorLoginPassword": null,
+        "authConfig": {
+          "activeDirectoryAuth": "Enabled",
+          "passwordAuth": "Disabled",
+          "tenantId": "[tenant().tenantId]"
+        },
+        "availabilityZone": null,
+        "highAvailability": {
+          "mode": "Disabled",
+          "standbyAvailabilityZone": null
+        },
+        "backup": {
+          "backupRetentionDays": 7,
+          "geoRedundantBackup": "Disabled"
+        },
+        "createMode": "Default",
+        "dataEncryption": null,
+        "maintenanceWindow": {
+          "customWindow": "Enabled",
+          "dayOfWeek": 0,
+          "startHour": 1,
+          "startMinute": 0
+        },
+        "network": {
+          "delegatedSubnetResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/postgresql",
+          "privateDnsZoneArmResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.Network/privateDnsZones/products-verification-5xx5rdx2.private.postgres.database.azure.com",
+          "publicNetworkAccess": "Disabled"
+        },
+        "pointInTimeUTC": null,
+        "replica": null,
+        "replicationRole": "None",
+        "sourceServerResourceId": null,
+        "storage": {
+          "storageSizeGB": 32,
+          "autoGrow": null,
+          "type": null,
+          "tier": null,
+          "iops": null,
+          "throughput": null
+        },
+        "version": "17"
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-verification-5xx5rdx2/providers/Microsoft.Authorization/roleAssignments/844290f6-4ac1-534d-9e25-4dbda2be35f7",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "name": "844290f6-4ac1-534d-9e25-4dbda2be35f7",
+      "apiVersion": "2022-04-01",
+      "properties": {
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+        "principalId": "c0ffee00-cafe-4000-8000-000000000001",
+        "description": null,
+        "principalType": "ServicePrincipal",
+        "condition": null,
+        "conditionVersion": null,
+        "delegatedManagedIdentityResourceId": null
+      }
+    },
+    {
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-verification-5xx5rdx2/administrators/c0ffee00-cafe-4000-8000-000000000002",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/administrators",
+      "name": "psql-products-verification-5xx5rdx2/c0ffee00-cafe-4000-8000-000000000002",
+      "apiVersion": "2026-01-01-preview",
+      "properties": {
+        "principalName": "id-products-verification-db",
+        "principalType": "ServicePrincipal",
+        "tenantId": "[tenant().tenantId]"
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {
+    "serverResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-verification-5xx5rdx2",
+    "serverName": "psql-products-verification-5xx5rdx2",
+    "databaseName": "products_verification",
+    "helperSubnetResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
+    "serverHost": null,
+    "adminIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-db",
+    "migrationIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-migrator"
+  }
+}

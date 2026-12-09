@@ -54,6 +54,7 @@ jobs:
       PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
       PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
       PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
+      PRODUCTS_VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
     steps:
       - name: Select the release mode
         id: mode
@@ -146,12 +147,20 @@ jobs:
           if ($env:BRANCH_PREVIEW_ONLY -eq 'true' -and !$previewHash) {
             throw 'The dev preview slot must be enabled before planning a branch release.'
           }
+          $verificationServer = $env:PRODUCTS_VERIFICATION_SERVER
+          if ($verificationServer -and (!$previewHash -or $verificationServer -cnotmatch '^psql-products-verification-[a-z0-9-]+$')) {
+            throw 'The verification server requires an enabled dev preview slot and a dedicated server name.'
+          }
+          if ($env:APPLY_RELEASE -eq 'true' -and $previewHash -and !$verificationServer) {
+            throw 'Set the dedicated verification server before applying a dev release with preview enabled.'
+          }
           $parameters = [ordered]@{
             environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
             owner = @{ value = $env:PRODUCTS_OWNER }
             costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
             apiKeyHashes = @{ value = $hashes }
             previewProbeKeyHash = @{ value = $previewHash ?? '' }
+            verificationServerName = @{ value = $verificationServer ?? '' }
           }
           $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
           $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json

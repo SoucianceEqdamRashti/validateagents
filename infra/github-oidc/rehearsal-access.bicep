@@ -9,7 +9,7 @@ param appName string
 @description('Region of the dedicated rehearsal resources.')
 param location string = 'swedencentral'
 
-@description('Separate resource group for disposable rehearsal stacks and recovery storage.')
+@description('Separate resource group for verification server and disposable SQL helpers.')
 param rehearsalResourceGroupName string = 'rg-products-rehearsal-dev'
 
 @description('Immutable GitHub OIDC repository subject prefix.')
@@ -18,8 +18,6 @@ param githubSubjectPrefix string = 'repo:SoucianceEqdamRashti@6192200/validateag
 var appGroup = resourceGroup(appResourceGroupName)
 var appGroupId = subscriptionResourceId('Microsoft.Resources/resourceGroups', appResourceGroupName)
 var rehearsalRoleName = guid(subscription().id, 'Products Rehearsal Stack Operator')
-var nestedRoleName = guid(subscription().id, 'Products Rehearsal Nested Deployment')
-var databaseRoleName = guid(subscription().id, 'Products Rehearsal PostgreSQL Database')
 var subnetRoleName = guid(subscription().id, 'Products Rehearsal Helper Network')
 var slotRoleName = guid(subscription().id, 'Products Rehearsal Preview Slot')
 var identityName = 'id-products-github-rehearsal'
@@ -59,7 +57,7 @@ resource stackOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
   name: rehearsalRoleName
   properties: {
     roleName: 'Products Rehearsal Stack Operator'
-    description: 'Manage temporary rehearsal stacks, container helpers, and migration identities in the rehearsal resource group.'
+    description: 'Manage temporary stacks and SQL helpers in the verification resource group.'
     type: 'CustomRole'
     assignableScopes: [rehearsalGroup.id]
     permissions: [{
@@ -79,40 +77,7 @@ resource stackOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
         'Microsoft.ContainerInstance/containerGroups/operationResults/read'
         'Microsoft.ContainerInstance/containerGroups/containers/exec/action'
         'Microsoft.ContainerInstance/containerGroups/containers/logs/read'
-        'Microsoft.ManagedIdentity/userAssignedIdentities/read'
-        'Microsoft.ManagedIdentity/userAssignedIdentities/write'
-        'Microsoft.ManagedIdentity/userAssignedIdentities/delete'
-        'Microsoft.ManagedIdentity/userAssignedIdentities/assign/action'
       ])
-    }]
-  }
-}
-
-resource nestedDeployments 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
-  name: nestedRoleName
-  properties: {
-    roleName: 'Products Rehearsal Nested Deployment'
-    description: 'Submit and inspect the nested deployment of the disposable database in the existing dev resource group.'
-    type: 'CustomRole'
-    assignableScopes: [appGroupId]
-    permissions: [{ actions: deploymentActions }]
-  }
-}
-
-resource databaseOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
-  name: databaseRoleName
-  properties: {
-    roleName: 'Products Rehearsal PostgreSQL Database'
-    description: 'Read the dev PostgreSQL server and manage its database child resources.'
-    type: 'CustomRole'
-    assignableScopes: [appGroupId]
-    permissions: [{
-      actions: [
-        'Microsoft.DBforPostgreSQL/flexibleServers/read'
-        'Microsoft.DBforPostgreSQL/flexibleServers/databases/read'
-        'Microsoft.DBforPostgreSQL/flexibleServers/databases/write'
-        'Microsoft.DBforPostgreSQL/flexibleServers/databases/delete'
-      ]
     }]
   }
 }
@@ -149,7 +114,8 @@ resource slotOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
         'Microsoft.Web/sites/slots/basicPublishingCredentialsPolicies/read'
         'Microsoft.Web/sites/slots/deployments/read'
         'Microsoft.Web/sites/slots/publish/action'
-        'Microsoft.Web/sites/slots/restart/action'
+        'Microsoft.Web/sites/slots/start/action'
+        'Microsoft.Web/sites/slots/stop/action'
       ]
     }]
   }
@@ -162,8 +128,6 @@ module devAccess './rehearsal-existing-access.bicep' = {
     appName: appName
     identityName: identityName
     principalId: identity.outputs.principalId
-    deploymentRoleId: nestedDeployments.id
-    databaseRoleId: databaseOperator.id
     subnetRoleId: subnetJoin.id
     slotRoleId: slotOperator.id
   }
@@ -187,9 +151,3 @@ output principalId string = identity.outputs.principalId
 
 @description('Resource group for per-run rehearsal stacks.')
 output rehearsalResourceGroup string = rehearsalGroup.name
-
-@description('Recovery storage account name.')
-output recoveryAccount string = runtimeAccess.outputs.recoveryAccount
-
-@description('Recovery blob container name.')
-output recoveryContainer string = runtimeAccess.outputs.recoveryContainer

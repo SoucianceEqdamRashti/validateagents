@@ -2,22 +2,25 @@
 set -eu
 umask 077
 
-database=${REHEARSAL_DATABASE:?}
-migrator=${database}_migrator
-marker=products-draft-rehearsal:$database
-case "$database" in products_pr_*) ;; *) exit 1 ;; esac
-printf '%s' "$database" | grep -Eq '^products_pr_[0-9]+_[0-9]+_[0-9]+$'
-printf '%s' "$PGHOST" | grep -Eq '^psql-products-dev-[a-z0-9]+\.postgres\.database\.azure\.com$'
+database=products_verification
+owner=id-products-verification-db
+migrator=id-products-verification-migrator
+marker=products-verification-only
+printf '%s' "$PGHOST" | grep -Eq '^psql-products-verification-[a-z0-9-]+\.postgres\.database\.azure\.com$'
 printf '%s' "$PREVIEW_ROLE" | grep -Eq '^app-products-dev-[a-z0-9]+-preview$'
-printf '%s' "$CLIENT_ID" | grep -Eq '^[0-9a-f-]{36}$'
+for id in "$ADMIN_CLIENT_ID" "$MIGRATOR_CLIENT_ID" "$MIGRATOR_PRINCIPAL_ID" "$PREVIEW_PRINCIPAL_ID"; do
+    printf '%s' "$id" | grep -Eq '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+done
 export PGSSLMODE=verify-full PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt PGCONNECT_TIMEOUT=8
 export PGOPTIONS='-c statement_timeout=60000 -c lock_timeout=5000'
 
 login() {
-    target=$1
+    export PGUSER="$1"
+    client=$2
+    target=$3
     for attempt in $(seq 1 36); do
         token=$(wget -qO- --timeout=5 --header=Metadata:true \
-            "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fossrdbms-aad.database.windows.net&client_id=$CLIENT_ID" || :)
+            "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fossrdbms-aad.database.windows.net&client_id=$client" || :)
         PGPASSWORD=$(printf '%s' "$token" | sed -n 's/.*"access_token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
         export PGPASSWORD
         if [ -n "$PGPASSWORD" ] && psql -X -w -d "$target" -Atqc 'SELECT 1' >/dev/null 2>&1; then
@@ -25,7 +28,7 @@ login() {
         fi
         sleep 5
     done
-    echo 'Could not connect to the rehearsal PostgreSQL target.' >&2
+    echo 'Could not connect to the dedicated verification PostgreSQL target.' >&2
     exit 1
 }
 
@@ -34,94 +37,104 @@ sql() {
 }
 
 case "${1:?}" in
-    access)
-        test "$PGUSER" = 'id-products-bootstrap-dev'
-        test "$STACK_DATABASE" = "$database"
-        printf '%s\n' '#!/bin/sh' 'exec /bin/sh /tmp/rehearsal.sh cleanup' > /tmp/rehearsal-cleanup
-        chmod 700 /tmp/rehearsal-cleanup
-        echo 'REHEARSAL_CLEANUP_AVAILABLE'
-        login postgres
-        phase=$(sql -d postgres -At -v db="$database" -v role="$migrator" -v marker="$marker" <<'SQL'
-SELECT CASE
-    WHEN NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') AND EXISTS (
-        SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') IS NULL
-    ) THEN 'prepare'
-    WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') = :'marker')
-        AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role' AND shobj_description(oid, 'pg_authid') IS DISTINCT FROM :'marker')
-        THEN 'recover'
-    WHEN NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')
-        AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') THEN 'recover'
-    ELSE 'unexpected'
-END;
-SQL
-)
-        if [ "$phase" = recover ]; then
-            echo 'REHEARSAL_CLEANUP_READY'
-            exec sleep 7200
-        fi
-        test "$phase" = prepare
-        sql -d postgres -v db="$database" -v role="$migrator" -v marker="$marker" \
-            -v slot="$PREVIEW_ROLE" -v principal="$MIGRATION_PRINCIPAL_ID" <<'SQL'
-BEGIN;
-SELECT NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role')
-   AND EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') IS NULL)
-   AND NOT has_database_privilege(:'slot', 'products', 'CONNECT') AS isolated \gset
-\if :isolated
-\else
-    SELECT 1 / 0;
-\endif
-COMMENT ON DATABASE :"db" IS :'marker';
-SELECT pg_catalog.pgaadauth_create_principal_with_oid(:'role', :'principal', 'service', false, false);
-COMMENT ON ROLE :"role" IS :'marker';
-ALTER ROLE :"role" NOLOGIN;
-REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
-SELECT NOT has_database_privilege(:'role', 'products', 'CONNECT')
-   AND NOT has_database_privilege(:'role', 'products_preview', 'CONNECT')
-   AND NOT has_database_privilege(regexp_replace(:'slot', '-preview$', ''), :'db', 'CONNECT') AS isolated \gset
-\if :isolated
-\else
-    SELECT 1 / 0;
-\endif
-COMMIT;
-SELECT NOT EXISTS (
-    SELECT FROM pg_stat_activity WHERE datname = :'db' AND pid <> pg_backend_pid()
-      AND usename NOT IN (:'role', :'slot') AND backend_type = 'client backend'
-) AS sessions_isolated \gset
-\if :sessions_isolated
-\else
-    SELECT 1 / 0;
-\endif
-SQL
-        sql -d "$database" -v role="$migrator" -v slot="$PREVIEW_ROLE" <<'SQL'
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE, CREATE ON SCHEMA public TO :"role";
-GRANT USAGE ON SCHEMA public TO :"slot";
-SQL
-        sql -d postgres -v db="$database" -v role="$migrator" -v slot="$PREVIEW_ROLE" <<'SQL'
-BEGIN;
-GRANT CONNECT ON DATABASE :"db" TO :"role", :"slot";
-ALTER ROLE :"role" LOGIN;
-COMMIT;
-SQL
-        echo 'REHEARSAL_ACCESS_READY'
-        exec sleep 7200
-        ;;
-    migrate)
-        test "$PGUSER" = "$migrator"
-        printf '%s\n' '#!/bin/sh' 'exec /bin/sh /tmp/rehearsal.sh verify' > /tmp/rehearsal-verify
-        chmod 700 /tmp/rehearsal-verify
-        login "$database"
-        printf '%s' "$BASELINE_SQL" | base64 -d > /tmp/baseline.sql
-        printf '%s' "$CANDIDATE_SQL" | base64 -d > /tmp/candidate.sql
-        for input in /tmp/baseline.sql /tmp/candidate.sql; do
-            test -s "$input"
-            if grep -Fq '\' "$input"; then
-                echo 'Rehearsal SQL must not use psql commands.' >&2
+    prepare)
+        for input in BASELINE CANDIDATE; do
+            case "$input" in
+                BASELINE) value=$BASELINE_SQL; file=/tmp/baseline.sql ;;
+                CANDIDATE) value=$CANDIDATE_SQL; file=/tmp/candidate.sql ;;
+            esac
+            printf '%s' "$value" | base64 -d > "$file"
+            test -s "$file"
+            if grep -Fq '\' "$file"; then
+                echo 'Verification SQL must not use psql commands.' >&2
                 exit 1
             fi
         done
-        sql -d "$database" -f /tmp/baseline.sql
-        sql -d "$database" <<'SQL'
+
+        export PGOPTIONS='-c statement_timeout=60000 -c lock_timeout=5000 -c search_path=pg_catalog'
+        login "$owner" "$ADMIN_CLIENT_ID" postgres
+        sql -d postgres -v db="$database" <<'SQL'
+SELECT format('CREATE DATABASE %I TEMPLATE template0', :'db')
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db')
+\gexec
+SQL
+        login "$owner" "$ADMIN_CLIENT_ID" "$database"
+        sql -d "$database" -v db="$database" -v marker="$marker" <<'SQL'
+SELECT current_database() = :'db' AND EXISTS (
+    SELECT FROM pg_database WHERE datname = :'db' AND pg_get_userbyid(datdba) = current_user
+      AND (shobj_description(oid, 'pg_database') = :'marker'
+        OR (shobj_description(oid, 'pg_database') IS NULL AND NOT EXISTS (
+            SELECT FROM pg_class WHERE relnamespace = 'public'::regnamespace
+        )))
+) AND NOT EXISTS (
+    SELECT FROM pg_stat_activity WHERE datname = :'db' AND pid <> pg_backend_pid()
+      AND backend_type = 'client backend'
+) AS reset_allowed \gset
+\if :reset_allowed
+\else
+    \echo Verification database marker or session isolation check failed.
+    SELECT 1 / 0;
+\endif
+SQL
+        login "$owner" "$ADMIN_CLIENT_ID" postgres
+        sql -d postgres -v db="$database" -v role="$migrator" -v role_oid="$MIGRATOR_PRINCIPAL_ID" \
+            -v slot="$PREVIEW_ROLE" -v slot_oid="$PREVIEW_PRINCIPAL_ID" -v marker="$marker" <<'SQL'
+BEGIN;
+SELECT NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') AS create_role \gset
+\if :create_role
+SELECT pg_catalog.pgaadauth_create_principal_with_oid(:'role', :'role_oid', 'service', false, false);
+\endif
+SELECT NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'slot') AS create_slot \gset
+\if :create_slot
+SELECT pg_catalog.pgaadauth_create_principal_with_oid(:'slot', :'slot_oid', 'service', false, false);
+\endif
+SELECT (SELECT count(*) FROM pg_catalog.pgaadauth_list_principals(false)
+    AS principal(role_name, principal_type, object_id, tenant_id, is_mfa, is_admin)
+    WHERE ((role_name = :'role' AND object_id::text = :'role_oid')
+        OR (role_name = :'slot' AND object_id::text = :'slot_oid'))
+      AND principal_type = 'service' AND is_admin::text IN ('0', 'false')) = 2
+    AND NOT EXISTS (
+        SELECT FROM pg_roles WHERE rolname IN (:'role', :'slot')
+          AND (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls)
+    ) AS expected_roles \gset
+\if :expected_roles
+\else
+    \echo Verification Entra roles do not match the non-administrator identities.
+    SELECT 1 / 0;
+\endif
+COMMENT ON DATABASE :"db" IS :'marker';
+REVOKE ALL ON DATABASE :"db" FROM PUBLIC, :"role", :"slot";
+GRANT CONNECT ON DATABASE :"db" TO :"role";
+COMMIT;
+SQL
+        login "$owner" "$ADMIN_CLIENT_ID" "$database"
+        sql -d "$database" -v db="$database" -v role="$migrator" -v slot="$PREVIEW_ROLE" -v marker="$marker" <<'SQL'
+BEGIN;
+SELECT EXISTS (SELECT FROM pg_database WHERE datname = :'db'
+    AND shobj_description(oid, 'pg_database') = :'marker')
+    AND NOT EXISTS (SELECT FROM pg_stat_activity WHERE datname = :'db' AND pid <> pg_backend_pid()
+        AND backend_type = 'client backend') AS reset_allowed \gset
+\if :reset_allowed
+\else
+    \echo Verification database changed before the reset.
+    SELECT 1 / 0;
+\endif
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE, CREATE ON SCHEMA public TO :"role";
+GRANT USAGE ON SCHEMA public TO :"slot";
+COMMIT;
+SQL
+
+        export PGOPTIONS='-c statement_timeout=60000 -c lock_timeout=5000 -c search_path=public,pg_catalog'
+        login "$migrator" "$MIGRATOR_CLIENT_ID" "$database"
+        if ! sql -d "$database" -f /tmp/baseline.sql > /tmp/generated-sql.log 2>&1; then
+            echo 'The baseline migration SQL failed.' >&2
+            exit 1
+        fi
+        if [ "$EXPECTED_DELETES" != '[]' ]; then
+            sql -d "$database" <<'SQL'
 INSERT INTO "Products" ("Id", "Name", "Price", "Version")
 VALUES (110001, 'Azure migration rehearsal baseline', 19, 7);
 INSERT INTO "ProductUpdateOutbox"
@@ -135,19 +148,31 @@ CROSS JOIN (VALUES
 ) AS events(id, version, available, attempts, published)
 WHERE product."Name" = 'Azure migration rehearsal baseline';
 SQL
-        sql -d "$database" -f /tmp/candidate.sql
+        fi
+        if ! sql -d "$database" -f /tmp/candidate.sql > /tmp/generated-sql.log 2>&1; then
+            echo 'The candidate migration SQL failed.' >&2
+            exit 1
+        fi
         sql -d "$database" -v app="$PREVIEW_ROLE" <<'SQL'
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"app";
 REVOKE INSERT, UPDATE, DELETE ON "__EFMigrationsHistory" FROM :"app";
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"app";
 SQL
-        echo 'REHEARSAL_MIGRATION_READY'
-        exec sleep 7200
+        export PGOPTIONS='-c statement_timeout=60000 -c lock_timeout=5000 -c search_path=pg_catalog'
+        login "$owner" "$ADMIN_CLIENT_ID" postgres
+        sql -d postgres -v db="$database" -v slot="$PREVIEW_ROLE" <<'SQL'
+GRANT CONNECT ON DATABASE :"db" TO :"slot";
+SQL
+        printf '%s\n' '#!/bin/sh' 'exec /bin/sh /tmp/verification.sh verify' > /tmp/verify-database
+        chmod 700 /tmp/verify-database
+        echo 'VERIFICATION_DATABASE_READY'
+        exec sleep 1800
         ;;
     verify)
-        test "$PGUSER" = "$migrator"
-        login "$database"
-        sql -d "$database" -v deletes="$EXPECTED_DELETES" <<'SQL'
+        login "$migrator" "$MIGRATOR_CLIENT_ID" "$database"
+        sql -d "$database" -c 'SELECT 1 / (COUNT(*) > 0)::integer FROM "__EFMigrationsHistory"'
+        if [ "$EXPECTED_DELETES" != '[]' ]; then
+            sql -d "$database" -v deletes="$EXPECTED_DELETES" <<'SQL'
 BEGIN READ ONLY;
 SELECT set_config('rehearsal.expected_deletes', :'deletes', true);
 DO $$
@@ -180,35 +205,8 @@ BEGIN
 END $$;
 COMMIT;
 SQL
-        echo 'REHEARSAL_DATABASE_VERIFIED'
-        ;;
-    cleanup)
-        test "$PGUSER" = 'id-products-bootstrap-dev'
-        login postgres
-        role_status=$(sql -d postgres -At -v db="$database" -v role="$migrator" -v marker="$marker" <<'SQL'
-SELECT CASE
-    WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') <> :'marker')
-        THEN 'unexpected'
-    WHEN NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') THEN 'absent'
-    WHEN EXISTS (SELECT FROM pg_database WHERE datname = :'db' AND shobj_description(oid, 'pg_database') = :'marker')
-     AND EXISTS (SELECT FROM pg_roles WHERE rolname = :'role' AND shobj_description(oid, 'pg_authid') = :'marker')
-        THEN 'owned'
-    ELSE 'unexpected'
-END;
-SQL
-)
-        if [ "$role_status" = owned ]; then
-            sql -d "$database" -v role="$migrator" <<'SQL'
-GRANT :"role" TO CURRENT_USER;
-DROP OWNED BY :"role";
-SQL
-            sql -d postgres -v role="$migrator" <<'SQL'
-DROP ROLE :"role";
-SQL
-        else
-            test "$role_status" = absent
         fi
-        echo 'REHEARSAL_ROLES_REMOVED'
+        echo 'VERIFICATION_DATABASE_VERIFIED'
         ;;
     *) exit 1 ;;
 esac

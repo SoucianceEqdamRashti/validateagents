@@ -19,7 +19,7 @@
       "apiVersion": "2022-04-01",
       "properties": {
         "roleName": "Products Rehearsal Stack Operator",
-        "description": "Manage temporary rehearsal stacks, container helpers, and migration identities in the rehearsal resource group.",
+        "description": "Manage temporary stacks and SQL helpers in the verification resource group.",
         "type": "CustomRole",
         "assignableScopes": [
           "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-rehearsal-snapshot"
@@ -48,62 +48,7 @@
               "Microsoft.ContainerInstance/containerGroups/start/action",
               "Microsoft.ContainerInstance/containerGroups/operationResults/read",
               "Microsoft.ContainerInstance/containerGroups/containers/exec/action",
-              "Microsoft.ContainerInstance/containerGroups/containers/logs/read",
-              "Microsoft.ManagedIdentity/userAssignedIdentities/read",
-              "Microsoft.ManagedIdentity/userAssignedIdentities/write",
-              "Microsoft.ManagedIdentity/userAssignedIdentities/delete",
-              "Microsoft.ManagedIdentity/userAssignedIdentities/assign/action"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/88f26711-1813-56a1-9e5b-e824eaa1d39f",
-      "type": "Microsoft.Authorization/roleDefinitions",
-      "name": "88f26711-1813-56a1-9e5b-e824eaa1d39f",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleName": "Products Rehearsal Nested Deployment",
-        "description": "Submit and inspect the nested deployment of the disposable database in the existing dev resource group.",
-        "type": "CustomRole",
-        "assignableScopes": [
-          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot"
-        ],
-        "permissions": [
-          {
-            "actions": [
-              "Microsoft.Resources/deployments/read",
-              "Microsoft.Resources/deployments/write",
-              "Microsoft.Resources/deployments/validate/action",
-              "Microsoft.Resources/deployments/whatIf/action",
-              "Microsoft.Resources/deployments/operations/read",
-              "Microsoft.Resources/deployments/operationstatuses/read",
-              "Microsoft.Resources/subscriptions/resourceGroups/read"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/5ad059d4-b328-5f3e-9cdf-dbf36dd49bd7",
-      "type": "Microsoft.Authorization/roleDefinitions",
-      "name": "5ad059d4-b328-5f3e-9cdf-dbf36dd49bd7",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleName": "Products Rehearsal PostgreSQL Database",
-        "description": "Read the dev PostgreSQL server and manage its database child resources.",
-        "type": "CustomRole",
-        "assignableScopes": [
-          "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot"
-        ],
-        "permissions": [
-          {
-            "actions": [
-              "Microsoft.DBforPostgreSQL/flexibleServers/read",
-              "Microsoft.DBforPostgreSQL/flexibleServers/databases/read",
-              "Microsoft.DBforPostgreSQL/flexibleServers/databases/write",
-              "Microsoft.DBforPostgreSQL/flexibleServers/databases/delete"
+              "Microsoft.ContainerInstance/containerGroups/containers/logs/read"
             ]
           }
         ]
@@ -153,7 +98,8 @@
               "Microsoft.Web/sites/slots/basicPublishingCredentialsPolicies/read",
               "Microsoft.Web/sites/slots/deployments/read",
               "Microsoft.Web/sites/slots/publish/action",
-              "Microsoft.Web/sites/slots/restart/action"
+              "Microsoft.Web/sites/slots/start/action",
+              "Microsoft.Web/sites/slots/stop/action"
             ]
           }
         ]
@@ -181,33 +127,6 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Authorization/roleAssignments/ee44004a-f5db-54bf-a0f7-81a8bf82d6a9",
-      "type": "Microsoft.Authorization/roleAssignments",
-      "name": "ee44004a-f5db-54bf-a0f7-81a8bf82d6a9",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/88f26711-1813-56a1-9e5b-e824eaa1d39f",
-        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
-        "description": null,
-        "principalType": "ServicePrincipal",
-        "delegatedManagedIdentityResourceId": null,
-        "conditionVersion": null,
-        "condition": null
-      }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-dev-snapshot/providers/Microsoft.Authorization/roleAssignments/d4190db4-48a3-5632-86e8-36cada5918c6",
-      "type": "Microsoft.Authorization/roleAssignments",
-      "name": "d4190db4-48a3-5632-86e8-36cada5918c6",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/5ad059d4-b328-5f3e-9cdf-dbf36dd49bd7",
-        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
-        "principalType": "ServicePrincipal",
-        "description": ""
-      }
-    },
-    {
       "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap/providers/Microsoft.Authorization/roleAssignments/0d4f409f-602c-5706-ac00-945b1943711e",
       "type": "Microsoft.Authorization/roleAssignments",
       "name": "0d4f409f-602c-5706-ac00-945b1943711e",
@@ -220,21 +139,21 @@
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-bootstrap-dev/providers/Microsoft.Authorization/roleAssignments/aada8ff9-63ed-5ef5-a43f-7dbeb0459360",
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Web/sites/app-products-dev-snapshot/providers/Microsoft.Authorization/roleAssignments/8ad11389-eaa9-53cf-bd6c-047577baad47",
       "type": "Microsoft.Authorization/roleAssignments",
-      "name": "aada8ff9-63ed-5ef5-a43f-7dbeb0459360",
+      "name": "8ad11389-eaa9-53cf-bd6c-047577baad47",
       "apiVersion": "2022-04-01",
       "properties": {
-        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/f1a07417-d97a-45cb-824c-7a7467783830",
+        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
         "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
         "principalType": "ServicePrincipal",
         "description": ""
       }
     },
     {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Web/sites/app-products-dev-snapshot/providers/Microsoft.Authorization/roleAssignments/8ad11389-eaa9-53cf-bd6c-047577baad47",
+      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ContainerInstance/containerGroups/aci-products-preview-bootstrap-dev/providers/Microsoft.Authorization/roleAssignments/21b02078-a5e0-57cb-8651-f2e4ef343530",
       "type": "Microsoft.Authorization/roleAssignments",
-      "name": "8ad11389-eaa9-53cf-bd6c-047577baad47",
+      "name": "21b02078-a5e0-57cb-8651-f2e4ef343530",
       "apiVersion": "2022-04-01",
       "properties": {
         "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
@@ -373,29 +292,12 @@
         "metadata": {},
         "publicAccess": "None"
       }
-    },
-    {
-      "id": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-rehearsal-snapshot/providers/Microsoft.Storage/storageAccounts/stprdrehbipaf3ka77fim/blobServices/default/containers/recovery/providers/Microsoft.Authorization/roleAssignments/7867f514-e529-5d87-95d7-49859cd09818",
-      "type": "Microsoft.Authorization/roleAssignments",
-      "name": "7867f514-e529-5d87-95d7-49859cd09818",
-      "apiVersion": "2022-04-01",
-      "properties": {
-        "roleDefinitionId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe",
-        "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
-        "description": null,
-        "principalType": "ServicePrincipal",
-        "condition": null,
-        "conditionVersion": null,
-        "delegatedManagedIdentityResourceId": null
-      }
     }
   ],
   "diagnostics": [],
   "outputs": {
-    "recoveryAccount": "stprdrehbipaf3ka77fim",
     "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').clientId]",
     "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-rehearsal', '2024-11-30').principalId]",
-    "recoveryContainer": "recovery",
     "rehearsalResourceGroup": "rg-products-rehearsal-snapshot"
   }
 }

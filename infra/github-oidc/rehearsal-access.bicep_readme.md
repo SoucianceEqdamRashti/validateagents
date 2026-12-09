@@ -22,7 +22,7 @@
 | `appResourceGroupName` | `string` | Yes | Existing resource group of the dev Products application and PostgreSQL server. |
 | `githubSubjectPrefix` | `string` | No | Immutable GitHub OIDC repository subject prefix. |
 | `location` | `string` | No | Region of the dedicated rehearsal resources. |
-| `rehearsalResourceGroupName` | `string` | No | Separate resource group for disposable rehearsal stacks and recovery storage. |
+| `rehearsalResourceGroupName` | `string` | No | Separate resource group for verification server and disposable SQL helpers. |
 
 ### `githubSubjectPrefix`
 
@@ -42,8 +42,6 @@
 | :-- | :-- | :-- |
 | `clientId` | `string` | Client ID for the dedicated GitHub rehearsal environment. |
 | `principalId` | `string` | Principal ID of the dedicated rehearsal identity. |
-| `recoveryAccount` | `string` | Recovery storage account name. |
-| `recoveryContainer` | `string` | Recovery blob container name. |
 | `rehearsalResourceGroup` | `string` | Resource group for per-run rehearsal stacks. |
 
 ## Cross-referenced Modules

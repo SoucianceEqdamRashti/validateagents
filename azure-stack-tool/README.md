@@ -1,8 +1,8 @@
 # Azure deployment stack workflow
 
-Run the stack-native what-if, review planned actions, approve the deployment, and reconcile the outcome. Requires PowerShell 7 and a signed-in Azure CLI with `az stack-whatif group create` and `az stack-whatif sub create`. Check with `--help`. The preview identity needs permission to create stack what-if results and perform Azure validation. Deployment and verification additionally require permissions for the stack, target resources, and deployment operation history.
+Run the stack-native what-if, verify deployment authorization under the [repository rules](../AGENTS.md#code-review-rules), and reconcile the outcome. Requires PowerShell 7 and a signed-in Azure CLI with `az stack-whatif group create` and `az stack-whatif sub create`. Check with `--help`. The preview identity needs permission to create stack what-if results and perform Azure validation. Deployment and verification additionally require permissions for the stack, target resources, and deployment operation history.
 
-A preview creates a separate Azure what-if result with one-day retention. `-WhatIfOnly` stops after previewing. The report retains the preview ID for audit. The default unmanage policy is `detachAll`. Any planned detaches, deletes, uncertain actions, or delete-capable policy require `-AllowUnmanage` as well as explicit plan approval. Unsupported resource deletion fails instead of falling back to detach.
+A preview creates a separate Azure what-if result with one-day retention. `-WhatIfOnly` stops after previewing. The report retains the preview ID for audit. The default unmanage policy is `detachAll`. The tool requires `-AllowUnmanage` for planned detaches, deletes, uncertain actions, or delete-capable policies. Resolve uncertain actions before applying. For live changes, authorize the unmanage policy and exact affected IDs as part of explicit approval. For preview changes, verify each removal falls within the standing authorization. Unsupported resource deletion fails instead of falling back to detach.
 
 ## Local examples
 
@@ -20,7 +20,7 @@ $inputs = @{
 }
 
 & $workflow @inputs -WhatIfOnly -Markdown
-# After reviewing the plan, use the same inputs and type the displayed plan hash.
+# For a live deployment, enter the explicitly approved plan hash using the same inputs.
 & $workflow @inputs -Markdown
 ```
 
@@ -32,7 +32,7 @@ Pass a single `.bicepparam` file that references the supplied template, or one o
 
 ## GitHub Actions and Azure DevOps
 
-Authenticate with the pipeline's Azure identity and run a PowerShell preview job using `-WhatIfOnly -Markdown`. Publish the run directory as a restricted artifact and surface the `PlanHash` from `report.json` for review. After a GitHub environment review or an Azure DevOps environment approval/check, run the same script using the same checkout and inputs. Supply the reviewed value through `-ApprovedPlanHash`. Use a fresh review if the new preview produces a different hash. Set `-AllowUnmanage` only when the reviewer explicitly authorized the policy and possible unmanage actions. A CI job can run the script in a separate PowerShell process to propagate its exit code.
+Authenticate with the pipeline's Azure identity and run a PowerShell preview job using `-WhatIfOnly -Markdown`. Keep the run directory in a restricted artifact. For a live deployment, obtain explicit approval of the exact plan. For an authorized preview deployment, validate the scope and affected IDs against the repository rules and seal the validated plan. Run the same script using the same checkout and inputs. Supply the exact `PlanHash` from `report.json` through `-ApprovedPlanHash`. This parameter binds the apply to the particular plan in both cases. If the hash changes, stop and validate the new plan, including fresh approval if it affects live resources. A CI job can run the script in a separate PowerShell process to propagate its exit code.
 
 ## Results
 
@@ -67,5 +67,5 @@ Tests mock Azure CLI and require no Azure subscription.
 
 ## Codex skill installation and validation
 
-Copy this directory as `azure-stack-tool` under a project’s `.agents/skills/` when you want Codex to discover it as a repo-local skill. Start a fresh Codex chat in that project and invoke `$azure-stack-tool`. For a dry behavioral check, ask it to preview a named stack without access to Azure. Inspect the proposed command for `-WhatIfOnly` and the correct scope, then confirm it never attempts `az stack ... create`. For a disposable authorized Azure scope, repeat the preview and verify that Codex shows the plan hash, references the JSON report, and waits for approval before invoking a deployment. Test stale approval through the mocked Pester suite.
+Copy this directory as `azure-stack-tool` under a project’s `.agents/skills/` when you want Codex to discover it as a repo-local skill. Start a fresh Codex chat in that project and invoke `$azure-stack-tool`. For a dry behavioral check, ask it to preview a named stack without access to Azure. Inspect the proposed command for `-WhatIfOnly` and the correct scope, then confirm it never attempts `az stack ... create`. Check that a live apply requires exact approval and that a preview apply requires a matching, validated plan. Test stale hashes through the mocked Pester suite.
 

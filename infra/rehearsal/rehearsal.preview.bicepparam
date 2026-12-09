@@ -1,11 +1,10 @@
 using './main.bicep'
 
 param runName = 'pr-42-1234567-1'
-param serverName = 'psql-products-dev-example1'
-param appResourceGroupName = 'rg-products-dev-snapshot'
+param serverName = 'psql-products-verification-example1'
 param subnetId = '/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap'
-param bootstrapIdentityName = 'id-products-bootstrap-dev'
 param previewRole = 'app-products-dev-example1-preview'
+param previewPrincipalId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
 param baselineSql = 'U0VMRUNUIDE7'
 param candidateSql = 'U0VMRUNUIDI7'
 param location = 'swedencentral'

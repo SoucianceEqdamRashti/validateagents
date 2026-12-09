@@ -19,6 +19,40 @@ for attempt in $(seq 1 30); do
     sleep 10
 done
 
+if [ "${RETIRE_LEGACY_PREVIEW:-false}" = true ]; then
+    test "$PRODUCTS_DB" = products_preview
+    printf '%s' "$PGHOST" | grep -Eq '^psql-products-dev-[a-z0-9]+\.postgres\.database\.azure\.com$'
+    printf '%s' "$APP_ROLE" | grep -Eq '^app-products-dev-[a-z0-9]+-preview$'
+    psql -X -v ON_ERROR_STOP=1 -d postgres -v role="$APP_ROLE" -v oid="$APP_OBJECT_ID" \
+        -v tenant="$APP_TENANT_ID" -v db="$PRODUCTS_DB" <<'SQL'
+BEGIN;
+SELECT pg_advisory_xact_lock(hashtext('products-database-bootstrap'));
+SELECT NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') AS role_absent \gset
+\if :role_absent
+\else
+SELECT EXISTS (
+    SELECT FROM pg_catalog.pgaadauth_list_principals(false)
+        AS principal(role_name, principal_type, object_id, tenant_id, is_mfa, is_admin)
+    WHERE role_name = :'role' AND object_id::text = :'oid' AND tenant_id::text = :'tenant'
+      AND principal_type = 'service' AND is_admin::text IN ('0', 'false')
+) AND NOT EXISTS (SELECT FROM pg_stat_activity WHERE usename = :'role') AS safe_to_disable \gset
+\if :safe_to_disable
+ALTER ROLE :"role" NOLOGIN;
+SELECT EXISTS (SELECT FROM pg_database WHERE datname = :'db') AS database_present \gset
+\if :database_present
+REVOKE ALL ON DATABASE :"db" FROM :"role";
+\endif
+\else
+    \echo The legacy preview identity is unexpected or still has client sessions.
+    SELECT 1 / 0;
+\endif
+\endif
+COMMIT;
+SQL
+    printf '%s\n' 'LEGACY_PREVIEW_LOGIN_DISABLED'
+    exit 0
+fi
+
 preview=false
 if [ -n "${LIVE_PRODUCTS_DB:-}" ]; then
     preview=true
