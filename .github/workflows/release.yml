@@ -13,6 +13,9 @@ on:
       canary_artifact_id:
         type: string
         required: true
+    secrets:
+      PRODUCTS_TELEMETRY_API_KEY:
+        required: true
 
 permissions:
   contents: read

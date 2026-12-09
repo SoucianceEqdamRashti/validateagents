@@ -295,3 +295,5 @@ jobs:
     with:
       canary_pr: ${{ inputs.canary_pr }}
       canary_artifact_id: ${{ needs.application.outputs.package_artifact_id }}
+    secrets:
+      PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
