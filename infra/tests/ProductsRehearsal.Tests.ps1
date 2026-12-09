@@ -19,6 +19,10 @@ Describe 'Dedicated verification database safeguards' {
             GITHUB_RUN_ATTEMPT = '1'
             GITHUB_ACTIONS = 'true'
             GITHUB_REPOSITORY = 'fixtures/products'
+            PREVIEW_CASES = ''
+            PACKAGE_DIGEST = ''
+            BASELINE_DIGEST = ''
+            CANDIDATE_DIGEST = ''
         }
         $old = @{}
         foreach ($name in $parameters.Keys) {
@@ -115,6 +119,48 @@ Describe 'Dedicated verification database safeguards' {
             }
             { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*previous verification helper or stack*'
             Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args -contains 'aci-products-preview-bootstrap-dev' }
+        }
+
+        It 'Transports <count> successful deletions without exposing JSON array delimiters to ARM' -ForEach @(
+            @{ count = 0; statuses = @(412, 404); expected = @() }
+            @{ count = 1; statuses = @(412, 204); expected = @('2:2') }
+            @{ count = 2; statuses = @(204, 204); expected = @('1:1', '2:2') }
+        ) {
+            Mock az { $global:LASTEXITCODE = 0; '[]' } -ParameterFilter {
+                ($args[0] -eq 'stack' -and $args[2] -eq 'list') -or
+                ($args[0] -eq 'container' -and $args[1] -eq 'list')
+            }
+            Mock az {
+                $global:LASTEXITCODE = 0
+                @{
+                    id = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:REHEARSAL_GROUP/providers/Microsoft.DBforPostgreSQL/flexibleServers/$env:VERIFICATION_SERVER"
+                    fullyQualifiedDomainName = "$env:VERIFICATION_SERVER.postgres.database.azure.com"
+                    network = @{ publicNetworkAccess = 'Disabled' }
+                    location = 'swedencentral'
+                } | ConvertTo-Json
+            } -ParameterFilter { $args[0] -eq 'postgres' }
+            Mock Import-Module { throw 'Stopped before stack preview.' } -ParameterFilter { $Name -like '*AzureStackTool.psm1' }
+
+            foreach ($file in 'products.zip', 'baseline.sql', 'candidate.sql') {
+                Set-Content -LiteralPath (Join-Path $scratch $file) -Value 'test fixture'
+            }
+            $env:PACKAGE_DIGEST = (Get-FileHash (Join-Path $scratch 'products.zip')).Hash.ToLowerInvariant()
+            $env:BASELINE_DIGEST = (Get-FileHash (Join-Path $scratch 'baseline.sql')).Hash.ToLowerInvariant()
+            $env:CANDIDATE_DIGEST = (Get-FileHash (Join-Path $scratch 'candidate.sql')).Hash.ToLowerInvariant()
+            $env:PREVIEW_CASES = ConvertTo-Json -Depth 4 -InputObject @(
+                @{ steps = @(@{ action = 'delete'; status = $statuses[0] }) }
+                @{ steps = @(@{ action = 'update'; status = 200 }, @{ action = 'delete'; status = $statuses[1] }) }
+            )
+
+            { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*Stopped before stack preview*'
+            $document = Get-Content -Raw -LiteralPath (Join-Path $scratch 'verification.parameters.json') | ConvertFrom-Json
+            $payload = $document.parameters.expectedDeletesBase64.value
+            $payload | Should -Match '^[A-Za-z0-9+/]+={0,2}$'
+            $json = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload))
+            $records = ConvertFrom-Json -InputObject $json -NoEnumerate
+            ($records -is [array]) | Should -BeTrue
+            $records.Count | Should -Be $count
+            ($records | ForEach-Object { "$($_.id):$($_.version)" }) -join ',' | Should -Be ($expected -join ',')
         }
     }
 

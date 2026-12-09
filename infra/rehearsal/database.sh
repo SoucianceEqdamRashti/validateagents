@@ -6,6 +6,7 @@ database=products_verification
 owner=id-products-verification-db
 migrator=id-products-verification-migrator
 marker=products-verification-only
+expected_deletes=$(printf '%s' "${EXPECTED_DELETES_BASE64:?}" | base64 -d)
 printf '%s' "$PGHOST" | grep -Eq '^psql-products-verification-[a-z0-9-]+\.postgres\.database\.azure\.com$'
 printf '%s' "$PREVIEW_ROLE" | grep -Eq '^app-products-dev-[a-z0-9]+-preview$'
 for id in "$ADMIN_CLIENT_ID" "$MIGRATOR_CLIENT_ID" "$MIGRATOR_PRINCIPAL_ID" "$PREVIEW_PRINCIPAL_ID"; do
@@ -133,7 +134,7 @@ SQL
             echo 'The baseline migration SQL failed.' >&2
             exit 1
         fi
-        if [ "$EXPECTED_DELETES" != '[]' ]; then
+        if [ "$expected_deletes" != '[]' ]; then
             sql -d "$database" <<'SQL'
 INSERT INTO "Products" ("Id", "Name", "Price", "Version")
 VALUES (110001, 'Azure migration rehearsal baseline', 19, 7);
@@ -171,8 +172,8 @@ SQL
     verify)
         login "$migrator" "$MIGRATOR_CLIENT_ID" "$database"
         sql -d "$database" -c 'SELECT 1 / (COUNT(*) > 0)::integer FROM "__EFMigrationsHistory"'
-        if [ "$EXPECTED_DELETES" != '[]' ]; then
-            sql -d "$database" -v deletes="$EXPECTED_DELETES" <<'SQL'
+        if [ "$expected_deletes" != '[]' ]; then
+            sql -d "$database" -v deletes="$expected_deletes" <<'SQL'
 BEGIN READ ONLY;
 SELECT set_config('rehearsal.expected_deletes', :'deletes', true);
 DO $$

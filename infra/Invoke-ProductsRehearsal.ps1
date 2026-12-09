@@ -139,7 +139,7 @@ if ($Phase -eq 'Deploy') {
 
     $cases = ConvertFrom-Json -InputObject $env:PREVIEW_CASES
     $fixtureId = 0
-    $deletions = foreach ($case in $cases) {
+    $deletions = @(foreach ($case in $cases) {
         $fixtureId++
         $version = 1
         foreach ($step in $case.steps) {
@@ -148,13 +148,14 @@ if ($Phase -eq 'Deploy') {
                 if ($step.action -ceq 'delete') { @{ id = $fixtureId; version = $version } }
             }
         }
-    }
+    })
+    $deletionJson = ConvertTo-Json -InputObject $deletions -Compress
     $parameters = @{
         runName = $runName; serverName = $env:VERIFICATION_SERVER; previewRole = "$env:APP_NAME-preview"
         subnetId = "$appScope/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap"
         baselineSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Directory 'baseline.sql')))
         candidateSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Directory 'candidate.sql')))
-        expectedDeletes = if ($null -eq $deletions) { '[]' } else { ConvertTo-Json -InputObject @($deletions) -Compress }
+        expectedDeletesBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($deletionJson))
         location = $server.location
     }
     $parameters.previewPrincipalId = $slotResource.identity.principalId
