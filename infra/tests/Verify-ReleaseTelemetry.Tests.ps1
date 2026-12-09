@@ -72,6 +72,33 @@ Describe 'Post-release workbook telemetry' {
         Should -Invoke Start-Sleep -Exactly 35
     }
 
+    It 'sends a fresh authenticated probe when the first request record is dropped' {
+        $queryState.Probes = 0
+        $queryState.ApiQueries = 0
+        Mock Invoke-WebRequest {
+            $queryState.Probes++
+            @{ StatusCode = 404 }
+        }
+        Mock Invoke-RestMethod {
+            $request = $Body | ConvertFrom-Json
+            $queryState.Starts.Add(($request.timespan -split '/')[0])
+            if ($request.query -eq 'API requests and failures') {
+                $queryState.ApiQueries++
+                if ($queryState.Probes -lt 2) { return @{ tables = @(@{ rows = @() }) } }
+            }
+            @{ tables = @(@{ rows = @(@('observed')) }) }
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+
+        & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 6
+
+        $queryState.ApiQueries | Should -Be 6
+        @($queryState.Starts | Sort-Object -Unique).Count | Should -Be 1
+        Should -Invoke Invoke-WebRequest -Exactly 2 -ParameterFilter {
+            "$Uri" -eq 'https://products.example/api/products/-1' -and
+                $Headers['X-API-Key'] -ceq ('a' * 64) -and $MaximumRedirection -eq 0
+        }
+    }
+
     It 'retries a timed-out API probe before checking fresh telemetry' {
         $queryState.Probes = 0
         Mock Invoke-WebRequest {
