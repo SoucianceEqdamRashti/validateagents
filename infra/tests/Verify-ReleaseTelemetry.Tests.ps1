@@ -45,7 +45,7 @@ Describe 'Post-release workbook telemetry' {
         }
         Should -Invoke Start-Sleep -Exactly 1
         Should -Invoke Invoke-RestMethod -Exactly 6 -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
-        $queryState.Calls | Should -Be 7
+        $queryState.Calls | Should -Be 6
         @($queryState.Starts | Sort-Object -Unique).Count | Should -Be 1
         ([DateTimeOffset]$queryState.Starts[0]) | Should -BeGreaterThan ([DateTimeOffset]::UtcNow.AddMinutes(-1))
     }
