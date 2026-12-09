@@ -35,6 +35,9 @@ param previewProbeKeyHash string = ''
 @description('Name of the separately provisioned PostgreSQL verification server for the dev preview slot.')
 param verificationServerName string = ''
 
+@description('Verified preview identity object ID to retain in the preview slot cutover tag.')
+param previewCutoverPrincipalId string = ''
+
 var previewEnabled = environmentName == 'dev' && !empty(previewProbeKeyHash)
 var previewSlotName = 'preview'
 var previewDatabaseName = 'products_preview'
@@ -260,7 +263,7 @@ module app 'br/public:avm/res/web/site:0.24.0' = {
       {
         name: previewSlotName
         location: location
-        tags: tags
+        tags: empty(previewCutoverPrincipalId) ? tags : union(tags, { ProductsPreviewCutoverPrincipalId: previewCutoverPrincipalId })
         serverFarmResourceId: resourceId('Microsoft.Web/serverfarms', planName)
         virtualNetworkSubnetResourceId: '${networkId}/subnets/app-service'
         publicNetworkAccess: 'Enabled'

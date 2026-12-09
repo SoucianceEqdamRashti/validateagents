@@ -32,6 +32,7 @@
 | `environmentName` | `string` | No | Environment used in resource names and tags. |
 | `location` | `string` | No | Azure region for the workload resources. |
 | `owner` | `string` | Yes | Owner responsible for the workload. |
+| `previewCutoverPrincipalId` | `string` | No | Verified preview identity object ID to retain in the preview slot cutover tag. |
 | `previewProbeKeyHash` | `string` | No | SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure. |
 | `verificationServerName` | `string` | No | Name of the separately provisioned PostgreSQL verification server for the dev preview slot. |
 
@@ -60,6 +61,10 @@
 ### `owner`
 
 - Min length: 1
+
+### `previewCutoverPrincipalId`
+
+- Default value: `''`
 
 ### `previewProbeKeyHash`
 
