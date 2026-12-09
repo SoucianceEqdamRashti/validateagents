@@ -1,3 +1,4 @@
 ProductUpdateOutbox
 Products
+ProductDeletionOutbox
 __EFMigrationsHistory

@@ -1,12 +1,34 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="products" schema="public" type="PostgreSQL - 17.12">
    <tables>
-      <table name="__EFMigrationsHistory" numRows="3" remarks="" schema="public" type="TABLE">
+      <table name="__EFMigrationsHistory" numRows="4" remarks="" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="MigrationId" nullable="false" remarks="" size="150" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductVersion" nullable="false" remarks="" size="32" type="varchar" typeCode="12"/>
          <primaryKey column="MigrationId" sequenceNumberInPK="1"/>
          <index name="PK___EFMigrationsHistory" unique="true">
             <column ascending="true" name="MigrationId"/>
+         </index>
+      </table>
+      <table name="ProductDeletionOutbox" numRows="0" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="EventId" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductId" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ProductVersion" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="statement_timestamp()" digits="6" id="3" name="OccurredAt" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="RequestTraceParent" nullable="true" remarks="" size="55" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="statement_timestamp()" digits="6" id="5" name="AvailableAt" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="ClaimToken" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="AttemptCount" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="PublishedAt" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <primaryKey column="EventId" sequenceNumberInPK="1"/>
+         <index name="PK_ProductDeletionOutbox" unique="true">
+            <column ascending="true" name="EventId"/>
+         </index>
+         <index name="IX_ProductDeletionOutbox_AvailableAt_EventId" unique="false">
+            <column ascending="true" name="AvailableAt"/>
+            <column ascending="true" name="EventId"/>
+         </index>
+         <index name="IX_ProductDeletionOutbox_ProductId" unique="true">
+            <column ascending="true" name="ProductId"/>
          </index>
       </table>
       <table name="Products" numRows="0" remarks="" schema="public" type="TABLE">
