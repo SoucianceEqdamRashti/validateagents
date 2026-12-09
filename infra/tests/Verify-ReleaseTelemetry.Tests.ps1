@@ -55,6 +55,23 @@ Describe 'Post-release workbook telemetry' {
             Should -Throw '*No fresh telemetry*'
     }
 
+    It 'waits for API telemetry indexed after the first thirty polls' {
+        $queryState.ApiQueries = 0
+        Mock Invoke-RestMethod {
+            $query = ($Body | ConvertFrom-Json).query
+            if ($query -eq 'API requests and failures') {
+                $queryState.ApiQueries++
+                if ($queryState.ApiQueries -le 35) { return @{ tables = @(@{ rows = @() }) } }
+            }
+            @{ tables = @(@{ rows = @(@('observed')) }) }
+        } -ParameterFilter { $Uri -like 'https://api.loganalytics.io/*' }
+
+        & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId
+
+        $queryState.ApiQueries | Should -Be 36
+        Should -Invoke Start-Sleep -Exactly 35
+    }
+
     It 'retries a timed-out API probe before checking fresh telemetry' {
         $queryState.Probes = 0
         Mock Invoke-WebRequest {

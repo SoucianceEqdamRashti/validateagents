@@ -469,7 +469,7 @@ jobs:
     name: Verify live workbook telemetry
     needs: release
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     environment:
       name: ${{ inputs.canary_pr && 'azure-products-delivery-sandbox' || 'azure-products' }}
       deployment: false
@@ -500,7 +500,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Verify fresh API and PostgreSQL workbook telemetry
         id: workbook
-        timeout-minutes: 20
+        timeout-minutes: 40
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}

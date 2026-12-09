@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][uri]$AppUrl,
     [Parameter(Mandatory)][string]$WorkbookResourceId,
-    [ValidateRange(1, 60)][int]$MaxAttempts = 30,
+    [ValidateRange(1, 60)][int]$MaxAttempts = 60,
     [ValidateRange(1, 60)][int]$RetryDelaySeconds = 30
 )
 
