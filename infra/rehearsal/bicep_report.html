@@ -56,19 +56,6 @@
           <tbody>
 
             <tr>
-              <th scope="row"><code>appResourceGroupName</code></th>
-              <td><code>string</code></td>
-              <td>Yes</td>
-              <td>
-                Resource group containing the existing dev PostgreSQL server and bootstrap identity.
-                
-                
-                
-                
-              </td>
-            </tr>
-
-            <tr>
               <th scope="row"><code>baselineSql</code></th>
               <td><code>string</code></td>
               <td>Yes</td>
@@ -77,20 +64,7 @@
                 
                 
                 
-                
-              </td>
-            </tr>
-
-            <tr>
-              <th scope="row"><code>bootstrapIdentityName</code></th>
-              <td><code>string</code></td>
-              <td>Yes</td>
-              <td>
-                Name of the existing PostgreSQL bootstrap identity.
-                
-                
-                
-                
+                <span class="detail">Secure parameter</span>
               </td>
             </tr>
 
@@ -103,7 +77,7 @@
                 
                 
                 
-                
+                <span class="detail">Secure parameter</span>
               </td>
             </tr>
 
@@ -112,7 +86,7 @@
               <td><code>string</code></td>
               <td>No</td>
               <td>
-                JSON array of product IDs and versions for successful deletes in the hosted cases.
+                JSON product IDs and versions for successful deletes in the hosted cases.
                 <span class="detail">Default <code>&#39;[]&#39;</code></span>
                 
                 
@@ -127,6 +101,19 @@
               <td>
                 Location of the existing helper subnet.
                 <span class="detail">Default <code>resourceGroup().location</code></span>
+                
+                
+                
+              </td>
+            </tr>
+
+            <tr>
+              <th scope="row"><code>previewPrincipalId</code></th>
+              <td><code>string</code></td>
+              <td>Yes</td>
+              <td>
+                Principal object ID of the preview slot managed identity.
+                
                 
                 
                 
@@ -151,7 +138,7 @@
               <td><code>string</code></td>
               <td>Yes</td>
               <td>
-                Unique identifier for this workflow attempt, used only for disposable resources.
+                Unique identifier for this workflow attempt, used for the disposable SQL helper.
                 
                 
                 <span class="detail">Minimum length 5</span>
@@ -164,7 +151,7 @@
               <td><code>string</code></td>
               <td>Yes</td>
               <td>
-                Name of the existing private dev PostgreSQL server.
+                Name of the existing private verification PostgreSQL server.
                 
                 
                 
@@ -177,7 +164,7 @@
               <td><code>string</code></td>
               <td>Yes</td>
               <td>
-                Resource ID of the existing private database helper subnet.
+                Resource ID of the private database helper subnet.
                 
                 
                 
@@ -196,12 +183,6 @@
           <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
           <tbody>
 
-            <tr>
-              <th scope="row"><code>databaseResourceId</code></th>
-              <td><code>string</code></td>
-              <td>Resource ID of the database owned by this stack.</td>
-            </tr>
-
           </tbody>
         </table>
       </div>
@@ -214,27 +195,9 @@
           <tbody>
 
             <tr>
-              <th scope="row"><code>accessHelper</code></th>
+              <th scope="row"><code>helper</code></th>
               <td><code>br/public:avm/res/container-instance/container-group:0.7.0</code></td>
               <td>This module deploys a Container Instance Container Group.</td>
-            </tr>
-
-            <tr>
-              <th scope="row"><code>database</code></th>
-              <td><code>br/public:avm/res/db-for-postgre-sql/flexible-server/database:0.1.0</code></td>
-              <td>This module deploys a DBforPostgreSQL Flexible Server Database.</td>
-            </tr>
-
-            <tr>
-              <th scope="row"><code>migrationHelper</code></th>
-              <td><code>br/public:avm/res/container-instance/container-group:0.7.0</code></td>
-              <td>This module deploys a Container Instance Container Group.</td>
-            </tr>
-
-            <tr>
-              <th scope="row"><code>migrationIdentity</code></th>
-              <td><code>br/public:avm/res/managed-identity/user-assigned-identity:0.6.0</code></td>
-              <td>This module deploys a User Assigned Identity.</td>
             </tr>
 
           </tbody>

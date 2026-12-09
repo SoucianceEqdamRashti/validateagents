@@ -32,6 +32,9 @@ param apiKeyHashes string[] = []
 @description('SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure.')
 param previewProbeKeyHash string = ''
 
+@description('Name of the separately provisioned PostgreSQL verification server for the dev preview slot.')
+param verificationServerName string = ''
+
 var previewEnabled = environmentName == 'dev' && !empty(previewProbeKeyHash)
 var previewSlotName = 'preview'
 var previewDatabaseName = 'products_preview'
@@ -295,7 +298,9 @@ resource previewSettings 'Microsoft.Web/sites/slots/config@2024-11-01' = if (pre
   name: 'appsettings'
   dependsOn: [app]
   properties: {
-    ConnectionStrings__Products: 'Host=${postgres.outputs.fqdn!};Database=${previewDatabaseName};Username=${previewRoleName};SSL Mode=VerifyFull'
+    ConnectionStrings__Products: empty(verificationServerName)
+      ? 'Host=${postgres.outputs.fqdn!};Database=${previewDatabaseName};Username=${previewRoleName};SSL Mode=VerifyFull'
+      : 'Host=${verificationServerName}.postgres.database.azure.com;Database=products_verification;Username=${previewRoleName};SSL Mode=VerifyFull'
     Database__UseManagedIdentity: 'true'
     Authentication__ApiKey__KeyHashes__0: previewProbeKeyHash
   }
@@ -423,6 +428,7 @@ resource previewDatabaseBootstrap 'Microsoft.ContainerInstance/containerGroups@2
             { name: 'APP_TENANT_ID', value: tenant().tenantId }
             { name: 'LIVE_PRODUCTS_DB', value: databaseName }
             { name: 'LIVE_APP_ROLE', value: appName }
+            { name: 'RETIRE_LEGACY_PREVIEW', value: string(!empty(verificationServerName)) }
           ]
           resources: { requests: { cpu: 1, memoryInGB: 1 } }
         }
