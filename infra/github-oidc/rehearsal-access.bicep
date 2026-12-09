@@ -20,6 +20,7 @@ var appGroupId = subscriptionResourceId('Microsoft.Resources/resourceGroups', ap
 var rehearsalRoleName = guid(subscription().id, 'Products Rehearsal Stack Operator')
 var subnetRoleName = guid(subscription().id, 'Products Rehearsal Helper Network')
 var slotRoleName = guid(subscription().id, 'Products Rehearsal Preview Slot')
+var appPublishRoleName = guid(subscription().id, 'Products Rehearsal App Publisher')
 var identityName = 'id-products-github-rehearsal'
 var deploymentActions = [
   'Microsoft.Resources/deployments/read'
@@ -98,6 +99,19 @@ resource subnetJoin 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
   }
 }
 
+resource appPublisher 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
+  name: appPublishRoleName
+  properties: {
+    roleName: 'Products Rehearsal App Publisher'
+    description: 'Authorize Kudu publishing on the Products App Service.'
+    type: 'CustomRole'
+    assignableScopes: [appGroupId]
+    permissions: [{
+      actions: ['Microsoft.Web/sites/publish/action']
+    }]
+  }
+}
+
 resource slotOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
   name: slotRoleName
   properties: {
@@ -130,6 +144,7 @@ module devAccess './rehearsal-existing-access.bicep' = {
     principalId: identity.outputs.principalId
     subnetRoleId: subnetJoin.id
     slotRoleId: slotOperator.id
+    appPublishRoleId: appPublisher.id
   }
 }
 
