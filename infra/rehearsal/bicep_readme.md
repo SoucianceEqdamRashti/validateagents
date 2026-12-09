@@ -19,7 +19,7 @@
 | :-- | :-- | :-- | :-- |
 | `baselineSql` | `securestring` | Yes | Base64 encoded EF SQL for the schema at the PR base. |
 | `candidateSql` | `securestring` | Yes | Base64 encoded candidate EF migration SQL. |
-| `expectedDeletes` | `string` | No | JSON product IDs and versions for successful deletes in the hosted cases. |
+| `expectedDeletesBase64` | `string` | No | Base64 encoded JSON product IDs and versions for successful deletes in the hosted cases. |
 | `location` | `string` | No | Location of the existing helper subnet. |
 | `previewPrincipalId` | `string` | Yes | Principal object ID of the preview slot managed identity. |
 | `previewRole` | `string` | Yes | Name of the preview slot PostgreSQL role. |
@@ -35,9 +35,9 @@
 
 - Secure: Yes
 
-### `expectedDeletes`
+### `expectedDeletesBase64`
 
-- Default value: `'[]'`
+- Default value: `base64('[]')`
 
 ### `location`
 
