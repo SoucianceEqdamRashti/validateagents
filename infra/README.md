@@ -75,6 +75,14 @@ Download `products-preview-test-results` for the tested commit and API results. 
 2. **Declare the API cases.** Add or update `engineering/<feature>/acceptance.json` in the same PR. Each bounded case links one requirement ID and lists exact HTTP statuses. Begin with authenticated `create` and `read` to prove fixture ownership. Remaining actions are `read`, `update`, or `delete`. Use `anonymous` for unauthorized calls and `precondition` set to `current` or `stale` for conditional writes. The runner creates synthetic fixture payloads. [Update acceptance example](../engineering/PROD-03-update-product/acceptance.json)
 3. **Attach current evidence before requesting review.** Run `python scripts/hosted-preview.py review <pr-number>` to verify the successful trusted run behind `products/azure-preview`. Link the result in the PR and describe what passed. An updated head or base needs fresh evidence. Rerunning Main CI for the exact current revision retries the hosted workflow.
 
+### Qualify a change to the Azure delivery path
+
+When a change affects the runner, identity, network, deployment target, package transport, or database binding, qualify that path before relying on it for application feature verification. Run the proposed path in GitHub Actions with its intended identity and an isolated Azure target. The regular feature rehearsal runs the trusted workflow from `main` and qualifies that version of the delivery path. Use the separate sandbox review path for proposed infrastructure or workflow changes. Record qualification as pending when the sandbox route is unavailable.
+
+Record which package and SQL inputs were verified, whether the actual ZIP upload succeeded, whether the deployed version and PostgreSQL-backed health checks passed, and whether the temporary resources were removed. Role assignments, Bicep snapshot validation, and Azure what-if are useful preflight evidence. The hosted checks establish that those settings work together. Keep the clean-up proof and the distinction between recorded events and verified external delivery in the PR.
+
+The rehearsal identity can publish on the parent Products App Service. The trusted workflow's explicit preview slot target, environment branch policy, and verified database binding are the isolation controls for the rehearsal.
+
 ### Provision the verification environment
 
 The dedicated preview slot, verification PostgreSQL server, helper resources, and preview-scoped identities and access have standing authorization. Verify the exact affected scopes and seal the what-if before applying. Split any live changes out of a preview plan. A plan that touches shared application infrastructure qualifies for standing authorization only when its effects are demonstrably limited to preview.
