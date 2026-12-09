@@ -11,7 +11,6 @@ param stackOperatorRoleId string
 
 var recoveryName = 'stprdreh${uniqueString(subscription().id, resourceGroup().name)}'
 var containerName = 'recovery'
-var blobContributor = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
 
 module rehearsalAssignment 'br/public:avm/res/authorization/role-assignment/rg-scope:0.1.0' = {
   name: 'products-rehearsal-stack-access'
@@ -24,6 +23,7 @@ module rehearsalAssignment 'br/public:avm/res/authorization/role-assignment/rg-s
   }
 }
 
+// Preserve the existing account and its data when removing rehearsal access.
 module storage 'br/public:avm/res/storage/storage-account:0.18.0' = {
   name: 'products-rehearsal-private-recovery'
   params: {
@@ -39,19 +39,7 @@ module storage 'br/public:avm/res/storage/storage-account:0.18.0' = {
       containers: [{
         name: containerName
         publicAccess: 'None'
-        roleAssignments: [{
-          name: guid(resourceGroup().id, recoveryName, containerName, identityName, blobContributor)
-          roleDefinitionIdOrName: blobContributor
-          principalId: principalId
-          principalType: 'ServicePrincipal'
-        }]
       }]
     }
   }
 }
-
-@description('Recovery storage account name.')
-output recoveryAccount string = storage.outputs.name
-
-@description('Recovery blob container name.')
-output recoveryContainer string = containerName

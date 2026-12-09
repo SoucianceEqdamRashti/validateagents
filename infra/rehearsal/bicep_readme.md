@@ -17,16 +17,23 @@
 
 | Name | Type | Required | Description |
 | :-- | :-- | :-- | :-- |
-| `appResourceGroupName` | `string` | Yes | Resource group containing the existing dev PostgreSQL server and bootstrap identity. |
-| `baselineSql` | `string` | Yes | Base64 encoded EF SQL for the schema at the PR base. |
-| `bootstrapIdentityName` | `string` | Yes | Name of the existing PostgreSQL bootstrap identity. |
-| `candidateSql` | `string` | Yes | Base64 encoded candidate EF migration SQL. |
-| `expectedDeletes` | `string` | No | JSON array of product IDs and versions for successful deletes in the hosted cases. |
+| `baselineSql` | `securestring` | Yes | Base64 encoded EF SQL for the schema at the PR base. |
+| `candidateSql` | `securestring` | Yes | Base64 encoded candidate EF migration SQL. |
+| `expectedDeletes` | `string` | No | JSON product IDs and versions for successful deletes in the hosted cases. |
 | `location` | `string` | No | Location of the existing helper subnet. |
+| `previewPrincipalId` | `string` | Yes | Principal object ID of the preview slot managed identity. |
 | `previewRole` | `string` | Yes | Name of the preview slot PostgreSQL role. |
-| `runName` | `string` | Yes | Unique identifier for this workflow attempt, used only for disposable resources. |
-| `serverName` | `string` | Yes | Name of the existing private dev PostgreSQL server. |
-| `subnetId` | `string` | Yes | Resource ID of the existing private database helper subnet. |
+| `runName` | `string` | Yes | Unique identifier for this workflow attempt, used for the disposable SQL helper. |
+| `serverName` | `string` | Yes | Name of the existing private verification PostgreSQL server. |
+| `subnetId` | `string` | Yes | Resource ID of the private database helper subnet. |
+
+### `baselineSql`
+
+- Secure: Yes
+
+### `candidateSql`
+
+- Secure: Yes
 
 ### `expectedDeletes`
 
@@ -44,15 +51,10 @@
 
 ## Outputs
 
-| Name | Type | Description |
-| :-- | :-- | :-- |
-| `databaseResourceId` | `string` | Resource ID of the database owned by this stack. |
+_No outputs are declared in this module._
 
 ## Cross-referenced Modules
 
 | Symbolic Name | Path | Description |
 | :-- | :-- | :-- |
-| `accessHelper` | `br/public:avm/res/container-instance/container-group:0.7.0` | This module deploys a Container Instance Container Group. |
-| `database` | `br/public:avm/res/db-for-postgre-sql/flexible-server/database:0.1.0` | This module deploys a DBforPostgreSQL Flexible Server Database. |
-| `migrationHelper` | `br/public:avm/res/container-instance/container-group:0.7.0` | This module deploys a Container Instance Container Group. |
-| `migrationIdentity` | `br/public:avm/res/managed-identity/user-assigned-identity:0.6.0` | This module deploys a User Assigned Identity. |
+| `helper` | `br/public:avm/res/container-instance/container-group:0.7.0` | This module deploys a Container Instance Container Group. |

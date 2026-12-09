@@ -4,12 +4,6 @@ on:
   workflow_run:
     workflows: [Main CI]
     types: [completed]
-  workflow_dispatch:
-    inputs:
-      rehearsal_run:
-        description: Interrupted branch preview workflow run ID to restore and dispose
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -86,16 +80,6 @@ jobs:
             { echo 'Update the draft branch to the current main before preview.'; exit 1; }
           python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD" --include-migration
 
-  preflight:
-    if: needs.candidate.outputs.scope == 'feature'
-    needs: candidate
-    uses: ./.github/workflows/release.yml
-    with:
-      preview_only: true
-    permissions:
-      contents: read
-      id-token: write
-
   package:
     if: needs.candidate.outputs.scope == 'feature' || needs.candidate.outputs.scope == 'migration'
     needs: candidate
@@ -143,14 +127,12 @@ jobs:
           sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1 >> "$results/package-sha256.txt"
           echo "digest=$(cat "$results/package-sha256.txt")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.candidate.outputs.scope == 'migration'
         with:
           ref: ${{ needs.candidate.outputs.base }}
           path: .preview-base
           persist-credentials: false
       - name: Generate the exact baseline and candidate migration SQL
         id: migration_sql
-        if: needs.candidate.outputs.scope == 'migration'
         env:
           ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
         run: |
@@ -166,7 +148,6 @@ jobs:
           echo "baseline=$(sha256sum "$RUNNER_TEMP/baseline.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           echo "candidate=$(sha256sum "$RUNNER_TEMP/candidate.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: needs.candidate.outputs.scope == 'migration'
         with:
           name: products-rehearsal-sql
           path: |
@@ -191,202 +172,10 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  preview:
-    needs: [candidate, preflight, package]
-    concurrency:
-      group: products-azure-release
-      queue: max
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: azure-products-preview
-    permissions:
-      contents: read
-      pull-requests: read
-      id-token: write
-    outputs:
-      endpoint: ${{ steps.slot.outputs.endpoint }}
-      health: ${{ steps.probe.outputs.health }}
-      version: ${{ steps.probe.outputs.version }}
-      seed: ${{ steps.probe.outputs.seed }}
-      anonymous: ${{ steps.probe.outputs.anonymous }}
-      authenticated: ${{ steps.probe.outputs.authenticated }}
-      acceptance: ${{ steps.acceptance.outcome }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: products-preview-package
-          path: ${{ runner.temp }}
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Resolve the Azure preview endpoint
-        id: slot
-        env:
-          APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
-          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-        run: |
-          [[ "$APP_NAME" =~ ^app-products-dev-[a-z0-9]+$ && -n "$RESOURCE_GROUP" &&
-            "$SUBSCRIPTION_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
-          slot_id="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.Web/sites/$APP_NAME/slots/preview"
-          # Read the slot itself with the publisher's slot read permission.
-          hostname=$(az rest --method get --url "https://management.azure.com${slot_id}?api-version=2024-11-01" \
-            --query properties.defaultHostName --output tsv)
-          test "$hostname" = "$APP_NAME-preview.azurewebsites.net"
-          echo "endpoint=https://$hostname" >> "$GITHUB_OUTPUT"
-      - name: Confirm the draft and verified package before publishing
-        shell: pwsh
-        env:
-          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
-          PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ needs.candidate.outputs.pr }}
-          BASE: ${{ needs.candidate.outputs.base }}
-          HEAD: ${{ needs.candidate.outputs.head }}
-          APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
-          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $request = gh api "repos/$env:GITHUB_REPOSITORY/pulls/$env:PR" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $request.state -ne 'open' -or !$request.draft -or
-              $request.base.ref -cne 'main' -or $request.head.repo.full_name -cne $env:GITHUB_REPOSITORY -or
-              $request.head.sha -cne $env:HEAD -or $request.base.sha -cne $env:BASE) {
-            throw 'The draft PR head or base changed. Start a fresh preview.'
-          }
-          $package = Join-Path $env:RUNNER_TEMP 'products.zip'
-          if ((Get-FileHash -LiteralPath $package).Hash -ine $env:PACKAGE_DIGEST) { throw 'Package hash mismatch.' }
-          $server = $env:APP_NAME.Replace('app-', 'psql-')
-          $connection = az webapp config appsettings list --name $env:APP_NAME --slot preview --resource-group $env:RESOURCE_GROUP `
-            --query "[?name=='ConnectionStrings__Products' && slotSetting].value | [0]" --output tsv --only-show-errors
-          if ($LASTEXITCODE -ne 0 -or $connection -cne "Host=$server.postgres.database.azure.com;Database=products_preview;Username=$env:APP_NAME-preview;SSL Mode=VerifyFull") {
-            throw 'The preview slot does not have its ordinary database binding. Finish recovery before publishing.'
-          }
-      - name: Publish to the preview slot
-        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
-        with:
-          app-name: ${{ vars.PRODUCTS_APP_NAME }}
-          resource-group-name: ${{ vars.AZURE_RESOURCE_GROUP }}
-          slot-name: preview
-          package: ${{ runner.temp }}/products.zip
-      - name: Verify the preview slot
-        id: probe
-        shell: pwsh
-        env:
-          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
-          PREVIEW_COMMIT: ${{ needs.candidate.outputs.head }}
-          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $checks = [ordered]@{
-            health = 'Skipped'
-            version = 'Skipped'
-            seed = 'Skipped'
-            anonymous = 'Skipped'
-            authenticated = 'Skipped'
-          }
-          function Invoke-SlotRequest {
-            param([string]$Path, [string]$Method = 'GET', [hashtable]$Options = @{})
-            Invoke-WebRequest -Uri "$env:SLOT_ENDPOINT$Path" -Method $Method @Options `
-              -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
-          }
-
-          try {
-            $checks.health = 'Failed (no response)'
-            $checks.version = 'Failed (no response)'
-            for ($attempt = 0; $attempt -lt 12; $attempt++) {
-              $health = $null
-              $version = $null
-              $checks.health = 'Failed (no response)'
-              $checks.version = 'Failed (no response)'
-              try { $health = Invoke-SlotRequest '/health' } catch {}
-              try { $version = Invoke-SlotRequest '/version' } catch {}
-              if ($health) {
-                $checks.health = if ($health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy') {
-                  'Passed (HTTP 200 Healthy)'
-                } else { "Failed (HTTP $($health.StatusCode) or unexpected body)" }
-              }
-              if ($version) {
-                $reportedCommit = $null
-                try { $reportedCommit = (ConvertFrom-Json -InputObject $version.Content).commitSha } catch {}
-                $checks.version = if ($version.StatusCode -eq 200 -and $reportedCommit -ceq $env:PREVIEW_COMMIT) {
-                  'Passed (HTTP 200, exact commit)'
-                } else { "Failed (HTTP $($version.StatusCode) or commit mismatch)" }
-              }
-              if ($checks.health.StartsWith('Passed') -and $checks.version.StartsWith('Passed')) { break }
-              if ($attempt -lt 11) { Start-Sleep -Seconds 5 }
-            }
-            if (!$checks.health.StartsWith('Passed') -or !$checks.version.StartsWith('Passed')) {
-              throw 'Preview slot readiness or commit verification failed.'
-            }
-            if ($env:PROBE_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
-              $checks.seed = 'Failed (preview key missing or invalid format)'
-              throw 'Configure the dedicated preview probe key.'
-            }
-            $headers = @{ 'X-API-Key' = $env:PROBE_API_KEY }
-            $fixtureName = "Release preview $env:GITHUB_RUN_ID/$env:GITHUB_RUN_ATTEMPT"
-            $checks.seed = 'Failed (request or response validation)'
-            $fixture = Invoke-SlotRequest '/api/products' 'POST' @{
-              Headers = $headers
-              ContentType = 'application/json'
-              Body = @{ name = $fixtureName; price = 1 } | ConvertTo-Json -Compress
-            }
-            if ($fixture.StatusCode -ne 201) {
-              $checks.seed = "Failed (HTTP $($fixture.StatusCode))"
-              throw 'Could not create the fixture in the isolated preview database.'
-            }
-            $fixtureId = [int](ConvertFrom-Json -InputObject $fixture.Content).id
-            if ($fixtureId -le 0) { throw 'Fixture did not return a valid product ID.' }
-            $checks.seed = 'Passed (HTTP 201)'
-
-            $checks.anonymous = 'Failed (no response)'
-            $anonymous = Invoke-SlotRequest "/api/products/$fixtureId"
-            $checks.anonymous = if ($anonymous.StatusCode -eq 401) {
-              'Passed (HTTP 401)'
-            } else { "Failed (HTTP $($anonymous.StatusCode))" }
-
-            $checks.authenticated = 'Failed (request or response validation)'
-            $authorized = Invoke-SlotRequest "/api/products/$fixtureId" 'GET' @{ Headers = $headers }
-            if ($authorized.StatusCode -eq 200) {
-              $product = ConvertFrom-Json -InputObject $authorized.Content
-              if ($product.id -eq $fixtureId -and $product.name -ceq $fixtureName -and $product.price -eq 1) {
-                $checks.authenticated = 'Passed (HTTP 200, fixture matched)'
-              } else { $checks.authenticated = 'Failed (fixture mismatch)' }
-            } else { $checks.authenticated = "Failed (HTTP $($authorized.StatusCode))" }
-            if (!$checks.anonymous.StartsWith('Passed') -or !$checks.authenticated.StartsWith('Passed')) {
-              throw 'Preview authentication verification failed.'
-            }
-          } finally {
-            foreach ($check in $checks.GetEnumerator()) {
-              "$($check.Key)=$($check.Value)" >> $env:GITHUB_OUTPUT
-            }
-          }
-
-      - name: Verify the changed feature against Azure
-        id: acceptance
-        env:
-          SLOT_ENDPOINT: ${{ steps.slot.outputs.endpoint }}
-          PROBE_API_KEY: ${{ secrets.PRODUCTS_PREVIEW_PROBE_API_KEY }}
-          PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
-        shell: pwsh
-        run: ./scripts/Invoke-HostedAcceptance.ps1 -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
-      - name: Retain feature acceptance cases
-        if: always() && steps.acceptance.outcome != 'skipped'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: products-preview-acceptance
-          path: ${{ runner.temp }}/preview-acceptance.json
-          if-no-files-found: warn
-
   migration:
-    if: needs.candidate.outputs.scope == 'migration'
+    if: needs.candidate.outputs.scope == 'feature' || needs.candidate.outputs.scope == 'migration'
     needs: [candidate, package]
-    name: Rehearse the draft database migration in Azure
+    name: Verify the draft in Azure
     concurrency:
       group: products-azure-release
       queue: max
@@ -404,13 +193,14 @@ jobs:
       storage: ${{ steps.storage.outcome }}
       disposal: ${{ steps.dispose.outcome }}
       plan_hash: ${{ steps.result.outputs.plan_hash }}
+      evidence: ${{ steps.result.outcome }}
     env:
       APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
       AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
       REHEARSAL_GROUP: ${{ vars.AZURE_REHEARSAL_RESOURCE_GROUP }}
-      RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
+      VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
+      PREVIEW_SCOPE: ${{ needs.candidate.outputs.scope }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ needs.candidate.outputs.pr }}
       HEAD: ${{ needs.candidate.outputs.head }}
@@ -420,8 +210,8 @@ jobs:
         env:
           REHEARSAL_CLIENT: ${{ vars.AZURE_CLIENT_ID }}
         run: |
-          if [[ -z "$REHEARSAL_CLIENT" || -z "$REHEARSAL_GROUP" || -z "$RECOVERY_ACCOUNT" || -z "$RECOVERY_CONTAINER" ]]; then
-            echo '::error::Configure the reviewed azure-products-rehearsal identity and private recovery container before running migrations.'
+          if [[ -z "$REHEARSAL_CLIENT" || -z "$REHEARSAL_GROUP" || -z "$VERIFICATION_SERVER" ]]; then
+            echo '::error::Configure the reviewed azure-products-rehearsal identity and dedicated verification database.'
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -443,7 +233,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Install pinned Bicep CLI
         run: az bicep install --version v0.49.2
-      - name: Create the disposable stack, migrate PostgreSQL and publish the draft
+      - name: Prepare the verification schema and publish the draft
         id: deploy
         shell: pwsh
         env:
@@ -462,27 +252,29 @@ jobs:
           $keyFile = Join-Path $env:RUNNER_TEMP 'migration/probe.key'
           try {
             $env:PROBE_API_KEY = Get-Content -Raw -LiteralPath $keyFile
+            $anonymous = Invoke-WebRequest "$env:SLOT_ENDPOINT/api/products/0" -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+            if ($anonymous.StatusCode -ne 401) { throw 'The preview must reject anonymous product access.' }
             ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
           } finally {
             Remove-Item Env:PROBE_API_KEY -ErrorAction SilentlyContinue
             if (Test-Path -LiteralPath $keyFile -PathType Leaf) { Remove-Item -LiteralPath $keyFile }
           }
-      - name: Verify the migrated database and preserved seed data
+      - name: Verify the deployed database and expected data
         id: storage
         shell: pwsh
         run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase VerifyDatabase -Directory (Join-Path $env:RUNNER_TEMP 'migration')
-      - name: Restore the preview and dispose the rehearsal database and stack
+      - name: Remove the verification helper stack
         id: dispose
-        if: ${{ always() && steps.deploy.outcome != 'skipped' }}
+        if: ${{ always() && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure' || steps.deploy.outcome == 'cancelled') }}
         shell: pwsh
-        run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Dispose -Directory (Join-Path $env:RUNNER_TEMP 'migration')
+        run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Cleanup -Directory (Join-Path $env:RUNNER_TEMP 'migration')
       - name: Record verified cleanup and the stack plan hash
         id: result
         if: ${{ steps.storage.outcome == 'success' && steps.dispose.outcome == 'success' }}
         shell: pwsh
         run: |
           $directory = Join-Path $env:RUNNER_TEMP 'migration'
-          foreach ($check in 'storage-verified', 'restoration-verified', 'disposal-verified') {
+          foreach ($check in 'storage-verified', 'disposal-verified') {
             if (!(Test-Path -LiteralPath (Join-Path $directory $check) -PathType Leaf)) { throw "Missing $check." }
           }
           $state = Get-Content -Raw -LiteralPath (Join-Path $directory 'rehearsal-state.json') | ConvertFrom-Json
@@ -498,13 +290,13 @@ jobs:
 
   summary:
     if: ${{ always() && needs.candidate.outputs.pr != '' }}
-    needs: [candidate, preflight, package, preview, migration]
+    needs: [candidate, package, migration]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        if: needs.preview.outputs.acceptance == 'success' || needs.preview.outputs.acceptance == 'failure' || needs.migration.outputs.acceptance == 'success' || needs.migration.outputs.acceptance == 'failure'
+        if: needs.migration.outputs.acceptance == 'success' || needs.migration.outputs.acceptance == 'failure'
         continue-on-error: true
         with:
           name: products-preview-acceptance
@@ -519,16 +311,10 @@ jobs:
           CI_RUN_ID: ${{ github.event.workflow_run.id }}
           PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
           PACKAGE_RESULT: ${{ needs.package.result }}
-          PREFLIGHT_RESULT: ${{ needs.preflight.result }}
-          PREVIEW_RESULT: ${{ needs.candidate.outputs.scope == 'migration' && needs.migration.result || needs.preview.result }}
+          PREVIEW_RESULT: ${{ needs.migration.result }}
           MIGRATION_DEPLOYMENT: ${{ needs.migration.outputs.deployment }}
-          SLOT_ENDPOINT: ${{ needs.migration.outputs.endpoint || needs.preview.outputs.endpoint }}
-          HEALTH_RESULT: ${{ needs.preview.outputs.health }}
-          VERSION_RESULT: ${{ needs.preview.outputs.version }}
-          SEED_RESULT: ${{ needs.preview.outputs.seed }}
-          ANONYMOUS_RESULT: ${{ needs.preview.outputs.anonymous }}
-          AUTH_RESULT: ${{ needs.preview.outputs.authenticated }}
-          ACCEPTANCE_RESULT: ${{ needs.migration.outputs.acceptance || needs.preview.outputs.acceptance }}
+          SLOT_ENDPOINT: ${{ needs.migration.outputs.endpoint }}
+          ACCEPTANCE_RESULT: ${{ needs.migration.outputs.acceptance }}
           STORAGE_RESULT: ${{ needs.migration.outputs.storage }}
           DISPOSAL_RESULT: ${{ needs.migration.outputs.disposal }}
           STACK_PLAN_HASH: ${{ needs.migration.outputs.plan_hash }}
@@ -538,20 +324,11 @@ jobs:
           $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
           $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
           $checks = @(
-            @{ name = 'Liveness and commit'; expected = 'GET /version returns HTTP 200 and the selected commit'; actual = $env:VERSION_RESULT }
-            @{ name = 'PostgreSQL readiness'; expected = 'GET /health returns HTTP 200 Healthy'; actual = $env:HEALTH_RESULT }
-            @{ name = 'Create preview fixture'; expected = 'POST /api/products returns HTTP 201'; actual = $env:SEED_RESULT }
-            @{ name = 'Authentication required'; expected = 'GET fixture without a key returns HTTP 401'; actual = $env:ANONYMOUS_RESULT }
-            @{ name = 'Authorized product read'; expected = 'GET fixture with the preview key returns HTTP 200 and the saved product'; actual = $env:AUTH_RESULT }
+            @{ name = 'Schema and readiness'; expected = 'Apply reviewed SQL and verify /health and the exact /version commit'; actual = $env:MIGRATION_DEPLOYMENT }
+            @{ name = 'Hosted endpoint cases'; expected = 'Anonymous product read returns 401 and the declared HTTP steps pass'; actual = $env:ACCEPTANCE_RESULT }
+            @{ name = 'PostgreSQL assertions'; expected = 'Confirm expected migration history and applicable data assertions'; actual = $env:STORAGE_RESULT }
+            @{ name = 'Verification helper cleanup'; expected = 'Remove the run-owned helper stack and confirm removal'; actual = $env:DISPOSAL_RESULT }
           )
-          if ($env:PREVIEW_SCOPE -eq 'migration') {
-            $checks = @(
-              @{ name = 'Schema upgrade and draft deploy'; expected = 'Apply EF migration and confirm healthy exact preview revision'; actual = $env:MIGRATION_DEPLOYMENT }
-              @{ name = 'Hosted endpoint cases'; expected = 'All committed HTTP steps pass against the disposable database'; actual = $env:ACCEPTANCE_RESULT }
-              @{ name = 'PostgreSQL assertions'; expected = 'Preserve seeded products and update events and verify expected deletion events'; actual = $env:STORAGE_RESULT }
-              @{ name = 'Preview restoration and disposal'; expected = 'Restore the baseline, remove the SQL role, and delete the temporary stack'; actual = $env:DISPOSAL_RESULT }
-            )
-          }
           $report = @(
             '## Products branch preview'
             ''
@@ -563,7 +340,6 @@ jobs:
             "**Package SHA-256** $env:PACKAGE_DIGEST"
             "**Slot endpoint** $endpoint"
             "**Build and test** $env:PACKAGE_RESULT  "
-            "**Azure read-only preflight** $env:PREFLIGHT_RESULT"
             "**Deploy and verify** $env:PREVIEW_RESULT"
             "**Feature acceptance** $env:ACCEPTANCE_RESULT"
             ''
@@ -577,10 +353,11 @@ jobs:
           if ($env:PREVIEW_SCOPE -eq 'infrastructure') {
             $report += '', 'Separate sandbox rehearsal required. This slot run cannot certify an infrastructure apply or schema upgrade.'
           }
-          if ($env:PREVIEW_SCOPE -eq 'migration') {
+          if ($env:PREVIEW_SCOPE -in 'feature', 'migration') {
             $report += '', "**Private PostgreSQL verification** $env:STORAGE_RESULT",
-              "**Preview restoration and temporary stack deletion** $env:DISPOSAL_RESULT",
-              "**Stack plan SHA-256** $env:STACK_PLAN_HASH", "**Candidate SQL SHA-256** $env:CANDIDATE_SQL_DIGEST"
+              "**Verification helper cleanup** $env:DISPOSAL_RESULT",
+              "**Stack plan SHA-256** $env:STACK_PLAN_HASH", "**Baseline SQL SHA-256** $env:BASELINE_SQL_DIGEST",
+              "**Candidate SQL SHA-256** $env:CANDIDATE_SQL_DIGEST"
           }
           if ($env:PREVIEW_SCOPE -eq 'unclassified') {
             $report += '', 'Azure scope needs review. The changed paths could not be classified.'
@@ -598,8 +375,9 @@ jobs:
               }
             }
           }
-          if ($env:ACCEPTANCE_RESULT -eq 'success' -and !$cases.Count) {
-            throw 'Successful feature acceptance must have recorded case results.'
+          if ($env:ACCEPTANCE_RESULT -eq 'success' -and (!$cases.Count -or
+              @($cases | Where-Object { !$_.steps.Count -or @($_.steps | Where-Object { $_.passed -cne $true }).Count }).Count)) {
+            throw 'Successful feature acceptance must have a passing record for every case.'
           }
           [ordered]@{
             pr = $env:PREVIEW_PR
@@ -632,7 +410,7 @@ jobs:
 
   readiness:
     if: ${{ always() && github.ref == 'refs/heads/main' && needs.candidate.outputs.pr != '' && needs.candidate.outputs.base != '' }}
-    needs: [candidate, preview, migration, summary]
+    needs: [candidate, migration, summary]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
@@ -650,9 +428,12 @@ jobs:
           HEAD: ${{ needs.candidate.outputs.head }}
           BASE: ${{ needs.candidate.outputs.base }}
           SCOPE: ${{ needs.candidate.outputs.scope }}
-          RESULT: ${{ needs.preview.result }}
-          ACCEPTANCE: ${{ needs.preview.outputs.acceptance }}
-          MIGRATION: ${{ needs.migration.result }}
+          RESULT: ${{ needs.migration.result }}
+          DEPLOYMENT: ${{ needs.migration.outputs.deployment }}
+          ACCEPTANCE: ${{ needs.migration.outputs.acceptance }}
+          STORAGE: ${{ needs.migration.outputs.storage }}
+          DISPOSAL: ${{ needs.migration.outputs.disposal }}
+          EVIDENCE: ${{ needs.migration.outputs.evidence }}
           MIGRATION_PLAN: ${{ needs.migration.outputs.plan_hash }}
           SUMMARY: ${{ needs.summary.result }}
         run: |
@@ -661,82 +442,24 @@ jobs:
             .state == "open" and .base.ref == "main" and .head.repo.full_name == $repo and
             .head.sha == $head and .base.sha == $base' <<< "$request" >/dev/null ||
             { echo 'The PR head or base changed. Start a fresh preview.'; exit 1; }
+          if ! jq -e '.draft == true' <<< "$request" >/dev/null; then
+            echo 'The PR is ready for review. Keep its recorded draft status.'
+            exit 0
+          fi
           if [[ "$SCOPE" == documentation && "$SUMMARY" == success ]]; then
             state=success note='Azure deployment inapplicable for this change'
-          elif [[ "$SCOPE" == migration && "$MIGRATION" == success && "$SUMMARY" == success && "$MIGRATION_PLAN" =~ ^[0-9a-f]{64}$ ]]; then
-            state=success note='Azure migration rehearsal and disposal passed'
-          elif [[ "$SCOPE" == migration ]]; then
-            state=failure note='Azure migration rehearsal or disposal failed'
           elif [[ "$SCOPE" == infrastructure ]]; then
             state=failure note='Separate Azure sandbox rehearsal required'
-          elif [[ "$SCOPE" != feature ]]; then
+          elif [[ "$SCOPE" != feature && "$SCOPE" != migration ]]; then
             state=failure note='Azure scope could not be classified'
-          elif [[ "$RESULT" == success && "$ACCEPTANCE" == success && "$SUMMARY" == success ]]; then
-            state=success note='Azure deployment and feature acceptance passed'
+          elif [[ "$RESULT" == success && "$DEPLOYMENT" == success && "$ACCEPTANCE" == success &&
+                   "$STORAGE" == success && "$DISPOSAL" == success && "$EVIDENCE" == success &&
+                   "$SUMMARY" == success && "$MIGRATION_PLAN" =~ ^[0-9a-f]{64}$ ]]; then
+            state=success note='Azure verification and helper cleanup passed'
           else
-            state=failure note='Azure preview or feature acceptance failed'
+            state=failure note='Azure verification or helper cleanup failed'
           fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
             -f state="$state" -f context=products/azure-preview -f description="$note" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
           [[ "$state" != failure ]]
-
-  recover:
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      github.actor_id == github.repository_owner_id
-    name: Recover an interrupted migration rehearsal
-    concurrency:
-      group: products-azure-release
-      queue: max
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: azure-products-rehearsal
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REHEARSAL_RUN: ${{ inputs.rehearsal_run }}
-      APP_NAME: ${{ vars.PRODUCTS_APP_NAME }}
-      AZURE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-      AZURE_SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      RECOVERY_ACCOUNT: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_ACCOUNT }}
-      REHEARSAL_GROUP: ${{ vars.AZURE_REHEARSAL_RESOURCE_GROUP }}
-      RECOVERY_CONTAINER: ${{ vars.PRODUCTS_REHEARSAL_RECOVERY_CONTAINER }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Recover the recorded preview and dispose its stack
-        shell: pwsh
-        run: |
-          if ($env:REHEARSAL_RUN -notmatch '^[1-9][0-9]*$') { throw 'Expected a workflow run ID.' }
-          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:REHEARSAL_RUN" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $run.path -cne '.github/workflows/branch-preview.yml' -or
-              $run.event -cne 'workflow_run' -or $run.head_branch -cne 'main' -or $run.status -ne 'completed' -or
-              $run.conclusion -eq 'success') { throw 'Expected a completed, unsuccessful preview workflow from main.' }
-          $target = az storage blob list --account-name $env:RECOVERY_ACCOUNT --container-name $env:RECOVERY_CONTAINER `
-            --auth-mode login --query '[].name' --output json --only-show-errors | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Could not list private recovery records.' }
-          $expected = '^pr-(\d+)-' + [regex]::Escape($env:REHEARSAL_RUN) + '-(\d+)/state\.json$'
-          $record = @($target | Where-Object { $_ -cmatch $expected })
-          if ($record.Count -ne 1 -or $record[0] -cnotmatch $expected) { throw 'Expected one active recovery record for this run.' }
-          $env:PR = $Matches[1]
-          $env:REHEARSAL_ATTEMPT = $Matches[2]
-          $directory = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'recovery')
-          $state = Join-Path $directory.FullName 'source.json'
-          az storage blob download --account-name $env:RECOVERY_ACCOUNT --container-name $env:RECOVERY_CONTAINER `
-            --name $record[0] --file $state --auth-mode login --output none --only-show-errors
-          if ($LASTEXITCODE -ne 0) { throw 'Could not read the recorded revision.' }
-          $revision = Get-Content -Raw -LiteralPath $state | ConvertFrom-Json
-          $env:HEAD = $revision.head
-          $env:BASE = $revision.base
-          ./infra/Invoke-ProductsRehearsal.ps1 -Phase Dispose -Directory $directory.FullName -Recover

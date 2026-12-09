@@ -12,8 +12,6 @@ from pathlib import Path, PurePosixPath
 IDENTIFIER = re.compile(r"[A-Z][A-Z0-9-]{2,63}")
 METHODS = {"create": "POST", "read": "GET", "update": "PUT", "delete": "DELETE"}
 MAX_CASES = 12
-MIGRATION_WORKFLOW = ".github/workflows/attest-azure-migration.yml"
-MIGRATION_ARTIFACT = "products-migration-rehearsal"
 READINESS = "products/azure-preview"
 
 
@@ -122,28 +120,13 @@ def review_evidence(evidence, number, request, run):
         raise ValueError("The evidence workflow revision does not match the recorded run.")
     if evidence["scope"] == "documentation":
         return f"Azure deployment inapplicable for `{head}`. [Scope check]({run['html_url']})"
-    if evidence["scope"] == "migration":
-        if (any(evidence.get(key) != "success" for key in ("deployment", "acceptance", "storage", "disposal"))
-                or any(not re.fullmatch(r"[a-f0-9]{64}", evidence.get(key) or "") for key in
-                       ("packageSha256", "stackPlanSha256", "baselineSqlSha256", "candidateSqlSha256"))):
-            raise ValueError("The Azure migration rehearsal, acceptance, restoration and disposal must pass.")
-        return (f"Azure migration rehearsal and disposal passed for `{head}`. "
-                f"[Hosted evidence]({run['html_url']})")
-    if (evidence["scope"] != "feature"
-            or any(evidence[key] != "success" for key in ("deployment", "acceptance"))
-            or not re.fullmatch(r"[a-f0-9]{64}", evidence["packageSha256"])):
-        raise ValueError("The Azure deployment and feature acceptance must pass.")
-    return (f"Azure preview and feature acceptance passed for `{head}`. "
-            f"Package SHA-256 `{evidence['packageSha256']}`. [Hosted evidence]({run['html_url']})")
-
-
-def trusted_rehearsal_run(run, repository, owner_id):
-    return (run.get("path") == MIGRATION_WORKFLOW and run.get("event") == "workflow_dispatch"
-            and run.get("head_branch") == "main" and run.get("conclusion") == "success"
-            and run.get("status") == "completed" and run.get("run_attempt") == 1
-            and (run.get("head_repository") or {}).get("full_name") == repository
-            and (run.get("actor") or {}).get("id") == owner_id)
-
+    if (evidence["scope"] not in {"feature", "migration"}
+            or any(evidence.get(key) != "success" for key in ("deployment", "acceptance", "storage", "disposal"))
+            or any(not re.fullmatch(r"[a-f0-9]{64}", evidence.get(key) or "") for key in
+                   ("packageSha256", "stackPlanSha256", "baselineSqlSha256", "candidateSqlSha256"))):
+        raise ValueError("Azure deployment, endpoint checks, database assertions and helper cleanup must pass.")
+    return (f"Azure verification passed for `{head}`. Package SHA-256 `{evidence['packageSha256']}`. "
+            f"[Hosted evidence]({run['html_url']})")
 
 def gh(*args):
     return subprocess.check_output(["gh", *args], text=True, encoding="utf-8").strip()
@@ -157,20 +140,6 @@ def run_evidence(repository, run_id, artifact, filename):
     with tempfile.TemporaryDirectory(prefix="products-azure-evidence-") as directory:
         gh("run", "download", str(run_id), "--repo", repository, "--name", artifact, "--dir", directory)
         return json.loads((Path(directory) / filename).read_text(encoding="utf-8-sig"))
-
-
-def rehearsal_evidence(repository, run_id):
-    run = api(repository, f"actions/runs/{run_id}")
-    details = json.loads(gh("api", f"repos/{repository}"))
-    if details["owner"]["type"] != "User" or not trusted_rehearsal_run(run, repository, details["owner"]["id"]):
-        raise ValueError("The evidence must come from the completed main workflow dispatched by the repository owner.")
-    main = api(repository, "git/ref/heads/main")["object"]["sha"]
-    if api(repository, f"compare/{run['head_sha']}...{main}")["status"] not in {"identical", "ahead"}:
-        raise ValueError("The recorded attestation workflow revision must be on main.")
-    evidence = run_evidence(repository, run_id, MIGRATION_ARTIFACT, "rehearsal-evidence.json")
-    if evidence["workflowSha"] != run["head_sha"]:
-        raise ValueError("The rehearsal evidence does not match the recorded workflow revision.")
-    return evidence["receipt"], run
 
 
 def review(number):
@@ -188,15 +157,9 @@ def review(number):
         raise ValueError("The readiness status does not reference a run in this repository.")
     run_id = match.group(1)
     run = api(repo, f"actions/runs/{run_id}")
-    if run["path"] == MIGRATION_WORKFLOW:
-        receipt, run = rehearsal_evidence(repo, run_id)
-        if (receipt["pr"], receipt["head"], receipt["base"]) != (
-                request["number"], request["head"]["sha"], request["base"]["sha"]):
-            raise ValueError("The historical rehearsal evidence is stale.")
-        return (f"Azure migration rehearsal attested for `{sha}`. Package SHA-256 `{receipt['packageSha256']}`. "
-                f"[Hosted evidence]({run['html_url']})")
     if (run["path"] != ".github/workflows/branch-preview.yml" or run["head_branch"] != "main"
-            or run["event"] != "workflow_run" or run["conclusion"] != "success"):
+            or run["event"] != "workflow_run" or run["conclusion"] != "success"
+            or (run.get("head_repository") or {}).get("full_name") != repo):
         raise ValueError("The linked run must be the successful trusted preview workflow from main.")
     evidence = run_evidence(repo, run_id, "products-preview-checks", "preview-evidence.json")
     return review_evidence(evidence, number, request, run)

@@ -1,59 +1,37 @@
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Deploy','VerifyDatabase','Dispose')][string]$Phase,
-    [Parameter(Mandatory)][string]$Directory,
-    [switch]$Recover
+    [Parameter(Mandatory)][ValidateSet('Deploy','VerifyDatabase','Cleanup')][string]$Phase,
+    [Parameter(Mandatory)][string]$Directory
 )
 $ErrorActionPreference = 'Stop'
-if ($env:GITHUB_ACTIONS -cne 'true') { throw 'Run the Azure rehearsal through the trusted GitHub Actions workflow.' }
+if ($env:GITHUB_ACTIONS -cne 'true') { throw 'Run verification through the trusted GitHub Actions workflow.' }
 if ($env:APP_NAME -cnotmatch '^app-products-dev-[a-z0-9]+$' -or
     $env:AZURE_GROUP -notmatch '^[A-Za-z0-9_.()-]+$' -or $env:AZURE_SUBSCRIPTION -notmatch '^[a-f0-9-]{36}$' -or
-    $env:REHEARSAL_GROUP -notmatch '^rg-products-rehearsal-[a-z0-9-]+$' -or $env:REHEARSAL_GROUP -ieq $env:AZURE_GROUP -or
-    $env:RECOVERY_ACCOUNT -cnotmatch '^[a-z0-9]{3,24}$' -or $env:RECOVERY_CONTAINER -cnotmatch '^[a-z0-9-]{3,63}$' -or
+    $env:REHEARSAL_GROUP -cnotmatch '^rg-products-rehearsal-[a-z0-9-]+$' -or $env:REHEARSAL_GROUP -ieq $env:AZURE_GROUP -or
+    $env:VERIFICATION_SERVER -cnotmatch '^psql-products-verification-[a-z0-9-]+$' -or
     $env:PR -notmatch '^[1-9][0-9]*$' -or $env:HEAD -cnotmatch '^[a-f0-9]{40}$' -or $env:BASE -cnotmatch '^[a-f0-9]{40}$' -or
     $env:GITHUB_RUN_ID -notmatch '^[1-9][0-9]*$' -or $env:GITHUB_RUN_ATTEMPT -notmatch '^[1-9][0-9]*$') {
-    throw 'The rehearsal requires a designated dev app and an exact draft revision.'
+    throw 'The verification run requires a dedicated PostgreSQL server, dev preview slot, and exact draft revision.'
 }
-$runId = $env:GITHUB_RUN_ID
-$attempt = $env:GITHUB_RUN_ATTEMPT
-if ($Recover) {
-    if ($env:REHEARSAL_RUN -notmatch '^[1-9][0-9]*$' -or $env:REHEARSAL_ATTEMPT -notmatch '^[1-9][0-9]*$') {
-        throw 'Recovery must identify the original workflow attempt.'
-    }
-    $runId = $env:REHEARSAL_RUN
-    $attempt = $env:REHEARSAL_ATTEMPT
-}
-$runName = "pr-$env:PR-$runId-$attempt"
-if ($runName.Length -gt 35) { throw 'The rehearsal resource identifier is too long.' }
-$db = "products_$($runName.Replace('-', '_'))"
-$server = $env:APP_NAME.Replace('app-', 'psql-')
-$access = "aci-$runName-access"
-$migration = "aci-$runName-migration"
-$identity = "id-$runName-migration"
+$runName = "pr-$env:PR-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+if ($runName.Length -gt 35) { throw 'The verification resource identifier is too long.' }
+
 $appScope = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:AZURE_GROUP"
 $scope = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:REHEARSAL_GROUP"
-$stack = "products-rehearsal-$runName"
 $slot = "$appScope/providers/Microsoft.Web/sites/$env:APP_NAME/slots/preview"
 $endpoint = "https://$env:APP_NAME-preview.azurewebsites.net"
-$groupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:REHEARSAL_GROUP)
-$appGroupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP)
-$slotArgs = $appGroupArgs + @('--name', $env:APP_NAME, '--slot', 'preview')
-$expected = @(
-    "$appScope/providers/Microsoft.DBforPostgreSQL/flexibleServers/$server/databases/$db"
-    "$scope/providers/Microsoft.ManagedIdentity/userAssignedIdentities/$identity"
-    "$scope/providers/Microsoft.ContainerInstance/containerGroups/$access"
-    "$scope/providers/Microsoft.ContainerInstance/containerGroups/$migration"
-)
-$statePath = Join-Path $Directory 'rehearsal-state.json'
-$backup = Join-Path $Directory 'recovery.zip'
-$storageCheck = Join-Path $Directory 'storage-verified'
-$restorationCheck = Join-Path $Directory 'restoration-verified'
-$disposalCheck = Join-Path $Directory 'disposal-verified'
-$probeFile = Join-Path $Directory 'probe.key'
-$blobArgs = @('--account-name', $env:RECOVERY_ACCOUNT, '--container-name', $env:RECOVERY_CONTAINER, '--auth-mode', 'login')
+$verificationHost = "$env:VERIFICATION_SERVER.postgres.database.azure.com"
+$connection = "Host=$verificationHost;Database=products_verification;Username=$env:APP_NAME-preview;SSL Mode=VerifyFull"
 $connectionSetting = 'ConnectionStrings__Products'
 $probeSetting = 'Authentication__ApiKey__KeyHashes__0'
+$groupArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:REHEARSAL_GROUP)
+$slotArgs = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP, '--name', $env:APP_NAME, '--slot', 'preview')
+$helper = "aci-$runName-verification"
+$helperId = "$scope/providers/Microsoft.ContainerInstance/containerGroups/$helper"
+$stack = "products-verification-$runName"
+$stackId = "$scope/providers/Microsoft.Resources/deploymentStacks/$stack"
+$statePath = Join-Path $Directory 'rehearsal-state.json'
 
 function Invoke-Azure {
     param([Parameter(ValueFromRemainingArguments)][string[]]$Arguments)
@@ -67,177 +45,90 @@ function Assert-Draft {
     if ($LASTEXITCODE -ne 0 -or $request.state -cne 'open' -or !$request.draft -or
         $request.base.ref -cne 'main' -or $request.head.repo.full_name -cne $env:GITHUB_REPOSITORY -or
         $request.head.sha -cne $env:HEAD -or $request.base.sha -cne $env:BASE) {
-        throw 'The draft head or base changed. Start a fresh rehearsal.'
+        throw 'The draft head or base changed. Start a fresh verification run.'
     }
-}
-
-function Save-RecoveryState {
-    Invoke-Azure storage blob upload @blobArgs --name "$runName/state.json" --file $statePath --overwrite true --output none
-}
-
-function Get-SlotCommit([switch]$VersionOnly) {
-    if (!$VersionOnly) {
-        $health = Invoke-WebRequest "$endpoint/health" -MaximumRedirection 0 -TimeoutSec 10
-        if ($health.StatusCode -ne 200 -or $health.Content -cne 'Healthy') { throw 'The preview slot is not healthy.' }
-    }
-    $version = Invoke-RestMethod "$endpoint/version" -MaximumRedirection 0 -TimeoutSec 10
-    if ($version.commitSha -cnotmatch '^[a-f0-9]{40}$') {
-        throw 'The preview slot does not identify its build.'
-    }
-    $version.commitSha
-}
-
-function Wait-SlotCommit([string]$Commit, [switch]$VersionOnly) {
-    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(6)
-    do {
-        try { if ((Get-SlotCommit -VersionOnly:$VersionOnly) -ceq $Commit) { return } } catch {}
-        Start-Sleep -Seconds 5
-    } while ([DateTimeOffset]::UtcNow -lt $deadline)
-    throw 'Preview slot did not become healthy at the expected revision.'
 }
 
 function Get-SlotSetting([string]$Name) {
     $setting = Invoke-Azure webapp config appsettings list @slotArgs --output json |
         ConvertFrom-Json | Where-Object name -CEQ $Name
     if ($null -eq $setting -or @($setting).Count -ne 1 -or !$setting.slotSetting) {
-        throw "The dev preview requires the sticky slot setting $Name."
+        throw "The preview slot requires sticky setting $Name."
     }
     $setting.value
 }
 
-function Set-PreviewSettings([string]$Connection, [string]$ProbeDigest) {
-    Invoke-Azure webapp config appsettings set @slotArgs --settings "$connectionSetting=$Connection" "$probeSetting=$ProbeDigest" --output none
-    if ((Get-SlotSetting $connectionSetting) -cne $Connection -or (Get-SlotSetting $probeSetting) -cne $ProbeDigest) {
-        throw 'The preview database binding and probe digest could not be verified.'
+function Assert-VerificationBinding {
+    if ((Get-SlotSetting $connectionSetting) -cne $connection) {
+        throw 'The preview slot is not bound to the dedicated verification database. Apply the reviewed slot configuration before running verification.'
     }
 }
 
-function Publish-Preview([string]$Archive) {
-    Invoke-Azure webapp deployment source config-zip @slotArgs --src $Archive --timeout 180 --output none
-    Invoke-Azure webapp restart @slotArgs --output none
-}
-
-function Wait-Helper([string]$Name, [string]$Marker, [switch]$ForCleanup) {
-    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(5)
-    do {
-        $helper = Invoke-Azure container show @groupArgs --name $Name --output json | ConvertFrom-Json
-        if ($helper.tags.Rehearsal -cne $runName) { throw 'The container is outside this rehearsal.' }
-        $containerState = $helper.containers[0].instanceView.currentState.state
-        if ($containerState -eq 'Terminated') {
-            throw "Rehearsal helper $Name stopped before it reported success."
-        }
-        if ($containerState -eq 'Running') {
-            $log = Invoke-Azure container logs @groupArgs --name $Name --container-name postgres-client --output tsv
-            if ($log -ccontains $Marker) { return }
-            if ($ForCleanup -and $log -ccontains 'REHEARSAL_CLEANUP_AVAILABLE' -and
-                ($log -ccontains 'REHEARSAL_CLEANUP_READY' -or $log -ccontains 'REHEARSAL_HELPER_FAILED')) { return }
-            if ($log -ccontains 'REHEARSAL_HELPER_FAILED') { throw "Rehearsal helper $Name reported a database preparation failure." }
-        }
+function Stop-VerificationSlot {
+    Invoke-Azure webapp stop @slotArgs --output none
+    for ($attempt = 0; $attempt -lt 12; $attempt++) {
+        $status = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" --output json |
+            ConvertFrom-Json
+        if ($status.id -ine $slot) { throw 'Azure returned a different slot.' }
+        if ($status.properties.state -eq 'Stopped') { return }
         Start-Sleep -Seconds 5
-    } while ([DateTimeOffset]::UtcNow -lt $deadline)
-    throw "Rehearsal helper $Name did not produce its ready marker."
+    }
+    throw 'The preview slot did not stop. The verification database cannot be reset.'
 }
 
-function Start-CleanupHelper {
-    $helper = Invoke-Azure container show @groupArgs --name $access --output json | ConvertFrom-Json
-    if ($helper.id -ine $expected[2] -or $helper.tags.Rehearsal -cne $runName) {
-        throw 'Refusing to restart a cleanup helper outside this rehearsal.'
-    }
-    if ($helper.instanceView.state -eq 'Stopped' -or $helper.containers[0].instanceView.currentState.state -eq 'Terminated') {
-        Invoke-Azure container start @groupArgs --name $access --output none
-    }
-    Wait-Helper $access 'REHEARSAL_ACCESS_READY' -ForCleanup
+function Get-RunStack {
+    Invoke-Azure stack group list @groupArgs --output json | ConvertFrom-Json | Where-Object id -IEQ $stackId
 }
 
-function Invoke-HelperCheck([string]$Name, [string]$Command, [string]$Marker) {
-    $helper = Invoke-Azure container show @groupArgs --name $Name --output json | ConvertFrom-Json
-    if ($helper.id -notin $expected -or $helper.tags.Rehearsal -cne $runName) {
-        throw 'Refusing to run a database check outside this rehearsal.'
-    }
-    $execArgs = @('container', 'exec') + $groupArgs + @('--name', $Name, '--container-name', 'postgres-client', '--exec-command', $Command)
-    if ($IsLinux) {
-        # A GitHub-hosted job has no terminal for the interactive Azure CLI exec client.
-        $commandLine = (@('az') + $execArgs + @('--only-show-errors') | ForEach-Object { "'$_'" }) -join ' '
-        $result = & script --quiet --return --command $commandLine /dev/null
-        if ($LASTEXITCODE) { throw 'Azure container exec could not run the database check.' }
-    } else {
-        $result = Invoke-Azure @execArgs
-    }
-    if (($result -join ([char]10)) -notmatch "(?m)^$Marker\s*$") { throw "Missing $Marker result." }
-}
-
-function Get-RehearsalStack {
-    Invoke-Azure stack group list @groupArgs --output json | ConvertFrom-Json |
-        Where-Object id -IEQ "$scope/providers/Microsoft.Resources/deploymentStacks/$stack"
-}
-
-function Assert-StackResources($Stack, [switch]$Complete) {
-    $resources = @($Stack.resources ?? $Stack.properties.resources)
-    if (@($resources | Where-Object { !$_.id -or $_.id -notin $expected }).Count -or
-        ($Complete -and $resources.Count -ne $expected.Count)) {
-        throw 'Stack membership contains missing or unexpected resources.'
+function Assert-RunStack($Stack, [switch]$Complete) {
+    $resources = @($Stack.resources ?? $Stack.properties.resources).Where({ $null -ne $_ })
+    if (@($resources | Where-Object { !$_.id -or $_.id -ine $helperId }).Count -or
+        ($Complete -and $resources.Count -ne 1)) {
+        throw 'The run stack can manage only its verification helper.'
     }
 }
 
-$baselineConnection = "Host=$server.postgres.database.azure.com;Database=products_preview;Username=$env:APP_NAME-preview;SSL Mode=VerifyFull"
-$branchConnection = $baselineConnection.Replace('Database=products_preview;', "Database=$db;")
-
-if ($Recover) {
-    if ($Phase -ne 'Dispose') { throw 'Recovery can only restore and dispose a rehearsal.' }
-    New-Item -ItemType Directory -Path $Directory -Force | Out-Null
-    Invoke-Azure storage blob download @blobArgs --name "$runName/state.json" --file $statePath --output none
-    Invoke-Azure storage blob download @blobArgs --name "$runName/recovery.zip" --file $backup --output none
+function Assert-RunHelper($Container) {
+    if ($Container.id -ine $helperId -or $Container.tags.Rehearsal -cne $runName) {
+        throw 'The SQL helper is outside this verification run.'
+    }
 }
 
 if ($Phase -eq 'Deploy') {
     Assert-Draft
-    if (Get-RehearsalStack) { throw 'The rehearsal stack name is already in use.' }
-    $resolved = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" |
+    Assert-VerificationBinding
+    $legacy = @('--subscription', $env:AZURE_SUBSCRIPTION, '--resource-group', $env:AZURE_GROUP,
+        '--name', 'aci-products-preview-bootstrap-dev')
+    $retirement = Invoke-Azure container show @legacy --query 'containers[0].instanceView.currentState' --output json |
         ConvertFrom-Json
-    if ($resolved.id -ine $slot -or $resolved.properties.defaultHostName -cne "$env:APP_NAME-preview.azurewebsites.net" -or
-        (Get-SlotSetting $connectionSetting) -cne $baselineConnection) { throw 'Unexpected Azure slot or existing database binding.' }
-    $databaseServer = Invoke-Azure postgres flexible-server show @appGroupArgs --name $server --output json | ConvertFrom-Json
-    if ($databaseServer.network.publicNetworkAccess -ne 'Disabled') { throw 'The rehearsal requires private dev PostgreSQL.' }
+    if ($retirement.state -ne 'Terminated' -or $retirement.exitCode -ne 0 -or
+        (Invoke-Azure container logs @legacy --container-name preview-postgres-role --output tsv) -cnotcontains 'LEGACY_PREVIEW_LOGIN_DISABLED') {
+        throw 'The preview identity still needs its reviewed application-server access cutover.'
+    }
+    $previousStacks = Invoke-Azure stack group list @groupArgs --output json | ConvertFrom-Json
+    $previousHelpers = Invoke-Azure container list @groupArgs --output json | ConvertFrom-Json
+    if (@($previousStacks | Where-Object name -CMatch '^products-(verification|rehearsal)-pr-\d+-\d+-\d+$').Count -or
+        @($previousHelpers | Where-Object name -CMatch '^aci-pr-\d+-\d+-\d+-(verification|access|migration)$').Count) {
+        throw 'A previous verification helper or stack still exists. Verify its ownership and remove it before resetting the database.'
+    }
+    $server = Invoke-Azure postgres flexible-server show @groupArgs --name $env:VERIFICATION_SERVER --output json | ConvertFrom-Json
+    $serverId = "$scope/providers/Microsoft.DBforPostgreSQL/flexibleServers/$env:VERIFICATION_SERVER"
+    if ($server.id -ine $serverId -or $server.fullyQualifiedDomainName -cne $verificationHost -or
+        $server.network.publicNetworkAccess -ne 'Disabled') {
+        throw 'The verification server identity or private network settings do not match.'
+    }
 
-    $bundle = Join-Path $Directory 'products.zip'
-    $baselineSql = Join-Path $Directory 'baseline.sql'
-    $candidateSql = Join-Path $Directory 'candidate.sql'
-    foreach ($asset in @{
+    $verifiedInputs = @{
         'products.zip' = $env:PACKAGE_DIGEST
         'baseline.sql' = $env:BASELINE_DIGEST
         'candidate.sql' = $env:CANDIDATE_DIGEST
-    }.GetEnumerator()) {
+    }
+    foreach ($asset in $verifiedInputs.GetEnumerator()) {
         if ($asset.Value -cnotmatch '^[a-f0-9]{64}$' -or
             (Get-FileHash -LiteralPath (Join-Path $Directory $asset.Key)).Hash -ine $asset.Value) {
             throw "Verified package or SQL digest mismatch for $($asset.Key)."
         }
     }
-
-    $baselineCommit = Get-SlotCommit
-    $baselineProbe = Get-SlotSetting $probeSetting
-    if ($baselineProbe -cnotmatch '^[a-f0-9]{64}$') { throw 'The existing preview probe digest is invalid.' }
-    $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    Write-Output "::add-mask::$probeKey"
-    $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
-    $container = Invoke-Azure storage container show --account-name $env:RECOVERY_ACCOUNT --name $env:RECOVERY_CONTAINER `
-        --auth-mode login --output json | ConvertFrom-Json
-    if ($container.properties.publicAccess -or $container.publicAccess) { throw 'The preview backup container must be private.' }
-    $outstanding = Invoke-Azure storage blob list @blobArgs --query '[].name' --output json | ConvertFrom-Json
-    if (@($outstanding | Where-Object { $_ -cmatch '^pr-\d+-\d+-\d+/state\.json$' }).Count) {
-        throw 'A previous migration rehearsal still has recovery state. Complete recovery before starting another run.'
-    }
-    $token = Invoke-Azure account get-access-token --subscription $env:AZURE_SUBSCRIPTION --query accessToken --output tsv
-    try {
-        Invoke-WebRequest -Uri "https://$env:APP_NAME-preview.scm.azurewebsites.net/api/zip/site/wwwroot/" -OutFile $backup `
-            -Headers @{ Authorization = "Bearer $token" } -MaximumRedirection 0 -TimeoutSec 90
-    } finally { Remove-Variable token }
-    $archive = [IO.Compression.ZipFile]::OpenRead($backup)
-    try {
-        if (!$archive.GetEntry('Products.Api.dll') -or !$archive.GetEntry('Products.Api.runtimeconfig.json')) {
-            throw 'The recovery ZIP does not contain a published Products API at its root.'
-        }
-    } finally { $archive.Dispose() }
-    if ((Get-SlotCommit) -cne $baselineCommit) { throw 'The slot changed while capturing its recovery package.' }
 
     $cases = ConvertFrom-Json -InputObject $env:PREVIEW_CASES
     $fixtureId = 0
@@ -252,26 +143,27 @@ if ($Phase -eq 'Deploy') {
         }
     }
     $parameters = @{
-        runName = $runName
-        serverName = $server
-        appResourceGroupName = $env:AZURE_GROUP
+        runName = $runName; serverName = $env:VERIFICATION_SERVER; previewRole = "$env:APP_NAME-preview"
         subnetId = "$appScope/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap"
-        bootstrapIdentityName = 'id-products-bootstrap-dev'
-        previewRole = "$env:APP_NAME-preview"
-        baselineSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes($baselineSql))
-        candidateSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes($candidateSql))
+        baselineSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Directory 'baseline.sql')))
+        candidateSql = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Directory 'candidate.sql')))
         expectedDeletes = if ($null -eq $deletions) { '[]' } else { ConvertTo-Json -InputObject @($deletions) -Compress }
-        location = $databaseServer.location
+        location = $server.location
     }
-    $parameterPath = Join-Path $Directory 'rehearsal.parameters.json'
+    $slotResource = Invoke-Azure rest --method get --url "https://management.azure.com${slot}?api-version=2024-11-01" --output json | ConvertFrom-Json
+    if ($slotResource.id -ine $slot -or $slotResource.properties.defaultHostName -cne "$env:APP_NAME-preview.azurewebsites.net" -or
+        $slotResource.identity.principalId -notmatch '^[a-f0-9-]{36}$') { throw 'Cannot identify the dedicated preview slot and its identity.' }
+    $parameters.previewPrincipalId = $slotResource.identity.principalId
+
+    $parameterPath = Join-Path $Directory 'verification.parameters.json'
     @{
         '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
         contentVersion = '1.0.0.0'
-        parameters = @{} + $parameters
+        parameters = @{}
     } | ForEach-Object {
-        foreach ($name in $parameters.Keys) { $_.parameters[$name] = @{ value = $parameters[$name] } }
-        $_
-    } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $parameterPath
+        foreach ($pair in $parameters.GetEnumerator()) { $_.parameters[$pair.Key] = @{ value = $pair.Value } }
+        $_ | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $parameterPath
+    }
 
     Import-Module (Join-Path $PSScriptRoot '../azure-stack-tool/scripts/AzureStackTool.psm1') -Force
     $stackInputs = @{
@@ -280,116 +172,107 @@ if ($Phase -eq 'Deploy') {
         ParameterFile = $parameterPath; ActionOnUnmanage = 'deleteResources'; OutputDirectory = (Join-Path $Directory 'stack')
     }
     $plan = Invoke-StackWorkflow @stackInputs -WhatIfOnly
-    if ($plan.ExitCode -ne 0 -or @($plan.Plan).Count -ne $expected.Count -or
-        @($plan.Plan | Where-Object { $_.PlannedAction -ne 'Create' -or $_.ResourceId -notin $expected }).Count) {
-        throw 'The stack preview must create exactly the four run-owned resources.'
+    $changes = @($plan.Plan)
+    if ($plan.ExitCode -ne 0 -or $changes.Count -ne 1 -or
+        $changes[0].ResourceId -ine $helperId -or $changes[0].PlannedAction -ne 'Create') {
+        throw 'The stack preview must create exactly the run-owned SQL helper.'
     }
-    @{
-        stack = $stack; head = $env:HEAD; base = $env:BASE; baselineCommit = $baselineCommit
-        backupDigest = (Get-FileHash -LiteralPath $backup).Hash
-        baselineProbe = $baselineProbe; probeDigest = $probeDigest
-        planHash = $plan.PlanHash.ToLowerInvariant(); slotTouched = $false; slotRestored = $false
-    } | ConvertTo-Json | Set-Content -LiteralPath $statePath
-    Assert-Draft
-    Invoke-Azure storage blob upload @blobArgs --name "$runName/recovery.zip" --file $backup --overwrite false --output none
-    Save-RecoveryState
-    $deployment = Invoke-StackWorkflow @stackInputs -ApprovedPlanHash $plan.PlanHash -AllowUnmanage
-    if ($deployment.ExitCode -ne 0) { throw 'The run-owned rehearsal stack did not reconcile.' }
-    Assert-StackResources (Get-RehearsalStack) -Complete
-    Wait-Helper $access 'REHEARSAL_ACCESS_READY'
-    Wait-Helper $migration 'REHEARSAL_MIGRATION_READY'
 
     Assert-Draft
-    if ((Get-SlotCommit) -cne $baselineCommit -or (Get-SlotSetting $connectionSetting) -cne $baselineConnection -or
-        (Get-SlotSetting $probeSetting) -cne $baselineProbe) {
-        throw 'The preview slot changed before deployment.'
-    }
-    $state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json -AsHashtable
-    $state.slotTouched = $true
-    $state | ConvertTo-Json | Set-Content -LiteralPath $statePath
-    Save-RecoveryState
-    Set-PreviewSettings $branchConnection $probeDigest
-    Publish-Preview $bundle
-    Wait-SlotCommit $env:HEAD
-    New-Item -ItemType File -Path $probeFile | Out-Null
-    if ($IsLinux) { [IO.File]::SetUnixFileMode($probeFile, 'UserRead,UserWrite') }
-    Set-Content -LiteralPath $probeFile -Value $probeKey -NoNewline
-    "endpoint=$endpoint" >> $env:GITHUB_OUTPUT
-    return
+    Assert-VerificationBinding
+    Stop-VerificationSlot
+    @{
+        stack = $stack; head = $env:HEAD; base = $env:BASE; planHash = $plan.PlanHash.ToLowerInvariant()
+    } | ConvertTo-Json | Set-Content -LiteralPath $statePath
+    $deployment = Invoke-StackWorkflow @stackInputs -ApprovedPlanHash $plan.PlanHash -AllowUnmanage
+    if ($deployment.ExitCode -ne 0) { throw 'The run-owned verification helper stack did not reconcile.' }
+    Assert-RunStack (Get-RunStack) -Complete
+
+    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(6)
+    do {
+        $container = Invoke-Azure container show @groupArgs --name $helper --output json | ConvertFrom-Json
+        Assert-RunHelper $container
+        $logs = Invoke-Azure container logs @groupArgs --name $helper --container-name postgres-client --output tsv
+        if ($logs -ccontains 'VERIFICATION_DATABASE_READY') { break }
+        if ($container.containers[0].instanceView.currentState.state -eq 'Terminated') {
+            throw 'The verification SQL helper stopped before preparing the database.'
+        }
+        Start-Sleep -Seconds 5
+    } while ([DateTimeOffset]::UtcNow -lt $deadline)
+    if ($logs -cnotcontains 'VERIFICATION_DATABASE_READY') { throw 'The verification database did not become ready.' }
+
+    Assert-Draft
+    Assert-VerificationBinding
+    $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    Write-Output "::add-mask::$probeKey"
+    $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
+    $probePath = Join-Path $Directory 'probe.key'
+    [IO.File]::WriteAllText($probePath, $probeKey)
+    if ($IsLinux) { [IO.File]::SetUnixFileMode($probePath, 'UserRead,UserWrite') }
+    Invoke-Azure webapp config appsettings set @slotArgs --settings "$probeSetting=$probeDigest" --output none
+    if ((Get-SlotSetting $probeSetting) -cne $probeDigest) { throw 'The verification probe digest was not applied.' }
+    Assert-VerificationBinding
+    Invoke-Azure webapp start @slotArgs --output none
+    Invoke-Azure webapp deployment source config-zip @slotArgs --src (Join-Path $Directory 'products.zip') --timeout 180 --output none
+
+    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(6)
+    do {
+        try {
+            $health = Invoke-WebRequest "$endpoint/health" -MaximumRedirection 0 -TimeoutSec 10
+            $version = Invoke-RestMethod "$endpoint/version" -MaximumRedirection 0 -TimeoutSec 10
+            if ($health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy' -and $version.commitSha -ceq $env:HEAD) {
+                "endpoint=$endpoint" >> $env:GITHUB_OUTPUT
+                return
+            }
+        } catch { }
+        Start-Sleep -Seconds 5
+    } while ([DateTimeOffset]::UtcNow -lt $deadline)
+    throw 'The verification slot did not become healthy at the tested revision.'
 }
 
 if (!(Test-Path -LiteralPath $statePath -PathType Leaf)) {
-    if ($Phase -eq 'Dispose') { return }
-    throw 'Missing rehearsal state.'
+    if ($Phase -eq 'Cleanup') { return }
+    throw 'Missing verification run state.'
 }
-$state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json -AsHashtable
+$state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
 if ($state.stack -cne $stack -or $state.head -cne $env:HEAD -or $state.base -cne $env:BASE) {
-    throw 'The rehearsal state does not belong to this workflow attempt.'
+    throw 'The verification state does not belong to this workflow attempt.'
 }
 
 if ($Phase -eq 'VerifyDatabase') {
     Assert-Draft
-    if (!$state.slotTouched -or (Get-SlotSetting $connectionSetting) -cne $branchConnection -or
-        (Get-SlotSetting $probeSetting) -cne $state.probeDigest -or (Get-SlotCommit) -cne $env:HEAD) {
-        throw 'The verified candidate is not on its isolated database.'
+    Assert-VerificationBinding
+    $container = Invoke-Azure container show @groupArgs --name $helper --output json | ConvertFrom-Json
+    Assert-RunHelper $container
+    $execArgs = @('container', 'exec') + $groupArgs + @('--name', $helper, '--container-name', 'postgres-client', '--exec-command', '/tmp/verify-database')
+    if ($IsLinux) {
+        # The Azure CLI exec client expects a terminal on GitHub runners.
+        $command = (@('az') + $execArgs + @('--only-show-errors') | ForEach-Object { "'$_'" }) -join ' '
+        $result = & script --quiet --return --command $command /dev/null
+        if ($LASTEXITCODE) { throw 'The Azure container exec could not verify the database.' }
+    } else {
+        $result = Invoke-Azure @execArgs
     }
-    Invoke-HelperCheck $migration '/tmp/rehearsal-verify' 'REHEARSAL_DATABASE_VERIFIED'
-    New-Item -ItemType File -Path $storageCheck -Force | Out-Null
+    if (($result -join ([char]10)) -notmatch '(?m)^VERIFICATION_DATABASE_VERIFIED\s*$') { throw 'The verification database assertions did not pass.' }
+    New-Item -ItemType File -Path (Join-Path $Directory 'storage-verified') | Out-Null
     return
 }
 
-if (Test-Path -LiteralPath $probeFile -PathType Leaf) { Remove-Item -LiteralPath $probeFile }
-
-if ($state.slotTouched -and !$state.slotRestored) {
-    if ((Get-FileHash -LiteralPath $backup).Hash -cne $state.backupDigest) {
-        throw 'Recovery ZIP changed. Retaining the temporary database.'
+$probePath = Join-Path $Directory 'probe.key'
+if (Test-Path -LiteralPath $probePath -PathType Leaf) { Remove-Item -LiteralPath $probePath }
+try {
+    $current = Get-RunStack
+    if ($current) {
+        Assert-RunStack $current
+        Invoke-Azure stack group delete @groupArgs --name $stack --action-on-unmanage deleteResources --yes --output none
     }
-    $setting = Get-SlotSetting $connectionSetting
-    if ($setting -cne $branchConnection -and $setting -cne $baselineConnection) {
-        throw 'The slot database binding changed unexpectedly. Retaining the temporary database.'
-    }
-    if ($state.baselineProbe -cnotmatch '^[a-f0-9]{64}$' -or $state.probeDigest -cnotmatch '^[a-f0-9]{64}$' -or
-        (Get-SlotSetting $probeSetting) -cnotin @($state.baselineProbe, $state.probeDigest)) {
-        throw 'The slot probe digest changed unexpectedly. Retaining the temporary database.'
-    }
-    if ($Recover -and $setting -ceq $baselineConnection -and
-        (Get-SlotCommit -VersionOnly) -cnotin @($state.baselineCommit, $state.head)) {
-        throw 'A newer build is running in the preview slot.'
-    }
-    Publish-Preview $backup
-    # Keep the draft package away from the persistent preview database even when redeploy restarts the slot.
-    Wait-SlotCommit $state.baselineCommit -VersionOnly
-    Set-PreviewSettings $baselineConnection $state.baselineProbe
-    Wait-SlotCommit $state.baselineCommit
-    if ((Get-SlotSetting $connectionSetting) -cne $baselineConnection -or (Get-SlotSetting $probeSetting) -cne $state.baselineProbe) {
-        throw 'The original preview settings did not recover.'
-    }
-    $state.slotRestored = $true
-    $state | ConvertTo-Json | Set-Content -LiteralPath $statePath
-    Save-RecoveryState
-} else {
-    if ((Get-SlotSetting $connectionSetting) -cne $baselineConnection) { throw 'The preview slot does not have its ordinary database binding.' }
-    [void](Get-SlotCommit)
+    $remaining = Invoke-Azure container list @groupArgs --output json | ConvertFrom-Json
+    if ((Get-RunStack) -or $helperId -in $remaining.id) { throw 'The verification helper was not removed.' }
+} catch {
+    try { Stop-VerificationSlot } catch { Write-Warning 'The failed verification slot could not be stopped.' }
+    throw
 }
-New-Item -ItemType File -Path $restorationCheck -Force | Out-Null
-
-$current = Get-RehearsalStack
-if ($current) {
-    Assert-StackResources $current
-    $resources = @($current.resources ?? $current.properties.resources)
-    if ($expected[2] -in $resources.id) {
-        Start-CleanupHelper
-        Invoke-HelperCheck $access '/tmp/rehearsal-cleanup' 'REHEARSAL_ROLES_REMOVED'
-    } elseif ($expected[0] -in $resources.id -and $expected[1] -in $resources.id) {
-        throw 'Unable to verify PostgreSQL role cleanup. Retaining the rehearsal stack for recovery.'
-    }
-    Invoke-Azure stack group delete @groupArgs --name $stack --action-on-unmanage deleteResources --yes --output none
+if (!(Test-Path -LiteralPath (Join-Path $Directory 'storage-verified') -PathType Leaf)) {
+    Stop-VerificationSlot
 }
-$databases = Invoke-Azure postgres flexible-server db list @appGroupArgs --server-name $server --output json | ConvertFrom-Json
-$remaining = Invoke-Azure resource list @groupArgs --output json | ConvertFrom-Json
-if ((Get-RehearsalStack) -or $db -in $databases.name -or @($remaining | Where-Object id -In $expected).Count) {
-    throw 'Some rehearsal resources remain after stack cleanup.'
-}
-Invoke-Azure storage blob delete-batch --account-name $env:RECOVERY_ACCOUNT --source $env:RECOVERY_CONTAINER `
-    --auth-mode login --pattern "$runName/*" --output none
-New-Item -ItemType File -Path $disposalCheck -Force | Out-Null
+New-Item -ItemType File -Path (Join-Path $Directory 'disposal-verified') | Out-Null
