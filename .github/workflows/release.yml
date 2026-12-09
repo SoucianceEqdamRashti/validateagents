@@ -5,23 +5,32 @@ on:
     workflows: [Main CI]
     types: [completed]
     branches: [main]
+  workflow_call:
+    inputs:
+      canary_pr:
+        type: string
+        required: true
+      canary_artifact_id:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: products-azure-release
+  group: ${{ inputs.canary_pr && 'products-azure-delivery-sandbox' || 'products-azure-release' }}
   queue: max
 
 jobs:
   candidate:
     if: >-
-      github.ref == 'refs/heads/main' &&
+      (github.ref == 'refs/heads/main' &&
       github.event.workflow_run.path == '.github/workflows/ci.yml' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && inputs.canary_pr != '' && github.ref_type == 'branch' && github.ref_name != 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -29,16 +38,18 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      eligible: ${{ steps.merge.outputs.eligible }}
-      artifact_id: ${{ steps.package.outputs.artifact_id }}
-      artifact_attempt: ${{ steps.package.outputs.artifact_attempt }}
+      eligible: ${{ steps.merge.outputs.eligible || steps.canary.outputs.eligible }}
+      artifact_id: ${{ steps.package.outputs.artifact_id || steps.canary.outputs.artifact_id }}
+      artifact_attempt: ${{ steps.package.outputs.artifact_attempt || steps.canary.outputs.artifact_attempt }}
+      canary_base_sha: ${{ steps.canary.outputs.base_sha }}
     env:
-      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
-      CI_RUN_ID: ${{ github.event.workflow_run.id }}
-      CI_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
+      CI_RUN_ID: ${{ inputs.canary_pr && github.run_id || github.event.workflow_run.id }}
+      CI_RUN_ATTEMPT: ${{ inputs.canary_pr && github.run_attempt || github.event.workflow_run.run_attempt }}
     steps:
       - name: Verify the tested commit came from a merge to main
         id: merge
+        if: inputs.canary_pr == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -54,6 +65,29 @@ jobs:
               .base.ref == "main" and .base.repo.full_name == $repo)
           ' <<< "$requests" >/dev/null || { echo '::error::Release requires a merged PR for the tested commit.'; exit 1; }
           echo 'eligible=true' >> "$GITHUB_OUTPUT"
+      - name: Verify the draft and its tested canary package
+        id: canary
+        if: inputs.canary_pr != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.canary_pr }}
+          ARTIFACT_ID: ${{ inputs.canary_artifact_id }}
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e --arg repo "$GITHUB_REPOSITORY" \
+            --arg sha "$RELEASE_SHA" --arg branch "$GITHUB_REF_NAME" --arg base "$base" '
+            .state == "open" and .draft and .head.repo.full_name == $repo and .head.sha == $sha and .head.ref == $branch
+            and .base.repo.full_name == $repo and .base.ref == "main" and .base.sha == $base' >/dev/null
+          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" | jq -er \
+            --arg sha "$RELEASE_SHA" --arg branch "$GITHUB_REF_NAME" --argjson run "$CI_RUN_ID" \
+            --argjson repo "$GITHUB_REPOSITORY_ID" --argjson id "$ARTIFACT_ID" --argjson through "$CI_RUN_ATTEMPT" '
+            select(.id == $id and .expired == false and .workflow_run.id == $run and .workflow_run.repository_id == $repo
+              and .workflow_run.head_repository_id == $repo and .workflow_run.head_sha == $sha and .workflow_run.head_branch == $branch
+              and ((.digest // "") | test("^sha256:[0-9a-f]{64}$")))
+            | .name | capture("^products-live-package-(?<number>[1-9][0-9]*)$").number | tonumber | select(. <= $through)')
+          printf 'eligible=true\nartifact_id=%s\nartifact_attempt=%s\nbase_sha=%s\n' "$ARTIFACT_ID" "$attempt" "$base" >> "$GITHUB_OUTPUT"
       - name: Locate the immutable package from the triggering Main CI run
         id: package
         if: steps.merge.outputs.eligible == 'true'
@@ -82,19 +116,22 @@ jobs:
     if: needs.candidate.outputs.eligible == 'true' && needs.candidate.outputs.artifact_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    environment: azure-products
+    environment: ${{ inputs.canary_pr && 'azure-products-delivery-sandbox' || 'azure-products' }}
     permissions:
       actions: read
       contents: read
+      pull-requests: read
       id-token: write
     outputs:
       deployed_commit: ${{ steps.app_version.outputs.commit }}
       app_url: ${{ steps.deployed.outputs.app_url }}
       workbook_id: ${{ steps.deployed.outputs.workbook_id }}
     env:
-      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
-      CI_RUN_ID: ${{ github.event.workflow_run.id }}
-      CI_TRIGGER_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      CANARY_PR: ${{ inputs.canary_pr }}
+      CANARY_BASE_SHA: ${{ needs.candidate.outputs.canary_base_sha }}
+      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
+      CI_RUN_ID: ${{ inputs.canary_pr && github.run_id || github.event.workflow_run.id }}
+      CI_TRIGGER_ATTEMPT: ${{ inputs.canary_pr && github.run_attempt || github.event.workflow_run.run_attempt }}
       CI_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
       CI_ARTIFACT_ATTEMPT: ${{ needs.candidate.outputs.artifact_attempt }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
@@ -110,6 +147,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: ${{ inputs.canary_pr && '0' || '1' }}
           persist-credentials: false
       - name: Download the tested API package
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -133,11 +171,32 @@ jobs:
           [[ "$package_sha" =~ ^[0-9a-f]{64}$ ]]
           printf '%s  %s\n' "$package_sha" "$package/products.zip" | sha256sum --check
           echo "package_sha=$package_sha" >> "$GITHUB_OUTPUT"
+      - name: Require the isolated canary configuration
+        if: inputs.canary_pr != ''
+        run: |
+          [[ "$RESOURCE_GROUP" == rg-products-delivery-sandbox && "$PRODUCTS_ENVIRONMENT" == test &&
+            -z "$PRODUCTS_PREVIEW_PROBE_KEY_HASH" && -z "$PRODUCTS_VERIFICATION_SERVER" ]] ||
+            { echo '::error::The delivery canary requires the isolated test stack and no preview binding.'; exit 1; }
+          git merge-base --is-ancestor "$CANARY_BASE_SHA" HEAD ||
+            { echo '::error::Update the canary branch to the current main before deployment.'; exit 1; }
+          printf 'Azure delivery canary for PR #%s at %s, based on %s.\n' \
+            "$CANARY_PR" "$RELEASE_SHA" "$CANARY_BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Seed the sandbox PostgreSQL bootstrap identity
+        if: inputs.canary_pr != ''
+        run: |
+          purpose=$(az group show --subscription "$SUBSCRIPTION_ID" --name "$RESOURCE_GROUP" --query tags.Purpose -o tsv)
+          [[ "$purpose" == ProductsDeliveryCanary ]]
+          bootstrap=$(az identity list --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" \
+            --query "[?name=='id-products-bootstrap-test'].id | [0]" -o tsv)
+          if [[ -z "$bootstrap" ]]; then
+            az identity create --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" \
+              --name id-products-bootstrap-test -o none
+          fi
       - name: Compile the release template
         run: |
           az bicep install --version v0.49.2
@@ -257,7 +316,19 @@ jobs:
             throw 'The automatic release requires a definitive plan without resource deletions or detachments.'
           }
           $current = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
-          if ($LASTEXITCODE -ne 0 -or $current -cne $env:RELEASE_SHA) {
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current main revision.' }
+          if ($env:CANARY_PR) {
+            $scope = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/"
+            if (@($plan.Plan | Where-Object { !$_.ResourceId.StartsWith($scope, [StringComparison]::OrdinalIgnoreCase) }).Count) {
+              throw 'The canary plan includes resources outside the dedicated sandbox group.'
+            }
+            $pr = gh api "repos/$env:GITHUB_REPOSITORY/pulls/$env:CANARY_PR" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $pr.state -ne 'open' -or !$pr.draft -or $pr.head.sha -cne $env:RELEASE_SHA -or
+                $pr.head.repo.full_name -ne $env:GITHUB_REPOSITORY -or $pr.base.repo.full_name -ne $env:GITHUB_REPOSITORY -or
+                $pr.base.ref -cne 'main' -or $pr.base.sha -cne $env:CANARY_BASE_SHA -or $current -cne $env:CANARY_BASE_SHA) {
+              throw 'The canary draft or its main baseline changed before deployment.'
+            }
+          } elseif ($current -cne $env:RELEASE_SHA) {
             throw 'The release commit no longer matches main. The newer revision must pass CI before deployment.'
           }
           $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
@@ -333,8 +404,17 @@ jobs:
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
           jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version"
-          echo "Live API commit **$RELEASE_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
+          scope=Live
+          if [[ -n "$CANARY_PR" ]]; then scope=Sandbox; fi
+          echo "$scope API commit **$RELEASE_SHA** verified at $PRODUCTS_APP_URL ($(date -u +%FT%TZ))." >> "$GITHUB_STEP_SUMMARY"
           echo "commit=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Verify the sandbox rejects anonymous product access
+        id: canary_auth
+        if: inputs.canary_pr != ''
+        run: |
+          status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' \
+            "${PRODUCTS_APP_URL%/}/api/products/0")
+          [[ "$status" == 401 ]]
       - name: Write live release check outcomes
         if: always()
         shell: pwsh
@@ -345,6 +425,7 @@ jobs:
           BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
+          CANARY_AUTH_RESULT: ${{ steps.canary_auth.outcome || 'skipped' }}
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
           [ordered]@{
@@ -359,6 +440,10 @@ jobs:
             databaseBootstrap = $env:BOOTSTRAP_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
+            canaryDraft = $env:CANARY_PR
+            canaryBaseSha = $env:CANARY_BASE_SHA
+            canaryAnonymousAccess = $env:CANARY_AUTH_RESULT
+            endpoint = $env:PRODUCTS_APP_URL
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports
         if: always()
@@ -374,13 +459,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment:
-      name: azure-products
+      name: ${{ inputs.canary_pr && 'azure-products-delivery-sandbox' || 'azure-products' }}
       deployment: false
     permissions:
       contents: read
       id-token: write
     env:
-      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
       DEPLOYED_COMMIT: ${{ needs.release.outputs.deployed_commit }}
       PRODUCTS_APP_URL: ${{ needs.release.outputs.app_url }}
       PRODUCTS_WORKBOOK_ID: ${{ needs.release.outputs.workbook_id }}
