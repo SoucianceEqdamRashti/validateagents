@@ -34,6 +34,7 @@
 | `owner` | `string` | Yes | Owner responsible for the workload. |
 | `previewCutoverPrincipalId` | `string` | No | Verified preview identity object ID to retain in the preview slot cutover tag. |
 | `previewProbeKeyHash` | `string` | No | SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure. |
+| `useGeneralPurposePostgres` | `bool` | No | Use the two-vCore General Purpose PostgreSQL SKU for the isolated delivery canary. |
 | `verificationServerName` | `string` | No | Name of the separately provisioned PostgreSQL verification server for the dev preview slot. |
 
 ### `apiKeyHashes`
@@ -69,6 +70,10 @@
 ### `previewProbeKeyHash`
 
 - Default value: `''`
+
+### `useGeneralPurposePostgres`
+
+- Default value: `false`
 
 ### `verificationServerName`
 

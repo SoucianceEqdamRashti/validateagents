@@ -285,6 +285,9 @@ jobs:
             verificationServerName = @{ value = $verificationServer ?? '' }
             previewCutoverPrincipalId = @{ value = $cutoverPrincipal }
           }
+          if ($env:CANARY_PR) {
+            $parameters.useGeneralPurposePostgres = @{ value = $true }
+          }
           $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
           $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Could not discover the database bootstrap identity.' }
