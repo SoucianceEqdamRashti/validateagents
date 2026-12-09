@@ -1,6 +1,11 @@
 name: Azure delivery canary cleanup
 on:
   workflow_dispatch:
+    inputs:
+      control_only:
+        description: Delete only the control group after the operator verifies the workload group is absent
+        type: boolean
+        default: false
 permissions:
   actions: read
   contents: read
@@ -20,6 +25,7 @@ jobs:
       CANARY_RUN: ${{ vars.AZURE_CANARY_RUN }}
       CANARY_HEAD: ${{ vars.AZURE_CANARY_HEAD }}
       PILOT_DEADLINE: ${{ vars.AZURE_CANARY_DEADLINE }}
+      CONTROL_ONLY: ${{ inputs.control_only }}
     steps:
       - name: Admit the exact pilot designated by the operator
         id: admission
@@ -31,9 +37,10 @@ jobs:
             "$PILOT_DEADLINE" =~ ^[1-9][0-9]{9}$ && "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
           (( PILOT_DEADLINE <= $(date -u +%s) + 14400 ))
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN" | jq -e \
-            --arg sha "$CANARY_HEAD" --argjson repository "$GITHUB_REPOSITORY_ID" '
+            --arg sha "$CANARY_HEAD" --argjson repository "$GITHUB_REPOSITORY_ID" --arg control "$CONTROL_ONLY" '
             .head_repository.id == $repository and .head_branch == "ci/azure-delivery-canary" and .head_sha == $sha
-              and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"' >/dev/null
+              and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"
+              and ($control != "true" or .status == "completed")' >/dev/null
       - name: Wait for the scoped canary run to finish
         timeout-minutes: 220
         shell: bash
@@ -62,12 +69,20 @@ jobs:
           [[ "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
           sandbox=rg-products-delivery-sandbox
           control=rg-products-delivery-sandbox-control
-          for group in "$sandbox" "$control"; do
+          groups=("$sandbox" "$control")
+          if [[ "$CONTROL_ONLY" == true ]]; then
+            groups=("$control")
+            echo 'The operator independently verified the workload group is absent.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          for group in "${groups[@]}"; do
             if [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]; then continue; fi
             tag=$(az group show --subscription "$SUBSCRIPTION" --name "$group" --query tags.CanaryPilot -o tsv)
             [[ "$tag" == "$PILOT_TAG" ]]
             az group delete --subscription "$SUBSCRIPTION" --name "$group" --yes --no-wait
-            if [[ "$group" == "$control" ]]; then break; fi
+            if [[ "$group" == "$control" ]]; then
+              echo 'Issued deletion of the separately scoped cleanup identity group.' >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
             for attempt in {1..30}; do
               if [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]; then break; fi
               sleep 15
@@ -75,4 +90,3 @@ jobs:
             [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]
             echo "Deleted $group and verified its absence." >> "$GITHUB_STEP_SUMMARY"
           done
-          echo 'Issued deletion of the separately scoped cleanup identity group.' >> "$GITHUB_STEP_SUMMARY"
