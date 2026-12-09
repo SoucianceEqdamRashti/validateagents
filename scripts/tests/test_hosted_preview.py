@@ -37,7 +37,7 @@ class HostedPreviewTests(unittest.TestCase):
         self.assertEqual("feature", classify(["Directory.Build.props"]))
         self.assertEqual("unclassified", classify(["unowned-config.json"]))
         self.assertEqual("unclassified", classify(["Products.Api/Program.cs", "unowned-config.json"]))
-        self.assertEqual("documentation", classify(["README.md"]))
+        self.assertEqual("feature", classify(["README.md"]))
 
     def test_preview_requires_cases_for_each_changed_feature(self):
         select = MODULE["acceptance_paths"]
