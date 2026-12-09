@@ -22,7 +22,7 @@
           "api://AzureADTokenExchange"
         ],
         "issuer": "https://token.actions.githubusercontent.com",
-        "subject": "repo:SoucianceEqdamRashti@6192200/validateagents@1467993735:environment:azure-products"
+        "subject": "repo:example-engineering@12345/example-products@67890:environment:azure-products"
       }
     },
     {
@@ -53,8 +53,8 @@
   "diagnostics": [],
   "outputs": {
     "principalId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').principalId]",
-    "tenantId": "[tenant().tenantId]",
+    "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').clientId]",
     "subscriptionId": "aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e",
-    "clientId": "[reference('/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-github-release', '2024-11-30').clientId]"
+    "tenantId": "[tenant().tenantId]"
   }
 }

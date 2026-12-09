@@ -32,6 +32,10 @@ param apiKeyHashes string[] = []
 @description('SHA-256 digest for the dev preview slot probe. Leave empty to disable branch preview infrastructure.')
 param previewProbeKeyHash string = ''
 
+@description('Default OIDC subject prefix reported by the target GitHub repository for the dev preview publishing identity.')
+@minLength(7)
+param githubSubjectPrefix string
+
 @description('Name of the separately provisioned PostgreSQL verification server for the dev preview slot.')
 param verificationServerName string = ''
 
@@ -172,7 +176,7 @@ module previewPublisher 'br/public:avm/res/managed-identity/user-assigned-identi
       {
         name: 'github-branch-preview'
         issuer: 'https://token.actions.githubusercontent.com'
-        subject: 'repo:SoucianceEqdamRashti@6192200/validateagents@1467993735:environment:azure-products-preview'
+        subject: '${githubSubjectPrefix}:environment:azure-products-preview'
         audiences: ['api://AzureADTokenExchange']
       }
     ]

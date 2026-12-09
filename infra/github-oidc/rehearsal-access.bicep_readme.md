@@ -20,21 +20,13 @@
 | :-- | :-- | :-- | :-- |
 | `appName` | `string` | Yes | Existing dev Products App Service name. |
 | `appResourceGroupName` | `string` | Yes | Existing resource group of the dev Products application and PostgreSQL server. |
-| `githubSubjectPrefix` | `string` | No | Immutable GitHub OIDC repository subject prefix. |
-| `location` | `string` | No | Region of the dedicated rehearsal resources. |
-| `rehearsalResourceGroupName` | `string` | No | Separate resource group for verification server and disposable SQL helpers. |
+| `githubSubjectPrefix` | `string` | Yes | Default OIDC subject prefix reported by the target GitHub repository, including immutable IDs when enabled. |
+| `location` | `string` | Yes | Region of the dedicated rehearsal resources. |
+| `rehearsalResourceGroupName` | `string` | Yes | Separate resource group for verification server and disposable SQL helpers. |
 
 ### `githubSubjectPrefix`
 
-- Default value: `'repo:SoucianceEqdamRashti@6192200/validateagents@1467993735'`
-
-### `location`
-
-- Default value: `'swedencentral'`
-
-### `rehearsalResourceGroupName`
-
-- Default value: `'rg-products-rehearsal-dev'`
+- Min length: 7
 
 ## Outputs
 

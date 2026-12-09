@@ -30,6 +30,7 @@
 | `bootstrapPrincipalId` | `string` | No | Object ID of the existing database bootstrap identity. Release previews supply it so Azure can resolve the PostgreSQL administrator resource ID. |
 | `costCenter` | `string` | Yes | Cost center for the workload. |
 | `environmentName` | `string` | No | Environment used in resource names and tags. |
+| `githubSubjectPrefix` | `string` | Yes | Default OIDC subject prefix reported by the target GitHub repository for the dev preview publishing identity. |
 | `location` | `string` | No | Azure region for the workload resources. |
 | `owner` | `string` | Yes | Owner responsible for the workload. |
 | `previewCutoverPrincipalId` | `string` | No | Verified preview identity object ID to retain in the preview slot cutover tag. |
@@ -53,6 +54,10 @@
 - Default value: `'dev'`
 
 - Allowed values: `dev`, `prod`, `test`
+
+### `githubSubjectPrefix`
+
+- Min length: 7
 
 ### `location`
 

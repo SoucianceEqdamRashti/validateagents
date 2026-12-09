@@ -84,12 +84,12 @@
             <tr>
               <th scope="row"><code>githubSubjectPrefix</code></th>
               <td><code>string</code></td>
-              <td>No</td>
+              <td>Yes</td>
               <td>
-                Immutable GitHub OIDC repository subject prefix.
-                <span class="detail">Default <code>&#39;repo:SoucianceEqdamRashti@6192200/validateagents@1467993735&#39;</code></span>
+                Default OIDC subject prefix reported by the target GitHub repository, including immutable IDs when enabled.
                 
                 
+                <span class="detail">Minimum length 7</span>
                 
               </td>
             </tr>
@@ -97,10 +97,10 @@
             <tr>
               <th scope="row"><code>location</code></th>
               <td><code>string</code></td>
-              <td>No</td>
+              <td>Yes</td>
               <td>
                 Region of the dedicated rehearsal resources.
-                <span class="detail">Default <code>&#39;swedencentral&#39;</code></span>
+                
                 
                 
                 
@@ -110,10 +110,10 @@
             <tr>
               <th scope="row"><code>rehearsalResourceGroupName</code></th>
               <td><code>string</code></td>
-              <td>No</td>
+              <td>Yes</td>
               <td>
                 Separate resource group for verification server and disposable SQL helpers.
-                <span class="detail">Default <code>&#39;rg-products-rehearsal-dev&#39;</code></span>
+                
                 
                 
                 
