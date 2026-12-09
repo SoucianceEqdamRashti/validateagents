@@ -106,8 +106,8 @@
       "apiVersion": "2026-01-01-preview",
       "location": "swedencentral",
       "sku": {
-        "name": "Standard_B1ms",
-        "tier": "Burstable"
+        "name": "Standard_D2s_v3",
+        "tier": "GeneralPurpose"
       },
       "tags": {
         "Workload": "Products API",
@@ -191,12 +191,12 @@
   ],
   "diagnostics": [],
   "outputs": {
-    "adminIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-db",
-    "serverName": "psql-products-verification-5xx5rdx2",
     "serverResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-verification-5xx5rdx2",
+    "serverName": "psql-products-verification-5xx5rdx2",
     "databaseName": "products_verification",
-    "migrationIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-migrator",
     "helperSubnetResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-dev-snapshot/providers/Microsoft.Network/virtualNetworks/vnet-products-dev/subnets/database-bootstrap",
-    "serverHost": null
+    "serverHost": null,
+    "adminIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-db",
+    "migrationIdentityResourceId": "/subscriptions/aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e/resourceGroups/rg-products-snapshot/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-products-verification-migrator"
   }
 }

@@ -106,8 +106,8 @@ module server 'br/public:avm/res/db-for-postgre-sql/flexible-server:0.16.2' = if
     location: location
     tags: tags
     enableTelemetry: false
-    skuName: 'Standard_B1ms'
-    tier: 'Burstable'
+    skuName: 'Standard_D2s_v3'
+    tier: 'GeneralPurpose'
     availabilityZone: -1
     highAvailability: 'Disabled'
     geoRedundantBackup: 'Disabled'
