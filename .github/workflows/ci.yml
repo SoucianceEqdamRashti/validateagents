@@ -1,273 +1,70 @@
-name: Main CI
-
+name: Azure delivery canary cleanup
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-
+    inputs:
+      canary_run:
+        description: GitHub Actions run ID of the hosted canary
+        required: true
+        type: string
 permissions:
+  actions: read
   contents: read
-
 jobs:
-  application:
-    name: Build and test the API
+  cleanup:
+    if: github.ref == 'refs/heads/ci/azure-canary-pilot-cleanup'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check verification layout
-        run: |
-          if [[ -e verification || -L verification || -e engineering/features || -L engineering/features ]]; then
-            echo "::error::Keep each feature directly under engineering/ with its requirements.md and verification.md."
-            exit 1
-          fi
-          if [[ -n $(git ls-files -- ':(glob)**/pr-review.md' ':(glob)**/pr-summary.md') ]]; then
-            echo "::error::Keep change summaries and reviews in the pull request."
-            exit 1
-          fi
-      - name: Check repository-relative documentation links
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          lycheeVersion: v0.24.2
-          args: --offline --scheme file --include-fragments=anchor-only --no-progress './**/*.md'
-          token: ''
-          output: artifacts/documentation-links.md
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: '10.0.x'
-      - name: Restore dependencies
-        run: dotnet restore Products.slnx
-      - name: Build Release
-        id: build
-        run: |
-          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
-          dotnet build Products.slnx --configuration Release --no-restore -p:ReleaseCommitSha="$GITHUB_SHA"
-      - name: Check the AUTH-01 model and generated fixture
-        id: auth01_model
-        if: ${{ !cancelled() }}
-        shell: pwsh
-        run: ./engineering/AUTH-01-api-key-authentication/models/auth-01/Invoke-Model.ps1
-      - name: Check the generated AUTH-01 test design
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          mkdir -p TestResults/auth-01
-          python3 engineering/AUTH-01-api-key-authentication/models/auth-01/generate-auth-cases.py \
-            --check --report TestResults/auth-01/design-coverage.json 2>&1 | tee TestResults/auth-01/design-check.log
-      - name: Run the solution tests and collect API coverage
-        id: integration
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        env:
-          PRODUCTS_EXPECTED_RELEASE_COMMIT: ${{ github.sha }}
-        run: python3 scripts/test-solution.py --no-build --coverage --results-directory TestResults --github-output "$GITHUB_OUTPUT"
-      - name: Report AUTH-01 verification
-        if: always()
-        shell: pwsh
-        env:
-          TLC_RESULT: ${{ steps.auth01_model.outputs.tlc || 'Did not run' }}
-          FIXTURE_RESULT: ${{ steps.auth01_model.outputs.fixture || (steps.auth01_model.outputs.tlc == 'Passed' && 'Failed') || 'Did not run' }}
-          INTEGRATION_RESULT: ${{ steps.integration.outputs.api-result || steps.integration.outcome || 'skipped' }}
-        run: |
-          $testedSha = git rev-parse HEAD
-          if ($LASTEXITCODE -ne 0 -or $testedSha -cne $env:GITHUB_SHA) { throw 'Could not verify the tested checkout SHA.' }
-          New-Item -ItemType Directory -Force -Path TestResults/auth-01 | Out-Null
-          $evidence = @{
-            TestedSha = $testedSha
-            TrxPath = 'TestResults/api.trx'
-            SummaryPath = 'TestResults/auth-01/summary.md'
-            TlcResult = $env:TLC_RESULT
-            FixtureResult = $env:FIXTURE_RESULT
-            TestStepResult = $env:INTEGRATION_RESULT
-          }
-          try {
-            ./engineering/AUTH-01-api-key-authentication/models/auth-01/Write-CheckSummary.ps1 @evidence
-          } finally {
-            if (Test-Path -LiteralPath $evidence.SummaryPath) {
-              Get-Content -LiteralPath $evidence.SummaryPath >> $env:GITHUB_STEP_SUMMARY
-            }
-          }
-      - name: Retain API verification reports
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: api-verification
-          path: |
-            TestResults/*.trx
-            TestResults/**/coverage.cobertura.xml
-            TestResults/auth-01/tlc.log
-            TestResults/auth-01/design-coverage.json
-            TestResults/auth-01/design-check.log
-            TestResults/auth-01/summary.md
-            artifacts/documentation-links.md
-          if-no-files-found: warn
-      - name: Generate coverage reports
-        uses: danielpalme/ReportGenerator-GitHub-Action@d3ebf1f760f7d8ab92cc44d9bcfee7ad73722a31 # v5.5.11
-        with:
-          reports: 'TestResults/**/coverage.cobertura.xml'
-          targetdir: artifacts/coverage-report
-          reporttypes: 'Html;MarkdownSummaryGithub;Badges'
-      - name: Show coverage in the run summary
-        run: |
-          test -s artifacts/coverage-report/index.html
-          cat artifacts/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Retain the HTML coverage report
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: api-coverage-html
-          path: artifacts/coverage-report/
-          if-no-files-found: error
-      - name: Package the tested Products API
-        shell: bash
-        run: |
-          package="$RUNNER_TEMP/release-package"
-          published="$RUNNER_TEMP/published-products"
-          mkdir -p "$package"
-          dotnet publish Products.Api/Products.Api.csproj --configuration Release --no-build --output "$published"
-          shopt -s nullglob
-          tested=(Products.Api.Tests/bin/Release/*/Products.Api.dll)
-          [[ ${#tested[@]} -eq 1 ]]
-          cmp -- "${tested[0]}" "$published/Products.Api.dll"
-          (cd "$published" && zip -qr "$package/products.zip" .)
-          digest=$(sha256sum "$package/products.zip" | cut -d ' ' -f 1)
-          jq -n --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg digest "$digest" \
-            '{commit: $commit, ciRunId: $run, ciRunAttempt: $attempt, packageSha256: $digest}' > "$package/manifest.json"
-      - name: Retain the exact main release package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: products-live-package-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/release-package/products.zip
-            ${{ runner.temp }}/release-package/manifest.json
-          if-no-files-found: error
-          compression-level: 0
-
-  infrastructure:
-    name: Validate infrastructure and documentation
-    needs: application
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install Bicep CLI
-        run: |
-          az bicep install --version v0.49.2
-          echo "$HOME/.azure/bin" >> "$GITHUB_PATH"
-      - name: Restore, lint, and compile Bicep
-        run: |
-          bicep restore infra/main.bicep
-          bicep lint infra/main.bicep --no-restore
-          bicep build infra/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/github-oidc/main.bicep
-          bicep lint infra/github-oidc/main.bicep --no-restore
-          bicep build infra/github-oidc/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/github-oidc/rehearsal-access.bicep
-          bicep lint infra/github-oidc/rehearsal-access.bicep --no-restore
-          bicep build infra/github-oidc/rehearsal-access.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/rehearsal/main.bicep
-          bicep lint infra/rehearsal/main.bicep --no-restore
-          bicep build infra/rehearsal/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/verification/main.bicep
-          bicep lint infra/verification/main.bicep --no-restore
-          bicep build infra/verification/main.bicep --no-restore --stdout > /dev/null
-      - name: Validate the checked-in Bicep snapshot
-        run: |
-          bicep snapshot infra/products.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/github-oidc/bootstrap.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/github-oidc/rehearsal-access.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e --location swedencentral
-          bicep snapshot infra/rehearsal/rehearsal.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/verification/verification.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-      - name: Enforce AVM-first for local infrastructure modules
-        shell: bash
-        run: |
-          mkdir -p TestResults/infrastructure
-          python3 -B -m unittest discover -s infra/tests -p test_avm_first.py -v 2>&1 | tee TestResults/infrastructure/avm-first-tests.log
-          python3 -B infra/check-avm-first.py 2>&1 | tee TestResults/infrastructure/avm-first.log
-      - name: Run mocked infrastructure workflow tests
-        shell: pwsh
-        run: |
-          Install-PSResource -Name Pester -Version 5.7.1 -Repository PSGallery -TrustRepository
-          Import-Module Pester -RequiredVersion 5.7.1
-          $config = New-PesterConfiguration
-          $config.Run.Path = './azure-stack-tool/tests', './infra/tests'
-          $config.Run.Exit = $true
-          $config.TestRegistry.Enabled = $false
-          New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null
-          $config.TestResult.Enabled = $true
-          $config.TestResult.OutputFormat = 'NUnitXml'
-          $config.TestResult.OutputPath = 'TestResults/infrastructure/pester.xml'
-          Invoke-Pester -Configuration $config
-      - name: Verify the preview database isolation on PostgreSQL
-        shell: bash
-        run: |
-          mkdir -p TestResults/infrastructure
-          bash infra/tests/Verify-PreviewIsolation.sh 2>&1 | tee TestResults/infrastructure/preview-isolation.log
-      - name: Retain infrastructure test reports
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: infrastructure-test-results
-          path: TestResults/infrastructure/
-          if-no-files-found: warn
-
-  coverage-badge:
-    name: Update API coverage badge
-    needs: [application, infrastructure]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    concurrency:
-      group: publish-coverage-badge
+    timeout-minutes: 240
+    environment: azure-products-delivery-cleanup
     permissions:
       actions: read
-      contents: write
+      contents: read
+      id-token: write
+    env:
+      SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      PILOT_TAG: ${{ vars.AZURE_CANARY_PILOT }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Publish SVG to the coverage-badge branch
+      - name: Wait for the scoped canary run to finish
+        timeout-minutes: 220
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          CANARY_RUN: ${{ inputs.canary_run }}
         run: |
-          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
-          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
-            echo "A newer main commit exists; keeping the current coverage badge."
-            exit 0
-          fi
-
-          report_dir="$(mktemp -d)"
-          gh run download "$GITHUB_RUN_ID" --name api-coverage-html --dir "$report_dir"
-          test -s "$report_dir/badge_linecoverage.svg"
-
-          badge_ref="$(git ls-remote origin refs/heads/coverage-badge)"
-          if [[ -n "$badge_ref" ]]; then
-            git fetch --depth=1 origin refs/heads/coverage-badge
-            git switch --detach FETCH_HEAD
-          else
-            git switch --orphan coverage-badge
-          fi
-
-          cp "$report_dir/badge_linecoverage.svg" badge_linecoverage.svg
-          git add -- badge_linecoverage.svg
-          if git diff --cached --quiet; then
-            echo "Coverage badge is already current."
-            exit 0
-          fi
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m "Update API coverage badge for ${GITHUB_SHA:0:7}"
-          git push origin HEAD:refs/heads/coverage-badge
+          [[ "$CANARY_RUN" =~ ^[1-9][0-9]*$ ]]
+          for ((attempt=0; attempt<218; attempt++)); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN") || { sleep 60; continue; }
+            jq -e '.head_branch == "ci/azure-delivery-canary" and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"' <<< "$result" >/dev/null
+            if [[ $(jq -r .status <<< "$result") == completed ]]; then
+              echo "Canary run $CANARY_RUN completed with $(jq -r .conclusion <<< "$result")." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 60
+          done
+          echo '::warning::The canary did not finish in its cleanup window.'
+      - if: always()
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Delete and verify only the tagged pilot resource groups
+        if: always()
+        shell: bash
+        run: |
+          [[ "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
+          sandbox=rg-products-delivery-sandbox
+          control=rg-products-delivery-sandbox-control
+          for group in "$sandbox" "$control"; do
+            if [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]; then continue; fi
+            tag=$(az group show --subscription "$SUBSCRIPTION" --name "$group" --query tags.CanaryPilot -o tsv)
+            [[ "$tag" == "$PILOT_TAG" ]]
+            az group delete --subscription "$SUBSCRIPTION" --name "$group" --yes --no-wait
+            if [[ "$group" == "$control" ]]; then break; fi
+            for attempt in {1..30}; do
+              if [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]; then break; fi
+              sleep 15
+            done
+            [[ $(az group exists --subscription "$SUBSCRIPTION" --name "$group") == false ]]
+            echo "Deleted $group and verified its absence." >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo 'Issued deletion of the separately scoped cleanup identity group.' >> "$GITHUB_STEP_SUMMARY"
