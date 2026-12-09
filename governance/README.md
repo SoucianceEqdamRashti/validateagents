@@ -17,9 +17,9 @@ dotnet tool run dotnet-governance-validator -- validate --policy governance/repo
 
 GitHub Actions uses the same manifest and public feed. The job compares the pull request head to its merge base and uploads `repository-governance` with the JSON report. To enforce the result at merge, make **Validate repository governance** a required check and require the PR branch to be up to date with `main`. [Pinned NuGet package](https://www.nuget.org/packages/DotnetGovernanceValidator/1.2.0)
 
-`GOV-003-REVIEW` applies to newly added projects and changes to the evaluated project-reference targets of existing production projects. Existing `*.Tests.csproj` project references are outside the review scope. When review is required, record the owner, reason and coverage impact in the PR. The check requires one human approver with repository write access who is someone other than the PR author. That reviewer approves the current PR head with `GOV-003-REVIEW: approved` on its own line. The workflow rechecks when the review is submitted, edited or dismissed. If `main` is unprotected and the check is optional, an authorized maintainer can merge while this check is failing.
+`GOV-003-REVIEW` prompts review of new projects and changes to evaluated project-reference targets of existing production projects. Existing `*.Tests.csproj` project references are outside the review scope. Record the owner, reason, coverage impact, and resolution of independent review findings in the PR. The warning allows machine checks to finish on a draft. The maintainer reviews and merges through GitHub, including when the same account opened the PR. The solution membership and dependency rules remain blocking.
 
-Exit code 0 means no blocking findings. Exit code 1 means an error-level violation or pending review. Exit code 2 means the validator could not complete its evaluation. The report lists each rule's outcome, including warnings and rules with no relevant changes.
+Exit code 0 means no blocking findings. Exit code 1 means an error-level violation. Exit code 2 means the validator could not complete its evaluation. The report lists each rule's outcome, including advisory reviews and rules with no relevant changes.
 
 ## What the repository applies
 
