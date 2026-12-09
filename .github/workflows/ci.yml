@@ -1,11 +1,6 @@
 name: Azure delivery canary cleanup
 on:
   workflow_dispatch:
-    inputs:
-      canary_run:
-        description: GitHub Actions run ID of the hosted canary
-        required: true
-        type: string
 permissions:
   actions: read
   contents: read
@@ -22,18 +17,31 @@ jobs:
     env:
       SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       PILOT_TAG: ${{ vars.AZURE_CANARY_PILOT }}
+      CANARY_RUN: ${{ vars.AZURE_CANARY_RUN }}
+      CANARY_HEAD: ${{ vars.AZURE_CANARY_HEAD }}
+      PILOT_DEADLINE: ${{ vars.AZURE_CANARY_DEADLINE }}
     steps:
+      - name: Admit the exact pilot designated by the operator
+        id: admission
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$CANARY_RUN" =~ ^[1-9][0-9]*$ && "$CANARY_HEAD" =~ ^[0-9a-f]{40}$ &&
+            "$PILOT_DEADLINE" =~ ^[1-9][0-9]{9}$ && "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
+          (( PILOT_DEADLINE <= $(date -u +%s) + 14400 ))
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN" | jq -e \
+            --arg sha "$CANARY_HEAD" --argjson repository "$GITHUB_REPOSITORY_ID" '
+            .head_repository.id == $repository and .head_branch == "ci/azure-delivery-canary" and .head_sha == $sha
+              and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"' >/dev/null
       - name: Wait for the scoped canary run to finish
         timeout-minutes: 220
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          CANARY_RUN: ${{ inputs.canary_run }}
         run: |
-          [[ "$CANARY_RUN" =~ ^[1-9][0-9]*$ ]]
-          for ((attempt=0; attempt<218; attempt++)); do
+          while (( $(date -u +%s) < PILOT_DEADLINE )); do
             result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN") || { sleep 60; continue; }
-            jq -e '.head_branch == "ci/azure-delivery-canary" and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"' <<< "$result" >/dev/null
             if [[ $(jq -r .status <<< "$result") == completed ]]; then
               echo "Canary run $CANARY_RUN completed with $(jq -r .conclusion <<< "$result")." >> "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -41,14 +49,14 @@ jobs:
             sleep 60
           done
           echo '::warning::The canary did not finish in its cleanup window.'
-      - if: always()
+      - if: always() && steps.admission.outcome == 'success'
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Delete and verify only the tagged pilot resource groups
-        if: always()
+        if: always() && steps.admission.outcome == 'success'
         shell: bash
         run: |
           [[ "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
