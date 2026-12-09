@@ -59,6 +59,10 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      deployed_commit: ${{ steps.app_version.outputs.commit }}
+      app_url: ${{ steps.deployed.outputs.app_url }}
+      workbook_id: ${{ steps.deployed.outputs.workbook_id }}
     env:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
@@ -92,6 +96,8 @@ jobs:
           dotnet publish Products.Api/Products.Api.csproj --configuration Release \
             --output "$RUNNER_TEMP/products" -p:ReleaseCommitSha="$commit_sha"
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
+          package_sha=$(sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1)
+          echo "package_sha=$package_sha" >> "$GITHUB_OUTPUT"
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -241,6 +247,7 @@ jobs:
           path: ${{ runner.temp }}/products-stack/*/summary.md
           if-no-files-found: ignore
       - name: Resolve the successful deployment outputs
+        id: deployed
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -252,7 +259,8 @@ jobs:
           "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
           "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
           "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
-          "PRODUCTS_WORKBOOK_ID=$($outputs.workbookResourceId.value)" >> $env:GITHUB_ENV
+          "app_url=$($outputs.appUrl.value)" >> $env:GITHUB_OUTPUT
+          "workbook_id=$($outputs.workbookResourceId.value)" >> $env:GITHUB_OUTPUT
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
         id: database_bootstrap
@@ -273,7 +281,11 @@ jobs:
           exit 1
       - name: Deploy and verify PostgreSQL-backed readiness
         id: app_readiness
+        env:
+          PACKAGE_SHA: ${{ steps.test_package.outputs.package_sha }}
         run: |
+          [[ "$PACKAGE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$PACKAGE_SHA" "$RUNNER_TEMP/products.zip" | sha256sum --check
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$RUNNER_TEMP/products.zip" --type zip
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
@@ -286,37 +298,27 @@ jobs:
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
           jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version"
           echo "Live API commit **$RELEASE_SHA** verified at $(date -u +%FT%TZ)." >> "$GITHUB_STEP_SUMMARY"
-      - name: Refresh Azure OIDC login for telemetry verification
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Verify fresh API and PostgreSQL workbook telemetry
-        id: workbook_telemetry
-        timeout-minutes: 20
-        shell: pwsh
-        env:
-          PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
-        run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID
+          echo "commit=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
       - name: Write live release check outcomes
         if: always()
         shell: pwsh
         env:
           TEST_PACKAGE_RESULT: ${{ steps.test_package.outcome || 'skipped' }}
+          PACKAGE_SHA: ${{ steps.test_package.outputs.package_sha }}
+          STACK_RESULT: ${{ steps.stack.outcome || 'skipped' }}
           BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
-          TELEMETRY_RESULT: ${{ steps.workbook_telemetry.outcome || 'skipped' }}
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
           [ordered]@{
             expectedCommit = $env:RELEASE_SHA
+            packageSha256 = $env:PACKAGE_SHA
             testAndPackage = $env:TEST_PACKAGE_RESULT
+            stackReconciliation = $env:STACK_RESULT
             databaseBootstrap = $env:BOOTSTRAP_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
-            workbookTelemetry = $env:TELEMETRY_RESULT
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports
         if: always()
@@ -328,3 +330,55 @@ jobs:
             ${{ runner.temp }}/release-test-results/tested-commit.txt
             ${{ runner.temp }}/release-test-results/live-checks.json
           if-no-files-found: warn
+
+  telemetry:
+    name: Verify live workbook telemetry
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: azure-products
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      DEPLOYED_COMMIT: ${{ needs.release.outputs.deployed_commit }}
+      PRODUCTS_APP_URL: ${{ needs.release.outputs.app_url }}
+      PRODUCTS_WORKBOOK_ID: ${{ needs.release.outputs.workbook_id }}
+    steps:
+      - name: Confirm the deployed commit still serves traffic
+        id: confirm
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ && "$DEPLOYED_COMMIT" == "$RELEASE_SHA" ]]
+          version=$(curl --proto '=https' --fail --silent --show-error --max-time 15 "${PRODUCTS_APP_URL%/}/version")
+          jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version" >/dev/null ||
+            { echo '::error::The released commit is no longer live. Verify the current release instead.'; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify fresh API and PostgreSQL workbook telemetry
+        id: workbook
+        timeout-minutes: 20
+        shell: pwsh
+        env:
+          PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
+        run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID
+      - name: Record telemetry verification
+        if: always()
+        env:
+          COMMIT_RESULT: ${{ steps.confirm.outcome || 'skipped' }}
+          TELEMETRY_RESULT: ${{ steps.workbook.outcome || 'skipped' }}
+        run: |
+          {
+            echo "Live commit **$RELEASE_SHA**"
+            echo "Revision check **$COMMIT_RESULT**"
+            echo "Fresh API and PostgreSQL telemetry **$TELEMETRY_RESULT**"
+          } >> "$GITHUB_STEP_SUMMARY"
