@@ -15,6 +15,9 @@ internal static class BulkUpdateProductEndpoint
         products.MapPut("/bulk", BulkUpdateProducts)
             .WithName(nameof(BulkUpdateProducts))
             .WithSummary("Replace products atomically using one current strong ETag per product")
+            .WithDescription("Use positive product IDs and the strong ETags returned by GET. " +
+                "The first missing or stale product in request order is reported after input validation. " +
+                "The body limit is 256 KiB. Successful results follow request order.")
             .WithMetadata(new RequestSizeLimitAttribute(256 * 1024))
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem()
@@ -65,7 +68,7 @@ internal static class BulkUpdateProductEndpoint
 
             product.Name = item.Name!.Trim();
             product.Price = item.Price!.Value;
-            product.Version++;
+            product.Version = checked(product.Version + 1);
             events[index] = new ProductUpdateOutboxEntry
             {
                 EventId = Guid.NewGuid(),

@@ -200,4 +200,28 @@ public sealed partial class ProductBulkUpdateTests
         Assert.Equal(HttpStatusCode.NotFound, absent.StatusCode);
         Assert.Empty(await ReadOutboxAsync(inspector, ct));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Obligation", "PROD-07-NOTFOUND")]
+    [Trait("Obligation", "PROD-07-CONFLICT")]
+    public async Task Mixed_target_failures_report_the_first_in_input_order(bool missingFirst)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreateFactory();
+        using var client = CreateAuthenticatedClient(factory);
+        await using var inspector = await OpenDatabaseAsync(ct);
+        var product = await SeedProductAsync(inspector, ct);
+        var original = await ReadAsync(client, product.Id, ct);
+        var missing = new BatchItem(int.MaxValue, original.Tag, "Missing target", 10m);
+        var stale = new BatchItem(product.Id, "\"stale\"", "Stale target", 11m);
+
+        using var response = await SendBulkAsync(client, missingFirst ? [missing, stale] : [stale, missing], ct);
+
+        await AssertTargetProblemAsync(response, missingFirst ? HttpStatusCode.NotFound : HttpStatusCode.PreconditionFailed,
+            index: 0, productId: missingFirst ? missing.Id : stale.Id, ct);
+        Assert.Equal(original, await ReadAsync(client, product.Id, ct));
+        Assert.Empty(await ReadOutboxAsync(inspector, ct));
+    }
 }
