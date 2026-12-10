@@ -1,10 +1,36 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 using static ProductOutboxRows;
 
 public sealed class ProductBulkUpdateRequestLimitTests : ProductUpdateTest
 {
+    [Fact]
+    [Trait("Obligation", "PROD-07-SHAPE")]
+    public async Task Request_at_the_byte_limit_still_commits()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreateFactory();
+        factory.UseKestrel(0);
+        using var client = CreateAuthenticatedClient(factory);
+        await using var inspector = await OpenDatabaseAsync(ct);
+        var product = await SeedProductAsync(inspector, ct);
+        var (_, version) = await ReadAsync(client, product.Id, ct);
+        var json = JsonSerializer.Serialize(new
+        {
+            updates = new[] { new { id = product.Id, expectedVersion = version, name = "At byte limit", price = 3m } }
+        });
+        var body = json.PadRight(256 * 1024);
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+
+        using var result = await client.PutAsync("/api/products/bulk", content, ct);
+
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        Assert.Equal("At byte limit", (await ReadAsync(client, product.Id, ct)).Product.Name);
+        Assert.Equal(product.Id, Assert.Single(await ReadOutboxAsync(inspector, ct)).ProductId);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -7,6 +7,35 @@ public sealed partial class ProductBulkUpdateTests
 {
     [Fact]
     [Trait("Obligation", "PROD-07-ROLLBACK")]
+    public async Task Version_overflow_does_not_wrap_or_commit_other_products()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreateFactory();
+        using var client = CreateAuthenticatedClient(factory);
+        await using var inspector = await OpenDatabaseAsync(ct);
+        var first = await SeedProductAsync(inspector, ct);
+        var last = await SeedProductAsync(inspector, ct);
+        await using (var setVersion = new NpgsqlCommand(
+            """UPDATE "Products" SET "Version" = 9223372036854775807 WHERE "Id" = $1""", inspector))
+        {
+            setVersion.Parameters.Add(new NpgsqlParameter<int> { TypedValue = last.Id });
+            Assert.Equal(1, await setVersion.ExecuteNonQueryAsync(ct));
+        }
+
+        var firstBefore = await ReadAsync(client, first.Id, ct);
+        var lastBefore = await ReadAsync(client, last.Id, ct);
+        using var response = await SendBulkAsync(client,
+            [new(first.Id, firstBefore.Tag, "Would advance", 1m), new(last.Id, lastBefore.Tag, "Would overflow", 2m)], ct);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(firstBefore, await ReadAsync(client, first.Id, ct));
+        Assert.Equal(lastBefore, await ReadAsync(client, last.Id, ct));
+        Assert.Equal(long.MaxValue, await VersionAsync(inspector, last.Id, ct));
+        Assert.Empty(await ReadOutboxAsync(inspector, ct));
+    }
+
+    [Fact]
+    [Trait("Obligation", "PROD-07-ROLLBACK")]
     public async Task Outbox_failure_after_staged_updates_rolls_back_every_product_and_event()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -86,7 +115,7 @@ public sealed partial class ProductBulkUpdateTests
         Task<HttpStatusCode>? loser = null;
         try
         {
-            await WaitForBlockedWritersAsync(inspector, 1, ct);
+            await WaitForBlockedWritersAsync(inspector, ct, winner);
             loser = operation switch
             {
                 "update" => UpdateStatusAsync(client, first.Id, firstBefore.Tag, ct),
@@ -95,7 +124,7 @@ public sealed partial class ProductBulkUpdateTests
                 "delete" => DeleteStatusAsync(client, first.Id, firstBefore.Tag, ct),
                 _ => throw new InvalidOperationException("Unknown test operation.")
             };
-            await WaitForBlockedWritersAsync(inspector, 2, ct);
+            await WaitForBlockedWritersAsync(inspector, ct, winner, loser);
             Assert.False(winner.IsCompleted);
             Assert.False(loser.IsCompleted);
             Assert.Equal(firstBefore, await ReadAsync(client, first.Id, ct));
@@ -160,11 +189,11 @@ public sealed partial class ProductBulkUpdateTests
         Task? bulk = null;
         try
         {
-            await WaitForBlockedWritersAsync(inspector, 1, ct);
+            await WaitForBlockedWritersAsync(inspector, ct, single);
             var response = SendBulkAsync(client,
                 [new(first.Id, firstBefore.Tag, "Should roll back", 25m), new(second.Id, secondBefore.Tag, "No resurrection", 26m)], ct);
             bulk = response;
-            await WaitForBlockedWritersAsync(inspector, 2, ct);
+            await WaitForBlockedWritersAsync(inspector, ct, single, response);
             await reservation.RollbackAsync(ct);
             Assert.Equal(HttpStatusCode.NoContent, await single);
             using var rejected = await response;
@@ -227,7 +256,7 @@ public sealed partial class ProductBulkUpdateTests
         await command.ExecuteNonQueryAsync(ct);
     }
 
-    private static async Task WaitForBlockedWritersAsync(NpgsqlConnection connection, int expected, CancellationToken ct)
+    private static async Task WaitForBlockedWritersAsync(NpgsqlConnection connection, CancellationToken ct, params Task[] writers)
     {
         await using var command = new NpgsqlCommand(
             """
@@ -236,8 +265,11 @@ public sealed partial class ProductBulkUpdateTests
                 AND (position('"Products"' in query) > 0 OR position('INSERT INTO "ProductUpdateOutbox"' in query) > 0)
             """, connection);
         using var ticks = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
-        while (Assert.IsType<long>(await command.ExecuteScalarAsync(ct)) < expected)
+        while (Assert.IsType<long>(await command.ExecuteScalarAsync(ct)) < writers.Length)
+        {
+            Assert.All(writers, writer => Assert.False(writer.IsCompleted, "A request completed before acquiring its expected database lock."));
             await ticks.WaitForNextTickAsync(ct);
+        }
     }
 
     private static async Task DrainWritesAsync(Task first, Task? second)
