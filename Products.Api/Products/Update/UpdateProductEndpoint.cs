@@ -39,7 +39,7 @@ internal static class UpdateProductEndpoint
         int id, UpdateProductRequest request, HttpRequest httpRequest, ProductsDbContext database,
         ILogger<UpdateProductRequest> logger, CancellationToken cancellationToken)
     {
-        if (request.Name.Contains('\0'))
+        if (UpdateProductRequest.ContainsNul(request.Name))
         {
             return ValidationError(nameof(request.Name), "The name cannot contain a NUL character.");
         }
@@ -106,6 +106,8 @@ internal static class UpdateProductEndpoint
 /// <summary>The replacement name and price of an existing product.</summary>
 public sealed record UpdateProductRequest
 {
+    internal static bool ContainsNul(string name) => name.Contains('\0');
+
     [Required, StringLength(200)]
     public required string Name { get; init; }
 

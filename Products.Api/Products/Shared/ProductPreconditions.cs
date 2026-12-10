@@ -4,6 +4,10 @@ namespace Products.Api.Products;
 
 internal static class ProductPreconditions
 {
+    internal static bool IsStrongTag(string? value) =>
+        value is { Length: >= 2 } && value[0] == '"' && value[^1] == '"' &&
+        IsOpaqueTagContent(value.AsSpan(1, value.Length - 2));
+
     internal static bool TryMatchTags(StringValues values, ReadOnlySpan<char> currentTag, out bool matches)
     {
         const string optionalWhitespace = " \t";

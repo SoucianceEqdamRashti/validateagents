@@ -10,7 +10,7 @@ internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
         var table = Table(kind);
         var payloadColumns = kind == ProductEventKind.Deletion
             ? "entry.\"OccurredAt\", entry.\"RequestTraceParent\""
-            : "entry.\"Name\", entry.\"Price\"";
+            : "entry.\"Name\", entry.\"Price\", entry.\"RequestTraceParent\"";
         await using var command = dataSource.CreateCommand($"""
             WITH candidate AS (
                 SELECT "EventId"
@@ -51,7 +51,8 @@ internal sealed class ProductUpdateOutbox(NpgsqlDataSource dataSource)
         }
 
         var updated = new ProductUpdatedEvent(eventId, productId, version, reader.GetString(4), reader.GetDecimal(5));
-        return new OutboxClaim(kind, eventId, productId, claimToken, attempt, null,
+        var updateTraceParent = reader.IsDBNull(6) ? null : reader.GetString(6);
+        return new OutboxClaim(kind, eventId, productId, claimToken, attempt, updateTraceParent,
             (publisher, token) => publisher.PublishAsync(updated, token));
     }
 

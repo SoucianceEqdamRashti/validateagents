@@ -1,6 +1,6 @@
 # PROD-07 — Bulk product update
 
-Readiness. Ready following requirements specialist review.
+Readiness: ready.
 
 Authorized catalogue consumers can replace the name and price of several existing products as one atomic operation. Partial success is outside scope.
 
@@ -10,7 +10,9 @@ If credentials fail the inherited authentication check on `PUT /api/products/bul
 
 - **Risk** critical
 - **Acceptance** Return the inherited API-key `401` challenge. Leave all products and events unchanged, including when a request would otherwise fail validation.
-- **PROD-07-ISOLATION-PI1** A denied request makes no protected product or event changes.
+**Formal applicability** candidate.
+
+- **PROD-07-ISOLATION-PI1** (safety) A denied request makes no protected product or event changes.
 
 ## PROD-07-SHAPE
 
@@ -25,7 +27,9 @@ If a replacement violates the single-product name or price rules, or the expecte
 
 - **Risk** high
 - **Acceptance** Return `400` with the first actionable field or item error for a parsed request. Capture the version from the product GET ETag. Preserve existing replacement and name normalization semantics.
-- **PROD-07-VALIDATION-PI1** A semantically invalid request changes no durable product or event state.
+**Formal applicability** candidate.
+
+- **PROD-07-VALIDATION-PI1** (safety) A semantically invalid request changes no durable product or event state.
 
 ## PROD-07-NOTFOUND
 
@@ -33,7 +37,9 @@ If any requested product is absent when the bulk transaction observes its locked
 
 - **Risk** high
 - **Acceptance** Return `404` with the failing item index and product identifier. Concurrent deletion can produce this outcome. The bulk operation never inserts a missing product.
-- **PROD-07-NOTFOUND-PI1** Missing products remain absent following rejection, with no side effects on other targets.
+**Formal applicability** candidate.
+
+- **PROD-07-NOTFOUND-PI1** (safety) Missing products remain absent following rejection, with no side effects on other targets.
 
 ## PROD-07-CONFLICT
 
@@ -41,7 +47,10 @@ If any strong expected version does not match the corresponding locked product, 
 
 - **Risk** critical
 - **Acceptance** Return `412` with the failing item index and product identifier. An overlapping single update, bulk update, or deletion shall not consume the same version twice. Resending a successful request with its original versions shall commit no additional products or events.
-- **PROD-07-CONFLICT-PI1** Competing successful writes cannot consume the same version. A failed admission changes no durable product or event state.
+**Formal applicability** candidate.
+
+- **PROD-07-CONFLICT-PI1** (safety) Competing successful writes cannot consume the same version. A failed admission changes no durable product or event state.
+- **PROD-07-CONFLICT-PI2** (liveness) Under fair processing, competing requests eventually settle.
 
 ## PROD-07-COMMIT
 
@@ -49,7 +58,9 @@ When every requested replacement and expected version is admissible, the Product
 
 - **Risk** critical
 - **Acceptance** Return `200` with each product identifier and resulting strong ETag in request order. Increment each version once, including for unchanged replacement values. Products outside the request and historical events stay unchanged.
-- **PROD-07-COMMIT-PI1** The only new durable effects of a successful bulk operation are the requested version advances and their matching update events.
+**Formal applicability** candidate.
+
+- **PROD-07-COMMIT-PI1** (safety) The only new durable effects of a successful bulk operation are the requested version advances and their matching update events.
 
 ## PROD-07-ROLLBACK
 
@@ -57,7 +68,9 @@ If a batch is rejected or fails before commit, the Products API shall commit non
 
 - **Risk** critical
 - **Acceptance** An independent database connection observes the original values and versions and no events from the failed attempt. No commit-success diagnostic is written. If the commit succeeds but the HTTP response is lost, the original expected versions remain stale on replay.
-- **PROD-07-ROLLBACK-PI1** Injected pre-commit failures and rejected operations leave no partial product or event effects.
+**Formal applicability** candidate.
+
+- **PROD-07-ROLLBACK-PI1** (safety) Injected pre-commit failures and rejected operations leave no partial product or event effects.
 
 ## PROD-07-RECOVERY
 

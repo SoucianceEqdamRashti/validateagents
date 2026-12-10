@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "module": "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.tla",
+  "config": "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.cfg",
+  "dependencies": [],
+  "context": [
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/specification.md",
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/manifest.json",
+    "engineering/PROD-07-bulk-product-update/requirements.md",
+    "engineering/PROD-07-bulk-product-update/verification.md",
+    "engineering/PROD-03-update-product/requirements.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md",
+    "engineering/PROD-05-delete-product/requirements.md"
+  ],
+  "bounds": "Three present product IDs and one absent ID. An arbitrary two-product bulk, a competing update, delete or bulk targeting any corresponding ID subset, and a stale replay of the first batch. All begin with expected version 1. TLC checks the complete finite graph.",
+  "fairness": "Weak fairness of the work transition Advance. Permanent delays in a continuously enabled finite attempt are excluded.",
+  "assumptions": [
+    "Targeted rows are locked in ascending immutable product ID for all actors. A competing operation cannot change a row while the owner holds its lock.",
+    "Each accepted mutation and its outbox events become visible together at commit. A precommit failure releases all locks without publishing staged effects.",
+    "Identifiers are not reallocated by any modeled operation. Request credentials and field validation outcomes are abstracted at admission.",
+    "The outbox publisher uses the existing PROD-04 retry and recovery contract."
+  ],
+  "properties": [
+    {
+      "id": "PROD-07-ADMISSION-PROP",
+      "operator": "AdmissionIsolation",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-ISOLATION",
+        "PROD-07-VALIDATION"
+      ],
+      "intentIds": [
+        "PROD-07-ISOLATION-PI1",
+        "PROD-07-VALIDATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-PRESENT-PROP",
+      "operator": "PresentLocks",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-NOTFOUND"
+      ],
+      "intentIds": [
+        "PROD-07-NOTFOUND-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-MATCHING-PROP",
+      "operator": "MatchingVersions",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-ONE-CONSUMER-PROP",
+      "operator": "OneVersionConsumer",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-EXACT-EVENTS-PROP",
+      "operator": "ExactEventSet",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-COMMIT",
+        "PROD-07-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-07-COMMIT-PI1",
+        "PROD-07-ROLLBACK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-EXACT-CATALOGUE-PROP",
+      "operator": "CatalogueMatchesSuccess",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-COMMIT",
+        "PROD-07-ROLLBACK",
+        "PROD-07-NOTFOUND"
+      ],
+      "intentIds": [
+        "PROD-07-COMMIT-PI1",
+        "PROD-07-ROLLBACK-PI1",
+        "PROD-07-NOTFOUND-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-NO-LOCK-CYCLE-PROP",
+      "operator": "NoLockCycle",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-SETTLEMENT-PROP",
+      "operator": "EventuallySettles",
+      "kind": "temporal",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI2"
+      ]
+    }
+  ],
+  "deadlockRationale": "TLC deadlock detection is enabled. The explicit terminal stutter represents no remaining attempts. The NoLockCycle invariant checks enabled work in all nonterminal states, and a reversed-lock-order mutation checks the detector."
+}

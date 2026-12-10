@@ -20,6 +20,7 @@ internal sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> opti
         outbox.Property(entry => entry.EventId).ValueGeneratedNever();
         outbox.Property(entry => entry.OccurredAt).HasDefaultValueSql("statement_timestamp()");
         outbox.Property(entry => entry.AvailableAt).HasDefaultValueSql("statement_timestamp()");
+        outbox.Property(entry => entry.RequestTraceParent).HasMaxLength(55);
         outbox.HasIndex(entry => new { entry.ProductId, entry.ProductVersion }).IsUnique();
         outbox.HasIndex(entry => new { entry.AvailableAt, entry.EventId }).HasFilter("\"PublishedAt\" IS NULL");
 

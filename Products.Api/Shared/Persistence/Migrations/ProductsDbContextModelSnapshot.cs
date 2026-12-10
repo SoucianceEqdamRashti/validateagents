@@ -104,6 +104,10 @@ namespace Products.Api.Products.Migrations
                     b.Property<DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("RequestTraceParent")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)");
+
                     b.HasKey("EventId");
 
                     b.HasIndex("AvailableAt", "EventId")
