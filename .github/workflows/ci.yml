@@ -215,7 +215,7 @@ jobs:
           Install-PSResource -Name Pester -Version 5.7.1 -Repository PSGallery -TrustRepository
           Import-Module Pester -RequiredVersion 5.7.1
           $config = New-PesterConfiguration
-          $config.Run.Path = './azure-stack-tool/tests', './infra/tests'
+          $config.Run.Path = './azure-stack-tool/tests', './infra/tests', './scripts/feedback/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
           New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null
