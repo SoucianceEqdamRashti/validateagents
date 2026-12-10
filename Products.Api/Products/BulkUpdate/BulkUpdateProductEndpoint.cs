@@ -68,7 +68,7 @@ internal static class BulkUpdateProductEndpoint
 
             product.Name = item.Name!.Trim();
             product.Price = item.Price!.Value;
-            product.Version = checked(product.Version + 1); // Workflow probe revision two.
+            product.Version = checked(product.Version + 1L);
             events[index] = new ProductUpdateOutboxEntry
             {
                 EventId = Guid.NewGuid(),

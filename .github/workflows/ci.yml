@@ -189,6 +189,7 @@ jobs:
           git diff --name-only -z "$BASE" HEAD -- "${sources[@]}" \
             Products.Api.Tests/IntegrationTests/{BulkUpdate,Update,Delete,Publish}/ \
             Products.Api.Tests/UnitTests/Update/ Products.Api.Tests/Support/{Persistence,Products,Observability}/ \
+            Products.Api.Tests/Support/Authentication/ProductAuthenticationTestSupport.cs \
             Products.Api.Tests/Support/Mutation/test-assembly-identity.targets \
             Products.Api.Tests/Products.Api.Tests.{csproj,uniqueid} > "$RUNNER_TEMP/affected-mutation-inputs"
           if [[ ! -s "$RUNNER_TEMP/affected-mutation-inputs" ]]; then
