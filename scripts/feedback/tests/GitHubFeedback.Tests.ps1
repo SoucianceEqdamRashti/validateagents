@@ -39,6 +39,11 @@ Describe 'Local Codex feedback delivery' {
             $items[0].canRepair | Should -BeFalse
         }
 
+        It 'waits when GitHub has not indexed any runs for a new head' {
+            Mock Invoke-GitHubJson { ,@(@{ total_count = 0; workflow_runs = @() }) }
+            @(Get-PullRequestFeedback $registration $request @{}).Count | Should -Be 0
+        }
+
         It 'permits repair only when GitHub attests to the exact PR and base' {
             $run.pull_requests = @(@{ number = 7; head = @{ sha = $head }; base = @{ sha = $base } })
             Mock Invoke-GitHubJson { @{ workflow_runs = @($script:run) } }
@@ -118,6 +123,137 @@ Describe 'Local Codex feedback delivery' {
             $binding = Get-RegistrationBinding $registration
             Invoke-FeedbackReconciliation $registration $binding 'registration.json' $state $path | Should -BeTrue
             Should -Invoke Invoke-CodexQueue -Exactly 0
+        }
+
+        It 'waits read-only through review when Azure release feedback is registered' {
+            $registration.watchAzureRelease = $true
+            $request.draft = $false
+            Mock Get-PullRequestFeedback { throw 'A ready PR is outside draft feedback scope' }
+            $binding = Get-RegistrationBinding $registration
+            Invoke-FeedbackReconciliation $registration $binding 'registration.json' $state $path | Should -BeFalse
+            Should -Invoke Invoke-CodexQueue -Exactly 0
+        }
+
+        It 'identifies a failed Azure stack step from the exact automatic release attempt' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.run_attempt = 2
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{
+                    name = 'release'; conclusion = 'failure'
+                    steps = @(@{ name = 'Check and reconcile the Azure application stack'; conclusion = 'failure' })
+                }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/2/jobs?*' }
+            Mock Get-AzureReleaseReport { @{ expectedCommit = $script:head; canaryDraft = '' } }
+            $item = Get-AzureReleaseFeedback $registration $head
+            $item.kind | Should -Be 'azure-release-failure'
+            $item.stage | Should -Be 'azure-stack'
+            $item.url | Should -Be 'https://github.com/owner/project/actions/runs/21/attempts/2'
+            Should -Invoke Invoke-GitHubJson -Exactly 1 -ParameterFilter { $Endpoint -like '*/attempts/2/jobs?*' }
+        }
+
+        It 'ignores a branch-dispatched Azure canary and waits for the newest automatic run' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $script:canary = $run.Clone()
+            $canary.id = 23
+            $canary.event = 'workflow_dispatch'
+            $run.event = 'workflow_run'
+            $script:latest = $run.Clone()
+            $latest.id = 22
+            $latest.status = 'in_progress'
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:canary, $script:latest, $script:run) }) }
+            @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
+        }
+
+        It 'does not report a green workflow when Azure deployment and telemetry were skipped' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.conclusion = 'success'
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{ name = 'Verify live workbook telemetry'; conclusion = 'skipped' }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/*/jobs?*' }
+            Mock Get-AzureReleaseReport { throw 'Skipped attempts do not have positive Azure evidence' }
+            @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
+        }
+
+        It 'skips a newer failed wrapper whose report targets another commit' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $script:wrapper = $run.Clone()
+            $wrapper.id = 22
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:wrapper, $script:run) }) }
+            Mock Invoke-GitHubJson { ,@(@{ jobs = @() }) } -ParameterFilter { $Endpoint -like '*/attempts/*/jobs?*' }
+            Mock Get-AzureReleaseReport { @{ expectedCommit = $script:head } }
+            Mock Get-AzureReleaseReport { @{ expectedCommit = ('4' * 40) } } -ParameterFilter { $RunId -eq 22 }
+            (Get-AzureReleaseFeedback $registration $head).runId | Should -Be 21
+            Should -Invoke Write-FeedbackRecord -Exactly 1 -ParameterFilter { $Record.outcome -ceq 'unbound-release' }
+        }
+
+        It 'verifies a telemetry-only retry with the exact report retained by that run' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.conclusion = 'success'
+            $run.run_attempt = 2
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{
+                    name = 'Verify live workbook telemetry'; conclusion = 'success'
+                    steps = @(
+                        @{ name = 'Confirm the deployed commit still serves traffic'; conclusion = 'success' }
+                        @{ name = 'Verify fresh API and PostgreSQL workbook telemetry'; conclusion = 'success' }
+                    )
+                }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/2/jobs?*' }
+            $script:releaseReport = @{
+                expectedCommit = $head; publishAndReadiness = 'success'; verifyPublishedCommit = 'success'
+                stackReconciliation = 'success'; canaryDraft = ''
+            }
+            Mock Get-AzureReleaseReport { $script:releaseReport }
+            (Get-AzureReleaseFeedback $registration $head).kind | Should -Be 'azure-release-success'
+            $releaseReport.expectedCommit = '7' * 40
+            @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
+        }
+
+        It 'keeps the existing ledger identity when Azure feedback remains disabled' {
+            $before = Get-RegistrationBinding $registration
+            $registration.watchAzureRelease = $false
+            (Get-RegistrationBinding $registration) | Should -BeExactly $before
+        }
+
+        It 'does not dispatch release feedback after main advances' {
+            $script:request.merged_at = '2026-12-10T00:00:00Z'
+            $script:request.merge_commit_sha = $head
+            $script:reads = 0
+            Mock Get-GitHubObject {
+                $script:reads++
+                if ($script:reads -eq 1) { return @{ object = @{ sha = $script:head } } }
+                @{ object = @{ sha = ('4' * 40) } }
+            }
+            Mock Get-AzureReleaseFeedback { $script:feedback }
+            $binding = Get-RegistrationBinding $registration
+            Read-MergedRelease $registration $binding 'registration.json' $state $path | Should -BeTrue
+            Should -Invoke Write-FeedbackRecord -Exactly 1 -ParameterFilter { $Record.outcome -ceq 'superseded-release' }
+            Should -Invoke Invoke-CodexQueue -Exactly 0
+        }
+
+        It 'routes Azure evidence with no mutation authority even when draft repairs were enabled' {
+            $feedback.kind = 'azure-release-failure'
+            $feedback.stage = 'telemetry'
+            $feedback.runId = 21
+            $feedback.attempt = 2
+            Send-CodexFeedback $registration $feedback $state $path
+            Should -Invoke Invoke-CodexQueue -Exactly 1 -ParameterFilter {
+                $Message -like '*attempt 2, stage telemetry*' -and
+                $Message -like '*products-stack*' -and
+                $Message -like '*no authority to retry a workflow, deploy, edit, or mutate Azure*'
+            }
         }
     }
 }
