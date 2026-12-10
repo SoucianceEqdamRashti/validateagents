@@ -15,6 +15,10 @@ var managedIdentity = builder.Configuration.GetValue<bool>("Database:UseManagedI
     : null;
 
 builder.Services.AddProductPersistence(builder.Configuration, managedIdentity);
+builder.Services.AddOptions<BulkUpdateOptions>()
+    .BindConfiguration(BulkUpdateOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ProductUpdateOutbox>();
 builder.Services.AddHostedService<ProductUpdateDispatcher>();

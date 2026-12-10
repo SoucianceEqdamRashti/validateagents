@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "PROD-07-BULK-TRANSACTION",
+      "manifest": "bulk-update/manifest.json",
+      "verificationPlan": "bulk-update/verification-plan.json",
+      "mutationPlan": "bulk-update/mutation-plan.json"
+    }
+  ]
+}

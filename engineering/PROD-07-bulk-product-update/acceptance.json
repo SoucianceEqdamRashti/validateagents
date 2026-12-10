@@ -1,0 +1,16 @@
+[
+  {
+    "id": "PROD-07-AZURE-CRUD-REGRESSION",
+    "requirement": "PROD-07-COMPATIBILITY",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 401, "anonymous": true, "precondition": "current" },
+      { "action": "update", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 412, "precondition": "stale" },
+      { "action": "delete", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 404 }
+    ]
+  }
+]

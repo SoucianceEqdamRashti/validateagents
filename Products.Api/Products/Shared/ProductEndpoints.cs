@@ -14,6 +14,7 @@ internal static class ProductEndpoints
         products.MapAddProduct();
         products.MapGetProduct();
         products.MapUpdateProduct();
+        products.MapBulkUpdateProducts();
         products.MapDeleteProduct();
     }
 }

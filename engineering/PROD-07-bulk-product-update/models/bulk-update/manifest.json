@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-07-BULK-TRANSACTION",
+  "illustrative": false,
+  "language": "tla",
+  "specification": "engineering/PROD-07-bulk-product-update/models/bulk-update/specification.md",
+  "outputRoot": "engineering/PROD-07-bulk-product-update/models/bulk-update/generated",
+  "requirementsArtifact": "engineering/PROD-07-bulk-product-update/requirements.md",
+  "architectureArtifact": "engineering/PROD-07-bulk-product-update/verification.md",
+  "generated": [
+    {
+      "path": "ProductBulkUpdate.tla",
+      "sha256": "67b4510c7094e6eab0c25241acbbaa6467a461639d718af58e8d3f0ebb840aaa"
+    },
+    {
+      "path": "ProductBulkUpdate.cfg",
+      "sha256": "b13ecd1b8f8eb713fd7497de6f9431b3985d4bca6c399e64fe69f545e70d3344"
+    }
+  ],
+  "requirementIds": [
+    "PROD-07-ISOLATION",
+    "PROD-07-VALIDATION",
+    "PROD-07-NOTFOUND",
+    "PROD-07-CONFLICT",
+    "PROD-07-COMMIT",
+    "PROD-07-ROLLBACK"
+  ],
+  "actions": [
+    {
+      "id": "PROD-07-MODEL-REJECT-ADMISSION",
+      "symbol": "RejectAdmission",
+      "requirementIds": [
+        "PROD-07-ISOLATION",
+        "PROD-07-VALIDATION"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-BEGIN",
+      "symbol": "Begin",
+      "requirementIds": [
+        "PROD-07-ISOLATION",
+        "PROD-07-VALIDATION"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-ACQUIRE",
+      "symbol": "Acquire",
+      "requirementIds": [
+        "PROD-07-NOTFOUND",
+        "PROD-07-CONFLICT"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-REJECT-MISSING",
+      "symbol": "RejectMissing",
+      "requirementIds": [
+        "PROD-07-NOTFOUND",
+        "PROD-07-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-REJECT-STALE",
+      "symbol": "RejectStale",
+      "requirementIds": [
+        "PROD-07-CONFLICT",
+        "PROD-07-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-STAGE",
+      "symbol": "Stage",
+      "requirementIds": [
+        "PROD-07-CONFLICT",
+        "PROD-07-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-ROLLBACK",
+      "symbol": "Rollback",
+      "requirementIds": [
+        "PROD-07-ROLLBACK"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-COMMIT",
+      "symbol": "Commit",
+      "requirementIds": [
+        "PROD-07-CONFLICT",
+        "PROD-07-COMMIT"
+      ]
+    },
+    {
+      "id": "PROD-07-MODEL-RETIRE-REPLAY",
+      "symbol": "RetireRetry",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-07-ADMISSION-PROP",
+      "symbol": "AdmissionIsolation",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-ISOLATION-PI1",
+        "PROD-07-VALIDATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-PRESENT-PROP",
+      "symbol": "PresentLocks",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-NOTFOUND-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-MATCHING-PROP",
+      "symbol": "MatchingVersions",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-ONE-CONSUMER-PROP",
+      "symbol": "OneVersionConsumer",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-EXACT-EVENTS-PROP",
+      "symbol": "ExactEventSet",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-COMMIT-PI1",
+        "PROD-07-ROLLBACK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-EXACT-CATALOGUE-PROP",
+      "symbol": "CatalogueMatchesSuccess",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-COMMIT-PI1",
+        "PROD-07-ROLLBACK-PI1",
+        "PROD-07-NOTFOUND-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-NO-LOCK-CYCLE-PROP",
+      "symbol": "NoLockCycle",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-07-SETTLEMENT-PROP",
+      "symbol": "EventuallySettles",
+      "kind": "temporal",
+      "propertyIntentIds": [
+        "PROD-07-CONFLICT-PI2"
+      ]
+    }
+  ],
+  "scope": "Bulk product update admission, concurrency, atomic writes and rollback, overlapping single update and delete, and stale replay.",
+  "assumptions": [
+    "Targeted rows are locked in ascending immutable product ID for all actors. A competing operation cannot change a row while the owner holds its lock.",
+    "Each accepted mutation and its outbox events become visible together at commit. A precommit failure releases all locks without publishing staged effects.",
+    "Identifiers are not reallocated by any modeled operation. Request credentials and field validation outcomes are abstracted at admission.",
+    "The outbox publisher uses the existing PROD-04 retry and recovery contract.",
+    "Weak fairness of the work transition Advance. Permanent delays in a continuously enabled finite attempt are excluded."
+  ],
+  "bounds": {
+    "domain": "Three present product IDs and one absent ID. An arbitrary two-product bulk, a competing update, delete or bulk targeting any corresponding ID subset, and a stale replay of the first batch. All begin with expected version 1. TLC checks the complete finite graph.",
+    "extent": "Complete finite reachability and temporal cycles."
+  },
+  "observables": [
+    {
+      "id": "PROD-07-REQUEST-OUTCOME",
+      "actionIds": [
+        "PROD-07-MODEL-REJECT-ADMISSION",
+        "PROD-07-MODEL-REJECT-MISSING",
+        "PROD-07-MODEL-REJECT-STALE",
+        "PROD-07-MODEL-ROLLBACK",
+        "PROD-07-MODEL-COMMIT"
+      ],
+      "description": "HTTP outcomes and independent database observations establish whether visible rows and events changed."
+    },
+    {
+      "id": "PROD-07-LOCKED-TRANSACTION",
+      "actionIds": [
+        "PROD-07-MODEL-BEGIN",
+        "PROD-07-MODEL-ACQUIRE",
+        "PROD-07-MODEL-STAGE"
+      ],
+      "description": "Coordinated PostgreSQL schedules observe lock admission, parked writes, and release after commit or rollback."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.tla",
+    "configuration": [
+      "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.cfg"
+    ],
+    "arguments": [
+      "-tool",
+      "-workers",
+      "1",
+      "-fp",
+      "0"
+    ],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "00719c133ba61793cab74da1f61327adb14bd148a2890df265c25842c4c52c85",
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/verification-plan.json": "59f3fc712f76436dbb783c5113db9f6341e68974b42f97e17d3993a5af8a0ccc",
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.tla": "67b4510c7094e6eab0c25241acbbaa6467a461639d718af58e8d3f0ebb840aaa",
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.cfg": "b13ecd1b8f8eb713fd7497de6f9431b3985d4bca6c399e64fe69f545e70d3344",
+    "engineering/PROD-07-bulk-product-update/models/bulk-update/specification.md": "4a036e449c8a5eb5fe6d102e6190263038c8f3cf5df3b8442b796d9468972f7e",
+    "engineering/PROD-07-bulk-product-update/requirements.md": "ef4d6921ddb1bcb0073b8112c772db442fde93085d334f7c2d4455cf1323d379",
+    "engineering/PROD-07-bulk-product-update/verification.md": "dbc3d2952e23e27487fed8d489ae24fdd6339dc7340b0defd7fff719d25ec107",
+    "engineering/PROD-03-update-product/requirements.md": "ec3edcaf1e437b23bb09e64a450ea218295d5f893daaf6af66397b4fcf41655d",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md": "bc5359bad0c320dccd5b6a1804bb04ab8590ddea842443a90c0f904947d46cfb",
+    "engineering/PROD-05-delete-product/requirements.md": "0ff0d0798ba9b7908ec7b91a3ee55ac6c62bb94c20905de07bc7c09eac1a0f37"
+  },
+  "evidence": [],
+  "limitations": [
+    "TLC checks finite request and product domains. Request-shape validation, real HTTP authorization, timing, PostgreSQL execution and payloads are validated outside the model.",
+    "The model can reject an absent ascending key without waiting for later keys, while the implementation's SQL statement may still acquire those locks. It cannot establish exact error precedence or database waiting time.",
+    "Publisher retry, recovery, identity and external availability are inherited from PROD-04."
+  ]
+}

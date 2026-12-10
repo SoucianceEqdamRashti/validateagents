@@ -1,0 +1,24 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "coverage-analysis": "perTest",
+    "timeout-ratio": 3,
+    "additional-timeout": 30000,
+    "concurrency": 4,
+    "configuration": "Release",
+    "project": "Products.Api.csproj",
+    "mutation-level": "Standard",
+    "test-case-filter": "(FullyQualifiedName~ProductBulkUpdate|FullyQualifiedName~ProductUpdateTests|FullyQualifiedName~ProductDeleteTests|FullyQualifiedName~ProductOutboxTests|FullyQualifiedName~ProductPreconditionsTests)&FullyQualifiedName!~ProductBulkUpdatePerformanceTests",
+    "mutate": [
+      "**/Products/BulkUpdate/*.cs",
+      "**/Products/Shared/ProductEndpoints.cs",
+      "**/Products/Shared/ProductPreconditions.cs",
+      "**/Products/Update/UpdateProductEndpoint.cs",
+      "**/Products/Publish/ProductUpdateOutbox.cs",
+      "**/Shared/Persistence/ProductsDbContext.cs"
+    ],
+    "reporters": ["json", "dots"],
+    "verbosity": "info",
+    "thresholds": { "break": 95, "low": 95, "high": 95 }
+  }
+}

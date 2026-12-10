@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/PROD-07-bulk-product-update/models/bulk-update/verification-plan.json",
+  "mutations": [
+    {
+      "id": "allow-denied",
+      "category": "admission",
+      "action": "Begin",
+      "requirementIds": [
+        "PROD-07-ISOLATION"
+      ],
+      "intentIds": [
+        "PROD-07-ISOLATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-ADMISSION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A request denied by authentication can begin protected database work.",
+      "disposition": "run",
+      "before": "/\\ disposition[r] = \"valid\"",
+      "after": "/\\ disposition[r] \\in {\"valid\", \"denied\"}"
+    },
+    {
+      "id": "allow-invalid",
+      "category": "admission",
+      "action": "Begin",
+      "requirementIds": [
+        "PROD-07-VALIDATION"
+      ],
+      "intentIds": [
+        "PROD-07-VALIDATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-ADMISSION-PROP"
+      ],
+      "critical": false,
+      "rationale": "Invalid item content can begin protected database work.",
+      "disposition": "run",
+      "before": "/\\ disposition[r] = \"valid\"",
+      "after": "/\\ disposition[r] \\in {\"valid\", \"invalid\"}"
+    },
+    {
+      "id": "accept-missing-lock",
+      "category": "existence",
+      "action": "Acquire",
+      "requirementIds": [
+        "PROD-07-NOTFOUND"
+      ],
+      "intentIds": [
+        "PROD-07-NOTFOUND-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-PRESENT-PROP"
+      ],
+      "critical": false,
+      "rationale": "The request treats an absent product as a locked row.",
+      "disposition": "run",
+      "before": "/\\ versions[p] # 0",
+      "after": "/\\ (r = \"bulk\" \\/ versions[p] # 0)"
+    },
+    {
+      "id": "skip-last-version",
+      "category": "lost-update",
+      "action": "Stage",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-MATCHING-PROP",
+        "PROD-07-ONE-CONSUMER-PROP"
+      ],
+      "critical": true,
+      "rationale": "A bulk request neglects to compare its last product after a concurrent update.",
+      "disposition": "run",
+      "before": "/\\ \\A p \\in targets[r] : VersionMatches(r, p)",
+      "after": "/\\ \\A p \\in targets[r] : (r = \"bulk\" /\\ (\\A q \\in targets[r] : q <= p)) \\/ VersionMatches(r, p)"
+    },
+    {
+      "id": "partial-product-commit",
+      "category": "atomicity",
+      "action": "Commit",
+      "requirementIds": [
+        "PROD-07-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-07-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-EXACT-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A successful bulk transaction changes only its lowest product while creating every event.",
+      "disposition": "run",
+      "before": "IF p \\in targets[r] THEN IF kind[r] = \"delete\" THEN 0 ELSE versions[p] + 1",
+      "after": "IF p \\in targets[r] /\\ (r # \"bulk\" \\/ (\\A q \\in targets[r] : p <= q)) THEN IF kind[r] = \"delete\" THEN 0 ELSE versions[p] + 1"
+    },
+    {
+      "id": "missing-update-event",
+      "category": "atomicity",
+      "action": "Commit",
+      "requirementIds": [
+        "PROD-07-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-07-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-EXACT-EVENTS-PROP"
+      ],
+      "critical": true,
+      "rationale": "A successful bulk update commits all rows but omits one event.",
+      "disposition": "run",
+      "before": "/\\ events' = events \\cup {Event(r, p) : p \\in targets[r]}",
+      "after": "/\\ events' = events \\cup {Event(r, p) : p \\in {q \\in targets[r] : r # \"bulk\" \\/ (\\E other \\in targets[r] : q < other)}}"
+    },
+    {
+      "id": "mutate-unrequested",
+      "category": "scope",
+      "action": "Commit",
+      "requirementIds": [
+        "PROD-07-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-07-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-EXACT-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A bulk transaction also increments an unrequested existing product.",
+      "disposition": "run",
+      "before": "IF p \\in targets[r] THEN IF kind[r] = \"delete\" THEN 0 ELSE versions[p] + 1",
+      "after": "IF p \\in targets[r] \\/ (r = \"bulk\" /\\ p = 3) THEN IF kind[r] = \"delete\" THEN 0 ELSE versions[p] + 1"
+    },
+    {
+      "id": "persist-on-rollback",
+      "category": "rollback",
+      "action": "Rollback",
+      "requirementIds": [
+        "PROD-07-ROLLBACK"
+      ],
+      "intentIds": [
+        "PROD-07-ROLLBACK-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-EXACT-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "The staged update to the lowest product survives a precommit fault.",
+      "disposition": "run",
+      "before": "/\\ Settle(r, \"rolledBack\")\n    /\\ UNCHANGED catalogue",
+      "after": "/\\ Settle(r, \"rolledBack\")\n    /\\ versions' = [p \\in Products |-> IF r = \"bulk\" /\\ p \\in targets[r] /\\ (\\A q \\in targets[r] : p <= q)\n        THEN versions[p] + 1 ELSE versions[p]]\n    /\\ UNCHANGED events"
+    },
+    {
+      "id": "reverse-peer-lock-order",
+      "category": "deadlock",
+      "action": "Acquire",
+      "requirementIds": [
+        "PROD-07-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-07-CONFLICT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-07-NO-LOCK-CYCLE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A competing bulk acquires rows in descending order while the original bulk acquires them in ascending order.",
+      "disposition": "run",
+      "before": "NextProduct(r, p) == \\A q \\in Remaining(r) : q = p \\/ EarlierProduct(p, q)",
+      "after": "NextProduct(r, p) == \\A q \\in Remaining(r) : q = p \\/ (IF r = \"peer\" THEN EarlierProduct(q, p) ELSE EarlierProduct(p, q))"
+    }
+  ]
+}
