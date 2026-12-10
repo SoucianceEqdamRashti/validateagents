@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -63,27 +64,41 @@ public sealed partial class ProductBulkUpdateTests
         var firstBefore = await ReadAsync(client, first.Id, ct);
         var secondBefore = await ReadAsync(client, second.Id, ct);
         var valid = new BatchItem(first.Id, firstBefore.Tag, "Should not commit", 23m);
-        BatchItem[] invalidItems =
+        (BatchItem Item, string Field)[] invalidItems =
         [
-            valid with { Name = "Duplicate target" },
-            new(second.Id, secondBefore.Tag, "   ", 25m),
-            new(second.Id, secondBefore.Tag, new string('x', 201), 25m),
-            new(second.Id, secondBefore.Tag, "Embedded\0character", 25m),
-            new(second.Id, secondBefore.Tag, "Negative price", -0.01m),
-            new(second.Id, "*", "Wildcard", 25m),
-            new(second.Id, "unquoted", "Malformed version", 25m),
-            new(second.Id, $"W/{secondBefore.Tag}", "Weak version", 25m),
-            new(second.Id, $"{secondBefore.Tag}, {firstBefore.Tag}", "A list is not one version", 25m)
+            (valid with { Name = "Duplicate target" }, "id"),
+            (new(0, secondBefore.Tag, "Zero ID", 25m), "id"),
+            (new(-1, secondBefore.Tag, "Negative ID", 25m), "id"),
+            (new(second.Id, secondBefore.Tag, "   ", 25m), "name"),
+            (new(second.Id, secondBefore.Tag, new string('x', 201), 25m), "name"),
+            (new(second.Id, secondBefore.Tag, "Embedded\0character", 25m), "name"),
+            (new(second.Id, secondBefore.Tag, "Negative price", -0.01m), "price"),
+            (new(second.Id, "*", "Wildcard", 25m), "expectedVersion"),
+            (new(second.Id, "unquoted", "Malformed version", 25m), "expectedVersion"),
+            (new(second.Id, "\"open", "Missing closing quote", 25m), "expectedVersion"),
+            (new(second.Id, "close\"", "Missing opening quote", 25m), "expectedVersion"),
+            (new(second.Id, "\"control\tcharacter\"", "Invalid tag content", 25m), "expectedVersion"),
+            (new(second.Id, $"W/{secondBefore.Tag}", "Weak version", 25m), "expectedVersion"),
+            (new(second.Id, $"{secondBefore.Tag}, {firstBefore.Tag}", "A list is not one version", 25m), "expectedVersion")
         ];
-        foreach (var invalid in invalidItems)
+        foreach (var (invalid, field) in invalidItems)
         {
             observer.StartRequest();
             using var response = await SendBulkAsync(client, [valid, invalid], ct);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Equal(0, observer.Commands);
-            using var details = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            Assert.Contains(details.RootElement.GetProperty("errors").EnumerateObject(),
-                property => property.Name.StartsWith("updates[1].", StringComparison.OrdinalIgnoreCase));
+            await AssertValidationFieldAsync(response, $"updates[1].{field}", ct);
+        }
+
+        observer.StartRequest();
+        using (var missingPrice = await client.PutAsJsonAsync(BulkPath, new
+        {
+            updates = new[] { new { id = second.Id, expectedVersion = secondBefore.Tag, name = "Missing price" } }
+        }, ct))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, missingPrice.StatusCode);
+            Assert.Equal(0, observer.Commands);
+            await AssertValidationFieldAsync(missingPrice, "updates[0].price", ct);
         }
 
         foreach (var malformed in new[] { "{}", """{"updates":null}""", """{"updates":[null]}""",
@@ -99,6 +114,14 @@ public sealed partial class ProductBulkUpdateTests
         Assert.Equal(firstBefore, await ReadAsync(client, first.Id, ct));
         Assert.Equal(secondBefore, await ReadAsync(client, second.Id, ct));
         Assert.Empty(await ReadOutboxAsync(inspector, ct));
+    }
+
+    private static async Task AssertValidationFieldAsync(HttpResponseMessage response, string field, CancellationToken ct)
+    {
+        using var details = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var error = Assert.Single(details.RootElement.GetProperty("errors").EnumerateObject());
+        Assert.Equal(field, error.Name);
+        Assert.False(string.IsNullOrWhiteSpace(Assert.Single(error.Value.EnumerateArray()).GetString()));
     }
 
     [Fact]

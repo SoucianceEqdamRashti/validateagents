@@ -19,6 +19,6 @@
     ],
     "reporters": ["json", "dots"],
     "verbosity": "info",
-    "thresholds": { "break": 0, "low": 90, "high": 95 }
+    "thresholds": { "break": 95, "low": 95, "high": 95 }
   }
 }
