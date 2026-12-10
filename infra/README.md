@@ -84,6 +84,8 @@ Record which package and SQL inputs were verified, whether the actual ZIP upload
 
 The rehearsal identity can publish on the parent Products App Service. The trusted workflow's explicit preview slot target, environment branch policy, and verified database binding are the isolation controls for the rehearsal.
 
+When the trusted preview reports **Separate Azure sandbox rehearsal required**, use **Release Products branch preview** from `main` to record the separate rehearsal after cleanup. Provide the draft PR number, the advisory run, the successful canary run, and the successful cleanup run. Before selecting **cleanup_verified**, a maintainer verifies the sandbox deployment and its corresponding cleanup and independently confirms both Azure pilot groups are absent. The workflow checks the current head and base, GitHub job results, the package and release report, and that the canary used the trusted release workflow and deployment inputs. It links the retained evidence from `products/azure-preview`. A changed head or base needs a new rehearsal. This status records sandbox delivery qualification. The review still records the scope of any hosted feature cases and migration rehearsal.
+
 ### Provision the verification environment
 
 The dedicated preview slot, verification PostgreSQL server, helper resources, and preview-scoped identities and access have standing authorization. Verify the exact affected scopes and seal the what-if before applying. Split any live changes out of a preview plan. A plan that touches shared application infrastructure qualifies for standing authorization only when its effects are demonstrably limited to preview.
