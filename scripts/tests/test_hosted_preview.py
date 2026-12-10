@@ -1,12 +1,70 @@
 import runpy
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "hosted-preview.py"))
 
 
 class HostedPreviewTests(unittest.TestCase):
+    def test_sandbox_report_requires_all_checks_on_the_exact_draft_and_attempt(self):
+        require = MODULE["check_sandbox_report"]
+        report = {"canaryDraft": "35", "expectedCommit": "head", "canaryBaseSha": "base",
+                  "ciRunId": "100", "ciTriggerAttempt": "1", "ciArtifactAttempt": "1",
+                  "ciArtifactId": "101", "packageSha256": "a" * 64,
+                  **dict.fromkeys(MODULE["SANDBOX_CHECKS"], "success")}
+        require(report, 35, "head", "base", 100)
+        for field in report:
+            with self.subTest(field=field), self.assertRaises((ValueError, KeyError)):
+                require(report | {field: "different"}, 35, "head", "base", 100)
+
+    def test_sandbox_readiness_requires_a_current_main_dispatch_and_traceable_evidence(self):
+        review = MODULE["review_evidence"]
+        run = {"head_sha": "base", "event": "workflow_dispatch", "html_url": "https://example.test/run"}
+        request = {"head": {"sha": "candidate"}, "base": {"sha": "base"}}
+        evidence = {"pr": "35", "commit": "candidate", "base": "base", "scope": "sandbox",
+                    "workflowSha": "base", "canaryRun": 100, "cleanupRun": 101, "operator": 5,
+                    "packageSha256": "a" * 64}
+        self.assertIn("Azure sandbox rehearsal passed", review(evidence, 35, request, run))
+        with self.assertRaises(ValueError):
+            review(evidence, 35, request, run | {"event": "workflow_run"})
+        with self.assertRaises(ValueError):
+            review(evidence, 35, request | {"base": {"sha": "new-base"}}, run)
+        with self.assertRaises(ValueError):
+            review(evidence | {"cleanupRun": 0}, 35, request, run)
+
+    def test_sandbox_retention_requires_the_publisher_job_and_matching_pr_artifact(self):
+        review = MODULE["review"]
+        repo = "owner/products"
+        run = {"path": MODULE["PREVIEW_WORKFLOW"], "head_branch": "main", "head_sha": "base",
+               "head_repository": {"full_name": repo}, "event": "workflow_dispatch", "run_attempt": 1,
+               "conclusion": "success", "html_url": f"https://github.com/{repo}/actions/runs/50"}
+        evidence = {"pr": "35", "commit": "candidate", "base": "base", "scope": "sandbox",
+                    "workflowSha": "base", "canaryRun": 100, "cleanupRun": 101, "operator": 5,
+                    "packageSha256": "a" * 64}
+        responses = {
+            "pulls/35": {"state": "open", "head": {"sha": "candidate"}, "base": {"sha": "base", "ref": "main"}},
+            "commits/candidate/status": {"statuses": [{"context": MODULE["READINESS"], "state": "success",
+                                                       "target_url": run["html_url"]}]},
+            "actions/runs/50": run,
+            "actions/runs/50/attempts/1/jobs?per_page=100": {"jobs": []},
+        }
+        with patch.dict("os.environ", {"GITHUB_REPOSITORY": repo}), patch.dict(review.__globals__, {
+            "api": lambda _, path: responses[path],
+            "run_evidence": lambda *_: evidence,
+        }):
+            with self.assertRaisesRegex(ValueError, "sandbox-readiness"):
+                review(35, sandbox_only=True)
+            responses["actions/runs/50/attempts/1/jobs?per_page=100"]["jobs"] = [{
+                "name": "sandbox-readiness", "conclusion": "success",
+                "steps": [{"name": "Record Azure sandbox readiness on the tested commit", "conclusion": "success"}],
+            }]
+            self.assertIn("Azure sandbox rehearsal passed", review(35, sandbox_only=True))
+            evidence["pr"] = "36"
+            with self.assertRaisesRegex(ValueError, "stale or belongs to a different PR"):
+                review(35, sandbox_only=True)
+
     def test_hosted_readiness_requires_storage_disposal_and_exact_evidence(self):
         run = {"head_sha": "workflow", "html_url": "https://example.test/run"}
         request = {"head": {"sha": "candidate"}, "base": {"sha": "base"}}
