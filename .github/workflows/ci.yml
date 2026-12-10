@@ -245,13 +245,18 @@ jobs:
           cd "$scratch"
           export CustomAfterMicrosoftCommonTargets="$scratch/Products.Api.Tests/Support/Mutation/test-assembly-identity.targets"
           dotnet build Products.slnx -c Release --disable-build-servers
+          # Run from the test project so Stryker classifies application paths correctly.
+          cd Products.Api.Tests
           status=0
           output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
-          "$RUNNER_TEMP/stryker/dotnet-stryker" --config-file "$config" "--since:$BASE" \
+          "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "../$config" "--since:$BASE" \
             --skip-version-check --break-on-initial-test-failure --log-to-file \
             --output "$output" || status=$?
-          jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
-            "$output/reports/mutation-report.json" >/dev/null
+          if ! jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
+              "$output/reports/mutation-report.json" >/dev/null; then
+            echo '::error::Stryker did not produce scoreable evidence for the affected scope.'
+            exit 1
+          fi
           printf 'Affected mutation run for merge commit `%s` and base `%s`.\n' \
             "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
