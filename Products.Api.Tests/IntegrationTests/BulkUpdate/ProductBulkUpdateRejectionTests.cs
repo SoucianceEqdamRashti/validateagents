@@ -101,7 +101,15 @@ public sealed partial class ProductBulkUpdateTests
             await AssertValidationFieldAsync(missingPrice, "updates[0].price", ct);
         }
 
-        foreach (var malformed in new[] { "{}", """{"updates":null}""", """{"updates":[null]}""",
+        observer.StartRequest();
+        using (var nullItem = await client.PutAsJsonAsync(BulkPath, new { updates = new BatchItem?[] { null } }, ct))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, nullItem.StatusCode);
+            Assert.Equal(0, observer.Commands);
+            await AssertValidationFieldAsync(nullItem, "updates[0]", ct);
+        }
+
+        foreach (var malformed in new[] { "{}", """{"updates":null}""",
                      """{"updates":[]}""", """{"updates":[{"id":1}]}""", """{"updates":[""" })
         {
             using var content = new StringContent(malformed, Encoding.UTF8, "application/json");
@@ -116,12 +124,32 @@ public sealed partial class ProductBulkUpdateTests
         Assert.Empty(await ReadOutboxAsync(inspector, ct));
     }
 
-    private static async Task AssertValidationFieldAsync(HttpResponseMessage response, string field, CancellationToken ct)
+    private static async Task<string> AssertValidationFieldAsync(HttpResponseMessage response, string field, CancellationToken ct)
     {
         using var details = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         var error = Assert.Single(details.RootElement.GetProperty("errors").EnumerateObject());
         Assert.Equal(field, error.Name);
-        Assert.False(string.IsNullOrWhiteSpace(Assert.Single(error.Value.EnumerateArray()).GetString()));
+        var message = Assert.IsType<string>(Assert.Single(error.Value.EnumerateArray()).GetString());
+        Assert.False(string.IsNullOrWhiteSpace(message));
+        return message;
+    }
+
+    [Fact]
+    [Trait("Obligation", "PROD-07-CONFLICT")]
+    public async Task Empty_opaque_etag_is_well_formed_but_never_matches_a_product_version()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreateFactory();
+        using var client = CreateAuthenticatedClient(factory);
+        await using var inspector = await OpenDatabaseAsync(ct);
+        var product = await SeedProductAsync(inspector, ct);
+        var original = await ReadAsync(client, product.Id, ct);
+
+        using var response = await SendBulkAsync(client, [new(product.Id, "\"\"", "Rejected replacement", 1m)], ct);
+
+        await AssertTargetProblemAsync(response, HttpStatusCode.PreconditionFailed, 0, product.Id, ct);
+        Assert.Equal(original, await ReadAsync(client, product.Id, ct));
+        Assert.Empty(await ReadOutboxAsync(inspector, ct));
     }
 
     [Fact]
@@ -146,6 +174,8 @@ public sealed partial class ProductBulkUpdateTests
         using var oversized = await SendBulkAsync(client, items, ct);
         Assert.Equal(HttpStatusCode.BadRequest, oversized.StatusCode);
         Assert.Equal(0, observer.Commands);
+        var reason = await AssertValidationFieldAsync(oversized, "updates", ct);
+        Assert.Contains("1 and 2", reason, StringComparison.Ordinal);
         Assert.Empty(await ReadOutboxAsync(inspector, ct));
         foreach (var item in items)
             Assert.Equal(item.ExpectedVersion, (await ReadAsync(client, item.Id, ct)).Tag);

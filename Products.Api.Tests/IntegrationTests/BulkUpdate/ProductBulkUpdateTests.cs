@@ -9,6 +9,27 @@ public sealed partial class ProductBulkUpdateTests : ProductUpdateTest
     private const string BulkPath = "/api/products/bulk";
 
     [Fact]
+    [Trait("Obligation", "PROD-07-VALIDATION")]
+    public async Task OpenApi_explains_bulk_versions_rejection_order_and_request_limit()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync("/openapi/v1.json", ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var operation = document.RootElement.GetProperty("paths").GetProperty(BulkPath).GetProperty("put");
+        Assert.True(operation.GetProperty("security")[0].TryGetProperty("ApiKey", out _));
+        var description = operation.GetProperty("description").GetString();
+        Assert.Contains("ETags returned by GET", description);
+        Assert.Contains("first missing or stale product in request order", description);
+        Assert.Contains("256 KiB", description);
+        var responses = operation.GetProperty("responses");
+        foreach (var statusCode in new[] { "200", "400", "401", "404", "412", "413" })
+            Assert.True(responses.TryGetProperty(statusCode, out _), $"Bulk update should document {statusCode}.");
+    }
+
+    [Fact]
     [Trait("Obligation", "PROD-07-COMMIT")]
     [Trait("Obligation", "PROD-07-CONFLICT")]
     public async Task Current_batch_commits_in_request_order_and_replaying_original_tags_changes_nothing()
@@ -68,6 +89,8 @@ public sealed partial class ProductBulkUpdateTests : ProductUpdateTest
         using var details = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         Assert.Equal(index, details.RootElement.GetProperty("index").GetInt32());
         Assert.Equal(productId, details.RootElement.GetProperty("productId").GetInt32());
+        var cause = status == HttpStatusCode.NotFound ? "does not exist" : "version is stale";
+        Assert.Contains(cause, details.RootElement.GetProperty("detail").GetString(), StringComparison.OrdinalIgnoreCase);
     }
 
     private sealed record BatchItem(int Id, string ExpectedVersion, string Name, decimal Price);
