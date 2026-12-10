@@ -73,10 +73,12 @@ function Get-PullRequestFeedback($Registration, $PullRequest, $Ledger) {
             ($_.path -split '@', 2)[0] -ceq ".github/workflows/$workflow"
         } | Sort-Object -Property id -Descending | Select-Object -First 1
         if (!$run -or $run.status -cne 'completed') { continue }
-        # GitHub can omit pull_requests; retain the exact SHA/branch binding and validate reported associations.
-        if ($run.pull_requests.Count -gt 0 -and !($run.pull_requests | Where-Object {
-                $_.number -eq $Registration.pullRequest -and $_.head.sha -ceq $head -and $_.base.sha -ceq $base
-            })) { continue }
+        # A run without a PR association can be observed, but it does not prove a tested base for repair.
+        $associations = @($run['pull_requests'] | Where-Object { $_ })
+        $baseVerified = [bool]($associations | Where-Object {
+            $_.number -eq $Registration.pullRequest -and $_.head.sha -ceq $head -and $_.base.sha -ceq $base
+        } | Select-Object -First 1)
+        if ($associations.Count -gt 0 -and !$baseVerified) { continue }
         if ($run.conclusion -ceq 'success' -and
             !($Ledger.Values | Where-Object { $_.kind -ceq 'ci-failure' -and $_.workflow -ceq $workflow -and $_.state -cin @('sent', 'resolved') })) {
             continue
@@ -92,6 +94,7 @@ function Get-PullRequestFeedback($Registration, $PullRequest, $Ledger) {
             runId = $run.id
             attempt = $run.run_attempt
             conclusion = $run.conclusion
+            canRepair = $baseVerified
             url = "https://github.com/$repo/actions/runs/$($run.id)/attempts/$($run.run_attempt)"
         }
     }
@@ -109,6 +112,7 @@ function Get-PullRequestFeedback($Registration, $PullRequest, $Ledger) {
                 head = $head
                 base = $base
                 reviewId = $review.id
+                canRepair = $true
                 url = "https://github.com/$repo/pull/$($Registration.pullRequest)#pullrequestreview-$($review.id)"
             }
         }
@@ -148,10 +152,13 @@ function Send-CodexFeedback($Registration, $Feedback, $State, [string] $Path, [s
     $State.deliveries[$key] = $record
     Save-FeedbackLedger $Path $State
 
-    $action = if ($Feedback.kind -in @('ci-failure', 'review') -and $Registration.allowDraftPush) {
+    $action = if ($Feedback.kind -in @('ci-failure', 'review') -and $Registration.allowDraftPush -and $Feedback['canRepair']) {
         'Diagnose and delegate where useful. A repair is limited to this draft and the existing engineering task. Obtain required independent review and use an ordinary push to the registered branch only. Existing approvals and retry limits apply.'
     }
     else { 'Read and verify the evidence. Report findings in this thread. This notification carries no write or retry authorization.' }
+    if ($Feedback.kind -in @('ci-failure', 'ci-success') -and !$Feedback['canRepair']) {
+        $action += ' GitHub did not report the tested PR base for this run. Verify only the head and run evidence.'
+    }
     $repo = $Registration.repository
     $number = $Registration.pullRequest
     $message = @"
@@ -206,18 +213,25 @@ function Watch-GitHubEvents([string] $Subscription, [int] $Seconds, [string] $So
         $stdout = $listener.StandardOutput.ReadLineAsync()
         $stderr = $listener.StandardError.ReadLineAsync()
         while ($stdout -or $stderr) {
-            $reads = [Threading.Tasks.Task[]] @($stdout, $stderr).Where({ $null -ne $_ })
-            $completed = [Threading.Tasks.Task]::WhenAny($reads).GetAwaiter().GetResult()
+            $completed = if ($null -eq $stdout) { $stderr }
+                elseif ($null -eq $stderr) { $stdout }
+                else { [Threading.Tasks.Task]::WhenAny($stdout, $stderr).GetAwaiter().GetResult() }
             $line = $completed.GetAwaiter().GetResult()
             if ([object]::ReferenceEquals($completed, $stderr)) {
                 $stderr = if ($null -ne $line) { $listener.StandardError.ReadLineAsync() }
-                if ($line -ceq 'Listening for events.' -and (& $Reconcile)) { return 'complete' }
+                if ($line -ceq 'Listening for events.') {
+                    Write-FeedbackRecord @{ outcome = 'listening'; subject = $Subject }
+                    if (& $Reconcile) { return 'complete' }
+                }
             }
             else {
                 $stdout = if ($null -ne $line) { $listener.StandardOutput.ReadLineAsync() }
                 if (!$line) { continue }
                 $event = $line | ConvertFrom-Json -AsHashtable
-                if ($event.source -ceq $Source -and $event.subject -ceq $Subject -and (& $Reconcile)) { return 'complete' }
+                if ($event.source -ceq $Source -and $event.subject -ceq $Subject) {
+                    Write-FeedbackRecord @{ outcome = 'event'; id = $event.id; type = $event.type }
+                    if (& $Reconcile) { return 'complete' }
+                }
             }
         }
         $listener.WaitForExit()
@@ -301,8 +315,11 @@ function Invoke-CodexFeedback {
                     if ($LASTEXITCODE -ne 0 -or $subscription -cnotmatch '^sub_[a-zA-Z0-9]+\z') { throw 'Could not open the authorized GitHub event subscription.' }
                     if ($subscription -cnotin $existing) { $ownedSubscriptions[$subscription] = $true }
                 }
-                $result = Watch-GitHubEvents $subscription $ListenSeconds "https://api.github.com/repositories/$($repo.id)" "pulls/$($registration.pullRequest)" $reconcile
+                $remaining = [Math]::Max(1, [Math]::Ceiling($WatchMinutes * 60 - $deadline.Elapsed.TotalSeconds))
+                $seconds = [int][Math]::Min($ListenSeconds, $remaining)
+                $result = Watch-GitHubEvents $subscription $seconds "https://api.github.com/repositories/$($repo.id)" "pulls/$($registration.pullRequest)" $reconcile
                 if ($result -ceq 'complete' -or (& $reconcile)) { return }
+                Write-FeedbackRecord @{ outcome = 'reconnecting'; reason = $result }
                 if ($result -ceq 'timeout') {
                     $disconnects = 0
                     continue

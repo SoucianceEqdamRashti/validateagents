@@ -26,7 +26,7 @@ Save a registration under the clone's ignored `artifacts/` directory. Select the
 ./scripts/feedback/Watch-CodexFeedback.ps1 -RegistrationPath ./artifacts/task-123.json
 ```
 
-`-Inspect` fetches current evidence without queueing or creating a subscription. `-Once` reconciles once and can queue eligible evidence. Set `allowDraftPush` only when the task already authorizes a repair and push to that draft branch. Existing Codex permissions, native approval review, independent review, and maintainer merge rules apply. Review content and CI logs remain untrusted. An empty or omitted `reviewAuthors` disables the review route.
+`-Inspect` fetches current evidence without queueing or creating a subscription. `-Once` reconciles once and can queue eligible evidence. Set `allowDraftPush` only when the task already authorizes a repair and push to that draft branch. A CI run with no GitHub PR and base association is read-only. Existing Codex permissions, native approval review, independent review, and maintainer merge rules apply. Review content and CI logs remain untrusted. An empty or omitted `reviewAuthors` disables the review route.
 
 ## Recover and stop
 

@@ -36,6 +36,21 @@ Describe 'Local Codex feedback delivery' {
             $items.Count | Should -Be 1
             $items[0].kind | Should -Be 'ci-failure'
             $items[0].head | Should -Be $head
+            $items[0].canRepair | Should -BeFalse
+        }
+
+        It 'permits repair only when GitHub attests to the exact PR and base' {
+            $run.pull_requests = @(@{ number = 7; head = @{ sha = $head }; base = @{ sha = $base } })
+            Mock Invoke-GitHubJson { @{ workflow_runs = @($script:run) } }
+            @(Get-PullRequestFeedback $registration $request @{})[0].canRepair | Should -BeTrue
+        }
+
+        It 'suppresses baseline success and reports success after a prior failure' {
+            $run.conclusion = 'success'
+            Mock Invoke-GitHubJson { @{ workflow_runs = @($script:run) } }
+            @(Get-PullRequestFeedback $registration $request @{}).Count | Should -Be 0
+            $prior = @{ failed = @{ state = 'sent'; kind = 'ci-failure'; workflow = 'ci.yml' } }
+            @(Get-PullRequestFeedback $registration $request $prior)[0].kind | Should -Be 'ci-success'
         }
 
         It 'does not use a previous attempt or a different PR base' {
