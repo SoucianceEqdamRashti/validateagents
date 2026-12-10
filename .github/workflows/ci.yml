@@ -15,9 +15,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('main-ci-pr-{0}', github.event.pull_request.number) || format('main-ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   application:
-    name: Build and test the API
+    name: Fast API checks
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
@@ -73,57 +77,6 @@ jobs:
         env:
           PRODUCTS_EXPECTED_RELEASE_COMMIT: ${{ github.sha }}
         run: python3 scripts/test-solution.py --no-build --coverage --results-directory TestResults --github-output "$GITHUB_OUTPUT"
-      - name: Check PROD-07 implementation mutations
-        if: ${{ github.event_name == 'pull_request' && steps.integration.outcome == 'success' }}
-        timeout-minutes: 35
-        shell: bash
-        env:
-          PRODUCTS_TEST_ISOLATE_EF_MODEL_CACHE: '1'
-          UseMicrosoftTestingPlatformRunner: 'true'
-          DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
-          MSBUILDDISABLENODEREUSE: '1'
-        run: |
-          config=Products.Api.Tests/Support/Mutation/stryker-prod07.json
-          base=$(git rev-parse HEAD^1)
-          mapfile -t sources < <(jq -er '.["stryker-config"].mutate[] | ":(glob)Products.Api/" + .' "$config")
-          if [[ ${#sources[@]} -eq 0 ]]; then
-            echo 'The PROD-07 mutation scope is empty.'
-            exit 1
-          fi
-          if git diff --quiet "$base" HEAD -- "${sources[@]}" \
-                Products.Api.Tests/IntegrationTests/{BulkUpdate,Update,Delete,Publish}/ \
-                Products.Api.Tests/UnitTests/Update/ Products.Api.Tests/Support/Mutation/ \
-                Products.Api.Tests/Products.Api.Tests.uniqueid .github/workflows/ci.yml; then
-            echo 'No PROD-07 mutation inputs changed.'
-            exit 0
-          fi
-          scope=()
-          mode='full affected scope'
-          if ! git diff --quiet "$base" HEAD -- "${sources[@]}"; then
-            scope=("--since:$base")
-            mode='changed code'
-          fi
-
-          scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
-          trap 'rm -rf -- "$scratch"' EXIT
-          # Stryker 5.2 resolves --since paths under .git/worktrees in linked worktrees.
-          git clone --quiet --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$scratch"
-          git -C "$scratch" checkout --quiet --detach "$GITHUB_SHA"
-          git -C "$scratch" merge-base --is-ancestor "$base" HEAD
-          dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "$RUNNER_TEMP/stryker"
-          cd "$scratch"
-          export CustomAfterMicrosoftCommonTargets="$scratch/Products.Api.Tests/Support/Mutation/test-assembly-identity.targets"
-          dotnet build Products.slnx -c Release --disable-build-servers
-          status=0
-          output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
-          "$RUNNER_TEMP/stryker/dotnet-stryker" --config-file "$config" "${scope[@]}" \
-            --skip-version-check --break-on-initial-test-failure --log-to-file \
-            --output "$output" || status=$?
-          jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
-            "$output/reports/mutation-report.json" >/dev/null
-          printf 'PROD-07 mutation run (%s) for merge commit `%s` and base `%s`.\n' \
-            "$mode" "$GITHUB_SHA" "$base" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
       - name: Report AUTH-01 verification
         if: always()
         shell: pwsh
@@ -162,7 +115,6 @@ jobs:
             TestResults/auth-01/design-coverage.json
             TestResults/auth-01/design-check.log
             TestResults/auth-01/summary.md
-            TestResults/prod07-mutation/reports/mutation-report.json
             artifacts/documentation-links.md
           if-no-files-found: warn
       - name: Generate coverage reports
@@ -209,6 +161,130 @@ jobs:
             ${{ runner.temp }}/release-package/manifest.json
           if-no-files-found: error
           compression-level: 0
+
+  mutation:
+    name: Check affected PROD-07 mutations
+    needs: application
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      disposition: ${{ steps.scope.outputs.disposition }}
+      campaign: ${{ steps.stryker.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Identify affected mutation inputs
+        id: scope
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          config=engineering/PROD-07-bulk-product-update/stryker.json
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD^1) == "$BASE" && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          sources_json=$(jq -er '."stryker-config".mutate | select(type == "array" and length > 0) | .[] | ":(glob)Products.Api/" + .' "$config")
+          mapfile -t sources <<< "$sources_json"
+          git diff --name-only -z "$BASE" HEAD -- "${sources[@]}" \
+            Products.Api.Tests/IntegrationTests/{BulkUpdate,Update,Delete,Publish}/ \
+            Products.Api.Tests/UnitTests/Update/ Products.Api.Tests/Support/{Persistence,Products,Observability}/ \
+            Products.Api.Tests/Support/Authentication/ProductAuthenticationTestSupport.cs \
+            Products.Api.Tests/Support/Mutation/test-assembly-identity.targets \
+            Products.Api.Tests/Products.Api.Tests.{csproj,uniqueid} > "$RUNNER_TEMP/affected-mutation-inputs"
+          if [[ ! -s "$RUNNER_TEMP/affected-mutation-inputs" ]]; then
+            # Compare the tool settings across the relocation as well as future edits.
+            if ! baseline_config=$(git rev-parse --verify "$BASE:$config" 2>/dev/null); then
+              baseline_config=$(git rev-parse --verify "$BASE:Products.Api.Tests/Support/Mutation/stryker-prod07.json")
+            fi
+            if [[ $(git rev-parse "HEAD:$config") != "$baseline_config" ]]; then
+              echo '::error::Mutation settings changed without affected source or tests. Qualify the settings on a reviewed affected scope before merging.'
+              exit 1
+            fi
+            echo 'No affected PROD-07 source or test inputs changed.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'disposition=out-of-scope' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Stryker 5.2 expands --since when a non-C# test-project input changes.
+          git diff --name-only -z "$BASE" HEAD -- Products.Api.Tests/ \
+            ':(exclude,glob)Products.Api.Tests/**/*.cs' > "$RUNNER_TEMP/non-source-mutation-inputs"
+          if [[ -s "$RUNNER_TEMP/non-source-mutation-inputs" ]]; then
+            echo '::error::A non-C# test-project input changed. Stryker would broaden the campaign. Diagnose the affected scope before qualifying this revision.'
+            while IFS= read -r -d '' path; do
+              printf 'Changed input %q\n' "$path"
+            done < "$RUNNER_TEMP/non-source-mutation-inputs"
+            exit 1
+          fi
+          echo 'disposition=affected' >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.scope.outputs.disposition == 'affected'
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Run stock Stryker on the affected scope
+        id: stryker
+        if: steps.scope.outputs.disposition == 'affected'
+        timeout-minutes: 35
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PRODUCTS_TEST_ISOLATE_EF_MODEL_CACHE: '1'
+          UseMicrosoftTestingPlatformRunner: 'true'
+          DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+          MSBUILDDISABLENODEREUSE: '1'
+        run: |
+          config=engineering/PROD-07-bulk-product-update/stryker.json
+          scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
+          trap 'rm -rf -- "$scratch"' EXIT
+          # Stryker 5.2 resolves --since paths under .git/worktrees in linked worktrees.
+          git clone --quiet --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$scratch"
+          git -C "$scratch" checkout --quiet --detach "$GITHUB_SHA"
+          git -C "$scratch" merge-base --is-ancestor "$BASE" HEAD
+          dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "$RUNNER_TEMP/stryker"
+          cd "$scratch"
+          export CustomAfterMicrosoftCommonTargets="$scratch/Products.Api.Tests/Support/Mutation/test-assembly-identity.targets"
+          dotnet build Products.slnx -c Release --disable-build-servers
+          status=0
+          output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
+          "$RUNNER_TEMP/stryker/dotnet-stryker" --config-file "$config" "--since:$BASE" \
+            --skip-version-check --break-on-initial-test-failure --log-to-file \
+            --output "$output" || status=$?
+          jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
+            "$output/reports/mutation-report.json" >/dev/null
+          printf 'Affected mutation run for merge commit `%s` and base `%s`.\n' \
+            "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Retain the native mutation report
+        if: always() && steps.scope.outputs.disposition == 'affected'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prod07-mutation
+          path: TestResults/prod07-mutation/reports/mutation-report.json
+          if-no-files-found: warn
+
+  api-gate:
+    name: Build and test the API
+    if: ${{ always() }}
+    needs: [application, mutation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require fast checks and the applicable mutation result
+        shell: bash
+        env:
+          FAST_RESULT: ${{ needs.application.result }}
+          MUTATION_RESULT: ${{ needs.mutation.result }}
+          DISPOSITION: ${{ needs.mutation.outputs.disposition }}
+          CAMPAIGN: ${{ needs.mutation.outputs.campaign }}
+        run: |
+          [[ "$FAST_RESULT" == success ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$MUTATION_RESULT" == success ]]
+            [[ "$DISPOSITION:$CAMPAIGN" == affected:success || "$DISPOSITION:$CAMPAIGN" == out-of-scope:skipped ]]
+          else
+            [[ "$MUTATION_RESULT" == skipped ]]
+          fi
 
   infrastructure:
     name: Validate infrastructure and documentation
