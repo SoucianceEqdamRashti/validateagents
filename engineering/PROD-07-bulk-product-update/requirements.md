@@ -20,6 +20,7 @@ If a bulk request is malformed, empty, contains duplicate product identifiers, o
 
 - **Risk** high
 - **Acceptance** Return `400`. Accept 1 through `Products:BulkUpdate:MaxProducts` items. The default is 50 and the valid startup configuration range is 1 through 100. For parsed input, report an actionable field or zero-based item index.
+- **Request bounds** Product identifiers must be positive. The endpoint returns `413` for bodies over 256 KiB.
 
 ## PROD-07-VALIDATION
 
@@ -37,6 +38,7 @@ If any requested product is absent when the bulk transaction observes its locked
 
 - **Risk** high
 - **Acceptance** Return `404` with the failing item index and product identifier. Concurrent deletion can produce this outcome. The bulk operation never inserts a missing product.
+- **Failure selection** After request validation, report the first missing or stale product in request order. Its cause selects `404` or `412`.
 **Formal applicability** candidate.
 
 - **PROD-07-NOTFOUND-PI1** (safety) Missing products remain absent following rejection, with no side effects on other targets.

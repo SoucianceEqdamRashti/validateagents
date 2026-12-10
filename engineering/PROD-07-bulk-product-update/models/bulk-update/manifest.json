@@ -222,8 +222,8 @@
     "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.tla": "67b4510c7094e6eab0c25241acbbaa6467a461639d718af58e8d3f0ebb840aaa",
     "engineering/PROD-07-bulk-product-update/models/bulk-update/generated/ProductBulkUpdate.cfg": "b13ecd1b8f8eb713fd7497de6f9431b3985d4bca6c399e64fe69f545e70d3344",
     "engineering/PROD-07-bulk-product-update/models/bulk-update/specification.md": "4a036e449c8a5eb5fe6d102e6190263038c8f3cf5df3b8442b796d9468972f7e",
-    "engineering/PROD-07-bulk-product-update/requirements.md": "7ca60f9a50d3e7b497bc5d104654582b6e8b201ff0aa1c0720aaa765da287869",
-    "engineering/PROD-07-bulk-product-update/verification.md": "b8eed2bcf2978266cfd003b8ef122156c281936d2cacb02bdb54ecff009f2bbe",
+    "engineering/PROD-07-bulk-product-update/requirements.md": "ef4d6921ddb1bcb0073b8112c772db442fde93085d334f7c2d4455cf1323d379",
+    "engineering/PROD-07-bulk-product-update/verification.md": "dbc3d2952e23e27487fed8d489ae24fdd6339dc7340b0defd7fff719d25ec107",
     "engineering/PROD-03-update-product/requirements.md": "ec3edcaf1e437b23bb09e64a450ea218295d5f893daaf6af66397b4fcf41655d",
     "engineering/PROD-04-reliable-product-update-event-publication/requirements.md": "bc5359bad0c320dccd5b6a1804bb04ab8590ddea842443a90c0f904947d46cfb",
     "engineering/PROD-05-delete-product/requirements.md": "0ff0d0798ba9b7908ec7b91a3ee55ac6c62bb94c20905de07bc7c09eac1a0f37"
