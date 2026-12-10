@@ -105,8 +105,11 @@ jobs:
           fi
 
           scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
-          git worktree add --detach "$scratch" HEAD
-          trap 'git -C "$GITHUB_WORKSPACE" worktree remove --force "$scratch"' EXIT
+          trap 'rm -rf -- "$scratch"' EXIT
+          # Stryker 5.2 resolves --since paths under .git/worktrees in linked worktrees.
+          git clone --quiet --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$scratch"
+          git -C "$scratch" checkout --quiet --detach "$GITHUB_SHA"
+          git -C "$scratch" merge-base --is-ancestor "$base" HEAD
           dotnet tool install dotnet-stryker --version 5.2.0 --tool-path "$RUNNER_TEMP/stryker"
           cd "$scratch"
           export CustomAfterMicrosoftCommonTargets="$scratch/Products.Api.Tests/Support/Mutation/test-assembly-identity.targets"
