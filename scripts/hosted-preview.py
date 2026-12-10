@@ -13,6 +13,13 @@ IDENTIFIER = re.compile(r"[A-Z][A-Z0-9-]{2,63}")
 METHODS = {"create": "POST", "read": "GET", "update": "PUT", "delete": "DELETE"}
 MAX_CASES = 12
 READINESS = "products/azure-preview"
+PREVIEW_WORKFLOW = ".github/workflows/branch-preview.yml"
+CI_WORKFLOW = ".github/workflows/ci.yml"
+RELEASE_WORKFLOW = ".github/workflows/release.yml"
+SANDBOX_CHECKS = {
+    "verifyCiPackage", "stackReconciliation", "databaseBootstrap", "publishAndReadiness",
+    "verifyPublishedCommit", "canaryAnonymousAccess",
+}
 
 
 def deployment_scope(paths):
@@ -120,6 +127,13 @@ def review_evidence(evidence, number, request, run):
         raise ValueError("The evidence workflow revision does not match the recorded run.")
     if evidence["scope"] == "documentation":
         return f"Azure deployment inapplicable for `{head}`. [Scope check]({run['html_url']})"
+    if evidence["scope"] == "sandbox":
+        if (run["event"] != "workflow_dispatch" or run["head_sha"] != base
+                or not all(type(evidence.get(key)) is int and evidence[key] > 0
+                           for key in ("canaryRun", "cleanupRun", "operator"))
+                or not re.fullmatch(r"[a-f0-9]{64}", evidence.get("packageSha256") or "")):
+            raise ValueError("The sandbox status requires trusted, current rehearsal evidence.")
+        return f"Azure sandbox rehearsal passed for `{head}`. [Hosted evidence]({run['html_url']})"
     if (evidence["scope"] not in {"feature", "migration"}
             or any(evidence.get(key) != "success" for key in ("deployment", "acceptance", "storage", "disposal"))
             or any(not re.fullmatch(r"[a-f0-9]{64}", evidence.get(key) or "") for key in
@@ -142,7 +156,115 @@ def run_evidence(repository, run_id, artifact, filename):
         return json.loads((Path(directory) / filename).read_text(encoding="utf-8-sig"))
 
 
-def review(number):
+def trusted_preview_run(repo, run):
+    return (run["path"] == PREVIEW_WORKFLOW and run["head_branch"] == "main"
+            and (run.get("head_repository") or {}).get("full_name") == repo)
+
+
+def require_maintainer(repo, actor):
+    login = actor.get("login", "")
+    if actor.get("type") != "User" or not re.fullmatch(r"[A-Za-z0-9-]+", login):
+        raise ValueError("Sandbox evidence must be dispatched by a repository maintainer.")
+    member = api(repo, f"collaborators/{login}/permission")
+    if member["role_name"] not in {"admin", "maintain"} or member["user"]["id"] != actor["id"]:
+        raise ValueError("Sandbox evidence must be dispatched by a repository maintainer.")
+
+
+def require_dispatched_run(repo, run, branch):
+    if (run["path"], run["event"], run["head_branch"], run["run_attempt"], run["conclusion"],
+            (run.get("head_repository") or {}).get("full_name")) != (
+            CI_WORKFLOW, "workflow_dispatch", branch, 1, "success", repo):
+        raise ValueError("Expected a successful first dispatch in the designated repository and branch.")
+    for actor in (run["actor"], run["triggering_actor"]):
+        require_maintainer(repo, actor)
+
+
+def require_job(repo, run_id, job_name, required_steps):
+    jobs = api(repo, f"actions/runs/{run_id}/attempts/1/jobs?per_page=100")["jobs"]
+    matches = [job for job in jobs if job["name"] == job_name]
+    if (len(matches) != 1 or matches[0]["conclusion"] != "success"
+            or not required_steps <= {step["name"] for step in matches[0]["steps"]
+                                      if step["conclusion"] == "success"}):
+        raise ValueError(f"Missing successful GitHub job or required steps for {job_name}.")
+
+
+def delivery_tree(repo, revision):
+    root = api(repo, f"git/commits/{revision}")["tree"]["sha"]
+    entries = api(repo, f"git/trees/{root}")["tree"]
+    directories = {entry["path"]: entry["sha"] for entry in entries if entry["type"] == "tree"}
+    return directories["infra"], directories["azure-stack-tool"]
+
+
+def check_sandbox_report(report, number, head, base, run_id):
+    if ((report["canaryDraft"], report["expectedCommit"], report["canaryBaseSha"], report["ciRunId"],
+         report["ciTriggerAttempt"], report["ciArtifactAttempt"]) != (str(number), head, base, str(run_id), "1", "1")
+            or not re.fullmatch(r"[1-9][0-9]*", report.get("ciArtifactId") or "")
+            or not re.fullmatch(r"[a-f0-9]{64}", report.get("packageSha256") or "")
+            or any(report.get(check) != "success" for check in SANDBOX_CHECKS)):
+        raise ValueError("Sandbox release evidence is incomplete or does not match the current draft and run.")
+
+
+def sandbox(repo, number, advisory_id, canary_id, cleanup_id, output):
+    if len({advisory_id, canary_id, cleanup_id}) != 3 or min(number, advisory_id, canary_id, cleanup_id) < 1:
+        raise ValueError("Provide positive and distinct run IDs for the draft.")
+    request = api(repo, f"pulls/{number}")
+    head, base = request["head"]["sha"], request["base"]["sha"]
+    if (request["state"] != "open" or not request["draft"] or request["base"]["ref"] != "main"
+            or request["head"]["repo"]["full_name"] != repo or request["base"]["repo"]["full_name"] != repo
+            or base != os.environ["GITHUB_SHA"] or api(repo, "git/ref/heads/main")["object"]["sha"] != base):
+        raise ValueError("Sandbox evidence requires a current open same-repository draft against main.")
+    operator = api(repo, f"actions/runs/{os.environ['GITHUB_RUN_ID']}")
+    for actor in (operator["actor"], operator["triggering_actor"]):
+        require_maintainer(repo, actor)
+
+    advisory = api(repo, f"actions/runs/{advisory_id}")
+    if (not trusted_preview_run(repo, advisory) or advisory["head_sha"] != base
+            or advisory["event"] != "workflow_run" or advisory["conclusion"] != "failure"):
+        raise ValueError("Expected the trusted infrastructure advisory for the current base.")
+    observed = run_evidence(repo, advisory_id, "products-preview-checks", "preview-evidence.json")
+    if (str(observed["pr"]), observed["commit"], observed["base"], observed["workflowSha"], observed["scope"]) != (
+            str(number), head, base, base, "infrastructure"):
+        raise ValueError("The trusted advisory does not classify the current draft as needing a sandbox.")
+
+    canary = api(repo, f"actions/runs/{canary_id}")
+    require_dispatched_run(repo, canary, request["head"]["ref"])
+    references = canary.get("referenced_workflows") or []
+    if canary["head_sha"] != head or not any(
+        entry["sha"] == head and entry["path"] == f"{repo}/{RELEASE_WORKFLOW}@{head}" for entry in references
+    ):
+        raise ValueError("The canary did not invoke the release workflow for the exact draft head.")
+    release_blobs = [api(repo, f"contents/{RELEASE_WORKFLOW}?ref={revision}")["sha"] for revision in (head, base)]
+    if release_blobs[0] != release_blobs[1] or delivery_tree(repo, head) != delivery_tree(repo, base):
+        raise ValueError("The release workflow and deployment inputs must match the trusted main revision.")
+    require_job(repo, canary_id, "Rehearse Azure delivery in the sandbox / release", {
+        "Check and reconcile the Azure application stack", "Wait for the private PostgreSQL role bootstrap",
+        "Deploy and verify PostgreSQL-backed readiness", "Verify the published API commit",
+        "Verify the sandbox rejects anonymous product access",
+    })
+    require_job(repo, canary_id, "Rehearse Azure delivery in the sandbox / Verify live workbook telemetry",
+                {"Verify fresh API and PostgreSQL workbook telemetry"})
+    report = run_evidence(repo, canary_id, "products-release-test-results", "live-checks.json")
+    check_sandbox_report(report, number, head, base, canary_id)
+
+    cleanup = api(repo, f"actions/runs/{cleanup_id}")
+    require_dispatched_run(repo, cleanup, "ci/azure-canary-pilot-cleanup")
+    cleanup_ref = api(repo, "git/ref/heads/ci/azure-canary-pilot-cleanup")["object"]["sha"]
+    if (cleanup["head_sha"] != cleanup_ref or cleanup["run_started_at"] < canary["run_started_at"]
+            or cleanup["updated_at"] < canary["updated_at"]):
+        raise ValueError("Cleanup must use the current cleanup revision and complete after the designated canary.")
+    require_job(repo, cleanup_id, "cleanup", {
+        "Admit the exact pilot designated by the operator", "Delete and verify only the tagged pilot resource groups",
+    })
+
+    evidence = {"pr": str(number), "commit": head, "base": base, "workflowSha": base, "scope": "sandbox",
+                "canaryRun": canary_id, "cleanupRun": cleanup_id, "operator": operator["triggering_actor"]["id"],
+                "packageSha256": report["packageSha256"]}
+    output.write_text(json.dumps(evidence), encoding="utf-8")
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as results:
+        print(f"head={head}\nbase={base}", file=results)
+
+
+def review(number, sandbox_only=False):
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
     request = api(repo, f"pulls/{number}")
     if request["state"] != "open" or request["base"]["ref"] != "main":
@@ -157,11 +279,18 @@ def review(number):
         raise ValueError("The readiness status does not reference a run in this repository.")
     run_id = match.group(1)
     run = api(repo, f"actions/runs/{run_id}")
-    if (run["path"] != ".github/workflows/branch-preview.yml" or run["head_branch"] != "main"
-            or run["event"] != "workflow_run" or run["conclusion"] != "success"
-            or (run.get("head_repository") or {}).get("full_name") != repo):
+    if (not trusted_preview_run(repo, run) or run["event"] not in {"workflow_run", "workflow_dispatch"}
+            or run["conclusion"] != "success"):
         raise ValueError("The linked run must be the successful trusted preview workflow from main.")
+    if sandbox_only and run["event"] != "workflow_dispatch":
+        raise ValueError("The existing status does not reference a trusted sandbox publisher.")
+    if run["event"] == "workflow_dispatch":
+        if run["run_attempt"] != 1:
+            raise ValueError("The sandbox status must reference its original publisher attempt.")
+        require_job(repo, run_id, "sandbox-readiness", {"Record Azure sandbox readiness on the tested commit"})
     evidence = run_evidence(repo, run_id, "products-preview-checks", "preview-evidence.json")
+    if (evidence["scope"] == "sandbox") != (run["event"] == "workflow_dispatch"):
+        raise ValueError("The evidence scope does not match the trusted preview trigger.")
     return review_evidence(evidence, number, request, run)
 
 
@@ -175,10 +304,19 @@ def main():
     selector.add_argument("--include-migration", action="store_true")
     reviewer = subcommands.add_parser("review")
     reviewer.add_argument("pr", type=int)
+    reviewer.add_argument("--sandbox-only", action="store_true")
+    sandbox_record = subcommands.add_parser("sandbox")
+    for name in ("pr", "advisory_run", "canary_run", "cleanup_run"):
+        sandbox_record.add_argument(name, type=int)
+    sandbox_record.add_argument("output", type=Path)
     args = parser.parse_args()
-    if args.command == "review":
+    if args.command in {"review", "sandbox"}:
         try:
-            print(review(args.pr))
+            if args.command == "review":
+                print(review(args.pr, args.sandbox_only))
+            else:
+                sandbox(os.environ["GITHUB_REPOSITORY"], args.pr, args.advisory_run, args.canary_run,
+                        args.cleanup_run, args.output)
             return 0
         except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as error:
             parser.exit(1, f"Azure preview readiness: {error}\n")
