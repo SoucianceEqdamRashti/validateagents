@@ -24,6 +24,7 @@ jobs:
       PILOT_TAG: ${{ vars.AZURE_CANARY_PILOT }}
       CANARY_RUN: ${{ vars.AZURE_CANARY_RUN }}
       CANARY_HEAD: ${{ vars.AZURE_CANARY_HEAD }}
+      CANARY_BRANCH: ${{ vars.AZURE_CANARY_BRANCH }}
       PILOT_DEADLINE: ${{ vars.AZURE_CANARY_DEADLINE }}
       CONTROL_ONLY: ${{ inputs.control_only }}
     steps:
@@ -36,9 +37,11 @@ jobs:
           [[ "$CANARY_RUN" =~ ^[1-9][0-9]*$ && "$CANARY_HEAD" =~ ^[0-9a-f]{40}$ &&
             "$PILOT_DEADLINE" =~ ^[1-9][0-9]{9}$ && "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
           (( PILOT_DEADLINE <= $(date -u +%s) + 14400 ))
+          branch="${CANARY_BRANCH:-ci/azure-delivery-canary}"
+          [[ "$branch" == ci/azure-delivery-canary || "$branch" == feature/prod-07-bulk-product-update ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN" | jq -e \
-            --arg sha "$CANARY_HEAD" --argjson repository "$GITHUB_REPOSITORY_ID" --arg control "$CONTROL_ONLY" '
-            .head_repository.id == $repository and .head_branch == "ci/azure-delivery-canary" and .head_sha == $sha
+            --arg sha "$CANARY_HEAD" --arg branch "$branch" --argjson repository "$GITHUB_REPOSITORY_ID" --arg control "$CONTROL_ONLY" '
+            .head_repository.id == $repository and .head_branch == $branch and .head_sha == $sha
               and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"
               and ($control != "true" or .status == "completed")' >/dev/null
       - name: Wait for the scoped canary run to finish
