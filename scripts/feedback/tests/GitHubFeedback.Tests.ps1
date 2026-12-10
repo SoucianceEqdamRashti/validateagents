@@ -64,19 +64,37 @@ Describe 'Local Codex feedback delivery' {
             @(Get-PullRequestFeedback $registration $request @{}).Count | Should -Be 0
         }
 
+        It 'keeps delivering CI outcomes when the reviews endpoint returns an empty page' {
+            $registration.reviewAuthors = @('reviewer')
+            Mock Invoke-GitHubJson { @{ workflow_runs = @($script:run) } }
+            Mock Invoke-GitHubJson {
+                '[[]]' | ConvertFrom-Json -AsHashtable -NoEnumerate
+            } -ParameterFilter { $Endpoint -like '*/reviews?*' }
+            $items = @(Get-PullRequestFeedback $registration $request @{})
+            $items.Count | Should -Be 1
+            $items[0].kind | Should -Be 'ci-failure'
+        }
+
         It 'only routes actionable reviews from registered authors on the current head' {
             $registration.reviewAuthors = @('reviewer')
             Mock Invoke-GitHubJson { @{ workflow_runs = @() } }
             Mock Invoke-GitHubJson {
-                ,@(
-                    @{ id = 8; user = @{ login = 'reviewer' }; commit_id = $head; state = 'CHANGES_REQUESTED' }
-                    @{ id = 9; user = @{ login = 'someone-else' }; commit_id = $head; state = 'CHANGES_REQUESTED' }
-                    @{ id = 10; user = @{ login = 'reviewer' }; commit_id = 'old'; state = 'COMMENTED' }
+                $pages = @(
+                    ,@(
+                        @{ id = 8; user = @{ login = 'reviewer' }; commit_id = $head; state = 'CHANGES_REQUESTED' }
+                        @{ id = 9; user = @{ login = 'someone-else' }; commit_id = $head; state = 'CHANGES_REQUESTED' }
+                    )
+                    ,@(
+                        @{ id = 10; user = @{ login = 'reviewer' }; commit_id = 'old'; state = 'COMMENTED' }
+                        @{ id = 11; user = @{ login = 'reviewer' }; commit_id = $head; state = 'COMMENTED' }
+                    )
                 )
+                ,$pages
             } -ParameterFilter { $Endpoint -like '*/reviews?*' }
             $items = @(Get-PullRequestFeedback $registration $request @{})
-            $items.Count | Should -Be 1
+            $items.Count | Should -Be 2
             $items[0].reviewId | Should -Be 8
+            $items[1].reviewId | Should -Be 11
         }
 
         It 'replays the same outcome with one native queue and one recorded receipt' {
