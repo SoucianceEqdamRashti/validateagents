@@ -303,7 +303,7 @@ function Invoke-StackWorkflow {
     )
     $ErrorActionPreference = 'Stop'
     $directory = $null
-    $report = [ordered]@{ ExitCode = 2; Status = 'PreviewFailed'; Error = $null }
+    $report = [ordered]@{ ExitCode = 2; Status = 'PreviewFailed'; Error = $null; Timings = [ordered]@{} }
     try {
         if (($Scope -eq 'group' -and (!$ResourceGroup -or $Location)) -or
             ($Scope -eq 'sub' -and (!$Location -or $ResourceGroup))) {
@@ -338,7 +338,9 @@ function Invoke-StackWorkflow {
         $report.DenySettingsApplyToChildScopes = [bool]$DenySettingsApplyToChildScopes
         $previewCommand = @('stack-whatif',$Scope,'create','--no-pretty-print','--retention-interval','P1D','--stack-id',$stackId)
         $initialFilesHash = Get-StackPlanHash @() $files @() ''
+        $timer = [Diagnostics.Stopwatch]::StartNew()
         $preview = Invoke-AzJson ($previewCommand + @('--name',"preview-$([guid]::NewGuid().ToString('N'))") + $common) (Join-Path $directory 'what-if')
+        $report.Timings.PreviewSeconds = [Math]::Round($timer.Elapsed.TotalSeconds, 2)
         if ($preview.Error) { throw $preview.Error }
         if ((Get-StackPlanHash @() $files @() '') -ne $initialFilesHash) {
             throw 'The template or parameter files changed during preview.'
@@ -347,6 +349,9 @@ function Invoke-StackWorkflow {
         $previewBody = $preview.Data.properties ?? $preview.Data
         $report.Plan = $plan
         $report.PreviewId = $preview.Data.id
+        $report.PreviewStackId = $previewBody.deploymentStackResourceId
+        $report.StackLastModified = $previewBody.deploymentStackLastModified
+        $report.PreviewDiagnostics = $previewBody.diagnostics
         $report.StackChanges = $previewBody.changes
         $report.Totals = [ordered]@{}
         $actions = [ordered]@{ Created = 'Create'; Modified = 'Modify'; Deleted = 'Delete'; Detached = 'Detach'; Unchanged = 'Unchanged'; Uncertain = 'Uncertain' }
@@ -405,7 +410,10 @@ function Invoke-StackWorkflow {
         $report.ExitCode = 3
         $report.Status = 'DeploymentFailed'
         # The workflow has approved the plan. Suppress the CLI confirmation preamble on stdout.
+        $timer.Restart()
         $deployment = Invoke-AzJson (@('stack',$Scope,'create','--name',$StackName,'--yes') + $common) (Join-Path $directory 'deployment')
+        $report.Timings.ApplySeconds = [Math]::Round($timer.Elapsed.TotalSeconds, 2)
+        $timer.Restart()
         $stack = $deployment.Data.properties ?? $deployment.Data
         $report.Deployment = [ordered]@{
             ExitCode = $deployment.ExitCode; Error = $deployment.Error; Status = $stack.provisioningState
@@ -456,6 +464,7 @@ function Invoke-StackWorkflow {
         }
 
         $report.Reconciliation | Format-Table Resource, Expected, Actual, Result, ResourceId -AutoSize | Out-Host
+        $report.Timings.ReconciliationSeconds = [Math]::Round($timer.Elapsed.TotalSeconds, 2)
         if ($deploymentSucceeded -and !$report.PostPreviewError -and !@($report.Reconciliation | Where-Object Result -NE 'Match').Count) {
             $report.ExitCode = 0
             $report.Status = 'Reconciled'
@@ -470,6 +479,8 @@ function Invoke-StackWorkflow {
             if ($Markdown) {
                 $lines = @('# Azure deployment stack', '', "Status **$($report.Status)**", '', '| Resource ID | Planned action |', '| --- | --- |')
                 $lines += @($report.Plan | ForEach-Object { "| $($_.ResourceId -replace '\|','&#124;') | $($_.PlannedAction) |" })
+                $lines += @('', '| Phase | Seconds |', '| --- | --- |')
+                $lines += @($report.Timings.Keys | ForEach-Object { "| $_ | $($report.Timings[$_]) |" })
                 if ($report.Reconciliation) {
                     $lines += @('', '| Resource ID | Expected | Actual | Result |', '| --- | --- | --- | --- |')
                     $lines += @($report.Reconciliation | ForEach-Object {

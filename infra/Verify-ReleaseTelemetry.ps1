@@ -3,6 +3,8 @@
 param(
     [Parameter(Mandatory)][uri]$AppUrl,
     [Parameter(Mandatory)][string]$WorkbookResourceId,
+    [ValidatePattern('^/subscriptions/[a-f0-9-]{36}/resourceGroups/[\w.()-]+/providers/Microsoft.DBforPostgreSQL/flexibleServers/[a-z0-9-]+$')]
+    [string]$PostgresResourceId,
     [ValidateRange(1, 60)][int]$MaxAttempts = 60,
     [ValidateRange(1, 60)][int]$RetryDelaySeconds = 30
 )
@@ -93,8 +95,32 @@ function Invoke-ProductsTelemetryProbe {
 $started = Invoke-ProductsTelemetryProbe
 Write-Host "Looking for records generated from $started."
 
+$firstWorkbookRows = @{}
+$observingNativeMetrics = [bool]$PostgresResourceId
+$metricNames = 'cpu_percent', 'active_connections'
 for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
     $timeRange = "$started/$([DateTimeOffset]::UtcNow.ToString('o'))"
+    if ($observingNativeMetrics) {
+        try {
+            $range = [Uri]::EscapeDataString($timeRange)
+            $url = "https://management.azure.com$PostgresResourceId/providers/Microsoft.Insights/metrics" +
+                "?api-version=2023-10-01&metricnames=$($metricNames -join ',')&aggregation=Average&interval=PT1M&timespan=$range"
+            $metrics = Invoke-RestMethod -Uri $url -Headers $armHeaders -TimeoutSec 5 -MaximumRedirection 0
+            $fresh = @($metrics.value | Where-Object {
+                $_.name.value -in $metricNames -and @($_.timeseries.data | Where-Object {
+                    $null -ne $_.average -and $_.timeStamp -and
+                    ([DateTimeOffset]$_.timeStamp) -ge ([DateTimeOffset]$started)
+                }).Count
+            } | ForEach-Object { $_.name.value } | Sort-Object -Unique)
+            if ($fresh.Count -eq $metricNames.Count) {
+                Write-Host "Fresh native PostgreSQL metrics first observed at $([DateTimeOffset]::UtcNow.ToString('o'))."
+                $observingNativeMetrics = $false
+            }
+        } catch {
+            Write-Warning 'The advisory native metrics probe was unavailable. Workbook verification continues.'
+            $observingNativeMetrics = $false
+        }
+    }
     $missing = @(foreach ($pane in $panes) {
         $body = @{ query = $pane.query; timespan = $timeRange } | ConvertTo-Json -Compress
         try {
@@ -110,9 +136,17 @@ for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
         if (!$result.tables) { throw "Log Analytics returned no query result for '$($pane.title)'." }
         $rowCount = $result.tables[0].rows.Count
         Write-Host "Attempt $attempt. '$($pane.title)' returned $rowCount row(s)."
-        if (!$rowCount) { $pane.title }
+        if (!$rowCount) {
+            $pane.title
+        } elseif (!$firstWorkbookRows.ContainsKey($pane.title)) {
+            $firstWorkbookRows[$pane.title] = [DateTimeOffset]::UtcNow.ToString('o')
+            Write-Host "Fresh workbook data for '$($pane.title)' first observed at $($firstWorkbookRows[$pane.title])."
+        }
     })
     if (!$missing.Count) {
+        if ($observingNativeMetrics) {
+            Write-Host 'The workbook passed before the advisory native metrics probe observed fresh data for both metrics.'
+        }
         Write-Host 'Fresh API and PostgreSQL telemetry verified in the deployed workbook queries.'
         return
     }

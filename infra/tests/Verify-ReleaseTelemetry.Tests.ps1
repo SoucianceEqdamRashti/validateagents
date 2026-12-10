@@ -2,6 +2,7 @@ BeforeAll {
     $scriptPath = Join-Path $PSScriptRoot '../Verify-ReleaseTelemetry.ps1'
     $workspaceId = '/subscriptions/sub/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/products'
     $workbookId = '/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Insights/workbooks/products'
+    $postgresId = '/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-products-test'
     $paneTitles = 'API requests and failures', 'PostgreSQL CPU, memory and storage', 'PostgreSQL active and failed connections'
     function az {
         $global:LASTEXITCODE = 0
@@ -53,6 +54,43 @@ Describe 'Post-release workbook telemetry' {
     It 'fails when an expected pane remains empty' {
         { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -MaxAttempts 1 } |
             Should -Throw '*No fresh telemetry*'
+    }
+
+    It 'records fresh native metrics alongside workbook results' {
+        Mock Invoke-RestMethod {
+            $seen = [DateTimeOffset]::UtcNow.AddSeconds(1).ToString('o')
+            @{ value = @(
+                @{ name = @{ value = 'cpu_percent' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 0 }) }) }
+                @{ name = @{ value = 'active_connections' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 1 }) }) }
+            ) }
+        } -ParameterFilter { $Uri -like '*/providers/Microsoft.Insights/metrics?*' }
+        $result = & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -PostgresResourceId $postgresId -MaxAttempts 2 6>&1
+        ($result -join " ") | Should -Match 'Fresh native PostgreSQL metrics first observed'
+        ($result -join " ") | Should -Match 'Fresh API and PostgreSQL telemetry verified'
+        Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter {
+            $Uri -like '*/providers/Microsoft.Insights/metrics?*' -and $TimeoutSec -eq 5
+        }
+        $queryState.Calls | Should -Be 6
+    }
+
+    It 'cannot satisfy the workbook gate with native metrics' {
+        Mock Invoke-RestMethod {
+            $seen = [DateTimeOffset]::UtcNow.AddSeconds(1).ToString('o')
+            @{ value = @(
+                @{ name = @{ value = 'cpu_percent' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 1 }) }) }
+                @{ name = @{ value = 'active_connections' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 1 }) }) }
+            ) }
+        } -ParameterFilter { $Uri -like '*/providers/Microsoft.Insights/metrics?*' }
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -PostgresResourceId $postgresId -MaxAttempts 1 } |
+            Should -Throw '*No fresh telemetry*'
+    }
+
+    It 'keeps workbook evidence when the advisory native API is unavailable' {
+        Mock Invoke-RestMethod { throw 'native metric read failed' } -ParameterFilter { $Uri -like '*/providers/Microsoft.Insights/metrics?*' }
+        { & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -PostgresResourceId $postgresId -MaxAttempts 2 -RetryDelaySeconds 1 } |
+            Should -Not -Throw
+        Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter { $Uri -like '*/providers/Microsoft.Insights/metrics?*' }
+        $queryState.Calls | Should -Be 6
     }
 
     It 'waits for API telemetry indexed after the first thirty polls' {
