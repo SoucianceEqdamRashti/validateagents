@@ -110,7 +110,8 @@ function Get-PullRequestFeedback($Registration, $PullRequest, $Ledger) {
 
     $authors = @($Registration['reviewAuthors'] | Where-Object { $_ })
     if ($authors.Count -eq 0) { return }
-    foreach ($page in Invoke-GitHubJson "repos/$repo/pulls/$($Registration.pullRequest)/reviews?per_page=100") {
+    $reviewPages = Invoke-GitHubJson "repos/$repo/pulls/$($Registration.pullRequest)/reviews?per_page=100"
+    foreach ($page in $reviewPages) {
         foreach ($review in $page) {
             if ($review.commit_id -cne $head -or $review.state -cnotin @('CHANGES_REQUESTED', 'COMMENTED') -or
                 $review.user.login -cnotin $authors) { continue }
