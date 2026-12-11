@@ -17,6 +17,8 @@
       "**/Products/Get/GetProductEndpoint.cs",
       "**/Products/Shared/ProductEndpoints.cs",
       "**/Products/Shared/ProductPreconditions.cs",
+      "**/Products/Shared/UpdateProductRequest.cs",
+      "**/Products/Shared/Approval/*.cs",
       "**/Products/Update/UpdateProductEndpoint.cs",
       "**/Products/Publish/ProductUpdateOutbox.cs",
       "**/Shared/Authentication/ApiKeyAuthentication*.cs",

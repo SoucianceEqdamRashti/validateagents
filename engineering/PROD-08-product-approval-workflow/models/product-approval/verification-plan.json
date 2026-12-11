@@ -6,6 +6,7 @@
   "context": [
     "engineering/PROD-08-product-approval-workflow/models/product-approval/specification.md",
     "engineering/PROD-08-product-approval-workflow/models/product-approval/manifest.json",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/mutation-plan.json",
     "engineering/PROD-08-product-approval-workflow/requirements.md",
     "engineering/PROD-08-product-approval-workflow/verification.md",
     "engineering/PROD-03-update-product/requirements.md",
