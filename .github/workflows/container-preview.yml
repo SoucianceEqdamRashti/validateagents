@@ -1,0 +1,116 @@
+name: Container preview pilot
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, converted_to_draft]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Verify the draft in local containers
+    if: >-
+      github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'ci/pilot-runner-preview')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PREVIEW_COMMIT: ${{ github.event.pull_request.head.sha }}
+      PREVIEW_BASE: ${{ github.event.pull_request.base.sha }}
+      PREVIEW_PR: ${{ github.event.pull_request.number }}
+      POSTGRES_IMAGE: docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f
+      ASPNET_IMAGE: mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a4556ed033fa96f984bb7a8d348851cb2d36b1281dd2420070045f664fbb5f94
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Publish the exact draft and prepare its schema
+        env:
+          ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
+        run: |
+          [[ "$PREVIEW_COMMIT" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$PREVIEW_COMMIT" ]]
+          dotnet publish Products.Api/Products.Api.csproj -c Release -o "$RUNNER_TEMP/products" \
+            -p:ReleaseCommitSha="$PREVIEW_COMMIT" -p:PreviewVerifyMigrations=true
+          dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
+          "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
+            --configuration Release --no-build --output "$RUNNER_TEMP/preview.sql"
+          test -s "$RUNNER_TEMP/preview.sql"
+      - name: Run the API and PostgreSQL on the runner
+        run: |
+          start=$(date +%s)
+          name="products-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          database="$name-db"
+          api="$name-api"
+          cleanup() {
+            docker rm -fv "$api" "$database" >/dev/null 2>&1 || true
+            docker network rm "$name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          key=$(openssl rand -hex 32)
+          password=$(openssl rand -hex 24)
+          app_password=$(openssl rand -hex 24)
+          echo "::add-mask::$key"
+          echo "::add-mask::$password"
+          echo "::add-mask::$app_password"
+          hash=$(printf '%s' "$key" | sha256sum | cut -d ' ' -f 1)
+
+          docker network create "$name" >/dev/null
+          docker run -d --name "$database" --network "$name" --network-alias postgres \
+            -e POSTGRES_PASSWORD="$password" -e POSTGRES_DB=products_ci "$POSTGRES_IMAGE" >/dev/null
+          for ((attempt=0; attempt<30; attempt++)); do
+            if docker exec "$database" pg_isready -h 127.0.0.1 -U postgres -d products_ci >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$database" pg_isready -h 127.0.0.1 -U postgres -d products_ci
+          docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/preview.sql"
+          docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 -v "app_password=$app_password" <<'SQL'
+          CREATE ROLE products_app LOGIN PASSWORD :'app_password';
+          GRANT CONNECT ON DATABASE products_ci TO products_app;
+          GRANT USAGE ON SCHEMA public TO products_app;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO products_app;
+          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO products_app;
+          SQL
+
+          docker run -d --name "$api" --network "$name" --user app --publish 127.0.0.1::8080 \
+            --mount "type=bind,src=$RUNNER_TEMP/products,dst=/app,readonly" --workdir /app \
+            -e ASPNETCORE_HTTP_PORTS=8080 -e Database__UseManagedIdentity=false \
+            -e "ConnectionStrings__Products=Host=postgres;Database=products_ci;Username=products_app;Password=$app_password;SSL Mode=Disable" \
+            -e "Authentication__ApiKey__KeyHashes__0=$hash" "$ASPNET_IMAGE" dotnet Products.Api.dll >/dev/null
+          endpoint="http://$(docker port "$api" 8080/tcp)"
+          health=''
+          for ((attempt=0; attempt<30; attempt++)); do
+            health=$(curl --noproxy '*' --silent --fail --max-time 2 "$endpoint/health" || true)
+            if [[ "$health" == Healthy ]]; then break; fi
+            sleep 1
+          done
+          if [[ "$health" != Healthy ]]; then docker logs --tail 20 "$api"; exit 1; fi
+          curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" | jq -e --arg sha "$PREVIEW_COMMIT" '. == {commitSha: $sha}' >/dev/null
+          SLOT_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
+            PREVIEW_CASES="$(jq -c . engineering/PREVIEW-01-standing-preview/acceptance.json)" \
+            pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
+              -Loopback -OutputPath "$RUNNER_TEMP/container-preview.json"
+
+          {
+            echo '## Container preview pilot'
+            echo "Draft #$PREVIEW_PR at $PREVIEW_COMMIT against $PREVIEW_BASE."
+            echo 'Health, exact revision, and the declared HTTP cases passed.'
+            echo "Docker setup and HTTP verification took $(($(date +%s) - start)) seconds."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: container-preview-results
+          path: ${{ runner.temp }}/container-preview.json
+          if-no-files-found: ignore
+          retention-days: 7

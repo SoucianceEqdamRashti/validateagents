@@ -65,6 +65,35 @@ Describe 'Hosted acceptance PowerShell runner' {
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly
     }
 
+    It 'Requires explicit loopback mode before sending a probe key over HTTP' {
+        { & $runner -OutputPath $output -Endpoint 'http://127.0.0.1:8080' -ApiKey $key -CasesJson $cases } | Should -Throw
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+    }
+
+    It 'Runs loopback cases without following redirects or using a proxy' {
+        & $runner -OutputPath $output -Endpoint 'http://127.0.0.1:8080' -ApiKey $key -CasesJson $cases -Loopback
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        @($report.steps | Where-Object { !$_.passed }).Count | Should -Be 0
+        Should -Invoke Invoke-WebRequest -Times 6 -Exactly -ParameterFilter {
+            $Uri.Host -ceq '127.0.0.1' -and $Uri.Port -eq 8080 -and $MaximumRedirection -eq 0 -and $NoProxy
+        }
+    }
+
+    It 'Rejects <address> in loopback mode before sending credentials' -ForEach @(
+        @{ address = 'https://app-products-dev-fixtures-preview.azurewebsites.net' }
+        @{ address = 'http://localhost:8080' }
+        @{ address = 'http://127.0.0.1' }
+        @{ address = 'http://127.0.0.1:0' }
+        @{ address = 'http://127.0.0.1:65536' }
+        @{ address = 'http://127.0.0.1:8080@elsewhere.test' }
+        @{ address = 'http://127.0.0.1:8080/path' }
+        @{ address = 'http://127.0.0.1:8080?query' }
+    ) {
+        { & $runner -OutputPath $output -Endpoint $address -ApiKey $key -CasesJson $cases -Loopback } |
+            Should -Throw '*loopback endpoint*'
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+    }
+
     It 'Requires the created ID to match the deletion evidence fixture in a fresh rehearsal database' {
         { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $cases -RequireSequentialFixtures } |
             Should -Throw

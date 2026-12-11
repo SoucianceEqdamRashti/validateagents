@@ -6,11 +6,19 @@ param(
     [string]$CasesJson = $env:PREVIEW_CASES,
     [string]$ApiKey = $env:PROBE_API_KEY,
     [switch]$RequireSequentialFixtures,
-    [switch]$CleanFixtures
+    [switch]$CleanFixtures,
+    [switch]$Loopback
 )
 $ErrorActionPreference = 'Stop'
-if ($Endpoint -cnotmatch '^https://app-products-dev-[a-z0-9]+-preview\.azurewebsites\.net$' -or
-    $ApiKey -notmatch '^[a-f0-9]{64}$') {
+$requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true }
+if ($Loopback) {
+    if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
+        [int]$Matches[1] -gt 65535 -or $ApiKey -notmatch '^[a-f0-9]{64}$') {
+        throw 'Loopback acceptance requires a numeric IPv4 loopback endpoint with an explicit port and a probe key.'
+    }
+    $requestOptions.NoProxy = $true
+} elseif ($Endpoint -cnotmatch '^https://app-products-dev-[a-z0-9]+-preview\.azurewebsites\.net$' -or
+          $ApiKey -notmatch '^[a-f0-9]{64}$') {
     throw 'The acceptance runner requires the designated dev preview endpoint and probe key.'
 }
 $cases = @(ConvertFrom-Json -InputObject $CasesJson -AsHashtable -NoEnumerate)
@@ -59,7 +67,7 @@ $results = foreach ($case in $cases) {
                     $request.ContentType = 'application/json'
                     $request.Body = @{ name = $name; price = 1 + [int]($action -eq 'update') } | ConvertTo-Json -Compress
                 }
-                $response = Invoke-WebRequest @request -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+                $response = Invoke-WebRequest @request @requestOptions
                 $row.observed = [int]$response.StatusCode
                 if ($row.observed -eq $row.expected) {
                     if ($action -ceq 'create') {
@@ -100,7 +108,7 @@ $results = foreach ($case in $cases) {
             try {
                 $uri = "$Endpoint/api/products/$fixtureId"
                 $headers = @{ Accept = 'application/json'; 'X-API-Key' = $ApiKey }
-                $response = Invoke-WebRequest -Method GET -Uri $uri -Headers $headers -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+                $response = Invoke-WebRequest -Method GET -Uri $uri -Headers $headers @requestOptions
                 if ($response.StatusCode -ne 404) {
                     if ($response.StatusCode -ne 200) { throw 'Fixture could not be checked before cleanup.' }
                     $product = ConvertFrom-Json $response.Content
@@ -109,7 +117,7 @@ $results = foreach ($case in $cases) {
                         throw 'Fixture ownership could not be verified before cleanup.'
                     }
                     $headers['If-Match'] = $tag
-                    $removed = Invoke-WebRequest -Method DELETE -Uri $uri -Headers $headers -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+                    $removed = Invoke-WebRequest -Method DELETE -Uri $uri -Headers $headers @requestOptions
                     if ($removed.StatusCode -ne 204) { throw 'Fixture cleanup was rejected.' }
                     $cleanup = 'delete-acknowledged'
                 }
