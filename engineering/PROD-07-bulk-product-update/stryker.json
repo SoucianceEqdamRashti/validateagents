@@ -2,8 +2,8 @@
   "stryker-config": {
     "test-runner": "mtp",
     "coverage-analysis": "perTest",
-    "timeout-ratio": 3,
-    "additional-timeout": 30000,
+    "timeout-ratio": 1.5,
+    "additional-timeout": 10000,
     "concurrency": 4,
     "configuration": "Release",
     "project": "Products.Api.csproj",
