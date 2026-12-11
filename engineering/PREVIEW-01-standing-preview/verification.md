@@ -35,3 +35,5 @@ For the concurrency comparison, open a disposable draft while an authorized rele
 ## Known limitations
 
 Hosted execution uses the `main` workflow and its restricted environment. Draft CI runs the local checks. An exact hosted rehearsal of a changed trusted workflow follows its adoption to `main`. Respawn exercises the isolated test database. The hosted ordinary feature workflow uses run-owned fixtures and does not have a private reset runner.
+
+<!-- Disposable runner-local overlap comparison. Do not merge this draft. -->
