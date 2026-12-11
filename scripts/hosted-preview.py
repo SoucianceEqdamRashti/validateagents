@@ -13,23 +13,37 @@ IDENTIFIER = re.compile(r"[A-Z][A-Z0-9-]{2,63}")
 METHODS = {"create": "POST", "read": "GET", "update": "PUT", "delete": "DELETE"}
 MAX_CASES = 12
 READINESS = "products/azure-preview"
+DELIVERY_READINESS = "products/azure-delivery"
 PREVIEW_WORKFLOW = ".github/workflows/branch-preview.yml"
 CI_WORKFLOW = ".github/workflows/ci.yml"
 RELEASE_WORKFLOW = ".github/workflows/release.yml"
+STANDING_PREVIEW_INPUTS = (PREVIEW_WORKFLOW, "scripts/hosted-preview.py", "scripts/Invoke-HostedAcceptance.ps1")
 SANDBOX_CHECKS = {
     "verifyCiPackage", "stackReconciliation", "databaseBootstrap", "publishAndReadiness",
     "verifyPublishedCommit", "canaryAnonymousAccess",
 }
+DELIVERY_TEST_ROOTS = {("infra", "tests"), ("azure-stack-tool", "tests"), ("scripts", "tests")}
 
 
-def deployment_scope(paths):
-    paths = [PurePosixPath(path) for path in paths]
-    if any(path.suffix in {".bicep", ".bicepparam"}
-           or path.parts[0] in {"infra", "azure-stack-tool"} and path.suffix not in {".md", ".html"}
-           or path.parts[:2] == (".github", "workflows")
-           or path.as_posix() in {"scripts/hosted-preview.py", "scripts/test-solution.py"}
-           for path in paths):
-        return "infrastructure"
+def delivery_sensitive(path):
+    if path.parts[:2] in DELIVERY_TEST_ROOTS:
+        return False
+    return (path.suffix in {".bicep", ".bicepparam"}
+            or path.parts[0] in {"infra", "azure-stack-tool"} and path.suffix not in {".md", ".html"}
+            or path.parts[:2] == (".github", "workflows")
+            or path.as_posix() in {"scripts/hosted-preview.py", "scripts/test-solution.py",
+                                   "scripts/Invoke-HostedAcceptance.ps1"})
+
+
+def deployment_scope(changed_paths):
+    paths = []
+    delivery_required = False
+    for changed in changed_paths:
+        path = PurePosixPath(changed)
+        if delivery_sensitive(path):
+            delivery_required = True
+        else:
+            paths.append(path)
     migration = any(path.parts[:1] == ("Products.Api",) and "Migrations" in path.parts for path in paths)
     build_files = {"global.json", "Directory.Build.props", "Directory.Build.targets",
                    "Directory.Packages.props", "Products.slnx", "NuGet.config"}
@@ -40,11 +54,12 @@ def deployment_scope(paths):
         elif migration and path.as_posix() == ".gitattributes":
             continue
         elif (path.suffix not in {".md", ".html", ".http", ".c4"}
-              and path.parts[0] not in {"Products.Api.Tests", "Products.Architecture.Tests", "engineering"}):
-            return "unclassified"
+              and path.parts[0] not in {"Products.Api.Tests", "Products.Architecture.Tests", "engineering"}
+              and path.parts[:2] not in DELIVERY_TEST_ROOTS):
+            return "unclassified", delivery_required
     if migration:
-        return "migration"
-    return "feature" if runtime else "documentation"
+        return "migration", delivery_required
+    return ("feature" if runtime else "documentation"), delivery_required
 
 
 def acceptance_paths(paths, migration=False):
@@ -102,7 +117,7 @@ def select(repo, base, head, include_migration=False):
     result = subprocess.check_output(
         ["git", "-C", str(repo), "diff", "--name-only", "-z", "--no-renames", base + "..." + head], text=True)
     paths = [path for path in result.split("\0") if path]
-    scope = deployment_scope(paths)
+    scope, delivery_required = deployment_scope(paths)
     manifest = []
     if scope == "feature" or (include_migration and scope == "migration"):
         for path in acceptance_paths(paths, migration=scope == "migration"):
@@ -116,7 +131,13 @@ def select(repo, base, head, include_migration=False):
                     raise ValueError(f"Unknown requirement {case['requirement']} in {path}.")
                 manifest.append(case)
         validate_cases(manifest)
-    return scope, manifest
+    return scope, manifest, delivery_required
+
+
+def rebaseline_scope(scope):
+    if scope != "feature":
+        raise ValueError("Rebaselining requires a draft with unchanged migration files.")
+    return "migration"
 
 
 def review_evidence(evidence, number, request, run):
@@ -126,7 +147,7 @@ def review_evidence(evidence, number, request, run):
     if evidence["workflowSha"] != run["head_sha"]:
         raise ValueError("The evidence workflow revision does not match the recorded run.")
     if evidence["scope"] == "documentation":
-        return f"Azure deployment inapplicable for `{head}`. [Scope check]({run['html_url']})"
+        return f"Azure application preview inapplicable for `{head}`. [Scope check]({run['html_url']})"
     if evidence["scope"] == "sandbox":
         if (run["event"] != "workflow_dispatch" or run["head_sha"] != base
                 or not all(type(evidence.get(key)) is int and evidence[key] > 0
@@ -134,11 +155,23 @@ def review_evidence(evidence, number, request, run):
                 or not re.fullmatch(r"[a-f0-9]{64}", evidence.get("packageSha256") or "")):
             raise ValueError("The sandbox status requires trusted, current rehearsal evidence.")
         return f"Azure sandbox rehearsal passed for `{head}`. [Hosted evidence]({run['html_url']})"
-    if (evidence["scope"] not in {"feature", "migration"}
-            or any(evidence.get(key) != "success" for key in ("deployment", "acceptance", "storage", "disposal"))
-            or any(not re.fullmatch(r"[a-f0-9]{64}", evidence.get(key) or "") for key in
-                   ("packageSha256", "stackPlanSha256", "baselineSqlSha256", "candidateSqlSha256"))):
-        raise ValueError("Azure deployment, endpoint checks, database assertions and helper cleanup must pass.")
+    scope = evidence["scope"]
+    checks = ("deployment", "acceptance", "storage", "disposal")
+    digests = ("packageSha256", "stackPlanSha256", "baselineSqlSha256", "candidateSqlSha256")
+    if "deliveryRequired" in evidence:
+        if type(evidence["deliveryRequired"]) is not bool:
+            raise ValueError("The delivery evidence requirement must be explicit.")
+        if scope == "feature":
+            checks = ("deployment", "acceptance", "schema")
+            digests = ("packageSha256",)
+            if any(evidence.get(key) not in {None, "", "skipped"} for key in ("storage", "disposal")):
+                raise ValueError("The standing feature preview must not use a migration helper.")
+        elif scope == "migration":
+            checks += ("schema",)
+    if (scope not in {"feature", "migration"}
+            or any(evidence.get(key) != "success" for key in checks)
+            or any(not re.fullmatch(r"[a-f0-9]{64}", evidence.get(key) or "") for key in digests)):
+        raise ValueError("Azure verification is incomplete for the application change scope.")
     return (f"Azure verification passed for `{head}`. Package SHA-256 `{evidence['packageSha256']}`. "
             f"[Hosted evidence]({run['html_url']})")
 
@@ -204,6 +237,15 @@ def check_sandbox_report(report, number, head, base, run_id):
         raise ValueError("Sandbox release evidence is incomplete or does not match the current draft and run.")
 
 
+def check_delivery_advisory(observed, number, head, base):
+    if ((str(observed["pr"]), observed["commit"], observed["base"], observed["workflowSha"]) !=
+            (str(number), head, base, base)
+            or observed.get("rebaseline") is True
+            or (observed.get("deliveryRequired") is not True
+                and not ("deliveryRequired" not in observed and observed["scope"] == "infrastructure"))):
+        raise ValueError("The trusted advisory does not classify the current draft as needing a sandbox.")
+
+
 def sandbox(repo, number, advisory_id, canary_id, cleanup_id, output):
     if len({advisory_id, canary_id, cleanup_id}) != 3 or min(number, advisory_id, canary_id, cleanup_id) < 1:
         raise ValueError("Provide positive and distinct run IDs for the draft.")
@@ -219,12 +261,10 @@ def sandbox(repo, number, advisory_id, canary_id, cleanup_id, output):
 
     advisory = api(repo, f"actions/runs/{advisory_id}")
     if (not trusted_preview_run(repo, advisory) or advisory["head_sha"] != base
-            or advisory["event"] != "workflow_run" or advisory["conclusion"] != "failure"):
-        raise ValueError("Expected the trusted infrastructure advisory for the current base.")
+            or advisory["event"] != "workflow_run" or advisory["conclusion"] not in {"success", "failure"}):
+        raise ValueError("Expected the completed trusted delivery advisory for the current base.")
     observed = run_evidence(repo, advisory_id, "products-preview-checks", "preview-evidence.json")
-    if (str(observed["pr"]), observed["commit"], observed["base"], observed["workflowSha"], observed["scope"]) != (
-            str(number), head, base, base, "infrastructure"):
-        raise ValueError("The trusted advisory does not classify the current draft as needing a sandbox.")
+    check_delivery_advisory(observed, number, head, base)
 
     canary = api(repo, f"actions/runs/{canary_id}")
     require_dispatched_run(repo, canary, request["head"]["ref"])
@@ -236,6 +276,9 @@ def sandbox(repo, number, advisory_id, canary_id, cleanup_id, output):
     release_blobs = [api(repo, f"contents/{RELEASE_WORKFLOW}?ref={revision}")["sha"] for revision in (head, base)]
     if release_blobs[0] != release_blobs[1] or delivery_tree(repo, head) != delivery_tree(repo, base):
         raise ValueError("The release workflow and deployment inputs must match the trusted main revision.")
+    for path in STANDING_PREVIEW_INPUTS:
+        if api(repo, f"contents/{path}?ref={head}")["sha"] != api(repo, f"contents/{path}?ref={base}")["sha"]:
+            raise ValueError("A release sandbox cannot qualify a changed standing preview workflow or runner.")
     require_job(repo, canary_id, "Rehearse Azure delivery in the sandbox / release", {
         "Check and reconcile the Azure application stack", "Wait for the private PostgreSQL role bootstrap",
         "Deploy and verify PostgreSQL-backed readiness", "Verify the published API commit",
@@ -271,7 +314,10 @@ def review(number, sandbox_only=False):
         raise ValueError("Hosted review applies to an open PR targeting main.")
     sha = request["head"]["sha"]
     combined = api(repo, f"commits/{sha}/status")
-    status = next((item for item in combined["statuses"] if item["context"] == READINESS), None)
+    context = DELIVERY_READINESS if sandbox_only else READINESS
+    status = next((item for item in combined["statuses"] if item["context"] == context), None)
+    if sandbox_only and status is None:
+        status = next((item for item in combined["statuses"] if item["context"] == READINESS), None)
     if not status or status["state"] != "success":
         raise ValueError("The current commit has no successful Azure readiness status.")
     match = re.fullmatch(rf"https://github\.com/{re.escape(repo)}/actions/runs/([0-9]+)", status["target_url"] or "")
@@ -282,8 +328,8 @@ def review(number, sandbox_only=False):
     if (not trusted_preview_run(repo, run) or run["event"] not in {"workflow_run", "workflow_dispatch"}
             or run["conclusion"] != "success"):
         raise ValueError("The linked run must be the successful trusted preview workflow from main.")
-    if sandbox_only and run["event"] != "workflow_dispatch":
-        raise ValueError("The existing status does not reference a trusted sandbox publisher.")
+    if sandbox_only != (run["event"] == "workflow_dispatch"):
+        raise ValueError("The status does not reference the required application preview or delivery publisher.")
     if run["event"] == "workflow_dispatch":
         if run["run_attempt"] != 1:
             raise ValueError("The sandbox status must reference its original publisher attempt.")
@@ -302,6 +348,7 @@ def main():
     selector.add_argument("base")
     selector.add_argument("head")
     selector.add_argument("--include-migration", action="store_true")
+    selector.add_argument("--rebaseline", action="store_true")
     reviewer = subcommands.add_parser("review")
     reviewer.add_argument("pr", type=int)
     reviewer.add_argument("--sandbox-only", action="store_true")
@@ -321,9 +368,12 @@ def main():
         except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as error:
             parser.exit(1, f"Azure preview readiness: {error}\n")
     if args.command == "select":
-        scope, manifest = select(args.repo, args.base, args.head, include_migration=args.include_migration)
+        scope, manifest, delivery_required = select(args.repo, args.base, args.head, include_migration=args.include_migration)
+        if args.rebaseline:
+            scope = rebaseline_scope(scope)
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"scope={scope}", file=output)
+            print(f"delivery_required={str(delivery_required).lower()}", file=output)
             print(f"cases={json.dumps(manifest, separators=(',', ':'))}", file=output)
         return 0
 

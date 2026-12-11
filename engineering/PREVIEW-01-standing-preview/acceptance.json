@@ -1,0 +1,11 @@
+[
+  {
+    "id": "PREVIEW-01-AZURE-SMOKE",
+    "requirement": "PREVIEW-01-FEATURE",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "read", "status": 401, "anonymous": true }
+    ]
+  }
+]

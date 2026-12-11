@@ -72,4 +72,33 @@ Describe 'Hosted acceptance PowerShell runner' {
         $report.steps[0].passed | Should -BeFalse
         Should -Invoke Invoke-WebRequest -Times 1 -Exactly
     }
+
+    It 'Cleans an ordinary preview fixture by its verified ID and latest strong ETag' {
+        $simpleCase = '[{"id":"AZURE-READ","requirement":"PROD-READ","steps":[{"action":"create","status":201},{"action":"read","status":200}]}]'
+        Mock Invoke-WebRequest {
+            $script:readCount++
+            @{
+                StatusCode = 200
+                Content = @{ id = 42; name = $script:fixtureName; price = 1 } | ConvertTo-Json
+                Headers = @{ ETag = '"version-' + $script:readCount + '"' }
+            }
+        } -ParameterFilter { $Method -eq 'GET' }
+        & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $simpleCase -CleanFixtures
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.fixtureCleanup | Should -Be 'delete-acknowledged'
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Method -eq 'DELETE' -and $Headers['If-Match'] -ceq '"version-2"' -and $Uri.AbsolutePath -ceq '/api/products/42'
+        }
+    }
+
+    It 'Leaves an unowned fixture untouched and fails the acceptance run' {
+        $simpleCase = '[{"id":"AZURE-READ","requirement":"PROD-READ","steps":[{"action":"create","status":201},{"action":"read","status":200}]}]'
+        Mock Invoke-WebRequest {
+            @{ StatusCode = 200; Content = '{"id":42,"name":"different fixture","price":1}'; Headers = @{ ETag = '"version-1"' } }
+        } -ParameterFilter { $Method -eq 'GET' }
+        { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $simpleCase -CleanFixtures } | Should -Throw
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.fixtureCleanup | Should -Be 'failed'
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly -ParameterFilter { $Method -eq 'DELETE' }
+    }
 }

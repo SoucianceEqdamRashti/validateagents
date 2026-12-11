@@ -8,6 +8,13 @@ MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "hosted-previe
 
 
 class HostedPreviewTests(unittest.TestCase):
+    def test_explicit_rebaseline_admits_only_an_unchanged_schema_feature(self):
+        scope = MODULE["rebaseline_scope"]
+        self.assertEqual("migration", scope("feature"))
+        for rejected in ("migration", "documentation", "unclassified"):
+            with self.assertRaises(ValueError):
+                scope(rejected)
+
     def test_sandbox_report_requires_all_checks_on_the_exact_draft_and_attempt(self):
         require = MODULE["check_sandbox_report"]
         report = {"canaryDraft": "35", "expectedCommit": "head", "canaryBaseSha": "base",
@@ -61,9 +68,29 @@ class HostedPreviewTests(unittest.TestCase):
                 "steps": [{"name": "Record Azure sandbox readiness on the tested commit", "conclusion": "success"}],
             }]
             self.assertIn("Azure sandbox rehearsal passed", review(35, sandbox_only=True))
+            with self.assertRaisesRegex(ValueError, "application preview or delivery publisher"):
+                review(35)
+            responses["commits/candidate/status"]["statuses"].insert(0, {
+                "context": MODULE["DELIVERY_READINESS"], "state": "pending", "target_url": run["html_url"],
+            })
+            with self.assertRaisesRegex(ValueError, "no successful Azure readiness status"):
+                review(35, sandbox_only=True)
+            responses["commits/candidate/status"]["statuses"][0]["state"] = "success"
             evidence["pr"] = "36"
             with self.assertRaisesRegex(ValueError, "stale or belongs to a different PR"):
                 review(35, sandbox_only=True)
+
+    def test_delivery_advisory_is_independent_of_application_scope(self):
+        check = MODULE["check_delivery_advisory"]
+        evidence = {"pr": "35", "commit": "head", "base": "base", "workflowSha": "base",
+                    "scope": "migration", "deliveryRequired": True}
+        check(evidence, 35, "head", "base")
+        check({key: value for key, value in (evidence | {"scope": "infrastructure"}).items()
+               if key != "deliveryRequired"}, 35, "head", "base")
+        for invalid in ({"deliveryRequired": False}, {"deliveryRequired": "true"}, {"base": "stale"},
+                        {"commit": "stale"}, {"workflowSha": "stale"}, {"pr": "36"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check(evidence | invalid, 35, "head", "base")
 
     def test_hosted_readiness_requires_storage_disposal_and_exact_evidence(self):
         run = {"head_sha": "workflow", "html_url": "https://example.test/run"}
@@ -75,6 +102,10 @@ class HostedPreviewTests(unittest.TestCase):
         review = MODULE["review_evidence"]
         self.assertIn("Azure verification passed", review(evidence, 10, request, run))
         self.assertIn("Azure verification passed", review(evidence | {"scope": "feature"}, 10, request, run))
+        self.assertIn("Azure verification passed", review(
+            evidence | {"deliveryRequired": True, "schema": "success"}, 10, request, run))
+        with self.assertRaises(ValueError):
+            review(evidence | {"deliveryRequired": True, "schema": "skipped"}, 10, request, run)
         with self.assertRaises(ValueError):
             review(evidence | {"scope": "feature", "storage": "skipped"}, 10, request, run)
         for field in ("deployment", "acceptance", "storage", "disposal", "base", "commit",
@@ -84,18 +115,42 @@ class HostedPreviewTests(unittest.TestCase):
 
     def test_feature_migration_and_infrastructure_findings_are_distinct(self):
         classify = MODULE["deployment_scope"]
-        self.assertEqual("feature", classify(["Products.Api/Products/Delete/DeleteEndpoint.cs"]))
-        self.assertEqual("migration", classify(["Products.Api/Shared/Persistence/Migrations/New.cs"]))
-        self.assertEqual("migration", classify(["Products.Api/Shared/Persistence/Migrations/New.cs", ".gitattributes"]))
-        self.assertEqual("unclassified", classify(["Products.Api/Shared/Persistence/Migrations/New.cs", "unowned-config.json"]))
-        self.assertEqual("infrastructure", classify(["infra/main.bicep", "Products.Api/Program.cs"]))
-        self.assertEqual("infrastructure", classify(["infra/workbook-queries.json"]))
-        self.assertEqual("infrastructure", classify([".github/workflows/ci.yml", "Products.Api/Program.cs"]))
-        self.assertEqual("infrastructure", classify(["scripts/hosted-preview.py", "Products.Api/Program.cs"]))
-        self.assertEqual("feature", classify(["Directory.Build.props"]))
-        self.assertEqual("unclassified", classify(["unowned-config.json"]))
-        self.assertEqual("unclassified", classify(["Products.Api/Program.cs", "unowned-config.json"]))
-        self.assertEqual("documentation", classify(["README.md"]))
+        for paths, expected in (
+            (["Products.Api/Products/Delete/DeleteEndpoint.cs"], ("feature", False)),
+            (["Products.Api/Shared/Persistence/Migrations/New.cs"], ("migration", False)),
+            (["Products.Api/Shared/Persistence/Migrations/New.cs", ".gitattributes"], ("migration", False)),
+            (["Products.Api/Shared/Persistence/Migrations/New.cs", "unowned-config.json"], ("unclassified", False)),
+            (["infra/main.bicep", "Products.Api/Program.cs"], ("feature", True)),
+            (["infra/workbook-queries.json"], ("documentation", True)),
+            ([".github/workflows/ci.yml", "Products.Api/Program.cs"], ("feature", True)),
+            ([".github/workflows/ci.yml", "Products.Api/Shared/Persistence/Migrations/New.cs"], ("migration", True)),
+            ([".github/workflows/ci.yml", "Products.Api/Program.cs", "unowned-config.json"], ("unclassified", True)),
+            (["scripts/hosted-preview.py", "Products.Api/Program.cs"], ("feature", True)),
+            (["scripts/Invoke-HostedAcceptance.ps1"], ("documentation", True)),
+            (["Products.Api.Tests/ProductTests.cs", "engineering/verification/stryker.json",
+              "infra/tests/Deployment.Tests.ps1", "scripts/tests/test_hosted_preview.py"], ("documentation", False)),
+            (["Directory.Build.props"], ("feature", False)),
+            (["unowned-config.json"], ("unclassified", False)),
+            (["Products.Api/Program.cs", "unowned-config.json"], ("unclassified", False)),
+            (["README.md"], ("documentation", False)),
+        ):
+            with self.subTest(paths=paths):
+                self.assertEqual(expected, classify(paths))
+
+    def test_standing_feature_evidence_requires_same_schema_without_migration_helper_outcomes(self):
+        review = MODULE["review_evidence"]
+        run = {"head_sha": "workflow", "html_url": "https://example.test/run"}
+        request = {"head": {"sha": "candidate"}, "base": {"sha": "base"}}
+        evidence = {"pr": "10", "commit": "candidate", "base": "base", "scope": "feature",
+                    "workflowSha": "workflow", "packageSha256": "a" * 64, "deliveryRequired": True,
+                    "deployment": "success", "acceptance": "success", "schema": "success",
+                    "storage": "skipped", "disposal": "skipped"}
+        self.assertIn("Azure verification passed", review(evidence, 10, request, run))
+        for invalid in ({"schema": "skipped"}, {"deliveryRequired": "false"}, {"packageSha256": "invalid"},
+                        {"acceptance": "failure"}, {"storage": "success"}, {"disposal": "failure"},
+                        {"scope": "migration"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                review(evidence | invalid, 10, request, run)
 
     def test_preview_requires_cases_for_each_changed_feature(self):
         select = MODULE["acceptance_paths"]

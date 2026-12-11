@@ -6,6 +6,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -cne 'true') { throw 'Run verification through the trusted GitHub Actions workflow.' }
+if ($env:PREVIEW_SCOPE -cnotin @('feature', 'migration')) { throw 'Expected an application feature or migration preview.' }
+$migration = $env:PREVIEW_SCOPE -ceq 'migration'
 if ($env:APP_NAME -cnotmatch '^app-products-dev-[a-z0-9]+$' -or
     $env:AZURE_GROUP -notmatch '^[A-Za-z0-9_.()-]+$' -or $env:AZURE_SUBSCRIPTION -notmatch '^[a-f0-9-]{36}$' -or
     $env:REHEARSAL_GROUP -cnotmatch '^rg-products-rehearsal-[a-z0-9-]+$' -or $env:REHEARSAL_GROUP -ieq $env:AZURE_GROUP -or
@@ -46,6 +48,10 @@ function Assert-Draft {
         $request.base.ref -cne 'main' -or $request.head.repo.full_name -cne $env:GITHUB_REPOSITORY -or
         $request.head.sha -cne $env:HEAD -or $request.base.sha -cne $env:BASE) {
         throw 'The draft head or base changed. Start a fresh verification run.'
+    }
+    $currentMain = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
+    if ($LASTEXITCODE -ne 0 -or $currentMain -cne $env:BASE) {
+        throw 'Main moved after preview admission. Start a fresh verification run.'
     }
 }
 
@@ -109,6 +115,40 @@ function Assert-RunHelper($Container) {
     }
 }
 
+function Publish-VerifiedPreview {
+    Assert-Draft
+    $null = Get-VerifiedPreviewSlot
+    $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    Write-Output "::add-mask::$probeKey"
+    $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
+    $probePath = Join-Path $Directory 'probe.key'
+    [IO.File]::WriteAllText($probePath, $probeKey)
+    if ($IsLinux) { [IO.File]::SetUnixFileMode($probePath, 'UserRead,UserWrite') }
+    Invoke-Azure webapp config appsettings set @slotArgs --settings "$probeSetting=$probeDigest" --output none
+    if ((Get-SlotSetting $probeSetting) -cne $probeDigest) { throw 'The verification probe digest was not applied.' }
+    $null = Get-VerifiedPreviewSlot
+    Invoke-Azure webapp start @slotArgs --output none
+    Invoke-Azure webapp deployment source config-zip @slotArgs --src (Join-Path $Directory 'products.zip') --timeout 180 --output none
+
+    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(6)
+    do {
+        $ready = $false
+        try {
+            $health = Invoke-WebRequest "$endpoint/health" -MaximumRedirection 0 -TimeoutSec 10
+            $version = Invoke-RestMethod "$endpoint/version" -MaximumRedirection 0 -TimeoutSec 10
+            $ready = $health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy' -and $version.commitSha -ceq $env:HEAD
+        } catch { }
+        if ($ready) {
+            Assert-Draft
+            $null = Get-VerifiedPreviewSlot
+            "endpoint=$endpoint" >> $env:GITHUB_OUTPUT
+            return
+        }
+        Start-Sleep -Seconds 5
+    } while ([DateTimeOffset]::UtcNow -lt $deadline)
+    throw 'The verification slot did not become healthy at the tested revision.'
+}
+
 if ($Phase -eq 'Deploy') {
     Assert-Draft
     $slotResource = Get-VerifiedPreviewSlot
@@ -125,16 +165,28 @@ if ($Phase -eq 'Deploy') {
         throw 'The verification server identity or private network settings do not match.'
     }
 
-    $verifiedInputs = @{
-        'products.zip' = $env:PACKAGE_DIGEST
-        'baseline.sql' = $env:BASELINE_DIGEST
-        'candidate.sql' = $env:CANDIDATE_DIGEST
+    $verifiedInputs = @{ 'products.zip' = $env:PACKAGE_DIGEST }
+    if ($migration) {
+        $verifiedInputs['baseline.sql'] = $env:BASELINE_DIGEST
+        $verifiedInputs['candidate.sql'] = $env:CANDIDATE_DIGEST
     }
+
     foreach ($asset in $verifiedInputs.GetEnumerator()) {
         if ($asset.Value -cnotmatch '^[a-f0-9]{64}$' -or
             (Get-FileHash -LiteralPath (Join-Path $Directory $asset.Key)).Hash -ine $asset.Value) {
             throw "Verified package or SQL digest mismatch for $($asset.Key)."
         }
+    }
+    if ($env:PREVIEW_REBASELINE -ceq 'true' -and (!$migration -or $env:BASELINE_DIGEST -cne $env:CANDIDATE_DIGEST)) {
+        throw 'Rebaselining requires identical verified base and candidate SQL.'
+    }
+
+    if (!$migration) {
+        Assert-Draft
+        @{ scope = 'feature'; head = $env:HEAD; base = $env:BASE } |
+            ConvertTo-Json | Set-Content -LiteralPath $statePath
+        Publish-VerifiedPreview
+        return
     }
 
     $cases = ConvertFrom-Json -InputObject $env:PREVIEW_CASES
@@ -159,7 +211,6 @@ if ($Phase -eq 'Deploy') {
         location = $server.location
     }
     $parameters.previewPrincipalId = $slotResource.identity.principalId
-
     $parameterPath = Join-Path $Directory 'verification.parameters.json'
     @{
         '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
@@ -206,33 +257,8 @@ if ($Phase -eq 'Deploy') {
     } while ([DateTimeOffset]::UtcNow -lt $deadline)
     if ($logs -cnotcontains 'VERIFICATION_DATABASE_READY') { throw 'The verification database did not become ready.' }
 
-    Assert-Draft
-    $null = Get-VerifiedPreviewSlot
-    $probeKey = [Convert]::ToHexStringLower([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    Write-Output "::add-mask::$probeKey"
-    $probeDigest = [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData([Text.Encoding]::ASCII.GetBytes($probeKey)))
-    $probePath = Join-Path $Directory 'probe.key'
-    [IO.File]::WriteAllText($probePath, $probeKey)
-    if ($IsLinux) { [IO.File]::SetUnixFileMode($probePath, 'UserRead,UserWrite') }
-    Invoke-Azure webapp config appsettings set @slotArgs --settings "$probeSetting=$probeDigest" --output none
-    if ((Get-SlotSetting $probeSetting) -cne $probeDigest) { throw 'The verification probe digest was not applied.' }
-    $null = Get-VerifiedPreviewSlot
-    Invoke-Azure webapp start @slotArgs --output none
-    Invoke-Azure webapp deployment source config-zip @slotArgs --src (Join-Path $Directory 'products.zip') --timeout 180 --output none
-
-    $deadline = [DateTimeOffset]::UtcNow.AddMinutes(6)
-    do {
-        try {
-            $health = Invoke-WebRequest "$endpoint/health" -MaximumRedirection 0 -TimeoutSec 10
-            $version = Invoke-RestMethod "$endpoint/version" -MaximumRedirection 0 -TimeoutSec 10
-            if ($health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy' -and $version.commitSha -ceq $env:HEAD) {
-                "endpoint=$endpoint" >> $env:GITHUB_OUTPUT
-                return
-            }
-        } catch { }
-        Start-Sleep -Seconds 5
-    } while ([DateTimeOffset]::UtcNow -lt $deadline)
-    throw 'The verification slot did not become healthy at the tested revision.'
+    Publish-VerifiedPreview
+    return
 }
 
 if (!(Test-Path -LiteralPath $statePath -PathType Leaf)) {
@@ -240,6 +266,18 @@ if (!(Test-Path -LiteralPath $statePath -PathType Leaf)) {
     throw 'Missing verification run state.'
 }
 $state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
+if (!$migration) {
+    if ($Phase -cne 'Cleanup' -or $state.scope -cne 'feature' -or $state.head -cne $env:HEAD -or $state.base -cne $env:BASE) {
+        throw 'The ordinary preview state does not belong to this cleanup attempt.'
+    }
+    $probePath = Join-Path $Directory 'probe.key'
+    if (Test-Path -LiteralPath $probePath -PathType Leaf) { Remove-Item -LiteralPath $probePath }
+    if ($env:PREVIEW_ACCEPTANCE_SUCCEEDED -cne 'true') {
+        $null = Get-VerifiedPreviewSlot
+        Stop-VerificationSlot
+    }
+    return
+}
 if ($state.stack -cne $stack -or $state.head -cne $env:HEAD -or $state.base -cne $env:BASE) {
     throw 'The verification state does not belong to this workflow attempt.'
 }

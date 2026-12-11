@@ -12,20 +12,24 @@ on:
         type: string
       advisory_run:
         description: Trusted main preview run requesting a separate sandbox
-        required: true
+        required: false
         type: string
       canary_run:
         description: Passing sandbox canary run
-        required: true
+        required: false
         type: string
       cleanup_run:
         description: Passing cleanup or control-only recovery run
-        required: true
+        required: false
         type: string
       cleanup_verified:
         description: I verified this sandbox deployment, its corresponding cleanup, and absence of both pilot groups
-        required: true
+        required: false
         type: boolean
+      rebaseline_ci_run:
+        description: Passing Main CI run for an unchanged-schema draft whose standing preview needs rebaselining
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -34,9 +38,9 @@ jobs:
   candidate:
     if: >-
       github.ref == 'refs/heads/main' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' && inputs.rebaseline_ci_run != '' && !inputs.cleanup_verified))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -47,20 +51,29 @@ jobs:
       pr: ${{ steps.request.outputs.pr }}
       head: ${{ steps.request.outputs.head }}
       base: ${{ steps.request.outputs.base }}
+      ci_run: ${{ steps.request.outputs.ci_run }}
+      ci_completed_at: ${{ steps.request.outputs.ci_completed_at }}
+      rebaseline: ${{ steps.request.outputs.rebaseline }}
       scope: ${{ steps.select.outputs.scope }}
+      delivery_required: ${{ steps.select.outputs.delivery_required }}
       cases: ${{ steps.select.outputs.cases }}
     steps:
       - name: Confirm successful CI belongs to a current same-repository draft
         id: request
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.workflow_run.head_branch }}
-          HEAD: ${{ github.event.workflow_run.head_sha }}
-          RUN_PATH: ${{ github.event.workflow_run.path }}
-          CI_RUN: ${{ github.event.workflow_run.id }}
+          CI_RUN: ${{ github.event.workflow_run.id || inputs.rebaseline_ci_run }}
+          REQUESTED_PR: ${{ inputs.pr }}
         run: |
+          [[ "$CI_RUN" =~ ^[1-9][0-9]*$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .path == ".github/workflows/ci.yml" and .event == "pull_request" and
+            .conclusion == "success" and .head_repository.full_name == $repo
+          ' <<< "$run" >/dev/null
+          HEAD=$(jq -er .head_sha <<< "$run")
+          BRANCH=$(jq -er .head_branch <<< "$run")
           [[ "$HEAD" =~ ^[0-9a-f]{40}$ && "$BRANCH" != main ]]
-          [[ "$RUN_PATH" == .github/workflows/ci.yml ]]
           git check-ref-format "refs/heads/$BRANCH"
           requests=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
             -f state=open -f base=main -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f per_page=100)
@@ -70,15 +83,23 @@ jobs:
             | if length == 1 then .[0] else empty end' <<< "$requests")
           if [[ -z "$request" ]]; then
             echo 'No current same-repository draft matches this successful CI run.'
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
             exit 0
           fi
           base=$(jq -er .base.sha <<< "$request")
           pr=$(jq -er .number <<< "$request")
           [[ "$base" =~ ^[0-9a-f]{40}$ && "$pr" =~ ^[1-9][0-9]*$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN" | jq -e --arg head "$HEAD" --arg base "$base" --argjson pr "$pr" '
+          jq -e --arg head "$HEAD" --arg base "$base" --argjson pr "$pr" '
             any(.pull_requests[]; .number == $pr and .head.sha == $head and .base.sha == $base)
-          ' >/dev/null
-          printf 'pr=%s\nhead=%s\nbase=%s\n' "$pr" "$HEAD" "$base" >> "$GITHUB_OUTPUT"
+          ' <<< "$run" >/dev/null
+          rebaseline=false
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$REQUESTED_PR" == "$pr" ]]
+            rebaseline=true
+          fi
+          finished=$(jq -er '.updated_at | select(test("^[0-9TZ:-]+$"))' <<< "$run")
+          printf 'pr=%s\nhead=%s\nbase=%s\nci_run=%s\nci_completed_at=%s\nrebaseline=%s\n' \
+            "$pr" "$HEAD" "$base" "$CI_RUN" "$finished" "$rebaseline" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.request.outputs.pr != ''
         with:
@@ -97,10 +118,15 @@ jobs:
         env:
           BASE: ${{ steps.request.outputs.base }}
           HEAD: ${{ steps.request.outputs.head }}
+          REBASELINE: ${{ steps.request.outputs.rebaseline }}
         run: |
           git -C candidate merge-base --is-ancestor "$BASE" "$HEAD" ||
             { echo 'Update the draft branch to the current main before preview.'; exit 1; }
-          python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD" --include-migration
+          if [[ "$REBASELINE" == true ]]; then
+            python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD" --include-migration --rebaseline
+          else
+            python3 scripts/hosted-preview.py select candidate "$BASE" "$HEAD" --include-migration
+          fi
 
   package:
     if: needs.candidate.outputs.scope == 'feature' || needs.candidate.outputs.scope == 'migration'
@@ -109,7 +135,6 @@ jobs:
     timeout-minutes: 20
     outputs:
       digest: ${{ steps.package_tests.outputs.digest }}
-      baseline: ${{ steps.migration_sql.outputs.baseline }}
       candidate: ${{ steps.migration_sql.outputs.candidate }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,33 +173,23 @@ jobs:
           (cd "$RUNNER_TEMP/products" && zip -qr "$RUNNER_TEMP/products.zip" .)
           sha256sum "$RUNNER_TEMP/products.zip" | cut -d ' ' -f 1 >> "$results/package-sha256.txt"
           echo "digest=$(cat "$results/package-sha256.txt")" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.candidate.outputs.base }}
-          path: .preview-base
-          persist-credentials: false
-      - name: Generate the exact baseline and candidate migration SQL
+      - name: Generate the exact candidate migration SQL
+        if: needs.candidate.outputs.scope == 'migration'
         id: migration_sql
         env:
           ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
         run: |
           dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
-          dotnet restore .preview-base/Products.Api/Products.Api.csproj
           ef="$RUNNER_TEMP/ef/dotnet-ef"
-          "$ef" migrations script --idempotent --project .preview-base/Products.Api --configuration Release \
-            --output "$RUNNER_TEMP/baseline.sql"
           "$ef" migrations script --idempotent --project Products.Api --configuration Release --no-build \
             --output "$RUNNER_TEMP/candidate.sql"
-          test -s "$RUNNER_TEMP/baseline.sql"
           test -s "$RUNNER_TEMP/candidate.sql"
-          echo "baseline=$(sha256sum "$RUNNER_TEMP/baseline.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           echo "candidate=$(sha256sum "$RUNNER_TEMP/candidate.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: needs.candidate.outputs.scope == 'migration'
         with:
           name: products-rehearsal-sql
-          path: |
-            ${{ runner.temp }}/baseline.sql
-            ${{ runner.temp }}/candidate.sql
+          path: ${{ runner.temp }}/candidate.sql
           if-no-files-found: error
           retention-days: 7
       - name: Retain the branch API test results
@@ -194,9 +209,48 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  baseline:
+    if: needs.candidate.outputs.scope == 'migration'
+    needs: candidate
+    name: Generate trusted baseline migration SQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.sql.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.candidate.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Generate the base schema on a clean runner
+        id: sql
+        env:
+          BASE: ${{ needs.candidate.outputs.base }}
+          ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
+        run: |
+          [[ $(git rev-parse HEAD) == "$BASE" ]]
+          dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
+          "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api --configuration Release \
+            --output "$RUNNER_TEMP/baseline.sql"
+          test -s "$RUNNER_TEMP/baseline.sql"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/baseline.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-rehearsal-baseline
+          path: ${{ runner.temp }}/baseline.sql
+          if-no-files-found: error
+          retention-days: 7
+
   migration:
-    if: needs.candidate.outputs.scope == 'feature' || needs.candidate.outputs.scope == 'migration'
-    needs: [candidate, package]
+    if: >-
+      ${{ !cancelled() && needs.package.result == 'success' &&
+      (needs.candidate.outputs.scope == 'feature' ||
+       (needs.candidate.outputs.scope == 'migration' && needs.baseline.result == 'success')) }}
+    needs: [candidate, package, baseline]
     name: Verify the draft in Azure
     concurrency:
       group: products-azure-release
@@ -223,6 +277,7 @@ jobs:
       REHEARSAL_GROUP: ${{ vars.AZURE_REHEARSAL_RESOURCE_GROUP }}
       VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
       PREVIEW_SCOPE: ${{ needs.candidate.outputs.scope }}
+      PREVIEW_REBASELINE: ${{ needs.candidate.outputs.rebaseline }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ needs.candidate.outputs.pr }}
       HEAD: ${{ needs.candidate.outputs.head }}
@@ -245,8 +300,14 @@ jobs:
           name: products-preview-package
           path: ${{ runner.temp }}/migration
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.candidate.outputs.scope == 'migration'
         with:
           name: products-rehearsal-sql
+          path: ${{ runner.temp }}/migration
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.candidate.outputs.scope == 'migration'
+        with:
+          name: products-rehearsal-baseline
           path: ${{ runner.temp }}/migration
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
@@ -254,13 +315,14 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Install pinned Bicep CLI
+        if: needs.candidate.outputs.scope == 'migration'
         run: az bicep install --version v0.49.2
-      - name: Prepare the verification schema and publish the draft
+      - name: Publish the draft and prepare the schema for migrations
         id: deploy
         shell: pwsh
         env:
           PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
-          BASELINE_DIGEST: ${{ needs.package.outputs.baseline }}
+          BASELINE_DIGEST: ${{ needs.baseline.outputs.digest }}
           CANDIDATE_DIGEST: ${{ needs.package.outputs.candidate }}
           PREVIEW_CASES: ${{ needs.candidate.outputs.cases }}
         run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Deploy -Directory (Join-Path $env:RUNNER_TEMP 'migration')
@@ -276,19 +338,24 @@ jobs:
             $env:PROBE_API_KEY = Get-Content -Raw -LiteralPath $keyFile
             $anonymous = Invoke-WebRequest "$env:SLOT_ENDPOINT/api/products/0" -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
             if ($anonymous.StatusCode -ne 401) { throw 'The preview must reject anonymous product access.' }
-            ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
+            ./scripts/Invoke-HostedAcceptance.ps1 -RequireSequentialFixtures:($env:PREVIEW_SCOPE -ceq 'migration') `
+              -CleanFixtures:($env:PREVIEW_SCOPE -ceq 'feature') `
+              -OutputPath (Join-Path $env:RUNNER_TEMP 'preview-acceptance.json')
           } finally {
             Remove-Item Env:PROBE_API_KEY -ErrorAction SilentlyContinue
             if (Test-Path -LiteralPath $keyFile -PathType Leaf) { Remove-Item -LiteralPath $keyFile }
           }
       - name: Verify the deployed database and expected data
+        if: needs.candidate.outputs.scope == 'migration'
         id: storage
         shell: pwsh
         run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase VerifyDatabase -Directory (Join-Path $env:RUNNER_TEMP 'migration')
-      - name: Remove the verification helper stack
+      - name: Finalize the preview and remove any migration helper
         id: dispose
         if: ${{ always() && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure' || steps.deploy.outcome == 'cancelled') }}
         shell: pwsh
+        env:
+          PREVIEW_ACCEPTANCE_SUCCEEDED: ${{ steps.acceptance.outcome == 'success' }}
         run: ./infra/Invoke-ProductsRehearsal.ps1 -Phase Cleanup -Directory (Join-Path $env:RUNNER_TEMP 'migration')
       - name: Record verified cleanup and the stack plan hash
         id: result
@@ -312,7 +379,7 @@ jobs:
 
   summary:
     if: ${{ always() && needs.candidate.outputs.pr != '' }}
-    needs: [candidate, package, migration]
+    needs: [candidate, package, baseline, migration]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
@@ -330,7 +397,10 @@ jobs:
           PREVIEW_PR: ${{ needs.candidate.outputs.pr }}
           PREVIEW_BASE: ${{ needs.candidate.outputs.base }}
           PREVIEW_SCOPE: ${{ needs.candidate.outputs.scope }}
-          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+          DELIVERY_REQUIRED: ${{ needs.candidate.outputs.delivery_required }}
+          REBASELINE: ${{ needs.candidate.outputs.rebaseline }}
+          CI_RUN_ID: ${{ needs.candidate.outputs.ci_run }}
+          CI_COMPLETED_AT: ${{ needs.candidate.outputs.ci_completed_at }}
           PACKAGE_DIGEST: ${{ needs.package.outputs.digest }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           PREVIEW_RESULT: ${{ needs.migration.result }}
@@ -341,12 +411,17 @@ jobs:
           DISPOSAL_RESULT: ${{ needs.migration.outputs.disposal }}
           STACK_PLAN_HASH: ${{ needs.migration.outputs.plan_hash }}
           CANDIDATE_SQL_DIGEST: ${{ needs.package.outputs.candidate }}
-          BASELINE_SQL_DIGEST: ${{ needs.package.outputs.baseline }}
+          BASELINE_SQL_DIGEST: ${{ needs.baseline.outputs.digest }}
         run: |
           $commit = if ($env:PREVIEW_COMMIT -cmatch '^[0-9a-f]{40}$') { $env:PREVIEW_COMMIT } else { 'Invalid input' }
           $endpoint = if ($env:SLOT_ENDPOINT) { $env:SLOT_ENDPOINT } else { 'Unavailable' }
+          $checked = [DateTimeOffset]::UtcNow
+          $ciFinished = [DateTimeOffset]::MinValue
+          $elapsed = if ([DateTimeOffset]::TryParse($env:CI_COMPLETED_AT, [ref]$ciFinished) -and $ciFinished -le $checked) {
+              [Math]::Round(($checked - $ciFinished).TotalSeconds)
+          }
           $checks = @(
-            @{ name = 'Schema and readiness'; expected = 'Apply reviewed SQL and verify /health and the exact /version commit'; actual = $env:MIGRATION_DEPLOYMENT }
+            @{ name = 'Schema and readiness'; expected = 'Verify migration history, /health and exact /version'; actual = $env:MIGRATION_DEPLOYMENT }
             @{ name = 'Hosted endpoint cases'; expected = 'Anonymous product read returns 401 and the declared HTTP steps pass'; actual = $env:ACCEPTANCE_RESULT }
             @{ name = 'PostgreSQL assertions'; expected = 'Confirm expected migration history and applicable data assertions'; actual = $env:STORAGE_RESULT }
             @{ name = 'Verification helper cleanup'; expected = 'Remove the run-owned helper stack and confirm removal'; actual = $env:DISPOSAL_RESULT }
@@ -372,10 +447,11 @@ jobs:
               "| $($check.name) | $($check.expected) | $actual |"
             }
           )
-          if ($env:PREVIEW_SCOPE -eq 'infrastructure') {
-            $report += '', 'Separate sandbox rehearsal required. This slot run cannot certify an infrastructure apply or schema upgrade.'
+          if ($null -ne $elapsed) { $report += '', "**CI completion to preview report** $elapsed seconds" }
+          if ($env:DELIVERY_REQUIRED -ceq 'true') {
+            $report += '', 'Delivery qualification is tracked independently in products/azure-delivery.'
           }
-          if ($env:PREVIEW_SCOPE -in 'feature', 'migration') {
+          if ($env:PREVIEW_SCOPE -eq 'migration') {
             $report += '', "**Private PostgreSQL verification** $env:STORAGE_RESULT",
               "**Verification helper cleanup** $env:DISPOSAL_RESULT",
               "**Stack plan SHA-256** $env:STACK_PLAN_HASH", "**Baseline SQL SHA-256** $env:BASELINE_SQL_DIGEST",
@@ -406,18 +482,23 @@ jobs:
             commit = $commit
             base = $env:PREVIEW_BASE
             scope = $env:PREVIEW_SCOPE
+            deliveryRequired = $env:DELIVERY_REQUIRED -ceq 'true'
+            rebaseline = $env:REBASELINE -ceq 'true'
             workflowSha = $env:GITHUB_SHA
             ciRunId = $env:CI_RUN_ID
             packageSha256 = $env:PACKAGE_DIGEST
             endpoint = $endpoint
             deployment = $env:PREVIEW_RESULT
             acceptance = $env:ACCEPTANCE_RESULT
+            schema = $env:MIGRATION_DEPLOYMENT
             storage = $env:STORAGE_RESULT
-            disposal = $env:DISPOSAL_RESULT
+            disposal = if ($env:PREVIEW_SCOPE -ceq 'migration') { $env:DISPOSAL_RESULT } else { '' }
+            finalization = $env:DISPOSAL_RESULT
             stackPlanSha256 = $env:STACK_PLAN_HASH
             candidateSqlSha256 = $env:CANDIDATE_SQL_DIGEST
             baselineSqlSha256 = $env:BASELINE_SQL_DIGEST
-            checkedAt = [DateTimeOffset]::UtcNow.ToString('o')
+            elapsedFromCiSeconds = $elapsed
+            checkedAt = $checked.ToString('o')
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'preview-evidence.json')
           $report >> $env:GITHUB_STEP_SUMMARY
           Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'branch-preview-checks.md') -Value $report
@@ -431,7 +512,7 @@ jobs:
           if-no-files-found: error
 
   readiness:
-    if: ${{ always() && github.ref == 'refs/heads/main' && needs.candidate.outputs.pr != '' && needs.candidate.outputs.base != '' }}
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.candidate.outputs.pr != '' && needs.candidate.outputs.base != '' && needs.candidate.outputs.rebaseline != 'true' }}
     needs: [candidate, migration, summary]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -445,7 +526,7 @@ jobs:
       statuses: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.candidate.outputs.scope == 'infrastructure'
+        if: needs.candidate.outputs.delivery_required == 'true'
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
@@ -456,6 +537,7 @@ jobs:
           HEAD: ${{ needs.candidate.outputs.head }}
           BASE: ${{ needs.candidate.outputs.base }}
           SCOPE: ${{ needs.candidate.outputs.scope }}
+          DELIVERY_REQUIRED: ${{ needs.candidate.outputs.delivery_required }}
           RESULT: ${{ needs.migration.result }}
           DEPLOYMENT: ${{ needs.migration.outputs.deployment }}
           ACCEPTANCE: ${{ needs.migration.outputs.acceptance }}
@@ -476,14 +558,11 @@ jobs:
           fi
           if [[ "$SCOPE" == documentation && "$SUMMARY" == success ]]; then
             state=success note='Azure deployment inapplicable for this change'
-          elif [[ "$SCOPE" == infrastructure ]]; then
-            if python3 scripts/hosted-preview.py review "$PR" --sandbox-only; then
-              echo 'A trusted sandbox run already qualified this revision.'
-              exit 0
-            fi
-            state=failure note='Separate Azure sandbox rehearsal required'
           elif [[ "$SCOPE" != feature && "$SCOPE" != migration ]]; then
             state=failure note='Azure scope could not be classified'
+          elif [[ "$SCOPE" == feature && "$RESULT" == success && "$DEPLOYMENT" == success &&
+                   "$ACCEPTANCE" == success && "$DISPOSAL" == success && "$SUMMARY" == success ]]; then
+            state=success note='Standing preview schema, readiness and feature checks passed'
           elif [[ "$RESULT" == success && "$DEPLOYMENT" == success && "$ACCEPTANCE" == success &&
                    "$STORAGE" == success && "$DISPOSAL" == success && "$EVIDENCE" == success &&
                    "$SUMMARY" == success && "$MIGRATION_PLAN" =~ ^[0-9a-f]{64}$ ]]; then
@@ -494,6 +573,11 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
             -f state="$state" -f context=products/azure-preview -f description="$note" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          if [[ "$DELIVERY_REQUIRED" == true ]] && ! python3 scripts/hosted-preview.py review "$PR" --sandbox-only; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+              -f state=pending -f context=products/azure-delivery -f description='Separate Azure delivery qualification required' \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          fi
           [[ "$state" != failure ]]
 
   sandbox-evidence:
@@ -564,5 +648,5 @@ jobs:
             and .base.repo.full_name == $repo and .base.ref == "main" and .base.sha == $base' >/dev/null
           [[ $(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha) == "$BASE" ]]
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
-            -f state=success -f context=products/azure-preview -f description='Separate Azure sandbox rehearsal passed' \
+            -f state=success -f context=products/azure-delivery -f description='Separate Azure sandbox rehearsal passed' \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
