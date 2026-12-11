@@ -53,7 +53,7 @@ public abstract class ProductEndpointTest : IAsyncLifetime
 
     protected WebApplicationFactory<Program> CreateFactory(IReadOnlyList<string> hashes,
         Action<ILoggingBuilder>? configureLogging = null, string environment = "Development",
-        bool verifyMigrationsOnly = false) =>
+        bool verifyMigrationsOnly = false, Action<IWebHostBuilder>? customize = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
@@ -66,7 +66,7 @@ public abstract class ProductEndpointTest : IAsyncLifetime
             {
                 const string hashSection = "Authentication:ApiKey:KeyHashes";
                 var inherited = configuration.Build();
-                using var disposable = inherited as IDisposable;
+                using var disposable = ReferenceEquals(inherited, configuration) ? null : inherited as IDisposable;
                 var settings = inherited.GetSection(hashSection).GetChildren()
                     .ToDictionary(child => child.Path, _ => (string?)null, StringComparer.OrdinalIgnoreCase);
                 for (var index = 0; index < hashes.Count; index++)
@@ -84,6 +84,8 @@ public abstract class ProductEndpointTest : IAsyncLifetime
             {
                 builder.ConfigureLogging(configureLogging);
             }
+
+            customize?.Invoke(builder);
         });
 
     protected HttpClient CreateAuthenticatedClient(WebApplicationFactory<Program> factory)

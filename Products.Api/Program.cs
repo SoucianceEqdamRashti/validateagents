@@ -19,6 +19,13 @@ builder.Services.AddOptions<BulkUpdateOptions>()
     .BindConfiguration(BulkUpdateOptions.SectionName)
     .ValidateDataAnnotations()
     .ValidateOnStart();
+builder.Services.AddOptions<ApprovalEligibility>()
+    .Configure<IConfiguration>(ApprovalEligibility.Configure)
+    .Validate(policy => policy.ProductIds.All(id => id > 0) &&
+        policy.NamePrefixes.All(prefix => !string.IsNullOrWhiteSpace(prefix) && prefix == prefix.Trim()),
+        "Approval eligibility requires positive product IDs and nonblank, trimmed name prefixes.")
+    .ValidateOnStart();
+builder.Services.AddScoped<ProductApprovalWorkflow>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ProductUpdateOutbox>();
 builder.Services.AddHostedService<ProductUpdateDispatcher>();

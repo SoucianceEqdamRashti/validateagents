@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-08-APPROVAL-TRANSACTION",
+  "illustrative": false,
+  "language": "tla",
+  "specification": "engineering/PROD-08-product-approval-workflow/models/product-approval/specification.md",
+  "outputRoot": "engineering/PROD-08-product-approval-workflow/models/product-approval/generated",
+  "requirementsArtifact": "engineering/PROD-08-product-approval-workflow/requirements.md",
+  "architectureArtifact": "engineering/PROD-08-product-approval-workflow/verification.md",
+  "generated": [
+    {
+      "path": "ProductApproval.tla",
+      "sha256": "c0567bd29761ae61251a8470cfa0df0f74e281c681d515b914398b1718cfefc4"
+    },
+    {
+      "path": "ProductApproval.cfg",
+      "sha256": "6d8cd94c0e53f1c2deae7d745f98618d4c1d8a08b14f2f5426f55a27aca6a175"
+    }
+  ],
+  "requirementIds": [
+    "PROD-08-SUBMIT",
+    "PROD-08-PUBLICATION",
+    "PROD-08-AUTHORIZATION",
+    "PROD-08-CONFLICT",
+    "PROD-08-ATOMIC",
+    "PROD-08-REVISE",
+    "PROD-08-REJECT",
+    "PROD-08-VISIBILITY",
+    "PROD-08-ELIGIBILITY",
+    "PROD-08-BULK"
+  ],
+  "actions": [
+    {
+      "id": "PROD-08-MODEL-INITIAL-CATALOGUE",
+      "symbol": "Init",
+      "requirementIds": [
+        "PROD-08-VISIBILITY",
+        "PROD-08-ELIGIBILITY"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-SUBMIT",
+      "symbol": "Submit",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-REVISE",
+        "PROD-08-AUTHORIZATION"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-APPROVE",
+      "symbol": "Approve",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION",
+        "PROD-08-ATOMIC",
+        "PROD-08-CONFLICT",
+        "PROD-08-PUBLICATION"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-REJECT",
+      "symbol": "Reject",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION",
+        "PROD-08-REJECT",
+        "PROD-08-CONFLICT"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-ROLLBACK",
+      "symbol": "RollBack",
+      "requirementIds": [
+        "PROD-08-ATOMIC"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-DELETE",
+      "symbol": "Delete",
+      "requirementIds": [
+        "PROD-08-CONFLICT"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-ORDINARY-WRITE",
+      "symbol": "OrdinaryWrite",
+      "requirementIds": [
+        "PROD-08-ELIGIBILITY"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-COVERED-BULK",
+      "symbol": "BulkAttempt",
+      "requirementIds": [
+        "PROD-08-BULK"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-RESTART",
+      "symbol": "Restart",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-PUBLICATION"
+      ]
+    },
+    {
+      "id": "PROD-08-MODEL-RECOVER",
+      "symbol": "Recover",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-PUBLICATION"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-08-RECOVERY-PROP",
+      "symbol": "RecoveryKeepsDurable",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-SUBMIT-PI1",
+        "PROD-08-PUBLICATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-AUTHORIZATION-PROP",
+      "symbol": "DecisionAuthorization",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-AUTHORIZATION-PI1",
+        "PROD-08-SUBMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-DELETION-PROP",
+      "symbol": "DecisionsPrecedeDeletion",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-CONFLICT-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-ONE-DECISION-PROP",
+      "symbol": "UniqueDecisions",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-TARGET-PROP",
+      "symbol": "ExactDecisionTarget",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-REVISE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-IMMUTABLE-PROP",
+      "symbol": "ImmutableSubmissions",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-SUBMIT-PI1",
+        "PROD-08-REVISE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-HISTORY-PROP",
+      "symbol": "DecisionHistory",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-REVISE-PI1",
+        "PROD-08-REJECT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-ONE-PENDING-PROP",
+      "symbol": "OnePendingRevision",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-REVISE-PI1",
+        "PROD-08-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-CATALOGUE-PROP",
+      "symbol": "CatalogueMatchesApprovals",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-VISIBILITY-PI1",
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-REJECT-PI1",
+        "PROD-08-ELIGIBILITY-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-EVENTS-PROP",
+      "symbol": "ExactEvents",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-REJECT-PI1",
+        "PROD-08-PUBLICATION-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-BULK-PROP",
+      "symbol": "CoveredBulkAtomicity",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-08-BULK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-RESTART-PROP",
+      "symbol": "EventuallyOnline",
+      "kind": "temporal",
+      "propertyIntentIds": [
+        "PROD-08-SUBMIT-PI2"
+      ]
+    }
+  ],
+  "scope": "Governed catalogue visibility, exact revision admission, maker and reviewer separation, deletion fencing, approval and outbox atomicity, mixed bulk rejection and restart recovery.",
+  "assumptions": [
+    "PostgreSQL serializes state transitions against the governed product row and persists each transaction atomically.",
+    "The reserved and public product identifiers are never reused after deletion.",
+    "The product qualifies for approval by operator policy or persisted coverage. Policy matching and credential resolution are checked outside this model.",
+    "The existing outbox dispatcher retains responsibility for confirmation, retry and delivery under PROD-04.",
+    "Weak fairness of the Recover action excludes permanent failure to recover when recovery stays possible. Submission and decision actors have no fairness assumption."
+  ],
+  "bounds": {
+    "domain": "One governed product starts active or reserved with a hidden submission. One ordinary peer, at most two immutable revisions, two distinguishable proposed payloads, and three actor identities. TLC checks complete finite reachability and temporal cycles.",
+    "extent": "Complete finite reachability and temporal cycles."
+  },
+  "observables": [
+    {
+      "id": "PROD-08-CATALOGUE-OBS",
+      "actionIds": [
+        "PROD-08-MODEL-INITIAL-CATALOGUE",
+        "PROD-08-MODEL-SUBMIT",
+        "PROD-08-MODEL-APPROVE",
+        "PROD-08-MODEL-REJECT",
+        "PROD-08-MODEL-DELETE",
+        "PROD-08-MODEL-ORDINARY-WRITE"
+      ],
+      "description": "Catalogue GET observes an active version and representation or the absence of an active product."
+    },
+    {
+      "id": "PROD-08-DECISION-OBS",
+      "actionIds": [
+        "PROD-08-MODEL-SUBMIT",
+        "PROD-08-MODEL-APPROVE",
+        "PROD-08-MODEL-REJECT",
+        "PROD-08-MODEL-DELETE",
+        "PROD-08-MODEL-ROLLBACK"
+      ],
+      "description": "Authorized status reads and independent PostgreSQL queries observe revision identity, exact submitted values, decision details and durable event identity around commit."
+    },
+    {
+      "id": "PROD-08-BULK-OBS",
+      "actionIds": [
+        "PROD-08-MODEL-COVERED-BULK"
+      ],
+      "description": "A covered request fails without a committed change to any target, including an otherwise admissible peer."
+    },
+    {
+      "id": "PROD-08-RECOVERY-OBS",
+      "actionIds": [
+        "PROD-08-MODEL-RESTART",
+        "PROD-08-MODEL-RECOVER"
+      ],
+      "description": "A new host against the same database can observe the pending submission and previously queued events."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.tla",
+    "configuration": [
+      "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.cfg"
+    ],
+    "arguments": [
+      "-tool",
+      "-workers",
+      "1",
+      "-fp",
+      "0"
+    ],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "00719c133ba61793cab74da1f61327adb14bd148a2890df265c25842c4c52c85",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/verification-plan.json": "7eb5e9564a34fd63152636d29db960c5b0e8cb201064216620757dad64bfa19d",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/mutation-plan.json": "69129e4b2ae5419a602584621a50d7d2380020d044580711c745719e9cf3d34b",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.tla": "c0567bd29761ae61251a8470cfa0df0f74e281c681d515b914398b1718cfefc4",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.cfg": "6d8cd94c0e53f1c2deae7d745f98618d4c1d8a08b14f2f5426f55a27aca6a175",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/specification.md": "c422b8b863384b8a3574d92ebf1861e9977925075cfe855e74d4d6b82cdd862e",
+    "engineering/PROD-08-product-approval-workflow/requirements.md": "86c9906fe23015356e15bf5325f3f0bd9a16dea21f4ed90ee9489a5bce6ed750",
+    "engineering/PROD-08-product-approval-workflow/verification.md": "9f9b3644a797ccc11198760ce88c3483cce58aae2f4782e6af915a07b04571bb",
+    "engineering/PROD-03-update-product/requirements.md": "ec3edcaf1e437b23bb09e64a450ea218295d5f893daaf6af66397b4fcf41655d",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md": "bc5359bad0c320dccd5b6a1804bb04ab8590ddea842443a90c0f904947d46cfb",
+    "engineering/PROD-05-delete-product/requirements.md": "0ff0d0798ba9b7908ec7b91a3ee55ac6c62bb94c20905de07bc7c09eac1a0f37",
+    "engineering/PROD-07-bulk-product-update/requirements.md": "ef4d6921ddb1bcb0073b8112c772db442fde93085d334f7c2d4455cf1323d379"
+  },
+  "evidence": [],
+  "limitations": [
+    "The finite graph models one governed product before and after decisions and an ordinary peer in one covered bulk request. Separate models and PostgreSQL tests cover general bulk ordering.",
+    "The model assumes every applicable writer observes consistent operator policy and the common row boundary. Configuration evaluation, credentials, API contracts and real PostgreSQL locking require application evidence.",
+    "Restart fairness is conditional on recovery remaining enabled. Reviewer action and actual event delivery have no liveness claim in this model."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "PROD-08-APPROVAL-TRANSACTION",
+      "manifest": "product-approval/manifest.json",
+      "verificationPlan": "product-approval/verification-plan.json",
+      "mutationPlan": "product-approval/mutation-plan.json"
+    }
+  ]
+}

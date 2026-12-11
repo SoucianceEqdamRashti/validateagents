@@ -1,9 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi;
+using Products.Api.Authentication;
 using Products.Api.Products.Events;
 
 namespace Products.Api.Products;
@@ -16,6 +19,7 @@ internal static class UpdateProductEndpoint
             .WithName(nameof(UpdateProduct))
             .WithSummary("Update a product using its current ETag")
             .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed)
@@ -35,8 +39,10 @@ internal static class UpdateProductEndpoint
             });
     }
 
-    private static async Task<Results<NoContent, NotFound, ValidationProblem, ProblemHttpResult>> UpdateProduct(
-        int id, UpdateProductRequest request, HttpRequest httpRequest, ProductsDbContext database,
+    private static async Task<Results<NoContent, NotFound, ValidationProblem, ProblemHttpResult,
+        ForbidHttpResult, AcceptedAtRoute<ApprovalStatusResponse>>> UpdateProduct(
+        int id, UpdateProductRequest request, HttpContext http, ClaimsPrincipal caller, ProductsDbContext database,
+        IOptions<ApprovalEligibility> eligibility, ProductApprovalWorkflow workflow,
         ILogger<UpdateProductRequest> logger, CancellationToken cancellationToken)
     {
         if (UpdateProductRequest.ContainsNul(request.Name))
@@ -44,21 +50,20 @@ internal static class UpdateProductEndpoint
             return ValidationError(nameof(request.Name), "The name cannot contain a NUL character.");
         }
 
-        var target = database.Products.Where(product => product.Id == id);
-        var version = await target.Select(product => (long?)product.Version)
-            .SingleOrDefaultAsync(cancellationToken);
-        if (version is null)
+        var target = database.Products.Where(product => product.Id == id && !product.IsPendingCreation);
+        var current = await target.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        if (current is null)
         {
             return TypedResults.NotFound();
         }
 
-        if (!httpRequest.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
+        if (!http.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
         {
             return TypedResults.Problem(statusCode: StatusCodes.Status428PreconditionRequired,
                 detail: "Supply the product ETag in the If-Match header.");
         }
 
-        var currentTag = ProductEntityTag.Create(id, version.Value);
+        var currentTag = ProductEntityTag.Create(id, current.Version);
         if (!ProductPreconditions.TryMatchTags(ifMatch, currentTag.Tag.AsSpan(), out var matches))
         {
             return ValidationError(HeaderNames.IfMatch, "Supply valid entity tags without a wildcard.");
@@ -70,8 +75,30 @@ internal static class UpdateProductEndpoint
         }
 
         var name = request.Name.Trim();
+        if (eligibility.Value.RequiresApproval(current, name))
+        {
+            var actor = ApiKeyAuthentication.GetActorId(caller);
+            if (actor is null)
+            {
+                return TypedResults.Forbid(authenticationSchemes: [ApiKeyAuthentication.Scheme]);
+            }
+
+            http.Response.Headers.CacheControl = "no-store";
+            await using var staging = await database.Database.BeginTransactionAsync(cancellationToken);
+            var locked = await workflow.LockProductAsync(id, cancellationToken);
+            if (locked is null || locked.Version != current.Version)
+            {
+                return TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed);
+            }
+
+            var submission = await workflow.StageAsync(locked, name, request.Price, actor, cancellationToken);
+            await staging.CommitAsync(cancellationToken);
+            return workflow.Submitted(submission);
+        }
+
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        var updated = await target.Where(product => product.Version == version.Value)
+        // Staging keeps the active ETag, so the latest submission separately fences this immediate write.
+        var updated = await target.Where(product => product.Version == current.Version && product.LatestApprovalId == null)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(product => product.Name, name)
                 .SetProperty(product => product.Price, request.Price)
@@ -86,7 +113,7 @@ internal static class UpdateProductEndpoint
         {
             EventId = Guid.NewGuid(),
             ProductId = id,
-            ProductVersion = version.Value + 1,
+            ProductVersion = current.Version + 1,
             Name = name,
             Price = request.Price
         };
