@@ -35,4 +35,31 @@ public sealed class PreviewMigrationTests : ProductEndpointTest
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Preview_rejects_migration_history_left_by_a_different_draft()
+    {
+        await using (var application = CreateFactory())
+        {
+            using var client = application.CreateClient();
+        }
+
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var connection = CreateDatabaseConnection();
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+            VALUES ('20990101000000_OtherDraft', '10.0.0')
+            """;
+        await command.ExecuteNonQueryAsync(cancellationToken);
+
+        await using var preview = CreateFactory(verifyMigrationsOnly: true);
+        var exception = Assert.Throws<InvalidOperationException>(() => preview.CreateClient());
+        Assert.Contains("unexpected migration history", exception.Message);
+        command.CommandText = """
+            SELECT COUNT(*) FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20990101000000_OtherDraft'
+            """;
+        Assert.Equal(1L, await command.ExecuteScalarAsync(cancellationToken));
+    }
 }

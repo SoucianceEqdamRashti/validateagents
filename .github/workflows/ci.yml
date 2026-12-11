@@ -192,10 +192,31 @@ jobs:
             Products.Api.Tests/Support/Authentication/ProductAuthenticationTestSupport.cs \
             Products.Api.Tests/Support/Mutation/test-assembly-identity.targets \
             Products.Api.Tests/Products.Api.Tests.{csproj,uniqueid} > "$RUNNER_TEMP/affected-mutation-inputs"
-          if [[ ! -s "$RUNNER_TEMP/affected-mutation-inputs" ]]; then
+          mapfile -d '' -t changed_inputs < "$RUNNER_TEMP/affected-mutation-inputs"
+          git diff --name-only -z "$BASE" HEAD -- Products.Api.Tests/ \
+            ':(exclude,glob)Products.Api.Tests/**/*.cs' > "$RUNNER_TEMP/non-source-mutation-inputs"
+          mapfile -d '' -t non_source_inputs < "$RUNNER_TEMP/non-source-mutation-inputs"
+          test_project=Products.Api.Tests/Products.Api.Tests.csproj
+          respawn_test=Products.Api.Tests/IntegrationTests/Shared/Persistence/PostgreSqlRespawnTests.cs
+          respawn_reference='    <PackageReference Include="Respawn" Version="7.0.0" PrivateAssets="all" />'
+          isolated_respawn=false
+          # The preview reset regression is outside this PROD-07 campaign. Admit only its exact package addition.
+          if [[ "${#changed_inputs[@]}" == 1 && "${changed_inputs[0]}" == "$test_project" &&
+                "${#non_source_inputs[@]}" == 1 && "${non_source_inputs[0]}" == "$test_project" ]] &&
+             git diff --quiet "$BASE" HEAD -- global.json Directory.Build.props Directory.Build.targets Directory.Packages.props \
+               NuGet.config Products.slnx Products.Api/Products.Api.csproj &&
+             git diff --name-only --no-renames "$BASE" HEAD -- "$respawn_test" | grep -Fxq "$respawn_test" &&
+             [[ $(git show "HEAD:$test_project" | grep -Fxc "$respawn_reference") == 1 ]] &&
+             cmp -s <(git show "$BASE:$test_project") <(git show "HEAD:$test_project" | grep -Fxv "$respawn_reference"); then
+            isolated_respawn=true
+          fi
+          if [[ ! -s "$RUNNER_TEMP/affected-mutation-inputs" || "$isolated_respawn" == true ]]; then
             # Compare the tool settings across the relocation as well as future edits.
             if ! baseline_config=$(git rev-parse --verify "$BASE:$config" 2>/dev/null); then
               baseline_config=$(git rev-parse --verify "$BASE:Products.Api.Tests/Support/Mutation/stryker-prod07.json")
+            fi
+            if [[ "$isolated_respawn" == true ]]; then
+              echo 'Only the reviewed Respawn reference for the isolated preview reset test changed in PROD-07 inputs.' >> "$GITHUB_STEP_SUMMARY"
             fi
             if [[ $(git rev-parse "HEAD:$config") != "$baseline_config" ]]; then
               echo '::error::Mutation settings changed without affected source or tests. Qualify the settings on a reviewed affected scope before merging.'
@@ -207,9 +228,7 @@ jobs:
           fi
 
           # Stryker 5.2 expands --since when a non-C# test-project input changes.
-          git diff --name-only -z "$BASE" HEAD -- Products.Api.Tests/ \
-            ':(exclude,glob)Products.Api.Tests/**/*.cs' > "$RUNNER_TEMP/non-source-mutation-inputs"
-          if [[ -s "$RUNNER_TEMP/non-source-mutation-inputs" ]]; then
+          if [[ "${#non_source_inputs[@]}" -gt 0 ]]; then
             echo '::error::A non-C# test-project input changed. Stryker would broaden the campaign. Diagnose the affected scope before qualifying this revision.'
             while IFS= read -r -d '' path; do
               printf 'Changed input %q\n' "$path"

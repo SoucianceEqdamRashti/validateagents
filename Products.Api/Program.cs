@@ -60,11 +60,12 @@ await using (var scope = app.Services.CreateAsyncScope())
         || app.Configuration.GetValue<bool>("Database:VerifyMigrationsOnly");
     if (verifyMigrationsOnly)
     {
-        var pendingMigrations = await database.Database.GetPendingMigrationsAsync(app.Lifetime.ApplicationStopping);
-        if (pendingMigrations.Any())
+        var appliedMigrations = await database.Database.GetAppliedMigrationsAsync(app.Lifetime.ApplicationStopping);
+        var expectedMigrations = database.Database.GetMigrations();
+        if (!appliedMigrations.SequenceEqual(expectedMigrations, StringComparer.Ordinal))
         {
             throw new InvalidOperationException(
-                "The preview database has pending migrations. Complete the approved preview database preparation and retry.");
+                "The preview database has pending migrations or unexpected migration history. Complete the approved preview database preparation and retry.");
         }
     }
     else

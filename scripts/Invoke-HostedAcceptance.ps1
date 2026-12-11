@@ -5,7 +5,8 @@ param(
     [string]$Endpoint = $env:SLOT_ENDPOINT,
     [string]$CasesJson = $env:PREVIEW_CASES,
     [string]$ApiKey = $env:PROBE_API_KEY,
-    [switch]$RequireSequentialFixtures
+    [switch]$RequireSequentialFixtures,
+    [switch]$CleanFixtures
 )
 $ErrorActionPreference = 'Stop'
 if ($Endpoint -cnotmatch '^https://app-products-dev-[a-z0-9]+-preview\.azurewebsites\.net$' -or
@@ -18,12 +19,14 @@ $methods = @{ create = 'POST'; read = 'GET'; update = 'PUT'; delete = 'DELETE' }
 if ($cases.Count -lt 1 -or $cases.Count -gt 12) { throw 'Expected 1 to 12 hosted acceptance cases.' }
 
 $index = 0
+$cleanupFailed = $false
 $results = foreach ($case in $cases) {
     $index++
     $name = "Hosted acceptance $env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
     $fixtureId = $currentTag = $staleTag = $null
     $price = 1
     $failed = $false
+    $fixtureDeleted = $false
     if ($case.steps.Count -lt 2 -or $case.steps.Count -gt 12 -or
         $case.steps[0].action -cne 'create' -or $case.steps[0].status -ne 201 -or
         $case.steps[1].action -cne 'read' -or $case.steps[1].status -ne 200 -or
@@ -78,6 +81,8 @@ $results = foreach ($case in $cases) {
                         }
                     } elseif ($action -ceq 'update' -and $row.observed -lt 300) {
                         $price = 2
+                    } elseif ($action -ceq 'delete' -and $row.observed -eq 204) {
+                        $fixtureDeleted = $true
                     }
                     $row.passed = $true
                     $failed = $false
@@ -88,9 +93,36 @@ $results = foreach ($case in $cases) {
         }
         $row
     }
-    @{ id = $case.id; requirement = $case.requirement; steps = @($rows) }
+    $cleanup = 'skipped'
+    if ($CleanFixtures -and $null -ne $fixtureId) {
+        $cleanup = if ($fixtureDeleted) { 'delete-acknowledged' } else { 'verified-absent' }
+        if (!$fixtureDeleted) {
+            try {
+                $uri = "$Endpoint/api/products/$fixtureId"
+                $headers = @{ Accept = 'application/json'; 'X-API-Key' = $ApiKey }
+                $response = Invoke-WebRequest -Method GET -Uri $uri -Headers $headers -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+                if ($response.StatusCode -ne 404) {
+                    if ($response.StatusCode -ne 200) { throw 'Fixture could not be checked before cleanup.' }
+                    $product = ConvertFrom-Json $response.Content
+                    $tag = [string]($response.Headers['ETag'] | Select-Object -First 1)
+                    if ($product.id -ne $fixtureId -or $product.name -cne $name -or $tag -cnotmatch '^"[!#-~]{1,128}"$') {
+                        throw 'Fixture ownership could not be verified before cleanup.'
+                    }
+                    $headers['If-Match'] = $tag
+                    $removed = Invoke-WebRequest -Method DELETE -Uri $uri -Headers $headers -MaximumRedirection 0 -TimeoutSec 10 -SkipHttpErrorCheck
+                    if ($removed.StatusCode -ne 204) { throw 'Fixture cleanup was rejected.' }
+                    $cleanup = 'delete-acknowledged'
+                }
+            } catch {
+                $cleanup = 'failed'
+                $cleanupFailed = $true
+            }
+        }
+    }
+    @{ id = $case.id; requirement = $case.requirement; steps = @($rows); fixtureCleanup = $cleanup }
 }
 ConvertTo-Json -InputObject @($results) -Depth 8 | Set-Content -LiteralPath $OutputPath
 if (@($results | ForEach-Object { $_.steps } | Where-Object { !$_.passed }).Count) {
     throw 'Hosted acceptance failed. See the HTTP results artifact.'
 }
+if ($cleanupFailed) { throw 'Hosted fixture cleanup failed. See the HTTP results artifact.' }

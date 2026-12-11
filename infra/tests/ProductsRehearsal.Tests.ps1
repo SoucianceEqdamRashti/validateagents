@@ -19,6 +19,10 @@ Describe 'Dedicated verification database safeguards' {
             GITHUB_RUN_ATTEMPT = '1'
             GITHUB_ACTIONS = 'true'
             GITHUB_REPOSITORY = 'fixtures/products'
+            PREVIEW_SCOPE = 'migration'
+            PREVIEW_REBASELINE = ''
+            PREVIEW_ACCEPTANCE_SUCCEEDED = ''
+            GITHUB_OUTPUT = (Join-Path $TestDrive 'preview-output')
             PREVIEW_CASES = ''
             PACKAGE_DIGEST = ''
             BASELINE_DIGEST = ''
@@ -38,6 +42,7 @@ Describe 'Dedicated verification database safeguards' {
                 head = @{ repo = @{ full_name = $env:GITHUB_REPOSITORY }; sha = $env:HEAD }
             } | ConvertTo-Json -Depth 4
         }
+        Mock gh { $global:LASTEXITCODE = 0; $env:BASE } -ParameterFilter { $args -contains '.object.sha' }
         $scratch = Join-Path $TestDrive ([guid]::NewGuid().ToString())
         New-Item -ItemType Directory -Path $scratch | Out-Null
         $state = @{
@@ -121,10 +126,66 @@ Describe 'Dedicated verification database safeguards' {
             Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args -contains 'aci-products-preview-bootstrap-dev' }
         }
 
+        It 'Checks the ordinary preview package digest before publishing and uses no Azure helper' -ForEach @(
+            @{ corrupt = $false }
+            @{ corrupt = $true }
+        ) {
+            $env:PREVIEW_SCOPE = 'feature'
+            $script:probeDigest = $null
+            Mock az { $global:LASTEXITCODE = 0; '[]' } -ParameterFilter {
+                ($args[0] -eq 'stack' -and $args[2] -eq 'list') -or
+                ($args[0] -eq 'container' -and $args[1] -eq 'list')
+            }
+            Mock az {
+                $global:LASTEXITCODE = 0
+                @(
+                    @{ name = 'ConnectionStrings__Products'; slotSetting = $true; value = 'Host=psql-products-verification-fixtures.postgres.database.azure.com;Database=products_verification;Username=app-products-dev-fixtures-preview;SSL Mode=VerifyFull' }
+                    @{ name = 'Authentication__ApiKey__KeyHashes__0'; slotSetting = $true; value = $script:probeDigest }
+                ) | ConvertTo-Json
+            } -ParameterFilter { $args[0] -eq 'webapp' -and $args[3] -eq 'list' }
+            Mock az {
+                $global:LASTEXITCODE = 0
+                $script:probeDigest = ($args | Where-Object { $_ -like 'Authentication__ApiKey__KeyHashes__0=*' }) -replace '^.*=', ''
+            } -ParameterFilter { $args[0] -eq 'webapp' -and $args[3] -eq 'set' }
+            Mock az { $global:LASTEXITCODE = 0 } -ParameterFilter {
+                $args[0] -eq 'webapp' -and $args[1] -in 'start', 'deployment'
+            }
+            Mock az {
+                $global:LASTEXITCODE = 0
+                @{
+                    id = "/subscriptions/$env:AZURE_SUBSCRIPTION/resourceGroups/$env:REHEARSAL_GROUP/providers/Microsoft.DBforPostgreSQL/flexibleServers/$env:VERIFICATION_SERVER"
+                    fullyQualifiedDomainName = "$env:VERIFICATION_SERVER.postgres.database.azure.com"
+                    network = @{ publicNetworkAccess = 'Disabled' }
+                } | ConvertTo-Json -Depth 4
+            } -ParameterFilter { $args[0] -eq 'postgres' }
+            Mock Invoke-WebRequest { @{ StatusCode = 200; Content = 'Healthy' } }
+            Mock Invoke-RestMethod { @{ commitSha = $env:HEAD } }
+            Set-Content -LiteralPath (Join-Path $scratch 'products.zip') -Value 'test fixture'
+            $env:PACKAGE_DIGEST = (Get-FileHash (Join-Path $scratch 'products.zip')).Hash.ToLowerInvariant()
+            if ($corrupt) {
+                Add-Content -LiteralPath (Join-Path $scratch 'products.zip') -Value 'unexpected change'
+                { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*digest mismatch*'
+                Should -Invoke az -Times 0 -Exactly -ParameterFilter {
+                    $args[0] -eq 'webapp' -and ($args[1] -in 'deployment', 'start' -or $args[3] -eq 'set')
+                }
+                return
+            }
+            & $scriptPath -Phase Deploy -Directory $scratch
+            (Get-Content -LiteralPath $env:GITHUB_OUTPUT -Raw).Trim() | Should -Be 'endpoint=https://app-products-dev-fixtures-preview.azurewebsites.net'
+            $env:PREVIEW_ACCEPTANCE_SUCCEEDED = 'true'
+            & $scriptPath -Phase Cleanup -Directory $scratch
+            Should -Invoke az -Times 1 -Exactly -ParameterFilter { $args[0] -eq 'webapp' -and $args[1] -eq 'deployment' }
+            Should -Invoke az -Times 0 -Exactly -ParameterFilter {
+                ($args[0] -in 'stack', 'container' -and $args -notcontains 'list') -or $args[1] -eq 'stop'
+            }
+            Test-Path -LiteralPath (Join-Path $scratch 'probe.key') | Should -BeFalse
+        }
+
         It 'Transports <count> successful deletions without exposing JSON array delimiters to ARM' -ForEach @(
             @{ count = 0; statuses = @(412, 404); expected = @() }
             @{ count = 1; statuses = @(412, 204); expected = @('2:2') }
             @{ count = 2; statuses = @(204, 204); expected = @('1:1', '2:2') }
+            @{ count = 0; statuses = @(412, 404); expected = @(); mismatchedRebaseline = $true }
         ) {
             Mock az { $global:LASTEXITCODE = 0; '[]' } -ParameterFilter {
                 ($args[0] -eq 'stack' -and $args[2] -eq 'list') -or
@@ -144,6 +205,10 @@ Describe 'Dedicated verification database safeguards' {
             foreach ($file in 'products.zip', 'baseline.sql', 'candidate.sql') {
                 Set-Content -LiteralPath (Join-Path $scratch $file) -Value 'test fixture'
             }
+            if ($mismatchedRebaseline) {
+                $env:PREVIEW_REBASELINE = 'true'
+                Add-Content -LiteralPath (Join-Path $scratch 'candidate.sql') -Value 'different SQL'
+            }
             $env:PACKAGE_DIGEST = (Get-FileHash (Join-Path $scratch 'products.zip')).Hash.ToLowerInvariant()
             $env:BASELINE_DIGEST = (Get-FileHash (Join-Path $scratch 'baseline.sql')).Hash.ToLowerInvariant()
             $env:CANDIDATE_DIGEST = (Get-FileHash (Join-Path $scratch 'candidate.sql')).Hash.ToLowerInvariant()
@@ -151,6 +216,13 @@ Describe 'Dedicated verification database safeguards' {
                 @{ steps = @(@{ action = 'delete'; status = $statuses[0] }) }
                 @{ steps = @(@{ action = 'update'; status = 200 }, @{ action = 'delete'; status = $statuses[1] }) }
             )
+
+            if ($mismatchedRebaseline) {
+                { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*identical verified base and candidate SQL*'
+                Should -Invoke az -Times 0 -Exactly -ParameterFilter { $args[1] -eq 'stop' }
+                Should -Invoke Import-Module -Times 0 -Exactly -ParameterFilter { $Name -like '*AzureStackTool.psm1' }
+                return
+            }
 
             { & $scriptPath -Phase Deploy -Directory $scratch } | Should -Throw '*Stopped before stack preview*'
             $document = Get-Content -Raw -LiteralPath (Join-Path $scratch 'verification.parameters.json') | ConvertFrom-Json
