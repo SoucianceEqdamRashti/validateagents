@@ -38,7 +38,8 @@ jobs:
             "$PILOT_DEADLINE" =~ ^[1-9][0-9]{9}$ && "$PILOT_TAG" =~ ^[0-9a-f]{12}$ ]]
           (( PILOT_DEADLINE <= $(date -u +%s) + 14400 ))
           branch="${CANARY_BRANCH:-ci/azure-delivery-canary}"
-          [[ "$branch" == ci/azure-delivery-canary || "$branch" == feature/prod-07-bulk-product-update ]]
+          [[ "$branch" == ci/azure-delivery-canary || "$branch" == feature/prod-07-bulk-product-update ||
+             ( "$branch" == feature/prod-08-product-approval && "$CANARY_HEAD" == d124e6d3b1f7df16cb6cba8ab2bc84d0e9d34291 ) ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANARY_RUN" | jq -e \
             --arg sha "$CANARY_HEAD" --arg branch "$branch" --argjson repository "$GITHUB_REPOSITORY_ID" --arg control "$CONTROL_ONLY" '
             .head_repository.id == $repository and .head_branch == $branch and .head_sha == $sha
