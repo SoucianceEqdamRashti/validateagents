@@ -96,6 +96,8 @@ jobs:
           done
           if [[ "$health" != Healthy ]]; then docker logs --tail 20 "$api"; exit 1; fi
           curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" | jq -e --arg sha "$PREVIEW_COMMIT" '. == {commitSha: $sha}' >/dev/null
+          anonymous=$(curl --noproxy '*' --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$endpoint/api/products/0")
+          test "$anonymous" = 401
           SLOT_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
             PREVIEW_CASES="$(jq -c . engineering/PREVIEW-01-standing-preview/acceptance.json)" \
             pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
