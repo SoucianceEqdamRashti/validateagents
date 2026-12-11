@@ -67,13 +67,19 @@ public sealed partial class ProductOutboxTests
             Assert.Equal(UpdateTraceId, Assert.IsType<string>(approvalLog.Fields["TraceId"]));
 
             clock.Advance(IdlePoll);
-            originalAttempt = await initialPublisher.NextAsync(ct);
             await clock.WaitForTimerAsync(PublishDeadline, ct);
+            originalAttempt = await initialPublisher.NextAsync(ct);
             Assert.Equal(new ProductUpdatedEvent(committed.EventId, id, committed.ProductVersion, productName, price),
                 originalAttempt.Event);
             Assert.Equal(committed.EventId.ToString(), originalAttempt.MessageId);
+            var firstClaim = Assert.Single(await ReadOutboxAsync(inspector, ct));
+            Assert.Equal(1, firstClaim.AttemptCount);
+            Assert.NotNull(firstClaim.ClaimToken);
+            Assert.Null(firstClaim.PublishedAt);
             originalAttempt.Fail();
-            var retry = await initialLogs.WaitForAsync(committed.EventId, 1, ct, "OutboxRetryScheduled");
+            var retry = await initialLogs.WaitForAsync(committed.EventId, 1, ct,
+                "OutboxRetryScheduled", "OutboxPublished", "OutboxPersistenceFailure", "OutboxClaimSuperseded");
+            Assert.Equal("OutboxRetryScheduled", retry.Name);
             Assert.Equal(approvalLog.Context.SpanId, retry.ParentSpan);
             Assert.Equal(approvalLog.Context.TraceId, retry.Context.TraceId);
         }
@@ -86,18 +92,24 @@ public sealed partial class ProductOutboxTests
         await MakeEligibleAsync(inspector, pending.EventId, ct);
 
         var recoveredPublisher = new ControlledPublisher();
-        await using var restarted = CreateApprovalPublisherFactory(recoveredPublisher, null, recoveryLogs, submitterDigest, approverDigest);
+        var recoveryClock = new DispatchTestClock();
+        await using var restarted = CreateApprovalPublisherFactory(recoveredPublisher, recoveryClock, recoveryLogs, submitterDigest, approverDigest);
         using var restartedReviewer = Client(restarted, approverKey);
+        await recoveryClock.WaitForTimerAsync(PublishDeadline, ct);
         var recovered = await recoveredPublisher.NextAsync(ct);
         Assert.Equal(originalAttempt.Event, recovered.Event);
         Assert.Equal(originalAttempt.MessageId, recovered.MessageId);
         Assert.Equal(originalAttempt.Context.TraceId, recovered.Context.TraceId);
         Assert.NotEqual(originalAttempt.Context.SpanId, recovered.Context.SpanId);
         var claimed = Assert.Single(await ReadOutboxAsync(inspector, ct));
+        Assert.Equal(2, claimed.AttemptCount);
+        Assert.NotNull(claimed.ClaimToken);
         Assert.Null(claimed.PublishedAt);
         recovered.Confirm();
 
-        var published = await recoveryLogs.WaitForAsync(committed.EventId, 2, ct, "OutboxPublished");
+        var published = await recoveryLogs.WaitForAsync(committed.EventId, 2, ct,
+            "OutboxPublished", "OutboxRetryScheduled", "OutboxPersistenceFailure", "OutboxClaimSuperseded");
+        Assert.Equal("OutboxPublished", published.Name);
         Assert.Equal(approvalLog.Context.SpanId, published.ParentSpan);
         Assert.Equal(approvalLog.Context.TraceId, published.Context.TraceId);
         var persisted = Assert.Single(await ReadOutboxAsync(inspector, ct));
@@ -120,7 +132,7 @@ public sealed partial class ProductOutboxTests
         });
     }
 
-    private WebApplicationFactory<Program> CreateApprovalPublisherFactory(ControlledPublisher publisher, TimeProvider? clock,
+    private WebApplicationFactory<Program> CreateApprovalPublisherFactory(ControlledPublisher publisher, TimeProvider clock,
         ProductOperationLogObserver logs, string submitterDigest, string approverDigest) =>
         CreateFactory(DigestsFor("a"), logs.Configure, customize: builder =>
         {
@@ -128,11 +140,8 @@ public sealed partial class ProductOutboxTests
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<IProductEventPublisher>(publisher);
-                if (clock is not null)
-                {
-                    services.RemoveAll<TimeProvider>();
-                    services.AddSingleton(clock);
-                }
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton(clock);
             });
         });
 }

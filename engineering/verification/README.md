@@ -22,10 +22,10 @@ The [PR build efficiency plan](pr-build-efficiency-plan.md) sequences the mutati
 
 Main CI divides the [affected Stryker scope](../PROD-07-bulk-product-update/stryker.json) into four file groups. Every worker uses the same merge commit, base, test filter and timeout settings. The combined check requires all four native JSON reports and applies the configured threshold once to the total mutant population. The run summary reports per-shard counts.
 
-To compare a sharding change, download the four `prod07-mutation-*` artifacts into one directory with their names intact and supply the unsharded native report from the same source, test selection and timeout settings.
+To compare a sharding change, use the helper from the tested revision. Download its four `prod07-mutation-*` artifacts into one directory with their names intact and supply the unsharded native report from the same source, test selection and timeout settings.
 
 ```powershell
-python engineering/PROD-07-bulk-product-update/stryker-shards.py merge engineering/PROD-07-bulk-product-update/stryker.json artifacts/shards artifacts/mutation-summary.md --baseline artifacts/unsharded/mutation-report.json
+python engineering/verification/stryker-shards.py merge engineering/PROD-07-bulk-product-update/stryker.json artifacts/shards artifacts/mutation-summary.md --baseline artifacts/unsharded/mutation-report.json
 ```
 
 The comparison matches mutants by source path, location, operation and replacement. Inspect newly timed-out variants before admitting the result as evidence.

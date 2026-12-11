@@ -112,7 +112,9 @@ public sealed partial class ProductApprovalTests
         var product = paths.GetProperty("/api/products/{id}");
         foreach (var method in new[] { "put", "delete" })
         {
-            var parameters = product.GetProperty(method).GetProperty("parameters");
+            var operation = product.GetProperty(method);
+            Assert.False(string.IsNullOrWhiteSpace(operation.GetProperty("summary").GetString()));
+            var parameters = operation.GetProperty("parameters");
             var id = Assert.Single(parameters.EnumerateArray(), option => option.GetProperty("name").GetString() == "id");
             Assert.Equal("path", id.GetProperty("in").GetString());
             var ifMatch = Assert.Single(parameters.EnumerateArray(), option => option.GetProperty("name").GetString() == "If-Match");

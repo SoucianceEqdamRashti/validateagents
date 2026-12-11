@@ -235,7 +235,7 @@ jobs:
             done < "$RUNNER_TEMP/non-source-mutation-inputs"
             exit 1
           fi
-          matrix=$(python3 engineering/PROD-07-bulk-product-update/stryker-shards.py plan "$config")
+          matrix=$(python3 engineering/verification/stryker-shards.py plan "$config")
           echo 'disposition=affected' >> "$GITHUB_OUTPUT"
           printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
 
@@ -271,7 +271,7 @@ jobs:
         run: |
           [[ "$BASE" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD^1) == "$BASE" && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
           config="$RUNNER_TEMP/stryker-$SHARD.json"
-          python3 engineering/PROD-07-bulk-product-update/stryker-shards.py config \
+          python3 engineering/verification/stryker-shards.py config \
             engineering/PROD-07-bulk-product-update/stryker.json "$SHARD" "$config"
           scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
           trap 'rm -rf -- "$scratch"' EXIT
@@ -343,7 +343,7 @@ jobs:
         if: needs.mutation-scope.outputs.disposition == 'affected'
         shell: bash
         run: |
-          python3 engineering/PROD-07-bulk-product-update/stryker-shards.py merge \
+          python3 engineering/verification/stryker-shards.py merge \
             engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY"
 
   api-gate:

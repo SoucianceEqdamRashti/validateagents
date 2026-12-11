@@ -6,8 +6,9 @@ import tempfile
 import unittest
 
 
-FEATURE = Path(__file__).resolve().parents[2] / "engineering/PROD-07-bulk-product-update"
-MODULE = runpy.run_path(str(FEATURE / "stryker-shards.py"))
+ENGINEERING = Path(__file__).resolve().parents[2] / "engineering"
+FEATURE = ENGINEERING / "PROD-07-bulk-product-update"
+MODULE = runpy.run_path(str(ENGINEERING / "verification" / "stryker-shards.py"))
 CONFIG = FEATURE / "stryker.json"
 FILES = {
     "bulk": "Products/BulkUpdate/BulkUpdateProductEndpoint.cs",

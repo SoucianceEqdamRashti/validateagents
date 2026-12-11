@@ -8,7 +8,10 @@ import sys
 
 
 SHARDS = {
-    "bulk": ("**/Products/BulkUpdate/*.cs",),
+    "bulk": (
+        "**/Products/BulkUpdate/*.cs",
+        "**/Products/Shared/ProductPreconditions.cs",
+    ),
     "approval": (
         "**/Products/Approval/*.cs",
         "**/Products/Shared/Approval/*.cs",
@@ -24,7 +27,6 @@ SHARDS = {
         "**/Products/Delete/DeleteProductEndpoint.cs",
         "**/Products/Get/GetProductEndpoint.cs",
         "**/Products/Shared/ProductEndpoints.cs",
-        "**/Products/Shared/ProductPreconditions.cs",
         "**/Products/Shared/UpdateProductRequest.cs",
         "**/Shared/Authentication/ApiKeyAuthentication*.cs",
     ),

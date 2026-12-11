@@ -16,6 +16,7 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
 {
     private const string Products = "/api/products";
     private const string ProposalName = "Controlled unpublished product 67492";
+    private const string PrincipalsSection = "Authentication:ApiKey:Principals";
     private readonly string approverKey = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     [Fact]
@@ -23,7 +24,7 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var factory = CreateApprovalFactory(
-            [new("maker", false, ApiKey), new("other-editor", false, KeyB), new("reviewer", true, approverKey)], [Digest(OtherKey)]);
+            [new("maker", false, ApiKey), new("other-editor", null, KeyB), new("reviewer", true, approverKey)], [Digest(OtherKey)]);
         using var maker = Client(factory, ApiKey);
         using var otherEditor = Client(factory, KeyB);
         using var legacy = Client(factory, OtherKey);
@@ -172,11 +173,28 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     [InlineData("Products:Approval:ProductIds:0", "invalid-indexed-product-id")]
     [InlineData("Products:Approval:ProductIds:0", "-42626")]
     [InlineData("Products:Approval:NamePrefixes:0", " untrimmed-prefix ")]
-    public async Task Malformed_local_approval_policy_fails_closed_at_startup(string setting, string value)
+    public Task Malformed_local_approval_policy_fails_closed_at_startup(string setting, string value) =>
+        AssertInvalidLocalPolicyAsync(new Dictionary<string, string?> { [setting] = value }, value);
+
+    [Theory]
+    [InlineData("ProductIds", "1511")]
+    [InlineData("NamePrefixes", "Controlled")]
+    public Task Scalar_selector_overrides_are_rejected_even_when_valid_indexed_values_exist(string selector, string child)
+    {
+        var setting = $"Products:Approval:{selector}";
+        const string invalidOverride = "private-malformed-override";
+        return AssertInvalidLocalPolicyAsync(new Dictionary<string, string?>
+        {
+            [setting] = invalidOverride,
+            [$"{setting}:0"] = child
+        }, invalidOverride);
+    }
+
+    private async Task AssertInvalidLocalPolicyAsync(Dictionary<string, string?> settings, string value)
     {
         await using var factory = CreateFactory([], customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) =>
-                configuration.AddInMemoryCollection(new Dictionary<string, string?> { [setting] = value })));
+                configuration.AddInMemoryCollection(settings)));
 
         var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
         Assert.Equal("ApprovalEligibility", error.OptionsType.Name);
@@ -184,24 +202,62 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     }
 
     [Theory]
-    [InlineData("Id", ".invalid-leading-actor")]
-    [InlineData("Id", "actor with spaces")]
-    [InlineData("CanApprove", "unrecognized-role")]
-    public async Task Malformed_local_principal_configuration_fails_closed_at_startup(string field, string value)
+    [InlineData("Id", ".invalid-leading-actor", "actor identifiers")]
+    [InlineData("Id", "actor with spaces", "actor identifiers")]
+    [InlineData("CanApprove", "unrecognized-role", "Boolean")]
+    public Task Malformed_local_principal_configuration_fails_closed_at_startup(string field, string value, string detail) =>
+        AssertInvalidPrincipalFieldAsync(field, value, detail);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(101)]
+    public Task Actor_identifiers_outside_length_bounds_are_rejected(int length) =>
+        AssertInvalidPrincipalFieldAsync("Id", new string('x', length), "actor identifiers");
+
+    private Task AssertInvalidPrincipalFieldAsync(string field, string value, string detail) =>
+        AssertInvalidPrincipalConfigurationAsync(new Dictionary<string, string?>
+        {
+            [$"{PrincipalsSection}:0:Id"] = "maker",
+            [$"{PrincipalsSection}:0:KeyHashes:0"] = Digest(ApiKey),
+            [$"{PrincipalsSection}:0:{field}"] = value
+        }, detail, value);
+
+    [Theory]
+    [InlineData("", true, true, "principals as a collection")]
+    [InlineData(":0:KeyHashes", true, true, "at least one key hash")]
+    [InlineData(":0:KeyHashes", false, false, "at least one key hash")]
+    public Task Malformed_principal_collections_fail_closed_at_startup(string suffix, bool scalar, bool indexedHash, string detail)
     {
-        const string principal = "Authentication:ApiKey:Principals:0";
+        const string invalidOverride = "private-malformed-credential-override";
         var settings = new Dictionary<string, string?>
         {
-            [$"{principal}:Id"] = "maker",
-            [$"{principal}:KeyHashes:0"] = Digest(ApiKey),
-            [$"{principal}:{field}"] = value
+            [$"{PrincipalsSection}:0:Id"] = "maker",
+            [$"{PrincipalsSection}:0:CanApprove"] = "true"
         };
+        if (scalar)
+        {
+            settings[PrincipalsSection + suffix] = invalidOverride;
+        }
+        if (indexedHash)
+        {
+            settings[$"{PrincipalsSection}:0:KeyHashes:0"] = Digest(ApiKey);
+        }
+        return AssertInvalidPrincipalConfigurationAsync(settings, detail, invalidOverride);
+    }
+
+    private async Task AssertInvalidPrincipalConfigurationAsync(Dictionary<string, string?> settings, string detail, string value)
+    {
         await using var factory = CreateFactory([], customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(settings)));
 
         var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
         Assert.Equal("ApiKey", error.OptionsName);
-        Assert.DoesNotContain(value, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains(detail, Assert.Single(error.Failures), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Digest(ApiKey), error.ToString(), StringComparison.Ordinal);
+        if (value.Length != 0)
+        {
+            Assert.DoesNotContain(value, error.ToString(), StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -242,20 +298,23 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("null")]
-    [InlineData("[]")]
-    [InlineData("{\"ProductIds\":null}")]
-    [InlineData("{\"ProductIds\":[\"private-selector-value\"]}")]
-    [InlineData("{\"NamePrefixes\":[10]}")]
-    [InlineData("{\"ProductId\":[\"private-selector-value\"]}")]
-    public async Task Malformed_hosted_configuration_fails_closed_without_logging_configured_credentials(string? eligibility)
+    [InlineData(null, false)]
+    [InlineData("null", false)]
+    [InlineData("[]", false)]
+    [InlineData("{\"ProductIds\":null}", false)]
+    [InlineData("{\"ProductIds\":[\"private-selector-value\"]}", false)]
+    [InlineData("{\"NamePrefixes\":[10]}", false)]
+    [InlineData("{\"ProductId\":[\"private-selector-value\"]}", false)]
+    [InlineData("{}", true)]
+    public async Task Malformed_hosted_configuration_fails_closed_without_logging_configured_credentials(string? eligibility,
+        bool includeUnknownRootMember)
     {
         var secret = Digest(ApiKey);
         var principals = $$"""{"Id":"maker","KeyHashes":["{{secret}}"]}""";
+        var extraSetting = includeUnknownRootMember ? ",\"Unexpected\":\"private-selector-value\"" : "";
         var malformed = eligibility is null
             ? $$"""{"Principals":[{{principals}}"""
-            : $$"""{"Eligibility":{{eligibility}},"Principals":[{{principals}}]}""";
+            : $$"""{"Eligibility":{{eligibility}},"Principals":[{{principals}}]{{extraSetting}}}""";
         var observer = new RequestObserver(captureMessages: true);
         await using var factory = CreateFactory([], observer.Configure, customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
@@ -267,8 +326,12 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
             ? aggregate.Flatten().InnerExceptions
             : [failure];
         Assert.NotEmpty(errors);
-        Assert.All(errors, error => Assert.Equal("ProductApprovalConfiguration",
-            Assert.IsType<OptionsValidationException>(error).OptionsType.Name));
+        Assert.All(errors, error =>
+        {
+            var validation = Assert.IsType<OptionsValidationException>(error);
+            Assert.Equal("ProductApprovalConfiguration", validation.OptionsType.Name);
+            Assert.Contains("hosted product approval configuration", Assert.Single(validation.Failures), StringComparison.OrdinalIgnoreCase);
+        });
         Assert.DoesNotContain(secret, failure.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain(observer.Messages, message => message.Contains(secret, StringComparison.Ordinal));
         Assert.DoesNotContain("private-selector-value", failure.ToString(), StringComparison.Ordinal);
@@ -287,10 +350,11 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
             seeded = await SeedProductAsync(connection, cancellationToken);
         }
 
+        var maximumLengthActorId = "9.Editor_Desk-West@Catalogue".PadRight(100, 'x');
         var hosted = JsonSerializer.Serialize(new
         {
             Eligibility = new { ProductIds = new[] { seeded.Id } },
-            Principals = new[] { new { Id = "maker", KeyHashes = new[] { Digest(ApiKey) } } }
+            Principals = new[] { new { Id = maximumLengthActorId, KeyHashes = new[] { Digest(ApiKey) } } }
         });
         await using var factory = CreateFactory([Digest(OtherKey)], customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
@@ -315,6 +379,7 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
         var submission = await pending.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
         Assert.Equal("pending", submission.GetProperty("status").GetString());
         Assert.Equal(seeded.Id, submission.GetProperty("productId").GetInt32());
+        Assert.Equal(maximumLengthActorId.ToLowerInvariant(), submission.GetProperty("submittedBy").GetString());
 
         using var after = await legacy.GetAsync(url, cancellationToken);
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
@@ -323,10 +388,12 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
         await AssertNoUpdateEventsAsync(cancellationToken);
     }
 
-    [Fact]
-    public async Task Empty_hosted_selectors_and_principals_keep_legacy_creation_available()
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"ProductIds\":[],\"NamePrefixes\":[]}")]
+    public async Task Empty_hosted_selectors_and_principals_keep_legacy_creation_available(string eligibility)
     {
-        const string hosted = """{"Eligibility":{"ProductIds":[],"NamePrefixes":[]},"Principals":[]}""";
+        var hosted = $$"""{"Eligibility":{{eligibility}},"Principals":[]}""";
         await using var factory = CreateFactory([Digest(ApiKey)], customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["ConnectionStrings:ProductApproval"] = hosted })));
@@ -343,9 +410,12 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
         for (var index = 0; index < principals.Length; index++)
         {
             var principal = principals[index];
-            var section = $"Authentication:ApiKey:Principals:{index}";
+            var section = $"{PrincipalsSection}:{index}";
             settings[$"{section}:Id"] = principal.Id;
-            settings[$"{section}:CanApprove"] = principal.CanApprove.ToString();
+            if (principal.CanApprove.HasValue)
+            {
+                settings[$"{section}:CanApprove"] = principal.CanApprove.Value.ToString();
+            }
             settings[$"{section}:KeyHashes:0"] = principal.HashOverride ?? Digest(principal.Key);
         }
 
@@ -376,7 +446,7 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
         Assert.Equal(0L, await command.ExecuteScalarAsync(cancellationToken));
     }
 
-    private sealed record Principal(string Id, bool CanApprove, string Key, string? HashOverride = null);
+    private sealed record Principal(string Id, bool? CanApprove, string Key, string? HashOverride = null);
 
     private sealed record Submission(int ProductId, string SubmissionId)
     {
