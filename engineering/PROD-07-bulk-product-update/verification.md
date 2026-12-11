@@ -38,7 +38,8 @@ Use the coverage-policy critical threshold for the affected-code mutation campai
 - Use the model's native verification and mutation manifests with the shared TLA+ tooling and pinned checker specified in the plans.
 - Run the repository's [standard solution verification](../verification/README.md#run-the-standard-checks) with .NET and PostgreSQL. The `Obligation` trait identifies PROD-07 cases, and the pull request records the frozen native test names and results.
 - Set `PRODUCTS_RUN_BULK_BENCHMARK=1` and select `ProductBulkUpdatePerformanceTests` in a dedicated test run.
-- Run stock Stryker 5.2.0 with the [affected scope](../../Products.Api.Tests/Support/Mutation/stryker-prod07.json) and the existing per-host EF model cache option. Retain the native report and check the frozen plan with the shared verification governance tools.
+- Run stock Stryker 5.2.0 with the [affected scope](stryker.json) and the existing per-host EF model cache option. Retain the native report and check the frozen plan with the shared verification governance tools.
+- PR CI compares the tested merge commit to the PR base and runs Stryker with `--since` on affected inputs. It records an explicit skip for unrelated changes. If a changed non-C# test-project input would cause Stryker to expand the scope, CI reports the input for diagnosis. The aggregate API check requires fast checks plus a successful mutation campaign or a recorded out-of-scope result.
 
 ## Known limitations
 

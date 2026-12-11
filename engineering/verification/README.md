@@ -12,6 +12,8 @@ python scripts/test-solution.py --results-directory TestResults
 
 The [AUTH-01 specification](../AUTH-01-api-key-authentication/verification.md) shows how to verify the formal model, regenerate the fixture, and check the deterministic case design. [Main CI](../../.github/workflows/ci.yml) runs those checks and the API and infrastructure suites. The [infrastructure guide](../../infra/README.md#local-validation) gives the local Bicep commands.
 
+The [PR build efficiency plan](pr-build-efficiency-plan.md) sequences the mutation scope, runner sizing, and PR scheduling experiments and records the release improvements to revisit afterward.
+
 ## Qualify an affected scope
 
 1. Select the affected behavior and inherited regressions using the feature requirements and coverage policy. Review the exact cases, affected files, thresholds, and critical outcomes in the PR. The [PROD-04 plan](../PROD-04-reliable-product-update-event-publication/verification.md#mutation-scope) supplies the reusable combined scope.
