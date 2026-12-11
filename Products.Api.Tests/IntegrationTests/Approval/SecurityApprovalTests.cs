@@ -168,7 +168,11 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     [InlineData("Products:Approval", "Controlled")]
     [InlineData("Products:Approval:NamePrefixes", "Controlled")]
     [InlineData("Products:Approval:ProductIds", "1511")]
-    public async Task Scalar_approval_policy_configuration_fails_closed_at_startup(string setting, string value)
+    [InlineData("Products:Approval:ProductId:0", "unrecognized-selector")]
+    [InlineData("Products:Approval:ProductIds:0", "invalid-indexed-product-id")]
+    [InlineData("Products:Approval:ProductIds:0", "-42626")]
+    [InlineData("Products:Approval:NamePrefixes:0", " untrimmed-prefix ")]
+    public async Task Malformed_local_approval_policy_fails_closed_at_startup(string setting, string value)
     {
         await using var factory = CreateFactory([], customize: builder =>
             builder.ConfigureAppConfiguration((_, configuration) =>
@@ -176,6 +180,27 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
 
         var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
         Assert.Equal("ApprovalEligibility", error.OptionsType.Name);
+        Assert.DoesNotContain(value, error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Id", ".invalid-leading-actor")]
+    [InlineData("Id", "actor with spaces")]
+    [InlineData("CanApprove", "unrecognized-role")]
+    public async Task Malformed_local_principal_configuration_fails_closed_at_startup(string field, string value)
+    {
+        const string principal = "Authentication:ApiKey:Principals:0";
+        var settings = new Dictionary<string, string?>
+        {
+            [$"{principal}:Id"] = "maker",
+            [$"{principal}:KeyHashes:0"] = Digest(ApiKey),
+            [$"{principal}:{field}"] = value
+        };
+        await using var factory = CreateFactory([], customize: builder =>
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(settings)));
+
+        var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+        Assert.Equal("ApiKey", error.OptionsName);
         Assert.DoesNotContain(value, error.ToString(), StringComparison.Ordinal);
     }
 
@@ -221,6 +246,9 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
     [InlineData("null")]
     [InlineData("[]")]
     [InlineData("{\"ProductIds\":null}")]
+    [InlineData("{\"ProductIds\":[\"private-selector-value\"]}")]
+    [InlineData("{\"NamePrefixes\":[10]}")]
+    [InlineData("{\"ProductId\":[\"private-selector-value\"]}")]
     public async Task Malformed_hosted_configuration_fails_closed_without_logging_configured_credentials(string? eligibility)
     {
         var secret = Digest(ApiKey);
@@ -243,6 +271,56 @@ public sealed class SecurityApprovalTests : ProductAuthenticationTest
             Assert.IsType<OptionsValidationException>(error).OptionsType.Name));
         Assert.DoesNotContain(secret, failure.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain(observer.Messages, message => message.Contains(secret, StringComparison.Ordinal));
+        Assert.DoesNotContain("private-selector-value", failure.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(observer.Messages, message => message.Contains("private-selector-value", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Hosted_product_id_selection_keeps_existing_values_active_until_approval()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        Product seeded;
+        await using (var original = CreateFactory())
+        {
+            _ = original.Server;
+            await using var connection = await OpenDatabaseAsync(cancellationToken);
+            seeded = await SeedProductAsync(connection, cancellationToken);
+        }
+
+        var hosted = JsonSerializer.Serialize(new
+        {
+            Eligibility = new { ProductIds = new[] { seeded.Id } },
+            Principals = new[] { new { Id = "maker", KeyHashes = new[] { Digest(ApiKey) } } }
+        });
+        await using var factory = CreateFactory([Digest(OtherKey)], customize: builder =>
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["ConnectionStrings:ProductApproval"] = hosted })));
+        using var maker = Client(factory, ApiKey);
+        using var legacy = Client(factory, OtherKey);
+        var url = $"{Products}/{seeded.Id}";
+        using var before = await legacy.GetAsync(url, cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        var activeTag = before.Headers.ETag;
+        Assert.NotNull(activeTag);
+        var replacement = new { name = "Replacement", price = 3.75m };
+        using var unnamedUpdate = new HttpRequestMessage(HttpMethod.Put, url) { Content = JsonContent.Create(replacement) };
+        unnamedUpdate.Headers.IfMatch.Add(activeTag);
+        using var forbidden = await legacy.SendAsync(unnamedUpdate, cancellationToken);
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+
+        using var namedUpdate = new HttpRequestMessage(HttpMethod.Put, url) { Content = JsonContent.Create(replacement) };
+        namedUpdate.Headers.IfMatch.Add(activeTag);
+        using var pending = await maker.SendAsync(namedUpdate, cancellationToken);
+        Assert.Equal(HttpStatusCode.Accepted, pending.StatusCode);
+        var submission = await pending.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        Assert.Equal("pending", submission.GetProperty("status").GetString());
+        Assert.Equal(seeded.Id, submission.GetProperty("productId").GetInt32());
+
+        using var after = await legacy.GetAsync(url, cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        Assert.Equal(activeTag, after.Headers.ETag);
+        Assert.Equal(seeded, await after.Content.ReadFromJsonAsync<Product>(cancellationToken));
+        await AssertNoUpdateEventsAsync(cancellationToken);
     }
 
     [Fact]

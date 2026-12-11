@@ -45,6 +45,7 @@ public sealed partial class ProductApprovalTests
 
             using var rejection = await reviewer.PostAsJsonAsync(rejected.Path + "/reject", new { reason }, ct);
             Assert.Equal(HttpStatusCode.OK, rejection.StatusCode);
+            Assert.True(rejection.Headers.CacheControl?.NoStore);
             originalDecision = await ReadSubmissionAsync(maker, rejected, ct);
             AssertStatus("rejected", originalDecision);
             Assert.Equal(reason, originalDecision.GetProperty("rejectionReason").GetString());
@@ -94,6 +95,8 @@ public sealed partial class ProductApprovalTests
         Assert.Equal(Submitter, superseded.GetProperty("submittedBy").GetString());
         using var stalePending = await restartedReviewer.PostAsync(pending.Path + "/approve", content: null, ct);
         Assert.Equal(HttpStatusCode.Conflict, stalePending.StatusCode);
+        var conflict = await stalePending.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.Contains("submission", conflict.GetProperty("detail").GetString(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(before, await ReadProductAsync(restartedMaker, before.Value.Id, ct));
         Assert.Empty(await ProductOutboxRows.ReadOutboxAsync(inspector, ct));
 
@@ -146,6 +149,8 @@ public sealed partial class ProductApprovalTests
         using var response = await client.PutAsJsonAsync(Products + "/bulk", new { updates }, ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var failure = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.Contains("individual approval", failure.GetProperty("detail").GetString(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(ordinary, await ReadProductAsync(client, ordinary.Value.Id, ct));
         Assert.Equal(covered, await ReadProductAsync(client, covered.Value.Id, ct));
         Assert.Empty(await ProductOutboxRows.ReadOutboxAsync(inspector, ct));

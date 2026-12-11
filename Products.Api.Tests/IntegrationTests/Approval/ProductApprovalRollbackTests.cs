@@ -9,6 +9,32 @@ public sealed partial class ProductApprovalTests
 {
     [Fact]
     [Trait("Obligation", "PROD-08-ATOMIC")]
+    public async Task Given_an_exhausted_active_version_When_approval_cannot_advance_it_Then_nothing_commits()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = ApprovalFactory();
+        using var maker = Client(factory, submitterKey);
+        using var reviewer = Client(factory, approverKey);
+        var product = await CreateImmediateAsync(maker, "Old lamp", 10m, ct);
+        await using var inspector = await OpenDatabaseAsync(ct);
+        await using (var seed = new NpgsqlCommand("""UPDATE "Products" SET "Version" = $1 WHERE "Id" = $2""", inspector))
+        {
+            seed.Parameters.Add(new NpgsqlParameter<long> { TypedValue = long.MaxValue });
+            seed.Parameters.Add(new NpgsqlParameter<int> { TypedValue = product.Value.Id });
+            Assert.Equal(1, await seed.ExecuteNonQueryAsync(ct));
+        }
+        var before = await ReadProductAsync(maker, product.Value.Id, ct);
+        var pending = await SubmitReplacementAsync(maker, before, "Review New lamp", 20m, ct);
+
+        using var approval = await reviewer.PostAsync(pending.Path + "/approve", content: null, ct);
+        Assert.Equal(HttpStatusCode.InternalServerError, approval.StatusCode);
+        AssertStatus("pending", await ReadSubmissionAsync(reviewer, pending, ct));
+        Assert.Equal(before, await ReadProductAsync(maker, product.Value.Id, ct));
+        Assert.Empty(await ProductOutboxRows.ReadOutboxAsync(inspector, ct));
+    }
+
+    [Fact]
+    [Trait("Obligation", "PROD-08-ATOMIC")]
     [Trait("Obligation", "PROD-08-AUDIT")]
     public async Task Given_a_deferred_outbox_failure_When_approval_cannot_commit_Then_all_effects_roll_back_and_retry_succeeds()
     {
