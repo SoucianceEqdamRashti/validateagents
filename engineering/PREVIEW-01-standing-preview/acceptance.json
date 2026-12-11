@@ -1,6 +1,6 @@
 [
   {
-    "id": "PREVIEW-01-AZURE-SMOKE",
+    "id": "PREVIEW-01-AZURE-SMOKE-PILOT",
     "requirement": "PREVIEW-01-FEATURE",
     "steps": [
       { "action": "create", "status": 201 },

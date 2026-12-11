@@ -60,6 +60,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         || app.Configuration.GetValue<bool>("Database:VerifyMigrationsOnly");
     if (verifyMigrationsOnly)
     {
+        // A previous preview may have applied migrations absent from this build.
         var appliedMigrations = await database.Database.GetAppliedMigrationsAsync(app.Lifetime.ApplicationStopping);
         var expectedMigrations = database.Database.GetMigrations();
         if (!appliedMigrations.SequenceEqual(expectedMigrations, StringComparer.Ordinal))
