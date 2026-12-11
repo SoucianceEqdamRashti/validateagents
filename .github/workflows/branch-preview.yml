@@ -233,8 +233,10 @@ jobs:
           ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
         run: |
           [[ $(git rev-parse HEAD) == "$BASE" ]]
+          dotnet restore Products.Api/Products.Api.csproj
+          dotnet build Products.Api/Products.Api.csproj --configuration Release --no-restore
           dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
-          "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api --configuration Release \
+          "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api --configuration Release --no-build \
             --output "$RUNNER_TEMP/baseline.sql"
           test -s "$RUNNER_TEMP/baseline.sql"
           echo "digest=$(sha256sum "$RUNNER_TEMP/baseline.sql" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
