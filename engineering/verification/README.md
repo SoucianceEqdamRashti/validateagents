@@ -30,6 +30,12 @@ python engineering/verification/stryker-shards.py merge engineering/PROD-07-bulk
 
 The comparison matches mutants by source path, location, operation and replacement. Inspect newly timed-out variants before admitting the result as evidence.
 
+The mutation job publishes `prod07-attributed-mutation-diagnostics` alongside native reports. It resolves Stryker's test IDs to covering tests and tests that killed the mutation. A timeout lists covering candidates because Stryker does not identify which candidate was running at the deadline. The run summary shows items needing review and the score without timeout credit.
+
+The [publication](../PROD-04-reliable-product-update-event-publication/critical-mutations.json), [bulk](../PROD-07-bulk-product-update/critical-mutations.json), and [approval](../PROD-08-product-approval-workflow/critical-mutations.json) manifests identify reviewed critical transformations by source and operator, with the required detecting test. Each affected critical variant must be killed by that test. A known variant omitted by Stryker's affected-code filter must still have designated coverage. A timeout, survivor, missing variant, or changed attribution fails the critical gate independently of the combined score. Other variants still contribute to the combined score. The bulk trace-format guard remains in the campaign and has no independent critical gate.
+
+For an unexplained timeout, keep the original artifact, reproduce once with stock Stryker using the same revision and base, narrow `mutate` to the affected file and the test filter to the named covering methods, and collect verbose logs with `--log-to-file`. A narrowed run helps diagnose the wait. The full affected-code campaign remains the release evidence. Keep any source suppression specific to a reviewed equivalent or out-of-scope transformation and record its rationale.
+
 Generated build output, test output, and previews can be recreated locally. The [repository layout](../../AGENTS.md#local-verification-and-review) gives their locations and the ownership of persistent files.
 
 ## Qualify PostgreSQL migrations

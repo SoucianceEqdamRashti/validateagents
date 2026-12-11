@@ -51,7 +51,8 @@ public sealed partial class ProductOutboxTests
         Assert.Equal((2L, SensitiveProductName, 31.25m), await ReadProductAsync(connection, product.Id, schedule.Token));
 
         first.Fail();
-        await logs.WaitForAsync(pending.EventId, 1, schedule.Token, "OutboxRetryScheduled");
+        var firstDisposition = await ObserveDispositionAsync(factory, logs, pending.EventId, 1, schedule.Token);
+        Assert.Equal("OutboxRetryScheduled", firstDisposition.Name);
         await spans.AssertCompletedAsync(first, 1, failed: true, schedule.Token);
         Assert.Null(Assert.Single(await ReadOutboxAsync(connection, schedule.Token)).PublishedAt);
         Assert.Empty(publisher.Accepted);
@@ -63,7 +64,8 @@ public sealed partial class ProductOutboxTests
         Assert.Equal(expected, second.Event);
         second.Accept();
         second.Fail();
-        await logs.WaitForAsync(pending.EventId, 2, schedule.Token, "OutboxRetryScheduled");
+        var secondDisposition = await ObserveDispositionAsync(factory, logs, pending.EventId, 2, schedule.Token);
+        Assert.Equal("OutboxRetryScheduled", secondDisposition.Name);
         await spans.AssertCompletedAsync(second, 2, failed: true, schedule.Token);
         var uncertain = Assert.Single(await ReadOutboxAsync(connection, schedule.Token));
         Assert.Null(uncertain.PublishedAt);
@@ -179,9 +181,7 @@ public sealed partial class ProductOutboxTests
             var registrations = offlineHost.Services.GetRequiredService<IServiceProviderIsService>();
             Assert.False(registrations.IsService(typeof(IProductEventPublisher)));
 
-            var worker = Assert.Single(offlineHost.Services.GetServices<IHostedService>().OfType<BackgroundService>(),
-                service => service.GetType().FullName == "Products.Api.Products.Events.ProductUpdateDispatcher");
-            var completion = Assert.IsAssignableFrom<Task>(worker.ExecuteTask);
+            var completion = PublicationWorkerExecution(offlineHost);
             using var timerProbe = CancellationTokenSource.CreateLinkedTokenSource(schedule.Token);
             var idleTimer = clock.WaitForTimerAsync(IdlePoll, timerProbe.Token);
             var firstSignal = await Task.WhenAny(completion, idleTimer).WaitAsync(schedule.Token);
@@ -330,8 +330,7 @@ public sealed partial class ProductOutboxTests
         Assert.False(first.CancellationToken.IsCancellationRequested);
         clock.Advance(tick);
         Assert.True(first.CancellationToken.IsCancellationRequested);
-        var disposition = await logs.WaitForAsync(first.Event.EventId, 1, schedule.Token,
-            "OutboxRetryScheduled", "OutboxPublished");
+        var disposition = await ObserveDispositionAsync(factory, logs, first.Event.EventId, 1, schedule.Token);
         Assert.Equal("OutboxRetryScheduled", disposition.Name);
         Assert.Equal(first.Event, Assert.Single(publisher.Accepted));
         Assert.Null(Assert.Single(await ReadOutboxAsync(connection, schedule.Token)).PublishedAt);
@@ -446,8 +445,7 @@ public sealed partial class ProductOutboxTests
             stale.Fail();
         }
 
-        var staleDisposition = await logs.WaitForAsync(old.EventId, 1, schedule.Token,
-            "OutboxClaimSuperseded", "OutboxRetryScheduled", "OutboxPublished");
+        var staleDisposition = await ObserveDispositionAsync(hostA, logs, old.EventId, 1, schedule.Token);
         Assert.Equal("OutboxClaimSuperseded", staleDisposition.Name);
         Assert.Equal(claimed, Assert.Single(await ReadOutboxAsync(connection, schedule.Token)));
         if (!currentPublishesFirst)
@@ -680,6 +678,33 @@ public sealed partial class ProductOutboxTests
         var schedule = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         schedule.CancelAfter(ScheduleLimit);
         return schedule;
+    }
+
+    private static Task PublicationWorkerExecution(WebApplicationFactory<Program> host)
+    {
+        var worker = Assert.Single(host.Services.GetServices<IHostedService>().OfType<BackgroundService>(),
+            service => service.GetType().FullName == "Products.Api.Products.Events.ProductUpdateDispatcher");
+        return Assert.IsAssignableFrom<Task>(worker.ExecuteTask);
+    }
+
+    private static async Task<ProductOperationLog> ObserveDispositionAsync(WebApplicationFactory<Program> host,
+        ProductOperationLogObserver logs, Guid eventId, long attempt, CancellationToken watchdog)
+    {
+        var execution = PublicationWorkerExecution(host);
+        using var observation = CancellationTokenSource.CreateLinkedTokenSource(watchdog);
+        var disposition = logs.WaitForAsync(eventId, attempt, observation.Token,
+            "OutboxRetryScheduled", "OutboxPublished", "OutboxPersistenceFailure", "OutboxClaimSuperseded");
+        try
+        {
+            var completed = await Task.WhenAny(disposition, execution).WaitAsync(watchdog);
+            Assert.True(completed == disposition,
+                $"The publication worker stopped before recording a disposition: {execution.Exception?.GetBaseException().GetType().Name ?? execution.Status.ToString()}.");
+            return await disposition;
+        }
+        finally
+        {
+            await observation.CancelAsync();
+        }
     }
 
     private static async Task<OutboxRow> WaitForRowAsync(NpgsqlConnection connection, Guid eventId,

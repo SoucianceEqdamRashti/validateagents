@@ -1,0 +1,19 @@
+[
+  {
+    "requirement": "PROD-04-PROCESS",
+    "file": "Products/Publish/ProductUpdateOutbox.cs",
+    "source": "$\"\"\"\n            UPDATE {Table(claim.Kind)}\n            SET \"AvailableAt\" = statement_timestamp() + $3, \"ClaimToken\" = NULL\n            WHERE \"EventId\" = $1 AND \"ClaimToken\" = $2 AND \"PublishedAt\" IS NULL\n            \"\"\"",
+    "operator": "String mutation",
+    "replacement": "$\"\"",
+    "test": "ProductOutboxTests.Given_a_claim_is_superseded_When_the_stale_worker_returns_Then_only_the_current_worker_changes_state"
+  },
+  {
+    "requirement": "PROD-04-PROCESS",
+    "file": "Products/Publish/ProductUpdateOutbox.cs",
+    "source": "BindClaim(command, claim);",
+    "context": "SET \"AvailableAt\" = statement_timestamp() + $3",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "ProductOutboxTests.Given_a_claim_is_superseded_When_the_stale_worker_returns_Then_only_the_current_worker_changes_state"
+  }
+]

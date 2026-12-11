@@ -222,6 +222,10 @@ jobs:
               echo '::error::Mutation settings changed without affected source or tests. Qualify the settings on a reviewed affected scope before merging.'
               exit 1
             fi
+            if ! git diff --quiet "$BASE" HEAD -- ':(glob)engineering/*/critical-mutations.json' engineering/verification/stryker-shards.py; then
+              echo '::error::Mutation gate rules changed without affected source or tests. Qualify the gate on a reviewed affected scope before merging.'
+              exit 1
+            fi
             echo 'No affected PROD-07 source or test inputs changed.' >> "$GITHUB_STEP_SUMMARY"
             echo 'disposition=out-of-scope' >> "$GITHUB_OUTPUT"
             exit 0
@@ -344,7 +348,19 @@ jobs:
         shell: bash
         run: |
           python3 engineering/verification/stryker-shards.py merge \
-            engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY"
+            engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY" \
+            --critical engineering/PROD-04-reliable-product-update-event-publication/critical-mutations.json \
+            --critical engineering/PROD-07-bulk-product-update/critical-mutations.json \
+            --critical engineering/PROD-08-product-approval-workflow/critical-mutations.json \
+            --diagnostics TestResults/mutation-diagnostics.json
+      - name: Retain attributed mutation diagnostics
+        if: always() && steps.merge.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prod07-attributed-mutation-diagnostics
+          path: TestResults/mutation-diagnostics.json
+          if-no-files-found: warn
+          overwrite: true
 
   api-gate:
     name: Build and test the API

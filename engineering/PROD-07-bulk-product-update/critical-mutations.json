@@ -1,0 +1,11 @@
+[
+  {
+    "requirement": "PROD-07-COMMIT",
+    "file": "Products/BulkUpdate/BulkUpdateProductEndpoint.cs",
+    "source": "await transaction.CommitAsync(cancellationToken);",
+    "context": "database.ProductUpdateOutbox.AddRange(events);",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "ProductBulkUpdateTests.Current_batch_commits_in_request_order_and_replaying_original_tags_changes_nothing"
+  }
+]

@@ -26,9 +26,19 @@ def mutant(line, status):
         "replacement": "false",
         "location": {
             "start": {"line": line, "column": 1},
-            "end": {"line": line, "column": 4},
+            "end": {"line": line, "column": 5},
         },
     }
+
+
+CRITICAL = {
+    "requirement": "PROD-07-TEST",
+    "file": FILES["bulk"],
+    "source": "true",
+    "operator": "Boolean mutation",
+    "replacement": "false",
+    "test": "ProductBulkTests.DesignatedTest",
+}
 
 
 class StrykerShardsTests(unittest.TestCase):
@@ -46,8 +56,10 @@ class StrykerShardsTests(unittest.TestCase):
         path.write_text(json.dumps({
             "schemaVersion": "2",
             "projectRoot": project_root,
-            "files": {f"{project_root}/{name}": {"mutants": variants} for name, variants in files.items()},
-            "testFiles": {"Products.Api.Tests/Test.cs": {"tests": [{"name": name} for name in tests]}},
+            "files": {f"{project_root}/{name}": {"mutants": variants, "source": "true"} for name, variants in files.items()},
+            "testFiles": {"Products.Api.Tests/Test.cs": {"tests": [
+                {"name": name, "id": str(index)} for index, name in enumerate(tests)
+            ]}},
         }), encoding="utf-8")
         return path
 
@@ -58,8 +70,56 @@ class StrykerShardsTests(unittest.TestCase):
                 mutant(index, status) for index, status in enumerate(statuses, 1)
             ]})
 
-    def merge(self, baseline=None):
-        return MODULE["merge"](self.config, self.root, self.summary, baseline)
+    def merge(self, baseline=None, rules=(), diagnostics=None):
+        return MODULE["merge"](self.config, self.root, self.summary, baseline, rules, diagnostics)
+
+    def critical_shards(self, status, reason="", killers=(), coverage=("0",)):
+        names = (CRITICAL["test"], "OtherTests.DesignatedTest")
+        for shard in FILES:
+            variants = []
+            if shard == "bulk":
+                variants = [mutant(1, status) | {"coveredBy": coverage, "killedBy": killers, "statusReason": reason}]
+                variants.extend(mutant(line, "Killed") for line in range(2, 22))
+            self.report(shard, {FILES[shard]: variants}, tests=names)
+
+    def test_critical_timeout_blocks_despite_a_passing_combined_score_and_lists_covering_tests(self):
+        self.critical_shards("Timeout")
+        diagnostics = self.root / "diagnostics.json"
+        self.assertEqual(1, self.merge(rules=[CRITICAL], diagnostics=diagnostics))
+        notes = self.summary.read_text(encoding="utf-8")
+        self.assertIn("Combined score 100.00%", notes)
+        self.assertIn("Score excluding timeout credit 95.24%", notes)
+        self.assertIn("Critical · Timeout", notes)
+        result = json.loads(diagnostics.read_text(encoding="utf-8"))
+        first = result["mutations"][0]
+        self.assertEqual([CRITICAL["test"]], first["coveredBy"])
+        self.assertEqual([], first["killedBy"])
+
+    def test_critical_kill_requires_exact_designated_test_attribution(self):
+        self.critical_shards("Killed", killers=("1",))
+        self.assertEqual(1, self.merge(rules=[CRITICAL]))
+        self.assertIn("Killed without the designated test", self.summary.read_text(encoding="utf-8"))
+        self.critical_shards("Killed", killers=("0",))
+        diagnostics = self.root / "diagnostics.json"
+        self.assertEqual(0, self.merge(rules=[CRITICAL], diagnostics=diagnostics))
+        result = json.loads(diagnostics.read_text(encoding="utf-8"))
+        self.assertEqual([CRITICAL["test"]], result["mutations"][0]["killedBy"])
+
+    def test_critical_gate_requires_exact_source_and_blocks_unsupported_outcomes(self):
+        for status in ("Survived", "NoCoverage", "CompileError", "Ignored"):
+            with self.subTest(status=status):
+                self.critical_shards(status, "Removed by mutate filter")
+                self.assertEqual(1, self.merge(rules=[CRITICAL]))
+        self.critical_shards("Killed", killers=("0",))
+        self.assertEqual(1, self.merge(rules=[CRITICAL | {"source": "tru"}]))
+        self.assertIn("Expected one native variant, found 0", self.summary.read_text(encoding="utf-8"))
+
+    def test_since_skip_requires_retained_designated_coverage(self):
+        self.critical_shards("Ignored", "Removed by since filter", coverage=("1",))
+        self.assertEqual(1, self.merge(rules=[CRITICAL]))
+        self.critical_shards("Ignored", "Removed by since filter")
+        self.assertEqual(0, self.merge(rules=[CRITICAL]))
+        self.assertIn("Outside this affected run with designated coverage", self.summary.read_text(encoding="utf-8"))
 
     def test_shard_configs_partition_master_and_inherit_selection_and_other_settings(self):
         original = self.config["stryker-config"]
@@ -87,6 +147,7 @@ class StrykerShardsTests(unittest.TestCase):
         self.shards(bulk=["Killed"] * 18 + ["Timeout"], approval=["Survived"])
         self.assertEqual(0, self.merge())
         self.assertIn("Combined score 95.00% (19/20)", self.summary.read_text(encoding="utf-8"))
+        self.assertIn("Aggregate only · Timeout", self.summary.read_text(encoding="utf-8"))
 
     def test_gate_counts_no_coverage_and_does_not_round_to_pass(self):
         self.shards(bulk=["Killed"] * 9499, approval=["NoCoverage"] * 501)
@@ -122,7 +183,7 @@ class StrykerShardsTests(unittest.TestCase):
     def test_duplicate_identity_is_rejected_even_when_native_ids_differ(self):
         self.shards()
         self.report("bulk", {FILES["bulk"]: [mutant(1, "Killed"), mutant(1, "Killed") | {"id": "99"}]})
-        with self.assertRaisesRegex(ValueError, "repeats a scoreable mutant"):
+        with self.assertRaisesRegex(ValueError, "repeats a native mutant"):
             self.merge()
 
     def test_gate_requires_same_test_population_including_theory_name_counts(self):
