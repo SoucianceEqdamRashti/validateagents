@@ -56,9 +56,12 @@ Describe 'Post-release workbook telemetry' {
             Should -Throw '*No fresh telemetry*'
     }
 
-    It 'records fresh native metrics alongside workbook results' {
+    It 'records fresh native metrics alongside workbook results after ignoring pre-probe samples' {
+        $queryState.NativeRanges = [System.Collections.Generic.List[string]]::new()
         Mock Invoke-RestMethod {
-            $seen = [DateTimeOffset]::UtcNow.AddSeconds(1).ToString('o')
+            $queryState.NativeRanges.Add([Uri]::UnescapeDataString((([Uri]$Uri).Query -split 'timespan=', 2)[1]))
+            $now = [DateTimeOffset]::UtcNow
+            $seen = if ($queryState.NativeRanges.Count -eq 1) { $now.AddSeconds(-30).ToString('o') } else { $now.AddSeconds(1).ToString('o') }
             @{ value = @(
                 @{ name = @{ value = 'cpu_percent' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 0 }) }) }
                 @{ name = @{ value = 'active_connections' }; timeseries = @(@{ data = @(@{ timeStamp = $seen; average = 1 }) }) }
@@ -67,9 +70,14 @@ Describe 'Post-release workbook telemetry' {
         $result = & $scriptPath -AppUrl 'https://products.example' -WorkbookResourceId $workbookId -PostgresResourceId $postgresId -MaxAttempts 2 6>&1
         ($result -join " ") | Should -Match 'Fresh native PostgreSQL metrics first observed'
         ($result -join " ") | Should -Match 'Fresh API and PostgreSQL telemetry verified'
-        Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter {
+        Should -Invoke Invoke-RestMethod -Exactly 2 -ParameterFilter {
             $Uri -like '*/providers/Microsoft.Insights/metrics?*' -and $TimeoutSec -eq 5
         }
+        $initialRange = $queryState.NativeRanges[0]
+        $initialRange | Should -Match '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
+        $nativeFrom, $nativeTo = $initialRange.Split('/')
+        (([DateTimeOffset]$nativeTo) - ([DateTimeOffset]$nativeFrom)).TotalSeconds | Should -BeGreaterOrEqual 60
+        (([DateTimeOffset]$queryState.Starts[0]) - ([DateTimeOffset]$nativeFrom)).TotalSeconds | Should -BeGreaterOrEqual 60
         $queryState.Calls | Should -Be 6
     }
 

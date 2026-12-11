@@ -98,18 +98,22 @@ Write-Host "Looking for records generated from $started."
 $firstWorkbookRows = @{}
 $observingNativeMetrics = [bool]$PostgresResourceId
 $metricNames = 'cpu_percent', 'active_connections'
+$freshAfter = [DateTimeOffset]$started
+# Azure Monitor requires a range of at least one minute. Keep the freshness cutoff at the probe.
+$nativeStart = $freshAfter.UtcDateTime.AddMinutes(-1).ToString('s') + 'Z'
 for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-    $timeRange = "$started/$([DateTimeOffset]::UtcNow.ToString('o'))"
+    $now = [DateTimeOffset]::UtcNow
+    $timeRange = "$started/$($now.ToString('o'))"
     if ($observingNativeMetrics) {
         try {
-            $range = [Uri]::EscapeDataString($timeRange)
+            $range = [Uri]::EscapeDataString("$nativeStart/$($now.UtcDateTime.ToString('s'))Z")
             $url = "https://management.azure.com$PostgresResourceId/providers/Microsoft.Insights/metrics" +
                 "?api-version=2023-10-01&metricnames=$($metricNames -join ',')&aggregation=Average&interval=PT1M&timespan=$range"
             $metrics = Invoke-RestMethod -Uri $url -Headers $armHeaders -TimeoutSec 5 -MaximumRedirection 0
             $fresh = @($metrics.value | Where-Object {
                 $_.name.value -in $metricNames -and @($_.timeseries.data | Where-Object {
                     $null -ne $_.average -and $_.timeStamp -and
-                    ([DateTimeOffset]$_.timeStamp) -ge ([DateTimeOffset]$started)
+                    ([DateTimeOffset]$_.timeStamp) -ge $freshAfter
                 }).Count
             } | ForEach-Object { $_.name.value } | Sort-Object -Unique)
             if ($fresh.Count -eq $metricNames.Count) {
