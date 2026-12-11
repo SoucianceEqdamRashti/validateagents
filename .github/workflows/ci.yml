@@ -162,15 +162,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  mutation:
-    name: Check affected PROD-07 mutations
+  mutation-scope:
+    name: Select affected mutation inputs
     needs: application
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 5
     outputs:
       disposition: ${{ steps.scope.outputs.disposition }}
-      campaign: ${{ steps.stryker.outcome }}
+      matrix: ${{ steps.scope.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,7 +187,7 @@ jobs:
           sources_json=$(jq -er '."stryker-config".mutate | select(type == "array" and length > 0) | .[] | ":(glob)Products.Api/" + .' "$config")
           mapfile -t sources <<< "$sources_json"
           git diff --name-only -z "$BASE" HEAD -- "${sources[@]}" \
-            Products.Api.Tests/IntegrationTests/{BulkUpdate,Update,Delete,Publish}/ \
+            Products.Api.Tests/IntegrationTests/{Approval,BulkUpdate,Update,Delete,Get,Add,Publish,Shared/Authentication,Shared/Observability}/ \
             Products.Api.Tests/UnitTests/Update/ Products.Api.Tests/Support/{Persistence,Products,Observability}/ \
             Products.Api.Tests/Support/Authentication/ProductAuthenticationTestSupport.cs \
             Products.Api.Tests/Support/Mutation/test-assembly-identity.targets \
@@ -235,25 +235,44 @@ jobs:
             done < "$RUNNER_TEMP/non-source-mutation-inputs"
             exit 1
           fi
+          matrix=$(python3 engineering/PROD-07-bulk-product-update/stryker-shards.py plan "$config")
           echo 'disposition=affected' >> "$GITHUB_OUTPUT"
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  mutation-shard:
+    name: Check affected mutations (${{ matrix.shard }})
+    needs: mutation-scope
+    if: needs.mutation-scope.outputs.disposition == 'affected'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.mutation-scope.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: steps.scope.outputs.disposition == 'affected'
         with:
           global-json-file: global.json
           dotnet-version: '10.0.x'
       - name: Run stock Stryker on the affected scope
         id: stryker
-        if: steps.scope.outputs.disposition == 'affected'
         timeout-minutes: 35
         shell: bash
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          SHARD: ${{ matrix.shard }}
           PRODUCTS_TEST_ISOLATE_EF_MODEL_CACHE: '1'
           UseMicrosoftTestingPlatformRunner: 'true'
           DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
           MSBUILDDISABLENODEREUSE: '1'
         run: |
-          config=engineering/PROD-07-bulk-product-update/stryker.json
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD^1) == "$BASE" && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          config="$RUNNER_TEMP/stryker-$SHARD.json"
+          python3 engineering/PROD-07-bulk-product-update/stryker-shards.py config \
+            engineering/PROD-07-bulk-product-update/stryker.json "$SHARD" "$config"
           scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
           trap 'rm -rf -- "$scratch"' EXIT
           # Stryker 5.2 resolves --since paths under .git/worktrees in linked worktrees.
@@ -266,26 +285,66 @@ jobs:
           dotnet build Products.slnx -c Release --disable-build-servers
           # Run from the test project so Stryker classifies application paths correctly.
           cd Products.Api.Tests
-          status=0
           output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
-          "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "../$config" "--since:$BASE" \
+          mkdir -p "$output"
+          "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "$config" "--since:$BASE" \
             --skip-version-check --break-on-initial-test-failure --log-to-file \
-            --output "$output" || status=$?
-          if ! jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
-              "$output/reports/mutation-report.json" >/dev/null; then
-            echo '::error::Stryker did not produce scoreable evidence for the affected scope.'
-            exit 1
-          fi
-          printf 'Affected mutation run for merge commit `%s` and base `%s`.\n' \
-            "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+            --output "$output" 2>&1 | tee "$output/console.log"
+          test -s "$output/reports/mutation-report.json"
+          printf 'Mutation shard %s for merge commit %s and base %s.\n' \
+            "$SHARD" "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the native mutation report
-        if: always() && steps.scope.outputs.disposition == 'affected'
+        if: steps.stryker.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: prod07-mutation
+          name: prod07-mutation-${{ matrix.shard }}
           path: TestResults/prod07-mutation/reports/mutation-report.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Retain mutation runner diagnostics
+        if: always() && steps.stryker.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prod07-diagnostics-${{ matrix.shard }}
+          path: TestResults/prod07-mutation/console.log
           if-no-files-found: warn
+          overwrite: true
+
+  mutation:
+    name: Check affected PROD-07 mutations
+    needs: [mutation-scope, mutation-shard]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      disposition: ${{ needs.mutation-scope.outputs.disposition }}
+      campaign: ${{ steps.merge.outcome }}
+    steps:
+      - name: Require mutation scope and shard completion
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.mutation-scope.result }}
+          DISPOSITION: ${{ needs.mutation-scope.outputs.disposition }}
+          SHARD_RESULT: ${{ needs.mutation-shard.result }}
+        run: |
+          [[ "$SCOPE_RESULT" == success ]]
+          [[ "$DISPOSITION:$SHARD_RESULT" == affected:success || "$DISPOSITION:$SHARD_RESULT" == out-of-scope:skipped ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        with:
+          pattern: prod07-mutation-*
+          path: TestResults/mutation-shards
+      - name: Enforce the combined mutation score
+        id: merge
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        shell: bash
+        run: |
+          python3 engineering/PROD-07-bulk-product-update/stryker-shards.py merge \
+            engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY"
 
   api-gate:
     name: Build and test the API
