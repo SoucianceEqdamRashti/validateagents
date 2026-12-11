@@ -129,6 +129,8 @@ jobs:
       deployed_commit: ${{ steps.app_version.outputs.commit }}
       app_url: ${{ steps.deployed.outputs.app_url }}
       workbook_id: ${{ steps.deployed.outputs.workbook_id }}
+      postgres_resource_id: ${{ steps.deployed.outputs.postgres_resource_id }}
+      ready_at: ${{ steps.readiness.outputs.ready_at }}
     env:
       CANARY_PR: ${{ inputs.canary_pr }}
       CANARY_BASE_SHA: ${{ needs.candidate.outputs.canary_base_sha }}
@@ -314,6 +316,7 @@ jobs:
             Markdown = $true
           }
           Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
+          . ./infra/ProductsReleaseStack.ps1
           $plan = Invoke-StackWorkflow @deploymentInputs -WhatIfOnly
           "Release commit **$env:RELEASE_SHA**" >> $env:GITHUB_STEP_SUMMARY
           "Azure stack plan hash **$($plan.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
@@ -337,11 +340,23 @@ jobs:
           } elseif ($current -cne $env:RELEASE_SHA) {
             throw 'The release commit no longer matches main. The newer revision must pass CI before deployment.'
           }
-          $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
-          if ($report.ExitCode -ne 0) {
-            throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
+          $timer = [Diagnostics.Stopwatch]::StartNew()
+          try { $deploymentId = Find-ProductsReusableDeployment $plan $deploymentInputs.TemplateFile $parameterFile -Verbose }
+          catch {
+            Write-Warning 'Prior deployment evidence could not be verified. Use the reviewed apply path.'
+            $deploymentId = $null
           }
-          if (!$report.Deployment.DeploymentId) {
+          $reuseSeconds = [Math]::Round($timer.Elapsed.TotalSeconds, 2)
+          $mode = 'reused'
+          if (!$deploymentId) {
+            $mode = 'applied'
+            $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
+            if ($report.ExitCode -ne 0) {
+              throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
+            }
+            $deploymentId = $report.Deployment.DeploymentId
+          }
+          if (!$deploymentId) {
             throw 'Azure did not report a reconciled deployment ID.'
           }
           if ($previewHash) {
@@ -350,7 +365,12 @@ jobs:
               throw 'The application stack changed the preview database binding or identity.'
             }
           }
-          "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
+          "PRODUCTS_DEPLOYMENT_ID=$deploymentId" >> $env:GITHUB_ENV
+          "mode=$mode" >> $env:GITHUB_OUTPUT
+          "Stack **$mode**. Initial what-if $($plan.Timings.PreviewSeconds)s. Prior deployment verification ${reuseSeconds}s." >> $env:GITHUB_STEP_SUMMARY
+          if ($mode -eq 'applied') {
+            "Apply what-if $($report.Timings.PreviewSeconds)s. Apply $($report.Timings.ApplySeconds)s. Reconciliation $($report.Timings.ReconciliationSeconds)s." >> $env:GITHUB_STEP_SUMMARY
+          }
       - name: Retain the stack preview and results
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -373,6 +393,9 @@ jobs:
           "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
           "app_url=$($outputs.appUrl.value)" >> $env:GITHUB_OUTPUT
           "workbook_id=$($outputs.workbookResourceId.value)" >> $env:GITHUB_OUTPUT
+          if ($env:CANARY_PR -and $outputs.postgresHost.value -cmatch '^([a-z0-9-]+)\.postgres\.database\.azure\.com$') {
+            "postgres_resource_id=/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/providers/Microsoft.DBforPostgreSQL/flexibleServers/$($Matches[1])" >> $env:GITHUB_OUTPUT
+          }
           "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
       - name: Wait for the private PostgreSQL role bootstrap
         id: database_bootstrap
@@ -427,6 +450,13 @@ jobs:
           status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' \
             "${PRODUCTS_APP_URL%/}/api/products/0")
           [[ "$status" == 401 ]]
+      - name: Record API readiness
+        id: readiness
+        run: |
+          at=$(date -u +%FT%TZ)
+          echo "ready_at=$at" >> "$GITHUB_OUTPUT"
+          printf '\n## API readiness\n\nCommit **%s** served the exact version and passed PostgreSQL-backed health checks at **%s**.\n' \
+            "$RELEASE_SHA" "$at" >> "$GITHUB_STEP_SUMMARY"
       - name: Write live release check outcomes
         if: always()
         shell: pwsh
@@ -434,10 +464,12 @@ jobs:
           PACKAGE_RESULT: ${{ steps.verify_package.outcome || 'skipped' }}
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
           STACK_RESULT: ${{ steps.stack.outcome || 'skipped' }}
+          STACK_MODE: ${{ steps.stack.outputs.mode }}
           BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
           CANARY_AUTH_RESULT: ${{ steps.canary_auth.outcome || 'skipped' }}
+          API_READY_AT: ${{ steps.readiness.outputs.ready_at }}
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
           [ordered]@{
@@ -449,12 +481,14 @@ jobs:
             packageSha256 = $env:PACKAGE_SHA
             verifyCiPackage = $env:PACKAGE_RESULT
             stackReconciliation = $env:STACK_RESULT
+            stackMode = $env:STACK_MODE
             databaseBootstrap = $env:BOOTSTRAP_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
             canaryDraft = $env:CANARY_PR
             canaryBaseSha = $env:CANARY_BASE_SHA
             canaryAnonymousAccess = $env:CANARY_AUTH_RESULT
+            apiReadyAt = $env:API_READY_AT
             endpoint = $env:PRODUCTS_APP_URL
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports
@@ -481,11 +515,13 @@ jobs:
       DEPLOYED_COMMIT: ${{ needs.release.outputs.deployed_commit }}
       PRODUCTS_APP_URL: ${{ needs.release.outputs.app_url }}
       PRODUCTS_WORKBOOK_ID: ${{ needs.release.outputs.workbook_id }}
+      PRODUCTS_POSTGRES_RESOURCE_ID: ${{ needs.release.outputs.postgres_resource_id }}
+      API_READY_AT: ${{ needs.release.outputs.ready_at }}
     steps:
       - name: Confirm the deployed commit still serves traffic
         id: confirm
         run: |
-          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ && "$DEPLOYED_COMMIT" == "$RELEASE_SHA" ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ && "$DEPLOYED_COMMIT" == "$RELEASE_SHA" && -n "$API_READY_AT" ]]
           version=$(curl --proto '=https' --fail --silent --show-error --max-time 15 "${PRODUCTS_APP_URL%/}/version")
           jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version" >/dev/null ||
             { echo '::error::The released commit is no longer live. Verify the current release instead.'; exit 1; }
@@ -504,7 +540,12 @@ jobs:
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
-        run: ./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $env:PRODUCTS_APP_URL -WorkbookResourceId $env:PRODUCTS_WORKBOOK_ID
+        run: |
+          $inputs = @{ AppUrl = $env:PRODUCTS_APP_URL; WorkbookResourceId = $env:PRODUCTS_WORKBOOK_ID }
+          if ($env:PRODUCTS_POSTGRES_RESOURCE_ID) {
+            $inputs.PostgresResourceId = $env:PRODUCTS_POSTGRES_RESOURCE_ID
+          }
+          ./infra/Verify-ReleaseTelemetry.ps1 @inputs
       - name: Record telemetry verification
         if: always()
         env:
@@ -513,6 +554,7 @@ jobs:
         run: |
           {
             echo "Live commit **$RELEASE_SHA**"
+            echo "API ready at **$API_READY_AT**"
             echo "Revision check **$COMMIT_RESULT**"
             echo "Fresh API and PostgreSQL telemetry **$TELEMETRY_RESULT**"
           } >> "$GITHUB_STEP_SUMMARY"
