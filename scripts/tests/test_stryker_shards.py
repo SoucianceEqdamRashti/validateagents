@@ -15,6 +15,7 @@ FILES = {
     "approval": "Products/Approval/ProductApprovalEndpoints.cs",
     "persistence": "Shared/Persistence/ProductsDbContext.cs",
     "endpoints": "Products/Add/AddProductEndpoint.cs",
+    "authentication": "Shared/Authentication/ApiKeyAuthentication.cs",
 }
 
 
@@ -63,9 +64,9 @@ class StrykerShardsTests(unittest.TestCase):
         }), encoding="utf-8")
         return path
 
-    def shards(self, bulk=(), approval=(), persistence=(), endpoints=()):
-        variants = dict(bulk=bulk, approval=approval, persistence=persistence, endpoints=endpoints)
-        for shard, statuses in variants.items():
+    def shards(self, **variants):
+        for shard in FILES:
+            statuses = variants.get(shard, ())
             self.report(shard, {FILES[shard]: [
                 mutant(index, status) for index, status in enumerate(statuses, 1)
             ]})

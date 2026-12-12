@@ -30,6 +30,8 @@ SHARDS = {
         "**/Products/Get/GetProductEndpoint.cs",
         "**/Products/Shared/ProductEndpoints.cs",
         "**/Products/Shared/UpdateProductRequest.cs",
+    ),
+    "authentication": (
         "**/Shared/Authentication/ApiKeyAuthentication*.cs",
     ),
 }

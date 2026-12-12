@@ -5,6 +5,8 @@ param(
     [string]$Endpoint = $env:CONTAINER_ENDPOINT,
     [string]$CasesJson = $env:PREVIEW_CASES,
     [string]$ApiKey = $env:PROBE_API_KEY,
+    [string]$SubmitterKey = $env:PROBE_SUBMITTER_KEY,
+    [string]$ApproverKey = $env:PROBE_APPROVER_KEY,
     [switch]$RequireSequentialFixtures,
     [switch]$CleanFixtures
 )
@@ -16,7 +18,7 @@ if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
 $requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true; NoProxy = $true }
 $cases = @(ConvertFrom-Json -InputObject $CasesJson -AsHashtable -NoEnumerate)
 $cases = @($cases[0])
-$methods = @{ create = 'POST'; read = 'GET'; update = 'PUT'; delete = 'DELETE' }
+$methods = @{ create = 'POST'; read = 'GET'; update = 'PUT'; delete = 'DELETE'; approve = 'POST' }
 if ($cases.Count -lt 1 -or $cases.Count -gt 12) { throw 'Expected 1 to 12 hosted acceptance cases.' }
 
 $index = 0
@@ -24,13 +26,21 @@ $cleanupFailed = $false
 $results = foreach ($case in $cases) {
     $index++
     $name = "Hosted acceptance $env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
-    $fixtureId = $currentTag = $staleTag = $null
+    $isApproval = $case.kind -ceq 'approval'
+    if ($isApproval) {
+        if ($SubmitterKey -cnotmatch '^[a-f0-9]{64}$' -or $ApproverKey -cnotmatch '^[a-f0-9]{64}$' -or
+            $SubmitterKey -ceq $ApproverKey) { throw 'Approval smoke requires distinct submitter and approver keys.' }
+        $name = "Review $name"
+    }
+    $fixtureId = $submissionId = $currentTag = $staleTag = $null
     $price = 1
     $failed = $false
     $fixtureDeleted = $false
+    $createStatus = if ($isApproval) { 202 } else { 201 }
+    $firstReadStatus = if ($isApproval) { 404 } else { 200 }
     if ($case.steps.Count -lt 2 -or $case.steps.Count -gt 12 -or
-        $case.steps[0].action -cne 'create' -or $case.steps[0].status -ne 201 -or
-        $case.steps[1].action -cne 'read' -or $case.steps[1].status -ne 200 -or
+        $case.steps[0].action -cne 'create' -or $case.steps[0].status -ne $createStatus -or
+        $case.steps[1].action -cne 'read' -or $case.steps[1].status -ne $firstReadStatus -or
         $case.steps[0].anonymous -or $case.steps[1].anonymous) {
         throw 'Each case must create and read its own authenticated fixture.'
     }
@@ -42,7 +52,11 @@ $results = foreach ($case in $cases) {
             try {
                 if (!$methods.ContainsKey($action)) { throw 'Unsupported acceptance action.' }
                 $headers = @{ Accept = 'application/json' }
-                if (!$step.anonymous) { $headers['X-API-Key'] = $ApiKey }
+                if (!$step.anonymous) {
+                    $headers['X-API-Key'] = if ($action -ceq 'approve' -and $isApproval) { $ApproverKey }
+                    elseif ($isApproval -and $action -ceq 'create') { $SubmitterKey }
+                    else { $ApiKey }
+                }
                 if ($step.precondition) {
                     $tag = @{ current = $currentTag; stale = $staleTag }[$step.precondition]
                     if (!$tag) { throw 'Required ETag unavailable.' }
@@ -54,6 +68,10 @@ $results = foreach ($case in $cases) {
                 } else {
                     if ($null -eq $fixtureId) { throw 'Fixture ownership could not be established.' }
                     $path += "/$fixtureId"
+                    if ($action -ceq 'approve') {
+                        if (!$isApproval -or !$submissionId) { throw 'No approval submission was created for this fixture.' }
+                        $path += "/approvals/$submissionId/approve"
+                    }
                 }
                 $request = @{ Uri = "$Endpoint$path"; Method = $methods[$action]; Headers = $headers }
                 if ($action -in 'create', 'update') {
@@ -63,7 +81,24 @@ $results = foreach ($case in $cases) {
                 $response = Invoke-WebRequest @request @requestOptions
                 $row.observed = [int]$response.StatusCode
                 if ($row.observed -eq $row.expected) {
-                    if ($action -ceq 'create') {
+                    if ($action -ceq 'create' -and $isApproval) {
+                        $submission = ConvertFrom-Json $response.Content
+                        $parsedId = [guid]::Empty
+                        if ($submission.productId -isnot [long] -or $submission.productId -le 0 -or
+                            ![guid]::TryParse($submission.submissionId, [ref]$parsedId) -or $parsedId -eq [guid]::Empty -or
+                            $submission.status -cne 'pending' -or $submission.name -cne $name -or
+                            $submission.price -ne $price -or $submission.submittedBy -cne 'ci-submitter') {
+                            throw 'Invalid pending approval fixture.'
+                        }
+                        $fixtureId = $submission.productId
+                        $submissionId = $parsedId
+                    } elseif ($action -ceq 'approve') {
+                        $decision = ConvertFrom-Json $response.Content
+                        if ($decision.status -cne 'approved' -or $decision.productId -ne $fixtureId -or
+                            $decision.submissionId -ne $submissionId.ToString() -or $decision.decidedBy -cne 'ci-approver') {
+                            throw 'Approval was not recorded for the submitted fixture and approver.'
+                        }
+                    } elseif ($action -ceq 'create') {
                         $product = ConvertFrom-Json $response.Content
                         if ($product.id -isnot [long] -or $product.id -le 0) { throw 'Invalid fixture identifier.' }
                         if ($RequireSequentialFixtures -and $product.id -ne $index) {

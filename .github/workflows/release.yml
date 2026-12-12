@@ -167,7 +167,12 @@ jobs:
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
           jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version"
-          echo "Live API commit **$RELEASE_SHA** verified at $PRODUCTS_APP_URL ($(date -u +%FT%TZ))." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Live publication"
+            echo "Package published and PostgreSQL-backed readiness passed."
+            echo "Exact live commit **$RELEASE_SHA** verified at $PRODUCTS_APP_URL ($(date -u +%FT%TZ))."
+            echo "Workbook telemetry is reported by the separate verification job."
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "commit=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
       - name: Write live release check outcomes
         if: always()

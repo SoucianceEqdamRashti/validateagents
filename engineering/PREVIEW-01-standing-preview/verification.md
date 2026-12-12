@@ -23,7 +23,7 @@ The workflow uses executable checks of the candidate revision, Docker network an
 
 ## Verification commands
 
-- Run [Main CI](../../.github/workflows/ci.yml) and review the container job summary and `container-preview-results` artifact.
+- Run [Main CI](../../.github/workflows/ci.yml) and review the container job summary and `container-preview-results-attempt-<n>` artifact.
 - Run `dotnet test Products.slnx --configuration Release` for the PostgreSQL integration suite.
 - Run `python -B -m unittest discover -s scripts/tests` for acceptance selection and validation.
 

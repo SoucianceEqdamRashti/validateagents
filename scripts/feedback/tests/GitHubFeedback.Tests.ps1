@@ -39,6 +39,20 @@ Describe 'Local Codex feedback delivery' {
             $items[0].canRepair | Should -BeFalse
         }
 
+        It 'ignores only the deliberate draft qualification failure' {
+            Mock Invoke-GitHubJson { @{ workflow_runs = @($script:run) } }
+            $script:failedJobs = @(
+                @{ name = 'Build and test the API'; conclusion = 'failure'; steps = @(
+                    @{ name = 'Defer merge qualification for drafts'; conclusion = 'failure' }
+                ) }
+            )
+            Mock Invoke-GitHubJson { @{ jobs = $script:failedJobs } } -ParameterFilter { $Endpoint -like '*/attempts/1/jobs?*' }
+            @(Get-PullRequestFeedback $registration $request @{}).Count | Should -Be 0
+
+            $script:failedJobs += @{ name = 'Validate infrastructure and documentation'; conclusion = 'failure' }
+            @(Get-PullRequestFeedback $registration $request @{})[0].kind | Should -Be 'ci-failure'
+        }
+
         It 'waits when GitHub has not indexed any runs for a new head' {
             Mock Invoke-GitHubJson { ,@(@{ total_count = 0; workflow_runs = @() }) }
             @(Get-PullRequestFeedback $registration $request @{}).Count | Should -Be 0

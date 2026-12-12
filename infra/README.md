@@ -20,7 +20,7 @@ Store the dedicated telemetry caller key as `PRODUCTS_TELEMETRY_API_KEY` in the 
 
 ### Release sequence
 
-1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the ZIP of the tested build.
+1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the tested ZIP, candidate migration SQL and their digests. The Docker job verifies that immutable ZIP and SQL before Main CI can succeed.
 2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies the immutable artifact and digest, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
 3. The workflow publishes the package to the live App Service. API startup applies EF Core migrations. The release then checks PostgreSQL-backed health, exact revision and fresh workbook telemetry.
 
@@ -41,11 +41,11 @@ For live Bicep, authentication, or application-setting changes, use the [Azure D
 
 ### Hosted feature acceptance
 
-Main CI runs the [container verification workflow](../.github/workflows/container-preview.yml) for PRs and merged revisions on `main`. It publishes the tested revision on the runner and runs the API and PostgreSQL on a private Docker network. The API binds to runner loopback. GitHub Actions uses only run-owned credentials, data and containers for these checks.
+Main CI runs the [container verification workflow](../.github/workflows/container-preview.yml) for PRs and merged revisions on `main`. It verifies the CI package digest and runs that package with PostgreSQL on a private Docker network. On main this is the same ZIP selected for Azure publication. The API binds to runner loopback. GitHub Actions uses only run-owned credentials, data and containers for these checks.
 
-1. Declare feature smoke cases in `engineering/<feature>/acceptance.json`. Each case links its requirement and starts by creating and reading its own fixture. Main CI runs the baseline smoke case and changed feature manifests.
+1. Declare feature smoke cases in `engineering/<feature>/acceptance.json`. Each case links its requirement. CRUD cases create and read their own fixtures. The standing approval case creates a covered product, checks invisibility, approves through a second synthetic identity, and verifies the active product. Main CI runs the standing smoke manifests and changed feature manifests.
 2. Main CI applies the exact candidate SQL, checks the API's migration history, health and revision, and exercises authorized and anonymous access. Migration changes also apply the candidate SQL to a separate database built from the exact base SQL. Feature-specific historical data checks remain in the PostgreSQL integration suite.
-3. Link the exact Main CI run in the PR and review its container job summary and `container-preview-results` artifact. The required API gate incorporates container verification.
+3. Link the exact Main CI run in the PR and review its container job summary and per-attempt container results artifact. The required API gate incorporates container verification.
 
 Azure is reserved for the live release of a successful merge to `main`. Existing preview Azure resources remain under their current ownership. Retirement of those resources requires a separate reviewed removal plan.
 

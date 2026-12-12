@@ -36,9 +36,11 @@ Use the approved root coverage policy and each feature's requirements and verifi
 
 Use the [shared PR review template](https://github.com/SoucianceEqdamRashti/codex-local-config/blob/main/skills/pr-review/SKILL.md) for the description and put detailed specialist findings in the PR review. Include mutation scope, threshold, score, counts, and critical outcomes. Attribute each survivor's changed behavior, significance, and disposition. If mutation is inapplicable or covered by an owning feature, record that decision in the PR and link the applicable run.
 
-Open application feature PRs as drafts. Main CI verifies the API and PostgreSQL in GitHub Actions containers. Before requesting review, link the container evidence for the tested PR revision and base. Follow the [hosted feature acceptance runbook](infra/README.md#hosted-feature-acceptance).
+Open application feature PRs as drafts. Main CI builds, tests, and verifies the API and PostgreSQL in GitHub Actions containers. Merge qualification is blocked in draft runs. Mark the PR ready when the fast checks and independent review are complete to run required mutation qualification. Link the hosted evidence for the exact tested head and base. Follow the [hosted feature acceptance runbook](infra/README.md#hosted-feature-acceptance).
 
 Use the shared verification-governance Run and Check entry points with the frozen plan. Keep local native results in the ignored `TestResults/v/` directory during qualification and publish CI execution reports as run artifacts. Remove scratch inputs and tool processes. Use repository-relative links to checked-in inputs and link execution evidence from the PR. Prefer stock tools and review. A new custom script or persistent output needs a demonstrated assurance use. Share one troubleshooting clock and stop at ten minutes or two supported attempts. Third-party implementation investigations require explicit approval.
+
+Record one current delivery checkpoint under **Acceptance decision** in the PR body. Include head, base, last passing run, remaining job and elapsed time, and the next authorized action. Update it when the active phase changes or exceeds its usual duration. For infrastructure or runner failures, rerun only the affected jobs for the same revision and retain both attempts. A focused reproduction investigates ambiguous evidence and the combined gate remains authoritative.
 
 [Local verification workflow](engineering/verification/README.md)
 
@@ -46,7 +48,7 @@ Use the shared verification-governance Run and Check entry points with the froze
 
 - Verify PRs against run-owned Docker containers and synthetic data in GitHub Actions. Reserve Azure deployments for live releases from `main`.
 - Merging an application PR to `main` authorizes publishing its tested API package to the existing live App Service, including startup database migrations. Require successful Main CI for the exact merged commit and reject direct pushes and superseded commits. Live infrastructure and configuration changes require a separate reviewed plan and explicit authorization.
-- Agents open PRs and record independent review. The human maintainer performs the merge, even when the PR was opened under the same GitHub account. The merge does not require a separate GitHub approval from a second account.
+- Agents open PRs and record independent review. The maintainer performs the merge or explicitly delegates it for a specified PR after required checks pass. Before a delegated merge, verify the approved PR, exact head, current base, and required checks. A second GitHub account is unnecessary.
 - Recompute the what-if before applying and stop if its hash differs from the sealed live plan. Check scopes, conditional modules and unmanage settings. Record full IDs for planned deletes and detaches. Skipped nested deployments and unresolved entries require a corrected plan before applying.
 
 ## Architecture diagrams

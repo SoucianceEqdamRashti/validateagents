@@ -12,7 +12,7 @@ class ContainerAcceptanceTests(unittest.TestCase):
         select = MODULE["container_cases"]
         namespace = select.__globals__
         changed = [
-            "engineering/PROD-08-product-approval-workflow/acceptance.json",
+            "engineering/PROD-05-product-delete/acceptance.json",
             "engineering/PROD-08-product-approval-workflow/requirements.md",
             "engineering/PREVIEW-01-standing-preview/acceptance.json",
             "engineering/tools/private/acceptance.json",
@@ -21,6 +21,7 @@ class ContainerAcceptanceTests(unittest.TestCase):
                 patch.dict(namespace, {"read_cases": lambda repo, head, paths: paths}):
             self.assertEqual([
                 "engineering/PREVIEW-01-standing-preview/acceptance.json",
+                "engineering/PROD-05-product-delete/acceptance.json",
                 "engineering/PROD-08-product-approval-workflow/acceptance.json",
             ], select(Path("."), "base", "head"))
 
@@ -42,3 +43,13 @@ class ContainerAcceptanceTests(unittest.TestCase):
                 validate([case | {"steps": [*case["steps"][:2], invalid]}])
         with self.assertRaisesRegex(ValueError, "Read back"):
             validate([case | {"steps": [case["steps"][0], case["steps"][2]]}])
+
+
+    def test_approval_smoke_requires_the_complete_bounded_sequence(self):
+        validate = MODULE["validate_cases"]
+        steps = MODULE["APPROVAL_STEPS"]
+        case = {"id": "PROD-08-SMOKE", "requirement": "PROD-08-VISIBILITY", "kind": "approval", "steps": steps}
+        self.assertEqual([case], validate([case]))
+        for invalid in (steps[:2] + steps[3:], [*steps[:2], steps[2] | {"anonymous": True}, steps[3]]):
+            with self.subTest(steps=invalid), self.assertRaisesRegex(ValueError, "Approval smoke"):
+                validate([case | {"steps": invalid}])

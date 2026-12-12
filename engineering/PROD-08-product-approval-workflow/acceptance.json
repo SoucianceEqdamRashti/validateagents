@@ -11,5 +11,16 @@
       { "action": "delete", "status": 204, "precondition": "current" },
       { "action": "read", "status": 404 }
     ]
+  },
+  {
+    "id": "PROD-08-CONTAINER-COVERED-CREATE",
+    "requirement": "PROD-08-VISIBILITY",
+    "kind": "approval",
+    "steps": [
+      { "action": "create", "status": 202 },
+      { "action": "read", "status": 404 },
+      { "action": "approve", "status": 200 },
+      { "action": "read", "status": 200 }
+    ]
   }
 ]

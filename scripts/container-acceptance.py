@@ -9,6 +9,12 @@ from pathlib import Path, PurePosixPath
 
 IDENTIFIER = re.compile(r"[A-Z][A-Z0-9-]{2,63}")
 METHODS = {"create": "POST", "read": "GET", "update": "PUT", "delete": "DELETE"}
+APPROVAL_STEPS = [
+    {"action": "create", "status": 202},
+    {"action": "read", "status": 404},
+    {"action": "approve", "status": 200},
+    {"action": "read", "status": 200},
+]
 MAX_CASES = 12
 
 
@@ -17,13 +23,18 @@ def validate_cases(cases):
         raise ValueError(f"Provide 1 to {MAX_CASES} container acceptance cases.")
     ids = set()
     for case in cases:
-        if not isinstance(case, dict) or set(case) != {"id", "requirement", "steps"}:
+        if not isinstance(case, dict) or set(case) not in ({"id", "requirement", "steps"},
+                                                           {"id", "requirement", "steps", "kind"}):
             raise ValueError("A case must contain id, requirement and steps.")
         if any(not isinstance(case[key], str) or not IDENTIFIER.fullmatch(case[key])
                for key in ("id", "requirement")) or case["id"] in ids:
             raise ValueError("Case and requirement IDs must be portable and case IDs must be unique.")
         ids.add(case["id"])
         steps = case["steps"]
+        if "kind" in case:
+            if case["kind"] != "approval" or steps != APPROVAL_STEPS:
+                raise ValueError("Approval smoke must create, check invisibility, approve and read the product.")
+            continue
         if not isinstance(steps, list) or not 2 <= len(steps) <= 12:
             raise ValueError("Each case requires fixture creation and at least one assertion, up to 12 steps.")
         for index, step in enumerate(steps):
@@ -73,7 +84,8 @@ def read_cases(repo, head, paths):
 
 def container_cases(repo, base, head):
     smoke = "engineering/PREVIEW-01-standing-preview/acceptance.json"
-    manifests = {smoke}
+    approval = "engineering/PROD-08-product-approval-workflow/acceptance.json"
+    manifests = {smoke, approval}
     manifests.update(path for path in changed_paths(repo, base, head, "AM")
                      if re.fullmatch(r"engineering/[^/]+/acceptance\.json", path))
     return read_cases(repo, head, sorted(manifests))
