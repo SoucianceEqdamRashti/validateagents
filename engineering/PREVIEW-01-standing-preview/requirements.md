@@ -1,16 +1,16 @@
-# PREVIEW-01 — Standing Azure preview
+# PREVIEW-01 — Container verification
 
 ## PREVIEW-01-FEATURE
 
-When a same-repository draft changes application behavior without changing migrations, the trusted preview workflow shall publish its tested package to the standing preview slot, verify the expected migration history and revision, and exercise authorized and anonymous access with run-owned synthetic fixtures.
+When Main CI verifies a pull request or a merge to `main`, the system shall run the candidate API and PostgreSQL in GitHub Actions containers, verify the applied migration history and exact API revision, and exercise authorized and anonymous access with run-owned synthetic fixtures.
 
 ## PREVIEW-01-MIGRATION
 
-When a draft changes migrations, the trusted workflow shall start with the reviewed base schema, apply the exact candidate SQL, verify the declared upgrade outcomes, and remove the run-owned SQL helper. When an unchanged-schema draft explicitly requests rebaselining, the workflow shall require tested base and candidate SQL to be identical before restoring the verification schema.
+When a candidate changes migrations, Main CI shall apply the candidate SQL to an empty PostgreSQL database and upgrade a separate database built using the exact base SQL. The candidate API shall verify the upgraded migration history before accepting requests.
 
 ## PREVIEW-01-DELIVERY
 
-When a draft changes the deployment path, the workflow shall record delivery qualification independently of application preview. Evidence for one scope shall not attest to the other.
+When a pull request changes the delivery path, Main CI shall verify it with local checks and run-owned containers. Only the live release workflow shall deploy to Azure, after successful Main CI for the exact merged commit on `main`.
 
 ## PREVIEW-01-TEST-DATA
 

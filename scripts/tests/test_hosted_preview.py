@@ -8,6 +8,22 @@ MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "hosted-previe
 
 
 class HostedPreviewTests(unittest.TestCase):
+    def test_container_selector_keeps_smoke_and_includes_changed_feature_manifests(self):
+        select = MODULE["container_cases"]
+        namespace = select.__globals__
+        changed = [
+            "engineering/PROD-08-product-approval-workflow/acceptance.json",
+            "engineering/PROD-08-product-approval-workflow/requirements.md",
+            "engineering/PREVIEW-01-standing-preview/acceptance.json",
+            "engineering/tools/private/acceptance.json",
+        ]
+        with patch.dict(namespace, {"changed_paths": lambda *args: changed}), \
+                patch.dict(namespace, {"read_cases": lambda repo, head, paths: paths}):
+            self.assertEqual([
+                "engineering/PREVIEW-01-standing-preview/acceptance.json",
+                "engineering/PROD-08-product-approval-workflow/acceptance.json",
+            ], select(Path("."), "base", "head"))
+
     def test_explicit_rebaseline_admits_only_an_unchanged_schema_feature(self):
         scope = MODULE["rebaseline_scope"]
         self.assertEqual("migration", scope("feature"))

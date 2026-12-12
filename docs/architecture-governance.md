@@ -217,10 +217,10 @@ The [versioned JSON policy](../governance/README.md) records the scopes, severit
 - **Enforcement** — Check required files individually on successful applicable paths and preserve best-effort uploads for failure paths. Bind evidence to the tested checkout. Keep release and preview artifacts sanitised and maintain provenance through deployment.
 
 ### CI-004 — Preserve the Azure approval and environment boundaries
-**Error · Confirmed · active.** Bind deployment and publication to the reviewed commit and freshly recomputed Azure plan hash. Keep preview separate from live and require explicit authorization for Azure resource removal.
+**Error · Confirmed · active.** Bind the live deployment and publication to the reviewed commit and freshly recomputed Azure plan hash. Require explicit authorization for Azure resource removal.
 
-- **Evidence** — Release mode requires a manual dispatch with an approved plan and exact commit for apply. Branch preview gates package and deployment on the reviewed inputs and uses a separate environment. The Stack tooling implements reviewed plan validation and the repository has Pester coverage. [Release workflow](../.github/workflows/release.yml) · [Preview workflow](../.github/workflows/branch-preview.yml) · [Code review rules](../AGENTS.md#code-review-rules)
-- **Examples** — Compliant — a push to main previews and an approved dispatch with a matching fresh hash can apply. Noncompliant — automatic apply on main push or Azure publication from an unreviewed branch SHA.
+- **Evidence** — PR verification runs the app and PostgreSQL in GitHub Actions containers. Live release requires successful Main CI for the exact merged commit and applies only a definitive stack plan. The stack tooling implements plan validation and the repository has Pester coverage. [Release workflow](../.github/workflows/release.yml) · [Container verification](../.github/workflows/container-preview.yml) · [Code review rules](../AGENTS.md#code-review-rules)
+- **Examples** — Compliant — the exact PR merge passes Main CI and the live release applies a matching definitive plan. Noncompliant — publishing a pull request or a direct push to Azure.
 - **Enforcement** — Keep existing plan validation and Pester checks. Protect workflows and environment settings. Review event, token, OIDC, approval, resource-management and failure paths whenever the deployment graph changes.
 
 ### CI-005 — Keep workflow dependencies and permissions explicit

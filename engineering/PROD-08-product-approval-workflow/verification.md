@@ -37,9 +37,9 @@ The [literate model](models/product-approval/specification.md), [native verifica
 
 ## Migration and hosted acceptance
 
-Upgrade from `20261210085028_AddProductUpdateRequestTrace` to `20261211132733_AddProductApprovalWorkflow`. The migration adds two product columns and an approval history table. Historical products default to active and preserve their version, and historical outbox rows retain their payload and delivery state. Verify clean startup, nonempty upgrade, and the trusted Azure baseline-to-candidate migration rehearsal.
+Upgrade from `20261210085028_AddProductUpdateRequestTrace` to `20261211132733_AddProductApprovalWorkflow`. The migration adds two product columns and an approval history table. Historical products default to active and preserve their version, and historical outbox rows retain their payload and delivery state. Verify clean startup and a nonempty upgrade in the integration suite. Main CI also applies both the fresh-install and base-to-candidate scripts to containerized PostgreSQL.
 
-The current trusted hosted runner verifies the exact candidate's [uncovered CRUD regression](acceptance.json), anonymous challenge, migration and readiness. Approval decisions, identity separation, concurrency and event delivery to a controlled publisher are verified in the candidate's PostgreSQL integration suite. Live delivery still requires a configured external publisher.
+The [container verification workflow](../../.github/workflows/container-preview.yml) verifies the exact candidate's [uncovered CRUD regression](acceptance.json), anonymous challenge, migration and readiness. Approval decisions, identity separation, concurrency and event delivery to a controlled publisher are verified in the candidate's PostgreSQL integration suite. Live delivery requires a configured external publisher.
 
 ## Known limitations
 

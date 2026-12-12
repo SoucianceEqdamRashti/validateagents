@@ -113,24 +113,43 @@ def validate_cases(cases):
     return cases
 
 
+def changed_paths(repo, base, head, diff_filter=None):
+    command = ["git", "-C", str(repo), "diff", "--name-only", "-z", "--no-renames"]
+    if diff_filter:
+        command.append("--diff-filter=" + diff_filter)
+    result = subprocess.check_output(command + [base + "..." + head], text=True)
+    return [path for path in result.split("\0") if path]
+
+
+def read_cases(repo, head, paths):
+    manifest = []
+    for path in paths:
+        raw = subprocess.check_output(["git", "-C", str(repo), "show", f"{head}:{path}"])
+        if len(raw) > 16_384:
+            raise ValueError("Hosted acceptance manifest exceeds the size limit.")
+        requirements = subprocess.check_output(
+            ["git", "-C", str(repo), "show", f"{head}:{PurePosixPath(path).parent}/requirements.md"], text=True)
+        for case in validate_cases(json.loads(raw)):
+            if not re.search(r"^##\s+" + re.escape(case["requirement"]) + r"(?:\s|$)", requirements, re.MULTILINE):
+                raise ValueError(f"Unknown requirement {case['requirement']} in {path}.")
+            manifest.append(case)
+    return validate_cases(manifest)
+
+
+def container_cases(repo, base, head):
+    smoke = "engineering/PREVIEW-01-standing-preview/acceptance.json"
+    manifests = {smoke}
+    manifests.update(path for path in changed_paths(repo, base, head, "AM")
+                     if re.fullmatch(r"engineering/[^/]+/acceptance\.json", path))
+    return read_cases(repo, head, sorted(manifests))
+
+
 def select(repo, base, head, include_migration=False):
-    result = subprocess.check_output(
-        ["git", "-C", str(repo), "diff", "--name-only", "-z", "--no-renames", base + "..." + head], text=True)
-    paths = [path for path in result.split("\0") if path]
+    paths = changed_paths(repo, base, head)
     scope, delivery_required = deployment_scope(paths)
     manifest = []
     if scope == "feature" or (include_migration and scope == "migration"):
-        for path in acceptance_paths(paths, migration=scope == "migration"):
-            raw = subprocess.check_output(["git", "-C", str(repo), "show", f"{head}:{path}"])
-            if len(raw) > 16_384:
-                raise ValueError("Hosted acceptance manifest exceeds the size limit.")
-            requirements = subprocess.check_output(
-                ["git", "-C", str(repo), "show", f"{head}:{PurePosixPath(path).parent}/requirements.md"], text=True)
-            for case in validate_cases(json.loads(raw)):
-                if not re.search(r"^##\s+" + re.escape(case["requirement"]) + r"(?:\s|$)", requirements, re.MULTILINE):
-                    raise ValueError(f"Unknown requirement {case['requirement']} in {path}.")
-                manifest.append(case)
-        validate_cases(manifest)
+        manifest = read_cases(repo, head, acceptance_paths(paths, migration=scope == "migration"))
     return scope, manifest, delivery_required
 
 
@@ -349,6 +368,10 @@ def main():
     selector.add_argument("head")
     selector.add_argument("--include-migration", action="store_true")
     selector.add_argument("--rebaseline", action="store_true")
+    containers = subcommands.add_parser("container-cases")
+    containers.add_argument("repo", type=Path)
+    containers.add_argument("base")
+    containers.add_argument("head")
     reviewer = subcommands.add_parser("review")
     reviewer.add_argument("pr", type=int)
     reviewer.add_argument("--sandbox-only", action="store_true")
@@ -357,6 +380,12 @@ def main():
         sandbox_record.add_argument(name, type=int)
     sandbox_record.add_argument("output", type=Path)
     args = parser.parse_args()
+    if args.command == "container-cases":
+        try:
+            print(json.dumps(container_cases(args.repo, args.base, args.head), separators=(",", ":")))
+            return 0
+        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"Container acceptance: {error}\n")
     if args.command in {"review", "sandbox"}:
         try:
             if args.command == "review":

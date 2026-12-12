@@ -1,51 +1,64 @@
-name: Container preview pilot
+name: Products container verification
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, reopened, synchronize, converted_to_draft]
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    name: Verify the draft in local containers
-    if: >-
-      github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.head_ref, 'ci/pilot-runner-preview')
+    name: Verify the API and PostgreSQL in containers
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
     env:
-      PREVIEW_COMMIT: ${{ github.event.pull_request.head.sha }}
-      PREVIEW_BASE: ${{ github.event.pull_request.base.sha }}
-      PREVIEW_PR: ${{ github.event.pull_request.number }}
+      PREVIEW_COMMIT: ${{ github.sha }}
+      PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+      PREVIEW_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       POSTGRES_IMAGE: docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f
       ASPNET_IMAGE: mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a4556ed033fa96f984bb7a8d348851cb2d36b1281dd2420070045f664fbb5f94
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: '10.0.x'
-      - name: Publish the exact draft and prepare its schema
+      - name: Publish the exact candidate and prepare migration SQL
         env:
           ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
         run: |
           [[ "$PREVIEW_COMMIT" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$PREVIEW_COMMIT" ]]
+          [[ "$PREVIEW_BASE" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$PREVIEW_BASE" HEAD
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$(git rev-parse HEAD^1)" == "$PREVIEW_BASE" && "$(git rev-parse HEAD^2)" == "$PREVIEW_HEAD" ]]
+          fi
+          python3 scripts/hosted-preview.py container-cases . "$PREVIEW_BASE" "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
           dotnet publish Products.Api/Products.Api.csproj -c Release -o "$RUNNER_TEMP/products" \
-            -p:ReleaseCommitSha="$PREVIEW_COMMIT" -p:PreviewVerifyMigrations=true
+            -p:ReleaseCommitSha="$PREVIEW_COMMIT"
           dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
           "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
             --configuration Release --no-build --output "$RUNNER_TEMP/preview.sql"
           test -s "$RUNNER_TEMP/preview.sql"
+          if ! git diff --quiet "$PREVIEW_BASE" HEAD -- Products.Api/Shared/Persistence/Migrations/; then
+            baseline=$(mktemp -d "$RUNNER_TEMP/products-base.XXXXXX")
+            git worktree add --quiet --detach "$baseline" "$PREVIEW_BASE"
+            trap 'git worktree remove --force "$baseline"' EXIT
+            (
+              cd "$baseline"
+              dotnet build Products.Api/Products.Api.csproj -c Release
+              "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
+                --configuration Release --no-build --output "$RUNNER_TEMP/baseline.sql"
+            )
+            test -s "$RUNNER_TEMP/baseline.sql"
+          fi
       - name: Run the API and PostgreSQL on the runner
         run: |
           start=$(date +%s)
@@ -73,6 +86,13 @@ jobs:
             sleep 1
           done
           docker exec "$database" pg_isready -h 127.0.0.1 -U postgres -d products_ci
+          migration_mode='fresh database'
+          if [[ -s "$RUNNER_TEMP/baseline.sql" ]]; then
+            docker exec "$database" createdb -U postgres products_fresh
+            docker exec -i "$database" psql -U postgres -d products_fresh -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/preview.sql"
+            docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/baseline.sql"
+            migration_mode='fresh install and base-to-candidate upgrade'
+          fi
           docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/preview.sql"
           docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 -v "app_password=$app_password" <<'SQL'
           CREATE ROLE products_app LOGIN PASSWORD :'app_password';
@@ -84,7 +104,7 @@ jobs:
 
           docker run -d --name "$api" --network "$name" --user app --publish 127.0.0.1::8080 \
             --mount "type=bind,src=$RUNNER_TEMP/products,dst=/app,readonly" --workdir /app \
-            -e ASPNETCORE_HTTP_PORTS=8080 -e Database__UseManagedIdentity=false \
+            -e ASPNETCORE_HTTP_PORTS=8080 -e Database__UseManagedIdentity=false -e Database__VerifyMigrationsOnly=true \
             -e "ConnectionStrings__Products=Host=postgres;Database=products_ci;Username=products_app;Password=$app_password;SSL Mode=Disable" \
             -e "Authentication__ApiKey__KeyHashes__0=$hash" "$ASPNET_IMAGE" dotnet Products.Api.dll >/dev/null
           endpoint="http://$(docker port "$api" 8080/tcp)"
@@ -95,17 +115,20 @@ jobs:
             sleep 1
           done
           if [[ "$health" != Healthy ]]; then docker logs --tail 20 "$api"; exit 1; fi
-          curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" | jq -e --arg sha "$PREVIEW_COMMIT" '. == {commitSha: $sha}' >/dev/null
+          curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" |
+            python3 -c 'import json, sys; sys.exit(json.load(sys.stdin) != {"commitSha": sys.argv[1]})' "$PREVIEW_COMMIT"
           anonymous=$(curl --noproxy '*' --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$endpoint/api/products/0")
           test "$anonymous" = 401
           SLOT_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
-            PREVIEW_CASES="$(jq -c . engineering/PREVIEW-01-standing-preview/acceptance.json)" \
+            PREVIEW_CASES="$(cat "$RUNNER_TEMP/container-cases.json")" \
             pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
               -Loopback -OutputPath "$RUNNER_TEMP/container-preview.json"
+          test -s "$RUNNER_TEMP/container-preview.json"
 
           {
-            echo '## Container preview pilot'
-            echo "Draft #$PREVIEW_PR at $PREVIEW_COMMIT against $PREVIEW_BASE."
+            echo '## Products container verification'
+            echo "Candidate $PREVIEW_COMMIT against $PREVIEW_BASE."
+            echo "PostgreSQL verified with $migration_mode."
             echo 'Health, exact revision, and the declared HTTP cases passed.'
             echo "Docker setup and HTTP verification took $(($(date +%s) - start)) seconds."
           } >> "$GITHUB_STEP_SUMMARY"
