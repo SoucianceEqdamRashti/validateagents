@@ -1,8 +1,17 @@
 @baseUrl = http://localhost:5090
-# Set PRODUCTS_API_KEY in the environment before opening your HTTP client.
-# After Create, set productId from the response. After Get, copy the ETag with its quotes.
+# Start the local API with PostgreSQL configured, then set PRODUCTS_API_KEY in your HTTP client's environment.
+# For the ordinary product requests, use a product that does not require approval.
+# Run Create first and copy the returned id. Use GET or HEAD to read the current ETag.
+# Copy the value between the ETag's quotes into productVersion. The requests add the quotes.
 @productId = replace-with-created-id
-@productEtag = "replace-with-current-etag"
+@productVersion = replace-with-etag-without-quotes
+
+# For the approval sequence, set Products__Approval__NamePrefixes__0=Review on the local API.
+# Configure distinct named principals as described in ../README.md under Product approvals.
+# Set CanApprove=true on the approver principal, then set PRODUCTS_SUBMITTER_KEY and PRODUCTS_APPROVER_KEY in the client environment.
+# Copy productId and submissionId from the 202 response of Create a covered product.
+@approvalProductId = replace-with-covered-product-id
+@submissionId = replace-with-current-submission-id
 
 ### Check database readiness
 GET {{baseUrl}}/health
@@ -10,7 +19,7 @@ GET {{baseUrl}}/health
 ### Get the API build commit
 GET {{baseUrl}}/version
 
-### Create a product
+### Create a product (expects 201)
 POST {{baseUrl}}/api/products
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 Content-Type: application/json
@@ -24,10 +33,14 @@ Content-Type: application/json
 GET {{baseUrl}}/api/products/{{productId}}
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
 
-### Update a product with its current ETag
+### Check product availability and read its ETag (expects 200 and an empty body)
+HEAD {{baseUrl}}/api/products/{{productId}}
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+
+### Update a product (refresh productVersion afterward)
 PUT {{baseUrl}}/api/products/{{productId}}
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
-If-Match: {{productEtag}}
+If-Match: "{{productVersion}}"
 Content-Type: application/json
 
 {
@@ -35,17 +48,70 @@ Content-Type: application/json
   "price": 24.95
 }
 
+### Bulk update with one item (refresh productVersion before and afterward)
+PUT {{baseUrl}}/api/products/bulk
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+Content-Type: application/json
+
+{
+  "updates": [
+    {
+      "id": {{productId}},
+      "expectedVersion": "\"{{productVersion}}\"",
+      "name": "Reading Lamp, Matte Finish",
+      "price": 26.95
+    }
+  ]
+}
+
 ### Get a product without a key (expects 401)
 GET {{baseUrl}}/api/products/{{productId}}
 
-### Delete a product with its current ETag (run Get again after Update)
+### Delete a product with its current ETag (refresh productVersion after any update)
 DELETE {{baseUrl}}/api/products/{{productId}}
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
-If-Match: {{productEtag}}
+If-Match: "{{productVersion}}"
 
-### Get a missing product
+### Get a missing product (expects 404)
 GET {{baseUrl}}/api/products/0
 X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+
+### Create a covered product (expects 202)
+POST {{baseUrl}}/api/products
+X-API-Key: {{$processEnv PRODUCTS_SUBMITTER_KEY}}
+Content-Type: application/json
+
+{
+  "name": "Review Desk Lamp",
+  "price": 29.95
+}
+
+### Read the approval status (expects 200)
+GET {{baseUrl}}/api/products/{{approvalProductId}}/approvals/{{submissionId}}
+X-API-Key: {{$processEnv PRODUCTS_SUBMITTER_KEY}}
+
+### Reject the pending submission (expects 200)
+POST {{baseUrl}}/api/products/{{approvalProductId}}/approvals/{{submissionId}}/reject
+X-API-Key: {{$processEnv PRODUCTS_APPROVER_KEY}}
+Content-Type: application/json
+
+{
+  "reason": "Correct the product name before publishing."
+}
+
+### Revise the rejected proposal (expects 202, then copy its new submissionId)
+POST {{baseUrl}}/api/products/{{approvalProductId}}/approvals/{{submissionId}}/revisions
+X-API-Key: {{$processEnv PRODUCTS_SUBMITTER_KEY}}
+Content-Type: application/json
+
+{
+  "name": "Review Adjustable Desk Lamp",
+  "price": 29.95
+}
+
+### Approve the revised submission (expects 200 and activates the product)
+POST {{baseUrl}}/api/products/{{approvalProductId}}/approvals/{{submissionId}}/approve
+X-API-Key: {{$processEnv PRODUCTS_APPROVER_KEY}}
 
 ### Read the development OpenAPI document
 GET {{baseUrl}}/openapi/v1.json
