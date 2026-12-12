@@ -18,8 +18,68 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  verification-plan:
+    name: Select verification path
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      draft-run: ${{ steps.plan.outputs.draft-run }}
+      draft-package: ${{ steps.plan.outputs.draft-package }}
+      draft-digest: ${{ steps.plan.outputs.draft-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Determine applicable verification
+        id: plan
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.id }}
+        run: |
+          $mode = 'full'
+          if ($env:GITHUB_EVENT_NAME -ceq 'pull_request') {
+            $candidate = git rev-parse HEAD
+            $base = git rev-parse HEAD^1
+            $head = git rev-parse HEAD^2
+            if ($LASTEXITCODE -eq 0 -and $candidate -ceq $env:GITHUB_SHA -and
+                $base -ceq $env:PR_BASE -and $head -ceq $env:PR_HEAD) {
+              if (./scripts/Test-ExampleOnlyChange.ps1 -Base $base -Head $candidate) {
+                git diff --check $base $candidate -- Products.Api/Products.Api.http
+                if ($LASTEXITCODE) { throw 'The HTTP example diff contains whitespace errors.' }
+                $mode = 'examples'
+              } elseif ($env:PR_ACTION -ceq 'ready_for_review' -and $env:PR_HEAD_REPOSITORY -ceq $env:GITHUB_REPOSITORY_ID) {
+                try {
+                  $draft = ./scripts/Find-ReusableDraftEvidence.ps1 -Repository $env:GITHUB_REPOSITORY `
+                    -RepositoryId $env:GITHUB_REPOSITORY_ID -CurrentRun $env:GITHUB_RUN_ID `
+                    -Head $head -Base $base -Candidate $candidate -Scratch (Join-Path $env:RUNNER_TEMP 'draft-evidence')
+                  if ($draft) {
+                    $mode = 'reuse'
+                    "draft-run=$($draft.RunId)" >> $env:GITHUB_OUTPUT
+                    "draft-package=$($draft.PackageId)" >> $env:GITHUB_OUTPUT
+                    "draft-digest=$($draft.Digest)" >> $env:GITHUB_OUTPUT
+                  }
+                } catch {
+                  Write-Warning 'Exact prior draft evidence is unavailable. Running fresh checks.'
+                }
+              }
+            }
+          }
+          "mode=$mode" >> $env:GITHUB_OUTPUT
+
   application:
     name: Fast API checks
+    needs: verification-plan
+    if: needs.verification-plan.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
@@ -174,8 +234,12 @@ jobs:
 
   mutation-scope:
     name: Select affected mutation inputs
-    needs: [application, infrastructure]
-    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    needs: [verification-plan, application, infrastructure]
+    if: >-
+      always() && github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      needs.verification-plan.result == 'success' && needs.infrastructure.result == 'success' &&
+      (needs.application.result == 'success' || needs.verification-plan.outputs.mode == 'reuse' ||
+       needs.verification-plan.outputs.mode == 'examples')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -439,7 +503,7 @@ jobs:
   api-gate:
     name: Build and test the API
     if: ${{ always() }}
-    needs: [application, infrastructure, mutation, container-verification]
+    needs: [verification-plan, application, infrastructure, mutation, container-verification]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -449,6 +513,10 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           DRAFT: ${{ github.event.pull_request.draft }}
+          MODE: ${{ needs.verification-plan.outputs.mode }}
+          DRAFT_RUN: ${{ needs.verification-plan.outputs.draft-run }}
+          DRAFT_PACKAGE: ${{ needs.verification-plan.outputs.draft-package }}
+          DRAFT_DIGEST: ${{ needs.verification-plan.outputs.draft-digest }}
           FAST_RESULT: ${{ needs.application.result }}
           CONTAINER_RESULT: ${{ needs.container-verification.result }}
           INFRA_RESULT: ${{ needs.infrastructure.result }}
@@ -467,6 +535,14 @@ jobs:
             }
           }
           $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          if ($env:MODE -ceq 'reuse') {
+            $draftUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:DRAFT_RUN"
+            $env:FAST_RESULT = $env:CONTAINER_RESULT = "Reused from [verified draft]($draftUrl)"
+            $env:PACKAGE_ID = "$env:DRAFT_PACKAGE (SHA-256 $env:DRAFT_DIGEST)"
+          } elseif ($env:MODE -ceq 'examples') {
+            $env:FAST_RESULT = $env:CONTAINER_RESULT = 'Inapplicable for HTTP request examples only'
+            $env:PACKAGE_ID = 'inapplicable'
+          }
           @(
             '## Products CI verification'
             ''
@@ -482,15 +558,40 @@ jobs:
             "CI ZIP artifact $env:PACKAGE_ID. [Jobs and evidence for this attempt]($runUrl)."
           ) >> $env:GITHUB_STEP_SUMMARY
       - name: Require fast verification
-        shell: bash
+        shell: pwsh
         env:
+          PLAN_RESULT: ${{ needs.verification-plan.result }}
+          MODE: ${{ needs.verification-plan.outputs.mode }}
+          DRAFT_RUN: ${{ needs.verification-plan.outputs.draft-run }}
+          DRAFT_PACKAGE: ${{ needs.verification-plan.outputs.draft-package }}
+          DRAFT_DIGEST: ${{ needs.verification-plan.outputs.draft-digest }}
           FAST_RESULT: ${{ needs.application.result }}
           CONTAINER_RESULT: ${{ needs.container-verification.result }}
           INFRA_RESULT: ${{ needs.infrastructure.result }}
         run: |
-          [[ "$FAST_RESULT" == success ]]
-          [[ "$CONTAINER_RESULT" == success ]]
-          [[ "$INFRA_RESULT" == success ]]
+          if ($env:PLAN_RESULT -cne 'success' -or $env:INFRA_RESULT -cne 'success') { throw 'Planning or infrastructure evidence is incomplete.' }
+          switch -CaseSensitive ($env:MODE) {
+            'full' {
+              if ($env:FAST_RESULT -cne 'success' -or $env:CONTAINER_RESULT -cne 'success') {
+                throw 'Fresh API or Docker verification is incomplete.'
+              }
+            }
+            'reuse' {
+              if ($env:GITHUB_EVENT_NAME -cne 'pull_request' -or
+                  $env:DRAFT_RUN -cnotmatch '^[1-9][0-9]*$' -or $env:DRAFT_PACKAGE -cnotmatch '^[1-9][0-9]*$' -or
+                  $env:DRAFT_DIGEST -cnotmatch '^[0-9a-f]{64}$' -or
+                  $env:FAST_RESULT -cne 'skipped' -or $env:CONTAINER_RESULT -cne 'skipped') {
+                throw 'The ready run lacks exact draft evidence.'
+              }
+            }
+            'examples' {
+              if ($env:GITHUB_EVENT_NAME -cne 'pull_request' -or
+                  $env:FAST_RESULT -cne 'skipped' -or $env:CONTAINER_RESULT -cne 'skipped') {
+                throw 'The HTTP-example-only path did not complete as expected.'
+              }
+            }
+            default { throw 'Unknown verification mode.' }
+          }
       - name: Defer merge qualification for drafts
         if: github.event_name == 'pull_request' && github.event.pull_request.draft
         shell: bash

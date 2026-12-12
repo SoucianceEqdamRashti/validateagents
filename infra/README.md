@@ -24,6 +24,8 @@ Store the dedicated telemetry caller key as `PRODUCTS_TELEMETRY_API_KEY` in the 
 2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies that Docker completed against the exact release ZIP from Main CI before authenticating to Azure. It then verifies the ZIP digest again, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
 3. The workflow publishes the package to the live App Service. API startup applies EF Core migrations. The release then checks PostgreSQL-backed health, exact revision and fresh workbook telemetry.
 
+Pushes to `main` always produce a verified package. A merge that only modifies `Products.Api/Products.Api.http` can skip Azure publication if the last verified live host still reports healthy and serves the expected deployed ancestor. The release compares the candidate with that deployed revision and records the live SHA when it skips. Evidence or changes outside that scope cause the normal release path.
+
 Download `products-release-test-results` for the tested commit, ZIP digest, source CI run, ZIP and Docker attestation artifact IDs, live target verification, health and version results. The separate **Verify live workbook telemetry** job reports the telemetry outcome. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
 
 ### Update live infrastructure and configuration

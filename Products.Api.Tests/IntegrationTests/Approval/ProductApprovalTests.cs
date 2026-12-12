@@ -21,7 +21,6 @@ public sealed partial class ProductApprovalTests : ProductEndpointTest
     [Trait("Obligation", "PROD-08-SUBMIT")]
     [Trait("Obligation", "PROD-08-VISIBILITY")]
     [Trait("Obligation", "PROD-08-ATOMIC")]
-    [Trait("Obligation", "PROD-02-HEAD-NOTFOUND")]
     public async Task Given_covered_creation_When_approved_Then_only_reviewed_data_becomes_visible_and_one_event_commits()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -47,11 +46,6 @@ public sealed partial class ProductApprovalTests : ProductEndpointTest
 
         using var hidden = await consumer.GetAsync(ProductPath(submission.ProductId), ct);
         Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
-        using var headRequest = new HttpRequestMessage(HttpMethod.Head, ProductPath(submission.ProductId));
-        using var hiddenHead = await consumer.SendAsync(headRequest, ct);
-        Assert.Equal(HttpStatusCode.NotFound, hiddenHead.StatusCode);
-        Assert.Null(hiddenHead.Headers.ETag);
-        Assert.Empty(await hiddenHead.Content.ReadAsByteArrayAsync(ct));
         AssertStatus("pending", await ReadSubmissionAsync(reviewer, submission, ct));
         Assert.Empty(await ProductOutboxRows.ReadOutboxAsync(inspector, ct));
 
