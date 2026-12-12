@@ -45,7 +45,7 @@ Use the shared verification-governance Run and Check entry points with the froze
 ## Code Review Rules
 
 - Verify PRs against run-owned Docker containers and synthetic data in GitHub Actions. Reserve Azure deployments for live releases from `main`.
-- Merging an application PR to `main` authorizes its automatic live release, including the application stack and database migrations. Require successful Main CI for the exact merged commit and reject direct pushes, superseded commits, and plans with removals or unresolved changes. Infrastructure operations outside the automatic application release that can affect live workloads still require approval of their exact plan.
+- Merging an application PR to `main` authorizes publishing its tested API package to the existing live App Service, including startup database migrations. Require successful Main CI for the exact merged commit and reject direct pushes and superseded commits. Live infrastructure and configuration changes require a separate reviewed plan and explicit authorization.
 - Agents open PRs and record independent review. The human maintainer performs the merge, even when the PR was opened under the same GitHub account. The merge does not require a separate GitHub approval from a second account.
 - Recompute the what-if before applying and stop if its hash differs from the sealed live plan. Check scopes, conditional modules and unmanage settings. Record full IDs for planned deletes and detaches. Skipped nested deployments and unresolved entries require a corrected plan before applying.
 

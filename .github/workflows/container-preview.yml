@@ -40,7 +40,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             [[ "$(git rev-parse HEAD^1)" == "$PREVIEW_BASE" && "$(git rev-parse HEAD^2)" == "$PREVIEW_HEAD" ]]
           fi
-          python3 scripts/hosted-preview.py container-cases . "$PREVIEW_BASE" "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
+          python3 scripts/container-acceptance.py . "$PREVIEW_BASE" "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
           dotnet publish Products.Api/Products.Api.csproj -c Release -o "$RUNNER_TEMP/products" \
             -p:ReleaseCommitSha="$PREVIEW_COMMIT"
           dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
@@ -119,10 +119,10 @@ jobs:
             python3 -c 'import json, sys; sys.exit(json.load(sys.stdin) != {"commitSha": sys.argv[1]})' "$PREVIEW_COMMIT"
           anonymous=$(curl --noproxy '*' --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$endpoint/api/products/0")
           test "$anonymous" = 401
-          SLOT_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
+          CONTAINER_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
             PREVIEW_CASES="$(cat "$RUNNER_TEMP/container-cases.json")" \
             pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
-              -Loopback -OutputPath "$RUNNER_TEMP/container-preview.json"
+              -OutputPath "$RUNNER_TEMP/container-preview.json"
           test -s "$RUNNER_TEMP/container-preview.json"
 
           {

@@ -100,12 +100,6 @@ jobs:
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
-      PRODUCTS_ENVIRONMENT: ${{ vars.PRODUCTS_ENVIRONMENT }}
-      PRODUCTS_OWNER: ${{ vars.PRODUCTS_OWNER }}
-      PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
-      PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
-      PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
-      PRODUCTS_VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,205 +133,30 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Compile the release template
-        run: |
-          az bicep install --version v0.49.2
-          "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
-      - name: Verify the release probe credentials
+      - name: Verify the existing live release target
+        id: deployed
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: |
-          if ($env:PRODUCTS_TELEMETRY_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
-            throw 'Configure a valid Products telemetry API key before releasing.'
-          }
-          $probeBytes = [Text.Encoding]::ASCII.GetBytes($env:PRODUCTS_TELEMETRY_API_KEY)
-          $probeDigest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($probeBytes)).ToLowerInvariant()
-          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
-          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
-          if ($hashes -isnot [array] -or $hashes -cnotcontains $probeDigest) {
-            throw 'The Products telemetry API key digest must be included in PRODUCTS_API_KEY_HASHES.'
-          }
-      - name: Check and reconcile the Azure application stack
-        id: stack
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
-          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
-          if ($hashes -isnot [array] -or !$hashes.Count -or @($hashes | Where-Object {
-            $_ -isnot [string] -or $_ -cnotmatch '\A[0-9a-f]{64}\z'
-          }).Count) {
-            throw 'Configure PRODUCTS_API_KEY_HASHES with at least one lowercase SHA-256 hex digest.'
-          }
-          $previewHash = $env:PRODUCTS_PREVIEW_PROBE_KEY_HASH
-          if ($previewHash -and ($env:PRODUCTS_ENVIRONMENT -ne 'dev' -or
-              $previewHash -cnotmatch '\A[0-9a-f]{64}\z' -or $previewHash -cin $hashes)) {
-            throw 'The preview probe requires a distinct SHA-256 digest and a dev stack.'
-          }
-          $verificationServer = $env:PRODUCTS_VERIFICATION_SERVER
-          if ($verificationServer -and (!$previewHash -or $verificationServer -cnotmatch '^psql-products-verification-[a-z0-9-]+$')) {
-            throw 'The verification server requires an enabled dev preview slot and a dedicated server name.'
-          }
-          function Get-VerifiedPreviewBinding([string]$SlotId) {
-            $appName = ($SlotId -split '/')[-3]
-            $slot = az rest --method get --url "https://management.azure.com${slotId}?api-version=2024-11-01" --output json | ConvertFrom-Json
-            $principal = $slot.tags.ProductsPreviewCutoverPrincipalId
-            if ($LASTEXITCODE -ne 0 -or $slot.id -ine $slotId -or $slot.identity.type -ne 'SystemAssigned' -or
-                $principal -notmatch '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' -or
-                $principal -ine $slot.identity.principalId) {
-              throw 'The preview slot must have a verified cutover tag for its current identity.'
-            }
-            $settings = az webapp config appsettings list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $appName --slot preview --output json | ConvertFrom-Json
-            $binding = @($settings | Where-Object name -CEQ 'ConnectionStrings__Products')
-            $connectionPattern = "^Host=(psql-products-verification-[a-z0-9-]+)\.postgres\.database\.azure\.com;Database=products_verification;Username=$([regex]::Escape("$appName-preview"));SSL Mode=VerifyFull$"
-            if ($LASTEXITCODE -ne 0 -or $binding.Count -ne 1 -or $binding[0].slotSetting -ne $true -or
-                $binding[0].value -cnotmatch $connectionPattern) {
-              throw 'The preview slot must use its sticky dedicated verification database binding.'
-            }
-            @{ Server = $Matches[1]; Principal = $principal }
-          }
-          $cutoverPrincipal = ''
-          if ($previewHash) {
-            $stack = az stack group show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $env:STACK_NAME --output json | ConvertFrom-Json
-            $scope = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/providers/Microsoft.Web/sites"
-            $slots = @($stack.resources | Where-Object { $_.status -eq 'managed' -and $_.id -imatch "^$([regex]::Escape($scope))/app-products-dev-[a-z0-9]+/slots/preview$" })
-            if ($LASTEXITCODE -ne 0 -or $slots.Count -ne 1) {
-              throw 'The release stack must manage exactly one dev Products preview slot.'
-            }
-            $slotId = $slots[0].id
-            $preview = Get-VerifiedPreviewBinding $slotId
-            if ($verificationServer -and $verificationServer -cne $preview.Server) {
-              throw 'The configured verification server does not match the preview slot binding.'
-            }
-            $verificationServer = $preview.Server
-            $cutoverPrincipal = $preview.Principal
-          }
-          $parameters = [ordered]@{
-            environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
-            owner = @{ value = $env:PRODUCTS_OWNER }
-            costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
-            apiKeyHashes = @{ value = $hashes }
-            previewProbeKeyHash = @{ value = $previewHash ?? '' }
-            verificationServerName = @{ value = $verificationServer ?? '' }
-            previewCutoverPrincipalId = @{ value = $cutoverPrincipal }
-          }
-          $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
-          $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Could not discover the database bootstrap identity.' }
-          $bootstrapIdentity = $identities | Where-Object name -EQ $identityName
-          if ($bootstrapIdentity) {
-            if (!$bootstrapIdentity.principalId) { throw 'The database bootstrap identity has no object ID.' }
-            $parameters.bootstrapPrincipalId = @{ value = $bootstrapIdentity.principalId }
-          }
-          $parameterFile = Join-Path $env:RUNNER_TEMP 'products.parameters.json'
-          [ordered]@{
-            '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
-            contentVersion = '1.0.0.0'
-            parameters = $parameters
-          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $parameterFile -Encoding utf8
-
-          $deploymentInputs = @{
-            Scope = 'group'
-            Subscription = $env:SUBSCRIPTION_ID
-            ResourceGroup = $env:RESOURCE_GROUP
-            StackName = $env:STACK_NAME
-            TemplateFile = Join-Path $env:RUNNER_TEMP 'products.arm.json'
-            ParameterFile = $parameterFile
-            OutputDirectory = Join-Path $env:RUNNER_TEMP 'products-stack'
-            Markdown = $true
-          }
-          Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
-          $plan = Invoke-StackWorkflow @deploymentInputs -WhatIfOnly
-          "Release commit **$env:RELEASE_SHA**" >> $env:GITHUB_STEP_SUMMARY
-          "Azure stack plan hash **$($plan.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
-          if ($plan.ExitCode -ne 0 -or $plan.PlanHash -cnotmatch '^[a-fA-F0-9]{64}$' -or
-              !$plan.Plan.Count -or $plan.Totals.Deleted -or $plan.Totals.Detached -or $plan.Totals.Uncertain) {
-            throw 'The automatic release requires a definitive plan without resource deletions or detachments.'
-          }
-          $previewChanges = @($plan.Plan | Where-Object {
-            $_.PlannedAction -ne 'Unchanged' -and $_.ResourceId -match
-              '/slots/preview(?:/|$)|/config/slotConfigNames$|/id-products-github-preview(?:/|$)|/aci-products-preview-bootstrap-'
-          })
-          if ($previewChanges.Count) {
-            throw 'The live release may not change standing preview resources.'
-          }
-          $current = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
-          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current main revision.' }
-          if ($current -cne $env:RELEASE_SHA) {
-            throw 'The release commit no longer matches main. The newer revision must pass CI before deployment.'
-          }
-          $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
-          if ($report.ExitCode -ne 0) {
-            throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
-          }
-          if (!$report.Deployment.DeploymentId) {
-            throw 'Azure did not report a reconciled deployment ID.'
-          }
-          if ($previewHash) {
-            $preview = Get-VerifiedPreviewBinding $slotId
-            if ($preview.Server -cne $verificationServer -or $preview.Principal -ine $cutoverPrincipal) {
-              throw 'The application stack changed the preview database binding or identity.'
-            }
-          }
-          "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
-      - name: Retain the stack preview and results
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: products-stack
-          path: ${{ runner.temp }}/products-stack/*/summary.md
-          if-no-files-found: ignore
-      - name: Resolve the successful deployment outputs
-        id: deployed
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $deployment = az rest --method get --url "https://management.azure.com$($env:PRODUCTS_DEPLOYMENT_ID)?api-version=2022-09-01" --query properties --output json | ConvertFrom-Json
-          $outputs = $deployment.outputs
-          if ($LASTEXITCODE -ne 0 -or $deployment.provisioningState -ne 'Succeeded' -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value -or !$outputs.workbookResourceId.value) {
-            throw 'Could not resolve the App Service and PostgreSQL bootstrap outputs from a successful deployment.'
-          }
-          "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
-          "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
-          "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
-          "app_url=$($outputs.appUrl.value)" >> $env:GITHUB_OUTPUT
-          "workbook_id=$($outputs.workbookResourceId.value)" >> $env:GITHUB_OUTPUT
-          "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
-      - name: Wait for the private PostgreSQL role bootstrap
-        id: database_bootstrap
-        run: |
-          for attempt in {1..90}; do
-            status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
-              --query 'containers[0].instanceView.currentState' --output json)
-            if [[ $(jq -r .state <<< "$status") == Terminated ]]; then
-              if [[ $(jq -r .exitCode <<< "$status") == 0 ]]; then
-                exit 0
-              fi
-              echo "::error::PostgreSQL bootstrap failed. Review the container logs in Azure."
-              exit 1
-            fi
-            sleep 10
-          done
-          echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
-          exit 1
-      - name: Sign in to Azure again before publishing
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          $target = ./infra/Get-ProductsLiveReleaseTarget.ps1 -Subscription $env:SUBSCRIPTION_ID `
+            -ResourceGroup $env:RESOURCE_GROUP -StackName $env:STACK_NAME
+          "PRODUCTS_APP_NAME=$($target.AppName)" >> $env:GITHUB_ENV
+          "PRODUCTS_APP_URL=$($target.AppUrl)" >> $env:GITHUB_ENV
+          "app_url=$($target.AppUrl)" >> $env:GITHUB_OUTPUT
+          "workbook_id=$($target.WorkbookId)" >> $env:GITHUB_OUTPUT
       - name: Deploy and verify PostgreSQL-backed readiness
         id: app_readiness
         env:
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$PACKAGE_SHA" =~ ^[0-9a-f]{64}$ ]]
           package="$RUNNER_TEMP/release-package/products.zip"
           printf '%s  %s\n' "$PACKAGE_SHA" "$package" | sha256sum --check
-          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$current" == "$RELEASE_SHA" ]] || { echo '::error::Release commit is no longer current main.'; exit 1; }
+          az webapp deploy --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$package" --type zip
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
@@ -356,8 +175,7 @@ jobs:
         env:
           PACKAGE_RESULT: ${{ steps.verify_package.outcome || 'skipped' }}
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
-          STACK_RESULT: ${{ steps.stack.outcome || 'skipped' }}
-          BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
+          TARGET_RESULT: ${{ steps.deployed.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
         run: |
@@ -370,8 +188,7 @@ jobs:
             ciArtifactAttempt = $env:CI_ARTIFACT_ATTEMPT
             packageSha256 = $env:PACKAGE_SHA
             verifyCiPackage = $env:PACKAGE_RESULT
-            stackReconciliation = $env:STACK_RESULT
-            databaseBootstrap = $env:BOOTSTRAP_RESULT
+            verifyLiveTarget = $env:TARGET_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
             endpoint = $env:PRODUCTS_APP_URL

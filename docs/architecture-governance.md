@@ -212,15 +212,15 @@ The [versioned JSON policy](../governance/README.md) records the scopes, severit
 ### CI-003 — Require useful artifacts for successful verification runs
 **Error · Confirmed · partial guard.** Require the named native results for each successful applicable job. On failure, retain whatever diagnostics were produced and preserve the original failure status.
 
-- **Evidence** — Main CI uploads TRX, coverage and AUTH evidence, plus Pester and the preview-isolation log. Architecture uploads validation output. Preview and release bind package tests to a recorded commit. Several diagnostic uploads warn on missing files, so they do not prove every expected file was produced. [Main CI](../.github/workflows/ci.yml) · [Architecture](../.github/workflows/architecture.yml) · [Release](../.github/workflows/release.yml)
+- **Evidence** — Main CI uploads TRX, coverage, AUTH evidence, Pester results and container acceptance results. Architecture uploads validation output. Container verification and live publication bind to their recorded commit. Several diagnostic uploads warn on missing files, so they do not prove every expected file was produced. [Main CI](../.github/workflows/ci.yml) · [Architecture](../.github/workflows/architecture.yml) · [Release](../.github/workflows/release.yml)
 - **Examples** — Compliant — successful API verification produces a parseable, nonempty TRX for the tested checkout and uploads it. Noncompliant — the check is green even though Pester produced no XML or the successful job uploaded only a log alongside a missing required file.
 - **Enforcement** — Check required files individually on successful applicable paths and preserve best-effort uploads for failure paths. Bind evidence to the tested checkout. Keep release and preview artifacts sanitised and maintain provenance through deployment.
 
 ### CI-004 — Preserve the Azure approval and environment boundaries
 **Error · Confirmed · active.** Bind the live deployment and publication to the reviewed commit and freshly recomputed Azure plan hash. Require explicit authorization for Azure resource removal.
 
-- **Evidence** — PR verification runs the app and PostgreSQL in GitHub Actions containers. Live release requires successful Main CI for the exact merged commit and applies only a definitive stack plan. The stack tooling implements plan validation and the repository has Pester coverage. [Release workflow](../.github/workflows/release.yml) · [Container verification](../.github/workflows/container-preview.yml) · [Code review rules](../AGENTS.md#code-review-rules)
-- **Examples** — Compliant — the exact PR merge passes Main CI and the live release applies a matching definitive plan. Noncompliant — publishing a pull request or a direct push to Azure.
+- **Evidence** — PR verification runs the app and PostgreSQL in GitHub Actions containers. Live release publishes the package from successful Main CI for the exact merged commit to the verified existing App Service. The stack tooling validates separately reviewed infrastructure plans. [Release workflow](../.github/workflows/release.yml) · [Container verification](../.github/workflows/container-preview.yml) · [Code review rules](../AGENTS.md#code-review-rules)
+- **Examples** — Compliant — the exact PR merge passes Main CI and the live release publishes its verified package. Noncompliant — publishing a pull request or a direct push to Azure.
 - **Enforcement** — Keep existing plan validation and Pester checks. Protect workflows and environment settings. Review event, token, OIDC, approval, resource-management and failure paths whenever the deployment graph changes.
 
 ### CI-005 — Keep workflow dependencies and permissions explicit

@@ -12,52 +12,32 @@ PostgreSQL accepts Microsoft Entra authentication only. A one-shot Azure Contain
 
 For an existing password-based deployment, arrange a maintenance window and transfer table ownership before cutover. Enable the App Service system-assigned identity and add an Entra PostgreSQL administrator while keeping password access during the handover. From a client on the private network, register the app object ID under its App Service name as a regular PostgreSQL role. Have the existing database owner transfer `public."Products"` and `public."__EFMigrationsHistory"` to that role. PostgreSQL requires the operator to be able to assume the new owner role and the new owner to have `CREATE` on the schema. The bootstrap validates the existing table ownership when the release switches to Entra-only authentication.
 
-Azure applies PostgreSQL authentication and App Service settings before publishing the new API package. If publishing fails after the stack succeeds, finish publishing the managed-identity build and confirm `/health`. The stack's default detach policy leaves previously managed resources intact for review and cleanup.
-
 ## GitHub Actions release
 
-Run the [GitHub OIDC bootstrap](github-oidc/README.md) once before the first release to create the deployment identity and its Azure access.
+Run the [GitHub OIDC bootstrap](github-oidc/README.md) once and apply the reviewed live infrastructure before the first release. Configure the `azure-products` environment for `main` with `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, and `AZURE_STACK_NAME`. Use the existing live stack and the bootstrap identity outputs.
 
-Configure the `azure-products` GitHub environment with access restricted to `main`. Use the bootstrap deployment outputs for the Azure login variables.
-
-Set these variables in the GitHub environment.
-
-| Variable | Value |
-| --- | --- |
-| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Bootstrap outputs `clientId`, `tenantId`, and `subscriptionId`. |
-| `AZURE_RESOURCE_GROUP` | Existing workload resource group. |
-| `AZURE_STACK_NAME` | Name of the Products deployment stack. Reuse the existing stack name for an upgrade. |
-| `PRODUCTS_ENVIRONMENT` | `dev`, `test`, or `prod`. Reuse the existing value for an upgrade. |
-| `PRODUCTS_OWNER`, `PRODUCTS_COST_CENTER` | Values for the workload tags. |
-| `PRODUCTS_API_KEY_HASHES` | JSON array of lowercase SHA-256 hex digests of active [AUTH-01](../engineering/AUTH-01-api-key-authentication/requirements.md) caller keys, including the dedicated release telemetry key. |
-
-Generate a separate key per caller from 32 cryptographically random bytes and encode it as lowercase hex. Deliver the resulting 64 characters to each caller through a secret store. Compute SHA-256 over the ASCII text of each key and store its lowercase hex digest in `PRODUCTS_API_KEY_HASHES`. Store the plaintext release key as the `PRODUCTS_TELEMETRY_API_KEY` secret in the `azure-products` GitHub environment. The workflow checks that its digest is in the allowlist before an approved deployment can mutate Azure. The stack owns the indexed App Service digest settings and applies them as part of the reviewed plan.
-
-For rotation, include both digests in a reviewed release, move the caller to its new key, then remove the old digest in another reviewed release. For the telemetry caller, update the environment secret after the new digest is deployed and before removing the old digest. Removing the old digest and restarting the app revokes the old key.
+Store the dedicated telemetry caller key as `PRODUCTS_TELEMETRY_API_KEY` in the environment. The workflow verifies its SHA-256 digest against the active App Service settings before publishing. Rotate a caller key by adding the new digest in a reviewed infrastructure update, switching the caller to the new key, and removing the old digest in a subsequent reviewed update. For the telemetry caller, update the GitHub secret after applying the new digest.
 
 ### Release sequence
 
-1. Confirm the repository, intended commit, Azure resource group, and stack. Check that you can open workflow runs and read their logs and artifacts. For live checks outside GitHub, confirm Azure CLI access to the target subscription and permission to read the deployed workbook and query Log Analytics.
-2. Record the requested outcomes and their acceptance evidence before implementation. For substantial changes, have a requirements reviewer compare the original request and clarifications with the diff, test results, and live evidence before closing the release.
-3. Merge the reviewed PR to `main` to authorize its live application release. [Main CI](../.github/workflows/ci.yml) tests the commit-stamped Release build and checks that the ZIP contains the same API assembly. When Main CI succeeds on the resulting push, [Release Products to Azure](../.github/workflows/release.yml) verifies the exact merged commit and downloads the ZIP by immutable artifact ID from that CI run. It verifies the manifest and ZIP digest before Azure login, then seals the application stack what-if. A newer revision of `main` can supersede an earlier release. Release and rehearsal share the Azure concurrency lock.
-4. The workflow recomputes the what-if before deployment and requires its hash to match. It stops before applying a plan with deletions, detachments, or uncertain entries. The application stack deploys and reconciles before the workflow publishes the API. Application startup applies the EF Core migrations before serving traffic.
-5. Verify the run for the merged commit. Check the stack reconciliation, PostgreSQL role bootstrap, API publish, database-backed `/health`, exact version, and fresh workbook queries. Record the run link and last successful stage. For a passwordless access change, also verify the deployed identity and PostgreSQL authentication configuration.
+1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the ZIP of the tested build.
+2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies the immutable artifact and digest, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
+3. The workflow publishes the package to the live App Service. API startup applies EF Core migrations. The release then checks PostgreSQL-backed health, exact revision and fresh workbook telemetry.
 
-Download `products-stack` for the plan and reconciliation and `products-release-test-results` for the release checks, tested commit, ZIP digest, and source CI run and artifact IDs. The source Main CI run retains the `api-verification` test reports and the immutable `products-live-package-<attempt>` artifact. After a partial CI rerun, the successful application job's package can come from an earlier attempt of the same run. The separate **Verify live workbook telemetry** job records the verified commit and telemetry status in its summary.
+Download `products-release-test-results` for the tested commit, ZIP digest, source CI run and artifact IDs, live target verification, health and version results. The separate **Verify live workbook telemetry** job reports the telemetry outcome. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
+
+### Update live infrastructure and configuration
+
+For live Bicep, authentication, or application-setting changes, use the [Azure Deployment Stack workflow](../azure-stack-tool/README.md) in PowerShell with a reviewed plan for the exact live scope. Apply the required infrastructure changes before merging a package that depends on them. Validate the existing PostgreSQL bootstrap and app role when executing live database infrastructure changes.
 
 ### Recovery
 
-| Signal | Next action | Stop when |
-| --- | --- | --- |
-| GitHub or Azure access is missing | Restore the required access for the target repository or scope. Record any independent validation already completed. | Access works, or the missing permission is reported before taking dependent actions. |
-| The exact Main CI package is missing, expired, ambiguous, or fails verification | Check the package artifact and manifest in the triggering Main CI run. Use a full rerun of that CI run for the current merge when it needs to regenerate the package. | Successful Main CI produces a verified package for the eligible current commit. |
-| The commit or plan hash changed, or what-if shows an unexpected delete, detach, or unresolved module | Inspect resource IDs and preview diagnostics. Correct the inputs or dependencies. Use a separately approved plan for intentional removals. | The current merged commit produces a definitive plan without removals. Rerun its release if the cause is resolved. |
-| Stack output parsing or reconciliation fails | Inspect the Azure deployment status, operations, and managed resource IDs. Compare with a fresh what-if. | The existing apply is verified or the discrepancy is resolved. Rerun the release for the current merged commit if needed. |
-| The stack succeeded but bootstrap, publish, or readiness failed | Identify the last successful step and inspect the bootstrap container or App Service logs for the failing step. Verify live `/health` after recovery. | The step passes or the blocker is identified. The current GitHub workflow has no publish-only continuation. |
-| OIDC refresh or a workbook query returns an error other than a timeout | Inspect the login, federated subject, role scope, or query error. Once corrected, run the read-only verifier against the deployed app and workbook. | Authentication and queries succeed, or the remaining error is reported. |
-| A workbook query times out or returns zero fresh rows | The verifier polls up to 60 times with 30 seconds between polls. It sends a fresh authenticated probe after every fifth poll with an empty API pane while another poll remains. The hosted step has a 40-minute limit. | All three queries return fresh rows, or the run records the last query results and the failure. |
-
-If deployment passed and only the telemetry job failed, rerun failed jobs for that release in GitHub Actions. The telemetry job checks that the original commit is still live before it probes the API and reads Log Analytics. If a newer release is live, use that release's evidence. [GitHub Actions reruns](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+| Signal | Next action |
+| --- | --- |
+| The exact CI package is unavailable or fails verification | Check the package artifact and manifest in the triggering Main CI run. Use a full rerun of CI for the current merge when it needs to regenerate the package. |
+| Live target verification fails | Check the successful deployment stack, its managed App Service and workbook, and the active telemetry caller digest. Use the reviewed live infrastructure procedure for corrections. |
+| Publish or readiness fails | Inspect the App Service startup logs, the application migration result and live `/health`. Rerun the release for the current merge after correcting the cause. |
+| Live telemetry fails after a successful publish | Inspect the verification job and log query. GitHub Actions can rerun the failed job after correcting the cause. It checks that the original commit is still live. |
 
 ### Hosted feature acceptance
 

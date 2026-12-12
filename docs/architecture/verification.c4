@@ -42,7 +42,7 @@ model {
 
   infrastructure = verificationCheck 'Infrastructure checks' {
     technology 'Bicep, Pester, and PostgreSQL'
-    description 'Lint and validate deployment definitions and snapshots, test stack workflows, and verify preview database isolation.'
+    description 'Lint and validate live deployment definitions and snapshots, and test stack workflows.'
   }
 
   featureModels = verificationCheck 'Feature model checking' {

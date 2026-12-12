@@ -18,7 +18,7 @@ The workflow uses executable checks of the candidate revision, Docker network an
 | --- | --- |
 | `PREVIEW-01-FEATURE` | Exact API revision and migration history, health, anonymous rejection, and the [smoke case](acceptance.json) plus changed feature acceptance manifests. |
 | `PREVIEW-01-MIGRATION` | Fresh candidate SQL and base-to-candidate SQL on separate PostgreSQL databases when migrations change. Feature integration cases verify historical row preservation. |
-| `PREVIEW-01-DELIVERY` | The runner owns both containers and launches them without Azure credentials. Live release verifies successful Main CI, a merged PR, exact current main, package digest, and a sealed Azure plan. |
+| `PREVIEW-01-DELIVERY` | The runner owns both containers and launches them without Azure credentials. Live release verifies successful Main CI, a merged PR, exact current main, package digest and the existing live target. |
 | `PREVIEW-01-TEST-DATA` | `PostgreSqlRespawnTests` against a real PostgreSQL Testcontainer. |
 
 ## Verification commands
@@ -29,4 +29,4 @@ The workflow uses executable checks of the candidate revision, Docker network an
 
 ## Known limitations
 
-The container checks verify application behavior and database migration mechanics. The live release performs Azure-specific plan reconciliation, publishing, health and telemetry checks.
+The container checks verify application behavior and database migration mechanics. The live release verifies the existing target, publishes the tested package and checks live health and telemetry. A separate reviewed Azure plan governs infrastructure changes.

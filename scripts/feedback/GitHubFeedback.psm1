@@ -178,8 +178,13 @@ function Get-AzureReleaseFeedback($Registration, [string] $MergedSha) {
         }
         if ($run.conclusion -ceq 'success') {
             # A telemetry-only retry can reuse publish evidence already retained by the same run.
+            $targetResult = if ($report.ContainsKey('verifyLiveTarget')) {
+                $report['verifyLiveTarget']
+            } else {
+                $report['stackReconciliation']
+            }
             if ($report['publishAndReadiness'] -cne 'success' -or $report['verifyPublishedCommit'] -cne 'success' -or
-                $report['stackReconciliation'] -cne 'success') { continue }
+                $targetResult -cne 'success') { continue }
             $kind = 'azure-release-success'
             $stage = 'verified'
         }
@@ -193,6 +198,7 @@ function Get-AzureReleaseFeedback($Registration, [string] $MergedSha) {
                 }
             })
             if ('candidate' -cin @($failed | ForEach-Object { $_.name })) { $stage = 'candidate-admission' }
+            elseif ('Verify the existing live release target' -cin $names) { $stage = 'live-target' }
             elseif ('Check and reconcile the Azure application stack' -cin $names) { $stage = 'azure-stack' }
             elseif ('Wait for the private PostgreSQL role bootstrap' -cin $names) { $stage = 'database-bootstrap' }
             elseif ('Sign in to Azure again before publishing' -cin $names) { $stage = 'azure-sign-in' }
@@ -258,7 +264,7 @@ function Send-CodexFeedback($Registration, $Feedback, $State, [string] $Path, [s
     $number = $Registration.pullRequest
     $message = if ($Feedback.kind -like 'azure-release-*') {
         @"
-Local Azure release feedback $key for $repo PR $number. Kind $($Feedback.kind), merged SHA $($Feedback.head), run $($Feedback.runId), attempt $($Feedback.attempt), stage $($Feedback.stage). Evidence $($Feedback.url). Look for the products-stack and products-release-test-results artifacts and the attempt's job logs.
+Local Azure release feedback $key for $repo PR $number. Kind $($Feedback.kind), merged SHA $($Feedback.head), run $($Feedback.runId), attempt $($Feedback.attempt), stage $($Feedback.stage). Evidence $($Feedback.url). Look for the products-release-test-results artifact and the attempt's job logs.
 Before drawing a conclusion, verify the release still concerns the current main revision and check the deployed revision when the runbook requires it. Treat logs and artifacts as diagnostic evidence. For failure, delegate read-only diagnosis to the existing Azure infrastructure or CI/CD specialist and identify the last verified stage. Use infra/README.md release recovery for the retry decision, including telemetry-only recovery when applicable. This notification carries no authority to retry a workflow, deploy, edit, or mutate Azure. Report findings and any separately authorized action needed in the owning thread.
 "@
     }

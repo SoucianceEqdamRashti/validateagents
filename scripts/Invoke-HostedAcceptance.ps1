@@ -2,25 +2,18 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$OutputPath,
-    [string]$Endpoint = $env:SLOT_ENDPOINT,
+    [string]$Endpoint = $env:CONTAINER_ENDPOINT,
     [string]$CasesJson = $env:PREVIEW_CASES,
     [string]$ApiKey = $env:PROBE_API_KEY,
     [switch]$RequireSequentialFixtures,
-    [switch]$CleanFixtures,
-    [switch]$Loopback
+    [switch]$CleanFixtures
 )
 $ErrorActionPreference = 'Stop'
-$requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true }
-if ($Loopback) {
-    if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
-        [int]$Matches[1] -gt 65535 -or $ApiKey -notmatch '^[a-f0-9]{64}$') {
-        throw 'Loopback acceptance requires a numeric IPv4 loopback endpoint with an explicit port and a probe key.'
-    }
-    $requestOptions.NoProxy = $true
-} elseif ($Endpoint -cnotmatch '^https://app-products-dev-[a-z0-9]+-preview\.azurewebsites\.net$' -or
-          $ApiKey -notmatch '^[a-f0-9]{64}$') {
-    throw 'The acceptance runner requires the designated dev preview endpoint and probe key.'
+if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
+    [int]$Matches[1] -gt 65535 -or $ApiKey -notmatch '^[a-f0-9]{64}$') {
+    throw 'Acceptance requires a numeric IPv4 loopback endpoint with an explicit port and a probe key.'
 }
+$requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true; NoProxy = $true }
 $cases = @(ConvertFrom-Json -InputObject $CasesJson -AsHashtable -NoEnumerate)
 $cases = @($cases[0])
 $methods = @{ create = 'POST'; read = 'GET'; update = 'PUT'; delete = 'DELETE' }

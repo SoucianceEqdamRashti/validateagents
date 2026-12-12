@@ -189,7 +189,7 @@ jobs:
           respawn_test=Products.Api.Tests/IntegrationTests/Shared/Persistence/PostgreSqlRespawnTests.cs
           respawn_reference='    <PackageReference Include="Respawn" Version="7.0.0" PrivateAssets="all" />'
           isolated_respawn=false
-          # The preview reset regression is outside this PROD-07 campaign. Admit only its exact package addition.
+          # The isolated database reset regression is outside this campaign. Admit only its exact package addition.
           if [[ "${#changed_inputs[@]}" == 1 && "${changed_inputs[0]}" == "$test_project" &&
                 "${#non_source_inputs[@]}" == 1 && "${non_source_inputs[0]}" == "$test_project" ]] &&
              git diff --quiet "$BASE" HEAD -- global.json Directory.Build.props Directory.Build.targets Directory.Packages.props \
@@ -205,7 +205,7 @@ jobs:
               baseline_config=$(git rev-parse --verify "$BASE:Products.Api.Tests/Support/Mutation/stryker-prod07.json")
             fi
             if [[ "$isolated_respawn" == true ]]; then
-              echo 'Only the reviewed Respawn reference for the isolated preview reset test changed in PROD-07 inputs.' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Only the reviewed Respawn reference for the isolated database reset test changed in PROD-07 inputs.' >> "$GITHUB_STEP_SUMMARY"
             fi
             if [[ $(git rev-parse "HEAD:$config") != "$baseline_config" ]]; then
               echo '::error::Mutation settings changed without affected source or tests. Qualify the settings on a reviewed affected scope before merging.'
@@ -402,29 +402,12 @@ jobs:
           bicep restore infra/github-oidc/main.bicep
           bicep lint infra/github-oidc/main.bicep --no-restore
           bicep build infra/github-oidc/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/github-oidc/rehearsal-access.bicep
-          bicep lint infra/github-oidc/rehearsal-access.bicep --no-restore
-          bicep build infra/github-oidc/rehearsal-access.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/rehearsal/main.bicep
-          bicep lint infra/rehearsal/main.bicep --no-restore
-          bicep build infra/rehearsal/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/verification/main.bicep
-          bicep lint infra/verification/main.bicep --no-restore
-          bicep build infra/verification/main.bicep --no-restore --stdout > /dev/null
       - name: Validate the checked-in Bicep snapshot
         run: |
-          bicep snapshot infra/products.preview.bicepparam --mode validate \
+          bicep snapshot infra/products.live.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
           bicep snapshot infra/github-oidc/bootstrap.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/github-oidc/rehearsal-access.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e --location swedencentral
-          bicep snapshot infra/rehearsal/rehearsal.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/verification/verification.preview.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
       - name: Enforce AVM-first for local infrastructure modules
@@ -439,7 +422,9 @@ jobs:
           Install-PSResource -Name Pester -Version 5.7.1 -Repository PSGallery -TrustRepository
           Import-Module Pester -RequiredVersion 5.7.1
           $config = New-PesterConfiguration
-          $config.Run.Path = './azure-stack-tool/tests', './infra/tests', './scripts/feedback/tests'
+          $config.Run.Path = './azure-stack-tool/tests', './infra/tests/HostedAcceptance.Tests.ps1',
+            './infra/tests/Get-ProductsLiveReleaseTarget.Tests.ps1', './infra/tests/Verify-ReleaseTelemetry.Tests.ps1',
+            './scripts/feedback/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
           New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null
@@ -447,11 +432,6 @@ jobs:
           $config.TestResult.OutputFormat = 'NUnitXml'
           $config.TestResult.OutputPath = 'TestResults/infrastructure/pester.xml'
           Invoke-Pester -Configuration $config
-      - name: Verify the preview database isolation on PostgreSQL
-        shell: bash
-        run: |
-          mkdir -p TestResults/infrastructure
-          bash infra/tests/Verify-PreviewIsolation.sh 2>&1 | tee TestResults/infrastructure/preview-isolation.log
       - name: Retain infrastructure test reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
