@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/PROD-08-product-approval-workflow/models/product-approval/verification-plan.json",
+  "mutations": [
+    {
+      "id": "unnamed-submission",
+      "category": "authorization",
+      "action": "Submit",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION",
+        "PROD-08-SUBMIT"
+      ],
+      "intentIds": [
+        "PROD-08-AUTHORIZATION-PI1",
+        "PROD-08-SUBMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-AUTHORIZATION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A legacy key without workflow identity stages a governed change.",
+      "disposition": "run",
+      "before": "/\\ maker \\in Makers",
+      "after": "/\\ maker \\in Actors"
+    },
+    {
+      "id": "approve-without-role",
+      "category": "authorization",
+      "action": "Approve",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION"
+      ],
+      "intentIds": [
+        "PROD-08-AUTHORIZATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-AUTHORIZATION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A principal without decision permission approves a change made by somebody else.",
+      "disposition": "run",
+      "before": "/\\ actor = \"reviewer\" /\\ actor # submissions[r].maker",
+      "after": "/\\ actor # submissions[r].maker"
+    },
+    {
+      "id": "approve-own-submission",
+      "category": "authorization",
+      "action": "Approve",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION"
+      ],
+      "intentIds": [
+        "PROD-08-AUTHORIZATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-AUTHORIZATION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A dual-role principal approves the revision they submitted.",
+      "disposition": "run",
+      "before": "/\\ actor = \"reviewer\" /\\ actor # submissions[r].maker",
+      "after": "/\\ actor = \"reviewer\""
+    },
+    {
+      "id": "reject-without-role",
+      "category": "authorization",
+      "action": "Reject",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION"
+      ],
+      "intentIds": [
+        "PROD-08-AUTHORIZATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-AUTHORIZATION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A principal without decision permission rejects a pending change.",
+      "disposition": "run",
+      "before": "/\\ actor = \"reviewer\"\n    /\\ decisions' = Append(decisions, Decision(r, actor, \"rejected\"))",
+      "after": "/\\ actor \\in Actors\n    /\\ decisions' = Append(decisions, Decision(r, actor, \"rejected\"))"
+    },
+    {
+      "id": "decide-old-revision",
+      "category": "stale-revision",
+      "action": "PendingTarget",
+      "requirementIds": [
+        "PROD-08-CONFLICT",
+        "PROD-08-REVISE"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-REVISE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-TARGET-PROP"
+      ],
+      "critical": true,
+      "rationale": "A decision accepts a superseded submission identifier at the same active product version.",
+      "disposition": "run",
+      "before": "/\\ exists /\\ r = latest /\\ statuses[r] = \"pending\"",
+      "after": "/\\ exists /\\ statuses[r] \\in {\"pending\", \"superseded\"}"
+    },
+    {
+      "id": "decide-after-rejection",
+      "category": "decision-race",
+      "action": "PendingTarget",
+      "requirementIds": [
+        "PROD-08-CONFLICT",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-ATOMIC-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-ONE-DECISION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A rejected revision can take another decision at the same product version.",
+      "disposition": "run",
+      "before": "/\\ exists /\\ r = latest /\\ statuses[r] = \"pending\"",
+      "after": "/\\ exists /\\ r = latest /\\ statuses[r] \\in {\"pending\", \"rejected\"}"
+    },
+    {
+      "id": "repeat-approved-decision",
+      "category": "idempotence",
+      "action": "CanApprove",
+      "requirementIds": [
+        "PROD-08-CONFLICT",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ],
+      "propertyIds": [
+        "PROD-08-ONE-DECISION-PROP"
+      ],
+      "critical": true,
+      "rationale": "The approval path can commit again when a client replays a completed revision.",
+      "disposition": "run",
+      "before": "CanApprove(r, actor) ==\n    /\\ PendingTarget(r)",
+      "after": "CanApprove(r, actor) ==\n    /\\ (PendingTarget(r) \\/ (exists /\\ r = latest /\\ statuses[r] = \"approved\"))"
+    },
+    {
+      "id": "decide-after-deletion",
+      "category": "deletion",
+      "action": "PendingTarget",
+      "requirementIds": [
+        "PROD-08-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI2"
+      ],
+      "propertyIds": [
+        "PROD-08-DELETION-PROP"
+      ],
+      "critical": true,
+      "rationale": "A decision query treats the deleted revision as eligible.",
+      "disposition": "run",
+      "before": "/\\ exists /\\ r = latest /\\ statuses[r] = \"pending\"",
+      "after": "/\\ r = latest /\\ statuses[r] \\in {\"pending\", \"deleted\"}"
+    },
+    {
+      "id": "retain-two-pending-revisions",
+      "category": "supersession",
+      "action": "Submit",
+      "requirementIds": [
+        "PROD-08-REVISE",
+        "PROD-08-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-08-REVISE-PI1",
+        "PROD-08-CONFLICT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-ONE-PENDING-PROP"
+      ],
+      "critical": true,
+      "rationale": "The new submission leaves its predecessor pending.",
+      "disposition": "run",
+      "before": "Append(SupersedePending, \"pending\")",
+      "after": "Append(statuses, \"pending\")"
+    },
+    {
+      "id": "overwrite-decision-on-revision",
+      "category": "audit-history",
+      "action": "SupersedePending",
+      "requirementIds": [
+        "PROD-08-REVISE"
+      ],
+      "intentIds": [
+        "PROD-08-REVISE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-HISTORY-PROP"
+      ],
+      "critical": true,
+      "rationale": "A subsequent staging operation replaces the status of an already decided submission.",
+      "disposition": "run",
+      "before": "IF latest > 0 /\\ statuses[latest] = \"pending\"\n    THEN [statuses EXCEPT ![latest] = \"superseded\"]",
+      "after": "IF latest > 0\n    THEN [statuses EXCEPT ![latest] = \"superseded\"]"
+    },
+    {
+      "id": "publish-covered-creation",
+      "category": "visibility",
+      "action": "Init",
+      "requirementIds": [
+        "PROD-08-VISIBILITY"
+      ],
+      "intentIds": [
+        "PROD-08-VISIBILITY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "Creation exposes the submitted catalogue values before review.",
+      "disposition": "run",
+      "before": "/\\ snapshot = initialSnapshot",
+      "after": "/\\ snapshot = IF initialSnapshot = NoSnapshot THEN submissions[1].data ELSE initialSnapshot"
+    },
+    {
+      "id": "publish-new-submission",
+      "category": "visibility",
+      "action": "Submit",
+      "requirementIds": [
+        "PROD-08-VISIBILITY"
+      ],
+      "intentIds": [
+        "PROD-08-VISIBILITY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A later proposal replaces visible values before its decision.",
+      "disposition": "run",
+      "before": "/\\ UNCHANGED <<initialSnapshot, product, decisions, events, peerVersion, online, atRestart>>",
+      "after": "/\\ snapshot' = data\n    /\\ UNCHANGED <<initialSnapshot, exists, version, decisions, events, peerVersion, online, atRestart>>"
+    },
+    {
+      "id": "activate-unreviewed-payload",
+      "category": "immutable-snapshot",
+      "action": "Approve",
+      "requirementIds": [
+        "PROD-08-VISIBILITY",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-VISIBILITY-PI1",
+        "PROD-08-ATOMIC-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "The activated values differ from the snapshot identified by the approved revision.",
+      "disposition": "run",
+      "before": "/\\ snapshot' = submissions[r].data",
+      "after": "/\\ snapshot' = 3 - submissions[r].data"
+    },
+    {
+      "id": "skip-active-version-advance",
+      "category": "atomicity",
+      "action": "Approve",
+      "requirementIds": [
+        "PROD-08-VISIBILITY",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-VISIBILITY-PI1",
+        "PROD-08-ATOMIC-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "Approval commits while the previous active ETag stays current.",
+      "disposition": "run",
+      "before": "/\\ version' = version + 1\n    /\\ events' = Append(events, <<r, snapshot', version'>>)",
+      "after": "/\\ version' = version\n    /\\ events' = Append(events, <<r, snapshot', version'>>)"
+    },
+    {
+      "id": "omit-durable-event",
+      "category": "atomicity",
+      "action": "Approve",
+      "requirementIds": [
+        "PROD-08-ATOMIC",
+        "PROD-08-PUBLICATION"
+      ],
+      "intentIds": [
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-PUBLICATION-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-EVENTS-PROP"
+      ],
+      "critical": true,
+      "rationale": "Activation commits without its outbox event.",
+      "disposition": "run",
+      "before": "/\\ events' = Append(events, <<r, snapshot', version'>>)",
+      "after": "/\\ events' = events"
+    },
+    {
+      "id": "emit-event-on-rejection",
+      "category": "outbox",
+      "action": "Reject",
+      "requirementIds": [
+        "PROD-08-REJECT",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-REJECT-PI1",
+        "PROD-08-ATOMIC-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-EVENTS-PROP"
+      ],
+      "critical": true,
+      "rationale": "A rejection appends a durable product update event.",
+      "disposition": "run",
+      "before": "/\\ UNCHANGED <<initialSnapshot, product, submissions, events, peerVersion, online, atRestart, receipts>>",
+      "after": "/\\ events' = Append(events, <<r, submissions[r].data, version>>)\n    /\\ UNCHANGED <<initialSnapshot, product, submissions, peerVersion, online, atRestart, receipts>>"
+    },
+    {
+      "id": "persist-values-on-rollback",
+      "category": "rollback",
+      "action": "RollBack",
+      "requirementIds": [
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-ATOMIC-PI2"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A failure before commit lets proposed values replace the active snapshot.",
+      "disposition": "run",
+      "before": "/\\ UNCHANGED vars \\* failed transaction",
+      "after": "/\\ snapshot' = submissions[r].data\n    /\\ UNCHANGED <<initialSnapshot, exists, version, approval, events, peerVersion, online, atRestart, receipts>>"
+    },
+    {
+      "id": "partially-commit-covered-bulk",
+      "category": "bulk-atomicity",
+      "action": "BulkAttempt",
+      "requirementIds": [
+        "PROD-08-BULK"
+      ],
+      "intentIds": [
+        "PROD-08-BULK-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-BULK-PROP"
+      ],
+      "critical": true,
+      "rationale": "A covered request updates its ordinary peer before rejecting the governed target.",
+      "disposition": "run",
+      "before": "IF MayWriteImmediately({\"governed\", \"peer\"})",
+      "after": "IF MayWriteImmediately({\"peer\"})"
+    },
+    {
+      "id": "lose-pending-on-restart",
+      "category": "recovery",
+      "action": "Restart",
+      "requirementIds": [
+        "PROD-08-SUBMIT"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-RECOVERY-PROP"
+      ],
+      "critical": true,
+      "rationale": "A restart loses committed approval status.",
+      "disposition": "run",
+      "before": "/\\ atRestart' = {durable}\n    /\\ UNCHANGED <<initialSnapshot, durable, receipts>>",
+      "after": "/\\ atRestart' = {durable}\n    /\\ statuses' = <<>>\n    /\\ UNCHANGED <<initialSnapshot, product, submissions, decisions, events, peerVersion, receipts>>"
+    },
+    {
+      "id": "stay-offline-after-recovery",
+      "category": "recovery",
+      "action": "Recover",
+      "requirementIds": [
+        "PROD-08-SUBMIT"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI2"
+      ],
+      "propertyIds": [
+        "PROD-08-RESTART-PROP"
+      ],
+      "critical": false,
+      "rationale": "Recovery can stutter indefinitely and never restore workflow access.",
+      "disposition": "run",
+      "before": "/\\ online' = TRUE\n    /\\ atRestart' = {}",
+      "after": "/\\ UNCHANGED <<online, atRestart>>"
+    },
+    {
+      "id": "unreviewed-ordinary-write",
+      "category": "eligibility",
+      "action": "OrdinaryWrite",
+      "requirementIds": [
+        "PROD-08-ELIGIBILITY"
+      ],
+      "intentIds": [
+        "PROD-08-ELIGIBILITY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-CATALOGUE-PROP"
+      ],
+      "critical": true,
+      "rationale": "An ordinary update skips the eligibility guard and immediately changes the governed product.",
+      "disposition": "run",
+      "before": "IF MayWriteImmediately({\"governed\"})",
+      "after": "IF TRUE"
+    },
+    {
+      "id": "overwrite-previous-snapshot",
+      "category": "immutable-snapshot",
+      "action": "Submit",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-REVISE"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI1",
+        "PROD-08-REVISE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-08-IMMUTABLE-PROP"
+      ],
+      "critical": true,
+      "rationale": "Staging a second revision overwrites the submitted values of the prior revision in history.",
+      "disposition": "run",
+      "before": "/\\ submissions' = Append(submissions, Submission(maker, data))",
+      "after": "/\\ submissions' =\n        Append(IF latest = 0 THEN submissions\n               ELSE [submissions EXCEPT ![latest].data = 3 - @],\n               Submission(maker, data))"
+    }
+  ]
+}

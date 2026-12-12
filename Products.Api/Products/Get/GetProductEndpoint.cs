@@ -37,7 +37,7 @@ internal static class GetProductEndpoint
     {
         response.Headers.CacheControl = "no-store";
         var product = await database.Products.AsNoTracking()
-            .Where(product => product.Id == id)
+            .Where(product => product.Id == id && !product.IsPendingCreation)
             .Select(product => new { product.Id, product.Name, product.Price, product.Version })
             .SingleOrDefaultAsync(cancellationToken);
 

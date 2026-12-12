@@ -31,12 +31,32 @@ internal sealed class ApiKeyAuthenticationHandler(
             matched |= CryptographicOperations.FixedTimeEquals(keyHash, configuredHash);
         }
 
-        if (!matched)
+        ApiKeyPrincipalKey? principalKey = null;
+        foreach (var configuredKey in Options.PrincipalKeys)
+        {
+            if (CryptographicOperations.FixedTimeEquals(keyHash, configuredKey.Hash))
+            {
+                principalKey = configuredKey;
+            }
+        }
+
+        CryptographicOperations.ZeroMemory(keyHash);
+        if (!matched && principalKey is null)
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(Scheme.Name));
+        var identity = new ClaimsIdentity(Scheme.Name);
+        if (principalKey is not null)
+        {
+            identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, principalKey.ActorId));
+            if (principalKey.CanApprove)
+            {
+                identity.AddClaim(new Claim(ApiKeyAuthentication.ApproverClaim, "true"));
+            }
+        }
+
+        var principal = new ClaimsPrincipal(identity);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name)));
     }
 

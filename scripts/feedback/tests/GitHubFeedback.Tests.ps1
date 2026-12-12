@@ -235,6 +235,11 @@ Describe 'Local Codex feedback delivery' {
             }
             Mock Get-AzureReleaseReport { $script:releaseReport }
             (Get-AzureReleaseFeedback $registration $head).kind | Should -Be 'azure-release-success'
+            $releaseReport.verifyLiveTarget = 'failure'
+            @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
+            $releaseReport.verifyLiveTarget = 'success'
+            $releaseReport.Remove('stackReconciliation')
+            (Get-AzureReleaseFeedback $registration $head).kind | Should -Be 'azure-release-success'
             $releaseReport.expectedCommit = '7' * 40
             @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
         }
@@ -269,7 +274,7 @@ Describe 'Local Codex feedback delivery' {
             Send-CodexFeedback $registration $feedback $state $path
             Should -Invoke Invoke-CodexQueue -Exactly 1 -ParameterFilter {
                 $Message -like '*attempt 2, stage telemetry*' -and
-                $Message -like '*products-stack*' -and
+                $Message -like '*products-release-test-results*' -and
                 $Message -like '*no authority to retry a workflow, deploy, edit, or mutate Azure*'
             }
         }

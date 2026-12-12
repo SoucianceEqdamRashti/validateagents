@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "module": "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.tla",
+  "config": "engineering/PROD-08-product-approval-workflow/models/product-approval/generated/ProductApproval.cfg",
+  "dependencies": [],
+  "context": [
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/specification.md",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/manifest.json",
+    "engineering/PROD-08-product-approval-workflow/models/product-approval/mutation-plan.json",
+    "engineering/PROD-08-product-approval-workflow/requirements.md",
+    "engineering/PROD-08-product-approval-workflow/verification.md",
+    "engineering/PROD-03-update-product/requirements.md",
+    "engineering/PROD-04-reliable-product-update-event-publication/requirements.md",
+    "engineering/PROD-05-delete-product/requirements.md",
+    "engineering/PROD-07-bulk-product-update/requirements.md"
+  ],
+  "bounds": "One governed product starts active or reserved with a hidden submission. One ordinary peer, at most two immutable revisions, two distinguishable proposed payloads, and three actor identities. TLC checks complete finite reachability and temporal cycles.",
+  "fairness": "Weak fairness of the Recover action excludes permanent failure to recover when recovery stays possible. Submission and decision actors have no fairness assumption.",
+  "assumptions": [
+    "PostgreSQL serializes state transitions against the governed product row and persists each transaction atomically.",
+    "The reserved and public product identifiers are never reused after deletion.",
+    "The product qualifies for approval by operator policy or persisted coverage. Policy matching and credential resolution are checked outside this model.",
+    "The existing outbox dispatcher retains responsibility for confirmation, retry and delivery under PROD-04."
+  ],
+  "properties": [
+    {
+      "id": "PROD-08-RECOVERY-PROP",
+      "operator": "RecoveryKeepsDurable",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-PUBLICATION"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI1",
+        "PROD-08-PUBLICATION-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-AUTHORIZATION-PROP",
+      "operator": "DecisionAuthorization",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-AUTHORIZATION",
+        "PROD-08-SUBMIT"
+      ],
+      "intentIds": [
+        "PROD-08-AUTHORIZATION-PI1",
+        "PROD-08-SUBMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-DELETION-PROP",
+      "operator": "DecisionsPrecedeDeletion",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-ONE-DECISION-PROP",
+      "operator": "UniqueDecisions",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-CONFLICT",
+        "PROD-08-ATOMIC"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-TARGET-PROP",
+      "operator": "ExactDecisionTarget",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-CONFLICT",
+        "PROD-08-REVISE"
+      ],
+      "intentIds": [
+        "PROD-08-CONFLICT-PI1",
+        "PROD-08-REVISE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-IMMUTABLE-PROP",
+      "operator": "ImmutableSubmissions",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-SUBMIT",
+        "PROD-08-REVISE"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI1",
+        "PROD-08-REVISE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-HISTORY-PROP",
+      "operator": "DecisionHistory",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-REVISE",
+        "PROD-08-REJECT"
+      ],
+      "intentIds": [
+        "PROD-08-REVISE-PI1",
+        "PROD-08-REJECT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-ONE-PENDING-PROP",
+      "operator": "OnePendingRevision",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-REVISE",
+        "PROD-08-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-08-REVISE-PI1",
+        "PROD-08-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-CATALOGUE-PROP",
+      "operator": "CatalogueMatchesApprovals",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-VISIBILITY",
+        "PROD-08-ATOMIC",
+        "PROD-08-REJECT",
+        "PROD-08-ELIGIBILITY"
+      ],
+      "intentIds": [
+        "PROD-08-VISIBILITY-PI1",
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-REJECT-PI1",
+        "PROD-08-ELIGIBILITY-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-EVENTS-PROP",
+      "operator": "ExactEvents",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-ATOMIC",
+        "PROD-08-REJECT",
+        "PROD-08-PUBLICATION"
+      ],
+      "intentIds": [
+        "PROD-08-ATOMIC-PI1",
+        "PROD-08-REJECT-PI1",
+        "PROD-08-PUBLICATION-PI1",
+        "PROD-08-ATOMIC-PI2"
+      ]
+    },
+    {
+      "id": "PROD-08-BULK-PROP",
+      "operator": "CoveredBulkAtomicity",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-08-BULK"
+      ],
+      "intentIds": [
+        "PROD-08-BULK-PI1"
+      ]
+    },
+    {
+      "id": "PROD-08-RESTART-PROP",
+      "operator": "EventuallyOnline",
+      "kind": "temporal",
+      "requirementIds": [
+        "PROD-08-SUBMIT"
+      ],
+      "intentIds": [
+        "PROD-08-SUBMIT-PI2"
+      ]
+    }
+  ],
+  "deadlockRationale": "TLC deadlock checking is enabled. Online idle states can restart, and while offline only recovery is enabled. Idle catalogue traffic and a pending human decision are legitimate."
+}

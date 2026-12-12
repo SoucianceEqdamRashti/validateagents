@@ -38,7 +38,7 @@ internal static class DeleteProductEndpoint
         int id, HttpRequest request, ProductsDbContext database, ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
-        var target = database.Products.Where(product => product.Id == id);
+        var target = database.Products.Where(product => product.Id == id && !product.IsPendingCreation);
         var version = await target.Select(product => (long?)product.Version).SingleOrDefaultAsync(cancellationToken);
         if (version is null)
         {
@@ -70,6 +70,8 @@ internal static class DeleteProductEndpoint
         {
             return TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed);
         }
+
+        await ProductApprovalWorkflow.ClosePendingAsync(database, id, ApprovalStatus.Deleted, cancellationToken);
 
         var activity = Activity.Current;
         var entry = new ProductDeletionOutboxEntry

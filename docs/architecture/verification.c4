@@ -42,7 +42,7 @@ model {
 
   infrastructure = verificationCheck 'Infrastructure checks' {
     technology 'Bicep, Pester, and PostgreSQL'
-    description 'Lint and validate deployment definitions and snapshots, test stack workflows, and verify preview database isolation.'
+    description 'Lint and validate live deployment definitions and snapshots, and test stack workflows.'
   }
 
   featureModels = verificationCheck 'Feature model checking' {
@@ -60,22 +60,15 @@ model {
     description 'Mutate affected production code and rerun selected cases to find changes the suite fails to detect.'
   }
 
-  releaseChecks = verificationCheck 'Release and branch preview probes' {
+  releaseChecks = verificationCheck 'Live release probes' {
     technology 'GitHub Actions'
-    description 'Check the deployed version and PostgreSQL-backed health. Branch previews also check authentication, and live releases verify telemetry.'
+    description 'Check the published live version, PostgreSQL-backed health and workload telemetry.'
   }
 
-  migrationRehearsal = verificationCheck 'Hosted draft verification' {
-    technology 'GitHub Actions, PowerShell, Azure Deployment Stacks and PostgreSQL'
-    description 'Stop the preview slot, reset and migrate its dedicated PostgreSQL schema, exercise the exact draft through the API, verify the database, and remove the temporary SQL helper.'
+  containerVerification = verificationCheck 'Container verification' {
+    technology 'GitHub Actions, Docker and PostgreSQL'
+    description 'Run the exact candidate API and real PostgreSQL in runner-owned containers. Verify fresh SQL, applicable base-to-candidate upgrades, health, revision and API acceptance cases.'
   }
-
-  verificationDatabase = verificationCheck 'Verification PostgreSQL server' {
-    technology 'Azure Database for PostgreSQL 17'
-    description 'Runs in its own Azure Deployment Stack and serves only the dev preview slot and its private SQL helper. Holds synthetic fixtures.'
-  }
-
-  migrationRehearsal -> verificationDatabase 'Resets and verifies the dedicated schema'
   authModel -> authDesign 'Supplies formal obligations'
   authModel -> matrix 'Supplies checked scenario expectations'
   authDesign -> matrix 'Verifies generated authentication cases'
@@ -100,15 +93,15 @@ views {
 
     group 'Main CI' {
       include authModel, authDesign, tests, architectureTests, unitAndContract, integration
-      include matrix, propertyChecks, concurrency, infrastructure
+      include matrix, propertyChecks, concurrency, infrastructure, containerVerification
     }
 
     group 'Local feature verification' {
       include featureModels, modelMutations, implementationMutations
     }
 
-    group 'Release workflows' {
-      include releaseChecks, migrationRehearsal, verificationDatabase
+    group 'Live release' {
+      include releaseChecks
     }
   }
 }

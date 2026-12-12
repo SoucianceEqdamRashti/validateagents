@@ -1,6 +1,6 @@
 BeforeAll {
     $runner = Join-Path $PSScriptRoot '../../scripts/Invoke-HostedAcceptance.ps1'
-    $endpoint = 'https://app-products-dev-fixtures-preview.azurewebsites.net'
+    $endpoint = 'http://127.0.0.1:8080'
     $key = 'a' * 64
     $cases = @'
 [{"id":"AZURE-DELETE","requirement":"PROD-DELETE","steps":[{"action":"create","status":201},{"action":"read","status":200},{"action":"update","status":204,"precondition":"current"},{"action":"read","status":200},{"action":"delete","status":401,"anonymous":true,"precondition":"stale"},{"action":"delete","status":204,"precondition":"current"}]}]
@@ -60,18 +60,13 @@ Describe 'Hosted acceptance PowerShell runner' {
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly -ParameterFilter { $Method -in 'PUT', 'DELETE' }
     }
 
-    It 'Rejects an endpoint outside the designated preview before sending credentials' {
+    It 'Rejects an endpoint outside loopback before sending credentials' {
         { & $runner -OutputPath $output -Endpoint 'https://elsewhere.test' -ApiKey $key -CasesJson $cases } | Should -Throw
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly
     }
 
-    It 'Requires explicit loopback mode before sending a probe key over HTTP' {
-        { & $runner -OutputPath $output -Endpoint 'http://127.0.0.1:8080' -ApiKey $key -CasesJson $cases } | Should -Throw
-        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
-    }
-
     It 'Runs loopback cases without following redirects or using a proxy' {
-        & $runner -OutputPath $output -Endpoint 'http://127.0.0.1:8080' -ApiKey $key -CasesJson $cases -Loopback
+        & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $cases
         $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
         @($report.steps | Where-Object { !$_.passed }).Count | Should -Be 0
         Should -Invoke Invoke-WebRequest -Times 6 -Exactly -ParameterFilter {
@@ -79,8 +74,8 @@ Describe 'Hosted acceptance PowerShell runner' {
         }
     }
 
-    It 'Rejects <address> in loopback mode before sending credentials' -ForEach @(
-        @{ address = 'https://app-products-dev-fixtures-preview.azurewebsites.net' }
+    It 'Rejects <address> before sending credentials' -ForEach @(
+        @{ address = 'https://127.0.0.1:8080' }
         @{ address = 'http://localhost:8080' }
         @{ address = 'http://127.0.0.1' }
         @{ address = 'http://127.0.0.1:0' }
@@ -89,7 +84,7 @@ Describe 'Hosted acceptance PowerShell runner' {
         @{ address = 'http://127.0.0.1:8080/path' }
         @{ address = 'http://127.0.0.1:8080?query' }
     ) {
-        { & $runner -OutputPath $output -Endpoint $address -ApiKey $key -CasesJson $cases -Loopback } |
+        { & $runner -OutputPath $output -Endpoint $address -ApiKey $key -CasesJson $cases } |
             Should -Throw '*loopback endpoint*'
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly
     }

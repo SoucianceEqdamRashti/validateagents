@@ -5,12 +5,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      canary_pr:
-        description: Same-repository draft PR number for an isolated Azure delivery canary
-        type: string
-        required: false
 
 permissions:
   contents: read
@@ -24,8 +18,6 @@ jobs:
     name: Fast API checks
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      package_artifact_id: ${{ steps.retain_package.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -149,10 +141,7 @@ jobs:
           jq -n --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg digest "$digest" \
             '{commit: $commit, ciRunId: $run, ciRunAttempt: $attempt, packageSha256: $digest}' > "$package/manifest.json"
       - name: Retain the exact main release package
-        id: retain_package
-        if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-          (github.event_name == 'workflow_dispatch' && inputs.canary_pr != '' && github.ref_type == 'branch' && github.ref_name != 'main')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: products-live-package-${{ github.run_attempt }}
@@ -162,15 +151,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  mutation:
-    name: Check affected PROD-07 mutations
+  mutation-scope:
+    name: Select affected mutation inputs
     needs: application
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 5
     outputs:
       disposition: ${{ steps.scope.outputs.disposition }}
-      campaign: ${{ steps.stryker.outcome }}
+      matrix: ${{ steps.scope.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,7 +176,7 @@ jobs:
           sources_json=$(jq -er '."stryker-config".mutate | select(type == "array" and length > 0) | .[] | ":(glob)Products.Api/" + .' "$config")
           mapfile -t sources <<< "$sources_json"
           git diff --name-only -z "$BASE" HEAD -- "${sources[@]}" \
-            Products.Api.Tests/IntegrationTests/{BulkUpdate,Update,Delete,Publish}/ \
+            Products.Api.Tests/IntegrationTests/{Approval,BulkUpdate,Update,Delete,Get,Add,Publish,Shared/Authentication,Shared/Observability}/ \
             Products.Api.Tests/UnitTests/Update/ Products.Api.Tests/Support/{Persistence,Products,Observability}/ \
             Products.Api.Tests/Support/Authentication/ProductAuthenticationTestSupport.cs \
             Products.Api.Tests/Support/Mutation/test-assembly-identity.targets \
@@ -200,7 +189,7 @@ jobs:
           respawn_test=Products.Api.Tests/IntegrationTests/Shared/Persistence/PostgreSqlRespawnTests.cs
           respawn_reference='    <PackageReference Include="Respawn" Version="7.0.0" PrivateAssets="all" />'
           isolated_respawn=false
-          # The preview reset regression is outside this PROD-07 campaign. Admit only its exact package addition.
+          # The isolated database reset regression is outside this campaign. Admit only its exact package addition.
           if [[ "${#changed_inputs[@]}" == 1 && "${changed_inputs[0]}" == "$test_project" &&
                 "${#non_source_inputs[@]}" == 1 && "${non_source_inputs[0]}" == "$test_project" ]] &&
              git diff --quiet "$BASE" HEAD -- global.json Directory.Build.props Directory.Build.targets Directory.Packages.props \
@@ -216,10 +205,14 @@ jobs:
               baseline_config=$(git rev-parse --verify "$BASE:Products.Api.Tests/Support/Mutation/stryker-prod07.json")
             fi
             if [[ "$isolated_respawn" == true ]]; then
-              echo 'Only the reviewed Respawn reference for the isolated preview reset test changed in PROD-07 inputs.' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Only the reviewed Respawn reference for the isolated database reset test changed in PROD-07 inputs.' >> "$GITHUB_STEP_SUMMARY"
             fi
             if [[ $(git rev-parse "HEAD:$config") != "$baseline_config" ]]; then
               echo '::error::Mutation settings changed without affected source or tests. Qualify the settings on a reviewed affected scope before merging.'
+              exit 1
+            fi
+            if ! git diff --quiet "$BASE" HEAD -- ':(glob)engineering/*/critical-mutations.json' engineering/verification/stryker-shards.py; then
+              echo '::error::Mutation gate rules changed without affected source or tests. Qualify the gate on a reviewed affected scope before merging.'
               exit 1
             fi
             echo 'No affected PROD-07 source or test inputs changed.' >> "$GITHUB_STEP_SUMMARY"
@@ -235,25 +228,44 @@ jobs:
             done < "$RUNNER_TEMP/non-source-mutation-inputs"
             exit 1
           fi
+          matrix=$(python3 engineering/verification/stryker-shards.py plan "$config")
           echo 'disposition=affected' >> "$GITHUB_OUTPUT"
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  mutation-shard:
+    name: Check affected mutations (${{ matrix.shard }})
+    needs: mutation-scope
+    if: needs.mutation-scope.outputs.disposition == 'affected'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.mutation-scope.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: steps.scope.outputs.disposition == 'affected'
         with:
           global-json-file: global.json
           dotnet-version: '10.0.x'
       - name: Run stock Stryker on the affected scope
         id: stryker
-        if: steps.scope.outputs.disposition == 'affected'
         timeout-minutes: 35
         shell: bash
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          SHARD: ${{ matrix.shard }}
           PRODUCTS_TEST_ISOLATE_EF_MODEL_CACHE: '1'
           UseMicrosoftTestingPlatformRunner: 'true'
           DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
           MSBUILDDISABLENODEREUSE: '1'
         run: |
-          config=engineering/PROD-07-bulk-product-update/stryker.json
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD^1) == "$BASE" && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          config="$RUNNER_TEMP/stryker-$SHARD.json"
+          python3 engineering/verification/stryker-shards.py config \
+            engineering/PROD-07-bulk-product-update/stryker.json "$SHARD" "$config"
           scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
           trap 'rm -rf -- "$scratch"' EXIT
           # Stryker 5.2 resolves --since paths under .git/worktrees in linked worktrees.
@@ -266,43 +278,102 @@ jobs:
           dotnet build Products.slnx -c Release --disable-build-servers
           # Run from the test project so Stryker classifies application paths correctly.
           cd Products.Api.Tests
-          status=0
           output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
-          "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "../$config" "--since:$BASE" \
+          mkdir -p "$output"
+          "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "$config" "--since:$BASE" \
             --skip-version-check --break-on-initial-test-failure --log-to-file \
-            --output "$output" || status=$?
-          if ! jq -e '[.files[].mutants[] | select(.status | IN("Killed", "Survived", "NoCoverage", "Timeout"))] | length > 0' \
-              "$output/reports/mutation-report.json" >/dev/null; then
-            echo '::error::Stryker did not produce scoreable evidence for the affected scope.'
-            exit 1
-          fi
-          printf 'Affected mutation run for merge commit `%s` and base `%s`.\n' \
-            "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+            --output "$output" 2>&1 | tee "$output/console.log"
+          test -s "$output/reports/mutation-report.json"
+          printf 'Mutation shard %s for merge commit %s and base %s.\n' \
+            "$SHARD" "$GITHUB_SHA" "$BASE" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the native mutation report
-        if: always() && steps.scope.outputs.disposition == 'affected'
+        if: steps.stryker.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: prod07-mutation
+          name: prod07-mutation-${{ matrix.shard }}
           path: TestResults/prod07-mutation/reports/mutation-report.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Retain mutation runner diagnostics
+        if: always() && steps.stryker.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prod07-diagnostics-${{ matrix.shard }}
+          path: TestResults/prod07-mutation/console.log
           if-no-files-found: warn
+          overwrite: true
+
+  mutation:
+    name: Check affected PROD-07 mutations
+    needs: [mutation-scope, mutation-shard]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      disposition: ${{ needs.mutation-scope.outputs.disposition }}
+      campaign: ${{ steps.merge.outcome }}
+    steps:
+      - name: Require mutation scope and shard completion
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.mutation-scope.result }}
+          DISPOSITION: ${{ needs.mutation-scope.outputs.disposition }}
+          SHARD_RESULT: ${{ needs.mutation-shard.result }}
+        run: |
+          [[ "$SCOPE_RESULT" == success ]]
+          [[ "$DISPOSITION:$SHARD_RESULT" == affected:success || "$DISPOSITION:$SHARD_RESULT" == out-of-scope:skipped ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        with:
+          pattern: prod07-mutation-*
+          path: TestResults/mutation-shards
+      - name: Enforce the combined mutation score
+        id: merge
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        shell: bash
+        run: |
+          python3 engineering/verification/stryker-shards.py merge \
+            engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY" \
+            --critical engineering/PROD-04-reliable-product-update-event-publication/critical-mutations.json \
+            --critical engineering/PROD-07-bulk-product-update/critical-mutations.json \
+            --critical engineering/PROD-08-product-approval-workflow/critical-mutations.json \
+            --diagnostics TestResults/mutation-diagnostics.json
+      - name: Retain attributed mutation diagnostics
+        if: always() && steps.merge.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prod07-attributed-mutation-diagnostics
+          path: TestResults/mutation-diagnostics.json
+          if-no-files-found: warn
+          overwrite: true
+
+  container-verification:
+    uses: ./.github/workflows/container-preview.yml
+    permissions:
+      contents: read
 
   api-gate:
     name: Build and test the API
     if: ${{ always() }}
-    needs: [application, mutation]
+    needs: [application, mutation, container-verification]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require fast checks and the applicable mutation result
+      - name: Require tests, container verification and applicable mutations
         shell: bash
         env:
           FAST_RESULT: ${{ needs.application.result }}
+          CONTAINER_RESULT: ${{ needs.container-verification.result }}
           MUTATION_RESULT: ${{ needs.mutation.result }}
           DISPOSITION: ${{ needs.mutation.outputs.disposition }}
           CAMPAIGN: ${{ needs.mutation.outputs.campaign }}
         run: |
           [[ "$FAST_RESULT" == success ]]
+          [[ "$CONTAINER_RESULT" == success ]]
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             [[ "$MUTATION_RESULT" == success ]]
             [[ "$DISPOSITION:$CAMPAIGN" == affected:success || "$DISPOSITION:$CAMPAIGN" == out-of-scope:skipped ]]
@@ -331,29 +402,12 @@ jobs:
           bicep restore infra/github-oidc/main.bicep
           bicep lint infra/github-oidc/main.bicep --no-restore
           bicep build infra/github-oidc/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/github-oidc/rehearsal-access.bicep
-          bicep lint infra/github-oidc/rehearsal-access.bicep --no-restore
-          bicep build infra/github-oidc/rehearsal-access.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/rehearsal/main.bicep
-          bicep lint infra/rehearsal/main.bicep --no-restore
-          bicep build infra/rehearsal/main.bicep --no-restore --stdout > /dev/null
-          bicep restore infra/verification/main.bicep
-          bicep lint infra/verification/main.bicep --no-restore
-          bicep build infra/verification/main.bicep --no-restore --stdout > /dev/null
       - name: Validate the checked-in Bicep snapshot
         run: |
-          bicep snapshot infra/products.preview.bicepparam --mode validate \
+          bicep snapshot infra/products.live.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
           bicep snapshot infra/github-oidc/bootstrap.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/github-oidc/rehearsal-access.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e --location swedencentral
-          bicep snapshot infra/rehearsal/rehearsal.preview.bicepparam --mode validate \
-            --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
-            --resource-group rg-products-snapshot --location swedencentral
-          bicep snapshot infra/verification/verification.preview.bicepparam --mode validate \
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
       - name: Enforce AVM-first for local infrastructure modules
@@ -368,7 +422,9 @@ jobs:
           Install-PSResource -Name Pester -Version 5.7.1 -Repository PSGallery -TrustRepository
           Import-Module Pester -RequiredVersion 5.7.1
           $config = New-PesterConfiguration
-          $config.Run.Path = './azure-stack-tool/tests', './infra/tests', './scripts/feedback/tests'
+          $config.Run.Path = './azure-stack-tool/tests', './infra/tests/HostedAcceptance.Tests.ps1',
+            './infra/tests/Get-ProductsLiveReleaseTarget.Tests.ps1', './infra/tests/Verify-ReleaseTelemetry.Tests.ps1',
+            './scripts/feedback/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
           New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null
@@ -376,11 +432,6 @@ jobs:
           $config.TestResult.OutputFormat = 'NUnitXml'
           $config.TestResult.OutputPath = 'TestResults/infrastructure/pester.xml'
           Invoke-Pester -Configuration $config
-      - name: Verify the preview database isolation on PostgreSQL
-        shell: bash
-        run: |
-          mkdir -p TestResults/infrastructure
-          bash infra/tests/Verify-PreviewIsolation.sh 2>&1 | tee TestResults/infrastructure/preview-isolation.log
       - name: Retain infrastructure test reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -434,19 +485,3 @@ jobs:
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -m "Update API coverage badge for ${GITHUB_SHA:0:7}"
           git push origin HEAD:refs/heads/coverage-badge
-
-  delivery-canary:
-    name: Rehearse Azure delivery in the sandbox
-    needs: [application, infrastructure]
-    if: github.event_name == 'workflow_dispatch' && inputs.canary_pr != '' && github.ref_type == 'branch' && github.ref_name != 'main'
-    uses: ./.github/workflows/release.yml
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: read
-      id-token: write
-    with:
-      canary_pr: ${{ inputs.canary_pr }}
-      canary_artifact_id: ${{ needs.application.outputs.package_artifact_id }}
-    secrets:
-      PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}

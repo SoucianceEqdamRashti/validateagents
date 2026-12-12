@@ -10,6 +10,7 @@ Products.Api.Tests/Support/Mutation/** -text
 engineering/PROD-04-reliable-product-update-event-publication/models/** -text
 engineering/PROD-05-delete-product/models/** -text
 engineering/PROD-07-bulk-product-update/models/** -text
+engineering/PROD-08-product-approval-workflow/models/** -text
 
 # Preserve checkout bytes pinned by the PROD-03 native verification records.
 global.json text eol=crlf

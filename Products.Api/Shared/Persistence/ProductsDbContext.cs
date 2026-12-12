@@ -11,9 +11,21 @@ internal sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> opti
 
     public DbSet<ProductDeletionOutboxEntry> ProductDeletionOutbox => Set<ProductDeletionOutboxEntry>();
 
+    public DbSet<ProductApprovalSubmission> ProductApprovalSubmissions => Set<ProductApprovalSubmission>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>().Property(product => product.Version).HasDefaultValue(1L);
+
+        // History outlives the product, so it deliberately has no product foreign key.
+        var submissions = modelBuilder.Entity<ProductApprovalSubmission>();
+        submissions.Property(submission => submission.Id).ValueGeneratedNever();
+        submissions.Property(submission => submission.Status).HasConversion<string>().HasMaxLength(16);
+        submissions.Property(submission => submission.Name).HasMaxLength(200);
+        submissions.Property(submission => submission.SubmittedBy).HasMaxLength(100);
+        submissions.Property(submission => submission.DecidedBy).HasMaxLength(100);
+        submissions.Property(submission => submission.RejectionReason).HasMaxLength(1000);
+        submissions.HasIndex(submission => submission.ProductId).IsUnique().HasFilter("\"Status\" = 'Pending'");
 
         var outbox = modelBuilder.Entity<ProductUpdateOutboxEntry>();
         outbox.HasKey(entry => entry.EventId);

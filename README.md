@@ -22,9 +22,9 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 
 | Method and route | Behavior |
 | --- | --- |
-| `POST /api/products` | Accepts a JSON body with `name` and `price`. Returns `201 Created` with the product and its `Location`. Invalid input returns `400 Bad Request`. |
+| `POST /api/products` | Accepts `name` and `price`. Returns `201 Created` for an immediately active product or `202 Accepted` for a covered proposal. |
 | `GET /api/products/{id}` | Returns the product and its current strong `ETag` with `200 OK` or returns `404 Not Found`. |
-| `PUT /api/products/{id}` | Replaces the product's name and price when `If-Match` matches the current version. Returns `204 No Content` after the update. |
+| `PUT /api/products/{id}` | Requires an active product's current `If-Match`. Returns `204 No Content` for an immediate replacement or `202 Accepted` for a covered proposal. |
 | `DELETE /api/products/{id}` | Removes the product when `If-Match` matches the current version. Returns `204 No Content` after the deletion and its outbox event commit. |
 | `GET /health` | Returns `200 OK` when the application can query PostgreSQL, or `503 Service Unavailable` when the database check fails. |
 | `GET /version` | Returns `200 OK` with JSON containing only `commitSha`. GitHub release packages report the full source commit SHA. Local builds without release metadata report `"unknown"`. This endpoint does not query PostgreSQL. |
@@ -38,6 +38,18 @@ The initial migration creates the Products schema in PostgreSQL. Existing SQLite
 Run the full suite with `dotnet test Products.slnx` while a Linux Docker daemon is reachable. The `Execution=PostgreSql` trait selects Docker-dependent tests across `IntegrationTests/` and `PropertyTests/`. The shared fixture starts one PostgreSQL 17 container per test assembly run and creates a fresh database for each case. Restart cases share the case database across API hosts. [PostgreSQL test fixture](Products.Api.Tests/Support/Persistence/PostgreSqlAssemblyFixture.cs)
 
 The architecture tests run from their own project without Docker. New production projects join the architecture tests through the solution and the repository's project and folder conventions. [Architecture tests](Products.Architecture.Tests/README.md)
+
+## Product approvals
+
+Operators configure existing product IDs with `Products__Approval__ProductIds__0` and catalogue name prefixes with `Products__Approval__NamePrefixes__0`. Use successive indexes for additional entries. The API checks both the current and proposed names, ignoring case. Once a product enters approval, it continues using the workflow. A bulk request containing a covered product fails as a whole.
+
+Configure named API keys using `Authentication__ApiKey__Principals__0__Id`, `Authentication__ApiKey__Principals__0__KeyHashes__0` and, for an approver, `Authentication__ApiKey__Principals__0__CanApprove=true`. Use stable, distinct operator-assigned IDs and the same SHA-256 digest format as legacy keys. IDs are stored in lowercase. Rotate keys by adding a new digest under the same ID and removing the old digest after clients switch. Use different identities for submission and approval.
+
+For Azure App Service, set a Custom connection string named `ProductApproval` on the intended app or slot and mark it as a deployment slot setting if you use slot swaps. Its JSON object has an `Eligibility` object with `ProductIds` and `NamePrefixes` arrays, and a `Principals` array with the named key configuration. This approval configuration takes precedence over the local approval settings and is separate from the app settings replaced by stack releases. Keep live credentials confined to the live app. [App Service configuration](https://learn.microsoft.com/en-us/azure/app-service/web-sites-configure)
+
+A covered create or update returns `202 Accepted` and a `Location` ending in `/api/products/{id}/approvals/{submissionId}`. The submitter and approvers can GET that URL to see the exact values and current status. An approver can POST to `/approve` or to `/reject` with a JSON `reason` at that URL. The submitter can POST a replacement `name` and `price` to `/revisions` on their latest pending or rejected submission. A new revision has a new URL and supersedes any pending revision. A stale or already decided submission returns `409 Conflict` on a decision attempt.
+
+Catalogue GET continues to serve the active product while an update is pending. A covered new product first becomes retrievable after approval. Enable coverage only after all serving instances run a workflow-compatible build with consistent policy settings. After staging starts, use a workflow-compatible build for recovery. [PROD-08 requirements](engineering/PROD-08-product-approval-workflow/requirements.md)
 
 ## Walkthrough of a concurrent product update
 
@@ -62,6 +74,7 @@ Each feature specifies how correctness is verified. Pull requests record changes
 | [Authenticate requests (AUTH-01)](engineering/AUTH-01-api-key-authentication/requirements.md) | [Verification](engineering/AUTH-01-api-key-authentication/verification.md) |
 | [Record and dispatch update events (PROD-04)](engineering/PROD-04-reliable-product-update-event-publication/requirements.md) | [Verification](engineering/PROD-04-reliable-product-update-event-publication/verification.md) |
 | [Delete a product (PROD-05)](engineering/PROD-05-delete-product/requirements.md) | [Verification](engineering/PROD-05-delete-product/verification.md) |
+| [Approve product changes (PROD-08)](engineering/PROD-08-product-approval-workflow/requirements.md) | [Verification](engineering/PROD-08-product-approval-workflow/verification.md) |
 
 ## Continuous integration
 

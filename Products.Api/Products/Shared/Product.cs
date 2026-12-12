@@ -6,4 +6,6 @@ internal sealed class Product
     public required string Name { get; set; }
     public decimal Price { get; set; }
     public long Version { get; set; }
+    public Guid? LatestApprovalId { get; set; }
+    public bool IsPendingCreation { get; set; }
 }

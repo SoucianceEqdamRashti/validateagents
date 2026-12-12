@@ -20,6 +20,22 @@ The [PR build efficiency plan](pr-build-efficiency-plan.md) sequences the mutati
 2. Use the feature's direct commands for standalone checks. For the combined PROD-04 scope or another reviewed five-column plan, freeze the source in a disposable checkout. Copy the feature's `requirements.md` to that checkout root and put the reviewed plan there as `pr-review.md`, the shared runner's current input filename. Run `verify_run.py` and then `verify_check.py` against the same frozen root and an output directory outside it. Use the ignored `TestResults/v/` directory for local reports, receipts, and checksums. Review formal properties, concurrency schedules, and external evidence separately where the checker cannot interpret them. [Verification governance tooling](https://github.com/SoucianceEqdamRashti/codex-local-config/tree/main/skills/verification-governance)
 3. Record final scope, results, surviving mutations, and outstanding acceptance in the PR and link its run artifacts. Remove disposable inputs and processes. Release acceptance follows the [release runbook](../../infra/README.md#release-sequence).
 
+Main CI divides the [affected Stryker scope](../PROD-07-bulk-product-update/stryker.json) into four file groups. Every worker uses the same merge commit, base, test filter and timeout settings. The combined check requires all four native JSON reports and applies the configured threshold once to the total mutant population. The run summary reports per-shard counts.
+
+To compare a sharding change, use the helper from the tested revision. Download its four `prod07-mutation-*` artifacts into one directory with their names intact and supply the unsharded native report from the same source, test selection and timeout settings.
+
+```powershell
+python engineering/verification/stryker-shards.py merge engineering/PROD-07-bulk-product-update/stryker.json artifacts/shards artifacts/mutation-summary.md --baseline artifacts/unsharded/mutation-report.json
+```
+
+The comparison matches mutants by source path, location, operation and replacement. Inspect newly timed-out variants before admitting the result as evidence.
+
+The mutation job publishes `prod07-attributed-mutation-diagnostics` alongside native reports. It resolves Stryker's test IDs to covering tests and tests that killed the mutation. A timeout lists covering candidates because Stryker does not identify which candidate was running at the deadline. The run summary shows items needing review and the score without timeout credit.
+
+The [publication](../PROD-04-reliable-product-update-event-publication/critical-mutations.json), [bulk](../PROD-07-bulk-product-update/critical-mutations.json), and [approval](../PROD-08-product-approval-workflow/critical-mutations.json) manifests identify reviewed critical transformations by source and operator, with the required detecting test. Each affected critical variant must be killed by that test. A known variant omitted by Stryker's affected-code filter must still have designated coverage. A timeout, survivor, missing variant, or changed attribution fails the critical gate independently of the combined score. Other variants still contribute to the combined score. The bulk trace-format guard remains in the campaign and has no independent critical gate.
+
+For an unexplained timeout, keep the original artifact, reproduce once with stock Stryker using the same revision and base, narrow `mutate` to the affected file and the test filter to the named covering methods, and collect verbose logs with `--log-to-file`. A narrowed run helps diagnose the wait. The full affected-code campaign remains the release evidence. Keep any source suppression specific to a reviewed equivalent or out-of-scope transformation and record its rationale.
+
 Generated build output, test output, and previews can be recreated locally. The [repository layout](../../AGENTS.md#local-verification-and-review) gives their locations and the ownership of persistent files.
 
 ## Qualify PostgreSQL migrations

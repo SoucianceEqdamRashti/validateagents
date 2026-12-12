@@ -1,0 +1,89 @@
+[
+  {
+    "requirement": "PROD-08-AUTHORIZATION",
+    "file": "Products/Approval/ProductApprovalEndpoints.cs",
+    "source": "{\n            return TypedResults.Forbid(authenticationSchemes: [ApiKeyAuthentication.Scheme]);\n        }",
+    "context": "string.Equals(submission.SubmittedBy, actor, StringComparison.Ordinal)",
+    "operator": "Block removal mutation",
+    "replacement": "{}",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.SecurityApprovalTests.Rotating_a_makers_key_preserves_the_self_approval_restriction"
+  },
+  {
+    "requirement": "PROD-08-AUTHORIZATION",
+    "file": "Shared/Authentication/ApiKeyAuthentication.cs",
+    "source": "false",
+    "operator": "Boolean mutation",
+    "replacement": "true",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.SecurityApprovalTests.Denied_approval_operations_leave_submission_and_catalogue_unchanged",
+    "context": "var canApprove = false;"
+  },
+  {
+    "requirement": "PROD-08-CONFLICT",
+    "file": "Products/Approval/ProductApprovalEndpoints.cs",
+    "source": "{\n            return InvalidTransition();\n        }",
+    "context": "submission.Status != ApprovalStatus.Pending",
+    "operator": "Block removal mutation",
+    "replacement": "{}",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_conflicting_requests_When_the_first_holds_the_product_lock_Then_only_its_effects_commit"
+  },
+  {
+    "requirement": "PROD-08-CONFLICT",
+    "file": "Products/Delete/DeleteProductEndpoint.cs",
+    "source": "await ProductApprovalWorkflow.ClosePendingAsync(database, id, ApprovalStatus.Deleted, cancellationToken);",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_a_pending_replacement_When_product_is_deleted_Then_the_submission_cannot_activate"
+  },
+  {
+    "requirement": "PROD-08-STATUS",
+    "file": "Products/Approval/ProductApprovalEndpoints.cs",
+    "source": "item.Id == submissionId && item.ProductId == id",
+    "operator": "Logical mutation",
+    "replacement": "item.Id == submissionId || item.ProductId == id",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_a_submission_for_another_product_When_referenced_Then_all_operations_return_not_found",
+    "context": "var submission = await database.ProductApprovalSubmissions.SingleOrDefaultAsync("
+  },
+  {
+    "requirement": "PROD-08-VISIBILITY",
+    "file": "Products/Add/AddProductEndpoint.cs",
+    "source": "true",
+    "operator": "Boolean mutation",
+    "replacement": "false",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_covered_creation_When_approved_Then_only_reviewed_data_becomes_visible_and_one_event_commits",
+    "context": "IsPendingCreation = true"
+  },
+  {
+    "requirement": "PROD-08-ATOMIC",
+    "file": "Products/Approval/ProductApprovalEndpoints.cs",
+    "source": "await database.SaveChangesAsync(cancellationToken);",
+    "context": "submission.RejectionReason = rejectionReason;",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_a_deferred_outbox_failure_When_approval_cannot_commit_Then_all_effects_roll_back_and_retry_succeeds"
+  },
+  {
+    "requirement": "PROD-08-ATOMIC",
+    "file": "Products/Approval/ProductApprovalEndpoints.cs",
+    "source": "await transaction.CommitAsync(cancellationToken);",
+    "context": "submission.RejectionReason = rejectionReason;",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_a_deferred_outbox_failure_When_approval_cannot_commit_Then_all_effects_roll_back_and_retry_succeeds"
+  },
+  {
+    "requirement": "PROD-08-ELIGIBILITY",
+    "file": "Products/Shared/Approval/ApprovalEligibility.cs",
+    "source": "product.LatestApprovalId.HasValue || ProductIds.Contains(product.Id)",
+    "operator": "Logical mutation",
+    "replacement": "product.LatestApprovalId.HasValue && ProductIds.Contains(product.Id)",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_a_mixed_bulk_request_When_one_item_is_covered_Then_no_change_or_event_commits"
+  },
+  {
+    "requirement": "PROD-08-ELIGIBILITY",
+    "file": "Products/Update/UpdateProductEndpoint.cs",
+    "test": "Products.Api.Tests.IntegrationTests.Approval.ProductApprovalTests.Given_newly_covered_staging_holds_the_product_lock_When_an_ordinary_PUT_uses_the_old_snapshot_Then_it_cannot_bypass_approval",
+    "source": "product.Version == current.Version && product.LatestApprovalId == null",
+    "operator": "Logical mutation",
+    "replacement": "product.Version == current.Version || product.LatestApprovalId == null"
+  }
+]

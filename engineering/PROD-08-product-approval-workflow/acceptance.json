@@ -1,0 +1,15 @@
+[
+  {
+    "id": "PROD-08-AZURE-UNCOVERED-CRUD",
+    "requirement": "PROD-08-ELIGIBILITY",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "update", "status": 401, "anonymous": true, "precondition": "current" },
+      { "action": "update", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 200 },
+      { "action": "delete", "status": 204, "precondition": "current" },
+      { "action": "read", "status": 404 }
+    ]
+  }
+]

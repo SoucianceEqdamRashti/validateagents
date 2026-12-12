@@ -5,35 +5,22 @@ on:
     workflows: [Main CI]
     types: [completed]
     branches: [main]
-  workflow_call:
-    inputs:
-      canary_pr:
-        type: string
-        required: true
-      canary_artifact_id:
-        type: string
-        required: true
-    secrets:
-      PRODUCTS_TELEMETRY_API_KEY:
-        required: true
-
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ inputs.canary_pr && 'products-azure-delivery-sandbox' || 'products-azure-release' }}
+  group: products-azure-release
   queue: max
 
 jobs:
   candidate:
     if: >-
-      (github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
       github.event.workflow_run.path == '.github/workflows/ci.yml' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.canary_pr != '' && github.ref_type == 'branch' && github.ref_name != 'main')
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -41,18 +28,16 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      eligible: ${{ steps.merge.outputs.eligible || steps.canary.outputs.eligible }}
-      artifact_id: ${{ steps.package.outputs.artifact_id || steps.canary.outputs.artifact_id }}
-      artifact_attempt: ${{ steps.package.outputs.artifact_attempt || steps.canary.outputs.artifact_attempt }}
-      canary_base_sha: ${{ steps.canary.outputs.base_sha }}
+      eligible: ${{ steps.merge.outputs.eligible }}
+      artifact_id: ${{ steps.package.outputs.artifact_id }}
+      artifact_attempt: ${{ steps.package.outputs.artifact_attempt }}
     env:
-      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
-      CI_RUN_ID: ${{ inputs.canary_pr && github.run_id || github.event.workflow_run.id }}
-      CI_RUN_ATTEMPT: ${{ inputs.canary_pr && github.run_attempt || github.event.workflow_run.run_attempt }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      CI_RUN_ID: ${{ github.event.workflow_run.id }}
+      CI_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
     steps:
       - name: Verify the tested commit came from a merge to main
         id: merge
-        if: inputs.canary_pr == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,29 +53,6 @@ jobs:
               .base.ref == "main" and .base.repo.full_name == $repo)
           ' <<< "$requests" >/dev/null || { echo '::error::Release requires a merged PR for the tested commit.'; exit 1; }
           echo 'eligible=true' >> "$GITHUB_OUTPUT"
-      - name: Verify the draft and its tested canary package
-        id: canary
-        if: inputs.canary_pr != ''
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.canary_pr }}
-          ARTIFACT_ID: ${{ inputs.canary_artifact_id }}
-        run: |
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e --arg repo "$GITHUB_REPOSITORY" \
-            --arg sha "$RELEASE_SHA" --arg branch "$GITHUB_REF_NAME" --arg base "$base" '
-            .state == "open" and .draft and .head.repo.full_name == $repo and .head.sha == $sha and .head.ref == $branch
-            and .base.repo.full_name == $repo and .base.ref == "main" and .base.sha == $base' >/dev/null
-          attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" | jq -er \
-            --arg sha "$RELEASE_SHA" --arg branch "$GITHUB_REF_NAME" --argjson run "$CI_RUN_ID" \
-            --argjson repo "$GITHUB_REPOSITORY_ID" --argjson id "$ARTIFACT_ID" --argjson through "$CI_RUN_ATTEMPT" '
-            select(.id == $id and .expired == false and .workflow_run.id == $run and .workflow_run.repository_id == $repo
-              and .workflow_run.head_repository_id == $repo and .workflow_run.head_sha == $sha and .workflow_run.head_branch == $branch
-              and ((.digest // "") | test("^sha256:[0-9a-f]{64}$")))
-            | .name | capture("^products-live-package-(?<number>[1-9][0-9]*)$").number | tonumber | select(. <= $through)')
-          printf 'eligible=true\nartifact_id=%s\nartifact_attempt=%s\nbase_sha=%s\n' "$ARTIFACT_ID" "$attempt" "$base" >> "$GITHUB_OUTPUT"
       - name: Locate the immutable package from the triggering Main CI run
         id: package
         if: steps.merge.outputs.eligible == 'true'
@@ -119,7 +81,7 @@ jobs:
     if: needs.candidate.outputs.eligible == 'true' && needs.candidate.outputs.artifact_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    environment: ${{ inputs.canary_pr && 'azure-products-delivery-sandbox' || 'azure-products' }}
+    environment: azure-products
     permissions:
       actions: read
       contents: read
@@ -130,27 +92,19 @@ jobs:
       app_url: ${{ steps.deployed.outputs.app_url }}
       workbook_id: ${{ steps.deployed.outputs.workbook_id }}
     env:
-      CANARY_PR: ${{ inputs.canary_pr }}
-      CANARY_BASE_SHA: ${{ needs.candidate.outputs.canary_base_sha }}
-      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
-      CI_RUN_ID: ${{ inputs.canary_pr && github.run_id || github.event.workflow_run.id }}
-      CI_TRIGGER_ATTEMPT: ${{ inputs.canary_pr && github.run_attempt || github.event.workflow_run.run_attempt }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      CI_RUN_ID: ${{ github.event.workflow_run.id }}
+      CI_TRIGGER_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
       CI_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
       CI_ARTIFACT_ATTEMPT: ${{ needs.candidate.outputs.artifact_attempt }}
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
-      PRODUCTS_ENVIRONMENT: ${{ vars.PRODUCTS_ENVIRONMENT }}
-      PRODUCTS_OWNER: ${{ vars.PRODUCTS_OWNER }}
-      PRODUCTS_COST_CENTER: ${{ vars.PRODUCTS_COST_CENTER }}
-      PRODUCTS_API_KEY_HASHES: ${{ vars.PRODUCTS_API_KEY_HASHES }}
-      PRODUCTS_PREVIEW_PROBE_KEY_HASH: ${{ vars.PRODUCTS_PREVIEW_PROBE_KEY_HASH }}
-      PRODUCTS_VERIFICATION_SERVER: ${{ vars.PRODUCTS_VERIFICATION_SERVER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.RELEASE_SHA }}
-          fetch-depth: ${{ inputs.canary_pr && '0' || '1' }}
+          fetch-depth: 1
           persist-credentials: false
       - name: Download the tested API package
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -174,238 +128,35 @@ jobs:
           [[ "$package_sha" =~ ^[0-9a-f]{64}$ ]]
           printf '%s  %s\n' "$package_sha" "$package/products.zip" | sha256sum --check
           echo "package_sha=$package_sha" >> "$GITHUB_OUTPUT"
-      - name: Require the isolated canary configuration
-        if: inputs.canary_pr != ''
-        run: |
-          [[ "$RESOURCE_GROUP" == rg-products-delivery-sandbox && "$PRODUCTS_ENVIRONMENT" == test &&
-            -z "$PRODUCTS_PREVIEW_PROBE_KEY_HASH" && -z "$PRODUCTS_VERIFICATION_SERVER" ]] ||
-            { echo '::error::The delivery canary requires the isolated test stack and no preview binding.'; exit 1; }
-          git merge-base --is-ancestor "$CANARY_BASE_SHA" HEAD ||
-            { echo '::error::Update the canary branch to the current main before deployment.'; exit 1; }
-          printf 'Azure delivery canary for PR #%s at %s, based on %s.\n' \
-            "$CANARY_PR" "$RELEASE_SHA" "$CANARY_BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Seed the sandbox PostgreSQL bootstrap identity
-        if: inputs.canary_pr != ''
-        run: |
-          purpose=$(az group show --subscription "$SUBSCRIPTION_ID" --name "$RESOURCE_GROUP" --query tags.Purpose -o tsv)
-          [[ "$purpose" == ProductsDeliveryCanary ]]
-          bootstrap=$(az identity list --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" \
-            --query "[?name=='id-products-bootstrap-test'].id | [0]" -o tsv)
-          if [[ -z "$bootstrap" ]]; then
-            az identity create --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" \
-              --name id-products-bootstrap-test -o none
-          fi
-      - name: Compile the release template
-        run: |
-          az bicep install --version v0.49.2
-          "$HOME/.azure/bin/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/products.arm.json"
-      - name: Verify the release probe credentials
+      - name: Verify the existing live release target
+        id: deployed
         shell: pwsh
         env:
           PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
         run: |
-          if ($env:PRODUCTS_TELEMETRY_API_KEY -cnotmatch '\A[0-9a-f]{64}\z') {
-            throw 'Configure a valid Products telemetry API key before releasing.'
-          }
-          $probeBytes = [Text.Encoding]::ASCII.GetBytes($env:PRODUCTS_TELEMETRY_API_KEY)
-          $probeDigest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($probeBytes)).ToLowerInvariant()
-          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
-          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
-          if ($hashes -isnot [array] -or $hashes -cnotcontains $probeDigest) {
-            throw 'The Products telemetry API key digest must be included in PRODUCTS_API_KEY_HASHES.'
-          }
-      - name: Check and reconcile the Azure application stack
-        id: stack
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          try { $hashes = ConvertFrom-Json -InputObject $env:PRODUCTS_API_KEY_HASHES -NoEnumerate }
-          catch { throw 'Configure PRODUCTS_API_KEY_HASHES as a JSON array of key digests.' }
-          if ($hashes -isnot [array] -or !$hashes.Count -or @($hashes | Where-Object {
-            $_ -isnot [string] -or $_ -cnotmatch '\A[0-9a-f]{64}\z'
-          }).Count) {
-            throw 'Configure PRODUCTS_API_KEY_HASHES with at least one lowercase SHA-256 hex digest.'
-          }
-          $previewHash = $env:PRODUCTS_PREVIEW_PROBE_KEY_HASH
-          if ($previewHash -and ($env:PRODUCTS_ENVIRONMENT -ne 'dev' -or
-              $previewHash -cnotmatch '\A[0-9a-f]{64}\z' -or $previewHash -cin $hashes)) {
-            throw 'The preview probe requires a distinct SHA-256 digest and a dev stack.'
-          }
-          $verificationServer = $env:PRODUCTS_VERIFICATION_SERVER
-          if ($verificationServer -and (!$previewHash -or $verificationServer -cnotmatch '^psql-products-verification-[a-z0-9-]+$')) {
-            throw 'The verification server requires an enabled dev preview slot and a dedicated server name.'
-          }
-          function Get-VerifiedPreviewBinding([string]$SlotId) {
-            $appName = ($SlotId -split '/')[-3]
-            $slot = az rest --method get --url "https://management.azure.com${slotId}?api-version=2024-11-01" --output json | ConvertFrom-Json
-            $principal = $slot.tags.ProductsPreviewCutoverPrincipalId
-            if ($LASTEXITCODE -ne 0 -or $slot.id -ine $slotId -or $slot.identity.type -ne 'SystemAssigned' -or
-                $principal -notmatch '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' -or
-                $principal -ine $slot.identity.principalId) {
-              throw 'The preview slot must have a verified cutover tag for its current identity.'
-            }
-            $settings = az webapp config appsettings list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $appName --slot preview --output json | ConvertFrom-Json
-            $binding = @($settings | Where-Object name -CEQ 'ConnectionStrings__Products')
-            $connectionPattern = "^Host=(psql-products-verification-[a-z0-9-]+)\.postgres\.database\.azure\.com;Database=products_verification;Username=$([regex]::Escape("$appName-preview"));SSL Mode=VerifyFull$"
-            if ($LASTEXITCODE -ne 0 -or $binding.Count -ne 1 -or $binding[0].slotSetting -ne $true -or
-                $binding[0].value -cnotmatch $connectionPattern) {
-              throw 'The preview slot must use its sticky dedicated verification database binding.'
-            }
-            @{ Server = $Matches[1]; Principal = $principal }
-          }
-          $cutoverPrincipal = ''
-          if ($previewHash) {
-            $stack = az stack group show --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --name $env:STACK_NAME --output json | ConvertFrom-Json
-            $scope = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/providers/Microsoft.Web/sites"
-            $slots = @($stack.resources | Where-Object { $_.status -eq 'managed' -and $_.id -imatch "^$([regex]::Escape($scope))/app-products-dev-[a-z0-9]+/slots/preview$" })
-            if ($LASTEXITCODE -ne 0 -or $slots.Count -ne 1) {
-              throw 'The release stack must manage exactly one dev Products preview slot.'
-            }
-            $slotId = $slots[0].id
-            $preview = Get-VerifiedPreviewBinding $slotId
-            if ($verificationServer -and $verificationServer -cne $preview.Server) {
-              throw 'The configured verification server does not match the preview slot binding.'
-            }
-            $verificationServer = $preview.Server
-            $cutoverPrincipal = $preview.Principal
-          }
-          $parameters = [ordered]@{
-            environmentName = @{ value = $env:PRODUCTS_ENVIRONMENT }
-            owner = @{ value = $env:PRODUCTS_OWNER }
-            costCenter = @{ value = $env:PRODUCTS_COST_CENTER }
-            apiKeyHashes = @{ value = $hashes }
-            previewProbeKeyHash = @{ value = $previewHash ?? '' }
-            verificationServerName = @{ value = $verificationServer ?? '' }
-            previewCutoverPrincipalId = @{ value = $cutoverPrincipal }
-          }
-          if ($env:CANARY_PR) {
-            $parameters.useGeneralPurposePostgres = @{ value = $true }
-          }
-          $identityName = "id-products-bootstrap-$($env:PRODUCTS_ENVIRONMENT)"
-          $identities = az identity list --subscription $env:SUBSCRIPTION_ID --resource-group $env:RESOURCE_GROUP --output json | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Could not discover the database bootstrap identity.' }
-          $bootstrapIdentity = $identities | Where-Object name -EQ $identityName
-          if ($bootstrapIdentity) {
-            if (!$bootstrapIdentity.principalId) { throw 'The database bootstrap identity has no object ID.' }
-            $parameters.bootstrapPrincipalId = @{ value = $bootstrapIdentity.principalId }
-          }
-          $parameterFile = Join-Path $env:RUNNER_TEMP 'products.parameters.json'
-          [ordered]@{
-            '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
-            contentVersion = '1.0.0.0'
-            parameters = $parameters
-          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $parameterFile -Encoding utf8
-
-          $deploymentInputs = @{
-            Scope = 'group'
-            Subscription = $env:SUBSCRIPTION_ID
-            ResourceGroup = $env:RESOURCE_GROUP
-            StackName = $env:STACK_NAME
-            TemplateFile = Join-Path $env:RUNNER_TEMP 'products.arm.json'
-            ParameterFile = $parameterFile
-            OutputDirectory = Join-Path $env:RUNNER_TEMP 'products-stack'
-            Markdown = $true
-          }
-          Import-Module ./azure-stack-tool/scripts/AzureStackTool.psm1 -Force
-          $plan = Invoke-StackWorkflow @deploymentInputs -WhatIfOnly
-          "Release commit **$env:RELEASE_SHA**" >> $env:GITHUB_STEP_SUMMARY
-          "Azure stack plan hash **$($plan.PlanHash)**" >> $env:GITHUB_STEP_SUMMARY
-          if ($plan.ExitCode -ne 0 -or $plan.PlanHash -cnotmatch '^[a-fA-F0-9]{64}$' -or
-              !$plan.Plan.Count -or $plan.Totals.Deleted -or $plan.Totals.Detached -or $plan.Totals.Uncertain) {
-            throw 'The automatic release requires a definitive plan without resource deletions or detachments.'
-          }
-          $current = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
-          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current main revision.' }
-          if ($env:CANARY_PR) {
-            $scope = "/subscriptions/$env:SUBSCRIPTION_ID/resourceGroups/$env:RESOURCE_GROUP/"
-            if (@($plan.Plan | Where-Object { !$_.ResourceId.StartsWith($scope, [StringComparison]::OrdinalIgnoreCase) }).Count) {
-              throw 'The canary plan includes resources outside the dedicated sandbox group.'
-            }
-            $pr = gh api "repos/$env:GITHUB_REPOSITORY/pulls/$env:CANARY_PR" | ConvertFrom-Json
-            if ($LASTEXITCODE -ne 0 -or $pr.state -ne 'open' -or !$pr.draft -or $pr.head.sha -cne $env:RELEASE_SHA -or
-                $pr.head.repo.full_name -ne $env:GITHUB_REPOSITORY -or $pr.base.repo.full_name -ne $env:GITHUB_REPOSITORY -or
-                $pr.base.ref -cne 'main' -or $pr.base.sha -cne $env:CANARY_BASE_SHA -or $current -cne $env:CANARY_BASE_SHA) {
-              throw 'The canary draft or its main baseline changed before deployment.'
-            }
-          } elseif ($current -cne $env:RELEASE_SHA) {
-            throw 'The release commit no longer matches main. The newer revision must pass CI before deployment.'
-          }
-          $report = Invoke-StackWorkflow @deploymentInputs -ApprovedPlanHash $plan.PlanHash
-          if ($report.ExitCode -ne 0) {
-            throw "Azure stack workflow failed with status $($report.Status). $($report.Error)"
-          }
-          if (!$report.Deployment.DeploymentId) {
-            throw 'Azure did not report a reconciled deployment ID.'
-          }
-          if ($previewHash) {
-            $preview = Get-VerifiedPreviewBinding $slotId
-            if ($preview.Server -cne $verificationServer -or $preview.Principal -ine $cutoverPrincipal) {
-              throw 'The application stack changed the preview database binding or identity.'
-            }
-          }
-          "PRODUCTS_DEPLOYMENT_ID=$($report.Deployment.DeploymentId)" >> $env:GITHUB_ENV
-      - name: Retain the stack preview and results
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: products-stack
-          path: ${{ runner.temp }}/products-stack/*/summary.md
-          if-no-files-found: ignore
-      - name: Resolve the successful deployment outputs
-        id: deployed
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $deployment = az rest --method get --url "https://management.azure.com$($env:PRODUCTS_DEPLOYMENT_ID)?api-version=2022-09-01" --query properties --output json | ConvertFrom-Json
-          $outputs = $deployment.outputs
-          if ($LASTEXITCODE -ne 0 -or $deployment.provisioningState -ne 'Succeeded' -or !$outputs.appName.value -or !$outputs.appUrl.value -or !$outputs.databaseBootstrapName.value -or !$outputs.workbookResourceId.value) {
-            throw 'Could not resolve the App Service and PostgreSQL bootstrap outputs from a successful deployment.'
-          }
-          "PRODUCTS_APP_NAME=$($outputs.appName.value)" >> $env:GITHUB_ENV
-          "PRODUCTS_APP_URL=$($outputs.appUrl.value)" >> $env:GITHUB_ENV
-          "PRODUCTS_BOOTSTRAP=$($outputs.databaseBootstrapName.value)" >> $env:GITHUB_ENV
-          "app_url=$($outputs.appUrl.value)" >> $env:GITHUB_OUTPUT
-          "workbook_id=$($outputs.workbookResourceId.value)" >> $env:GITHUB_OUTPUT
-          "Azure Monitor workbook resource: $($outputs.workbookResourceId.value)" >> $env:GITHUB_STEP_SUMMARY
-      - name: Wait for the private PostgreSQL role bootstrap
-        id: database_bootstrap
-        run: |
-          for attempt in {1..90}; do
-            status=$(az container show --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_BOOTSTRAP" \
-              --query 'containers[0].instanceView.currentState' --output json)
-            if [[ $(jq -r .state <<< "$status") == Terminated ]]; then
-              if [[ $(jq -r .exitCode <<< "$status") == 0 ]]; then
-                exit 0
-              fi
-              echo "::error::PostgreSQL bootstrap failed. Review the container logs in Azure."
-              exit 1
-            fi
-            sleep 10
-          done
-          echo "::error::PostgreSQL bootstrap did not finish within 15 minutes."
-          exit 1
-      - name: Sign in to Azure again before publishing
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          $target = ./infra/Get-ProductsLiveReleaseTarget.ps1 -Subscription $env:SUBSCRIPTION_ID `
+            -ResourceGroup $env:RESOURCE_GROUP -StackName $env:STACK_NAME
+          "PRODUCTS_APP_NAME=$($target.AppName)" >> $env:GITHUB_ENV
+          "PRODUCTS_APP_URL=$($target.AppUrl)" >> $env:GITHUB_ENV
+          "app_url=$($target.AppUrl)" >> $env:GITHUB_OUTPUT
+          "workbook_id=$($target.WorkbookId)" >> $env:GITHUB_OUTPUT
       - name: Deploy and verify PostgreSQL-backed readiness
         id: app_readiness
         env:
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$PACKAGE_SHA" =~ ^[0-9a-f]{64}$ ]]
           package="$RUNNER_TEMP/release-package/products.zip"
           printf '%s  %s\n' "$PACKAGE_SHA" "$package" | sha256sum --check
-          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$current" == "$RELEASE_SHA" ]] || { echo '::error::Release commit is no longer current main.'; exit 1; }
+          az webapp deploy --subscription "$SUBSCRIPTION_ID" --resource-group "$RESOURCE_GROUP" --name "$PRODUCTS_APP_NAME" \
             --src-path "$package" --type zip
           health=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/health")
@@ -416,28 +167,17 @@ jobs:
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
           jq -e --arg sha "$RELEASE_SHA" '. == {commitSha: $sha}' <<< "$version"
-          scope=Live
-          if [[ -n "$CANARY_PR" ]]; then scope=Sandbox; fi
-          echo "$scope API commit **$RELEASE_SHA** verified at $PRODUCTS_APP_URL ($(date -u +%FT%TZ))." >> "$GITHUB_STEP_SUMMARY"
+          echo "Live API commit **$RELEASE_SHA** verified at $PRODUCTS_APP_URL ($(date -u +%FT%TZ))." >> "$GITHUB_STEP_SUMMARY"
           echo "commit=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
-      - name: Verify the sandbox rejects anonymous product access
-        id: canary_auth
-        if: inputs.canary_pr != ''
-        run: |
-          status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' \
-            "${PRODUCTS_APP_URL%/}/api/products/0")
-          [[ "$status" == 401 ]]
       - name: Write live release check outcomes
         if: always()
         shell: pwsh
         env:
           PACKAGE_RESULT: ${{ steps.verify_package.outcome || 'skipped' }}
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
-          STACK_RESULT: ${{ steps.stack.outcome || 'skipped' }}
-          BOOTSTRAP_RESULT: ${{ steps.database_bootstrap.outcome || 'skipped' }}
+          TARGET_RESULT: ${{ steps.deployed.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
-          CANARY_AUTH_RESULT: ${{ steps.canary_auth.outcome || 'skipped' }}
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
           [ordered]@{
@@ -448,13 +188,9 @@ jobs:
             ciArtifactAttempt = $env:CI_ARTIFACT_ATTEMPT
             packageSha256 = $env:PACKAGE_SHA
             verifyCiPackage = $env:PACKAGE_RESULT
-            stackReconciliation = $env:STACK_RESULT
-            databaseBootstrap = $env:BOOTSTRAP_RESULT
+            verifyLiveTarget = $env:TARGET_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
-            canaryDraft = $env:CANARY_PR
-            canaryBaseSha = $env:CANARY_BASE_SHA
-            canaryAnonymousAccess = $env:CANARY_AUTH_RESULT
             endpoint = $env:PRODUCTS_APP_URL
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports
@@ -471,13 +207,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
-      name: ${{ inputs.canary_pr && 'azure-products-delivery-sandbox' || 'azure-products' }}
+      name: azure-products
       deployment: false
     permissions:
       contents: read
       id-token: write
     env:
-      RELEASE_SHA: ${{ inputs.canary_pr && github.sha || github.event.workflow_run.head_sha }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       DEPLOYED_COMMIT: ${{ needs.release.outputs.deployed_commit }}
       PRODUCTS_APP_URL: ${{ needs.release.outputs.app_url }}
       PRODUCTS_WORKBOOK_ID: ${{ needs.release.outputs.workbook_id }}

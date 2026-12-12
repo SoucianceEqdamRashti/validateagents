@@ -22,12 +22,14 @@ internal static class BulkUpdateProductEndpoint
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed)
             .Produces(StatusCodes.Status413PayloadTooLarge);
     }
 
     private static async Task<Results<Ok<BulkUpdateResponse>, ValidationProblem, ProblemHttpResult>> BulkUpdateProducts(
-        BulkUpdateRequest request, IOptions<BulkUpdateOptions> options, ProductsDbContext database,
+        BulkUpdateRequest request, IOptions<BulkUpdateOptions> options, IOptions<ApprovalEligibility> eligibility,
+        ProductsDbContext database,
         ILogger<BulkUpdateRequest> logger, CancellationToken cancellationToken)
     {
         if (Validate(request, options.Value.MaxProducts) is { } problem)
@@ -55,9 +57,15 @@ internal static class BulkUpdateProductEndpoint
         {
             var item = items[index]!;
             var id = ids[index];
-            if (!targets.TryGetValue(id, out var product))
+            if (!targets.TryGetValue(id, out var product) || product.IsPendingCreation)
             {
                 return ItemProblem(StatusCodes.Status404NotFound, "The product does not exist.", index, id);
+            }
+
+            var name = item.Name!.Trim();
+            if (eligibility.Value.RequiresApproval(product, name))
+            {
+                return ItemProblem(StatusCodes.Status409Conflict, "The product requires individual approval.", index, id);
             }
 
             if (!string.Equals(item.ExpectedVersion, ProductEntityTag.Create(id, product.Version).ToString(),
@@ -66,7 +74,7 @@ internal static class BulkUpdateProductEndpoint
                 return ItemProblem(StatusCodes.Status412PreconditionFailed, "The expected version is stale.", index, id);
             }
 
-            product.Name = item.Name!.Trim();
+            product.Name = name;
             product.Price = item.Price!.Value;
             product.Version = checked(product.Version + 1);
             events[index] = new ProductUpdateOutboxEntry
