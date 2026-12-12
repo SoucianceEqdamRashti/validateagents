@@ -461,30 +461,22 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: >-
-      !cancelled() && needs.mutation-scope.result == 'success' &&
-      needs.mutation-scope.outputs.disposition == 'affected'
+        if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        if: >-
-      !cancelled() && needs.mutation-scope.result == 'success' &&
-      needs.mutation-scope.outputs.disposition == 'affected'
+        if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
           pattern: prod07-mutation-*-attempt-*
           path: TestResults/mutation-shards
           digest-mismatch: error
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: >-
-      !cancelled() && needs.mutation-scope.result == 'success' &&
-      needs.mutation-scope.outputs.disposition == 'affected'
+        if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
           global-json-file: global.json
       - name: Enforce the combined mutation score
         id: merge
-        if: >-
-      !cancelled() && needs.mutation-scope.result == 'success' &&
-      needs.mutation-scope.outputs.disposition == 'affected'
+        if: needs.mutation-scope.outputs.disposition == 'affected'
         shell: bash
         run: |
           dotnet run --file engineering/verification/StrykerShards.cs -- merge \
