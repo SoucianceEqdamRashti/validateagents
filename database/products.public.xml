@@ -1,12 +1,31 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="products" schema="public" type="PostgreSQL - 17.12">
    <tables>
-      <table name="__EFMigrationsHistory" numRows="5" remarks="" schema="public" type="TABLE">
+      <table name="__EFMigrationsHistory" numRows="6" remarks="" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="MigrationId" nullable="false" remarks="" size="150" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductVersion" nullable="false" remarks="" size="32" type="varchar" typeCode="12"/>
          <primaryKey column="MigrationId" sequenceNumberInPK="1"/>
          <index name="PK___EFMigrationsHistory" unique="true">
             <column ascending="true" name="MigrationId"/>
+         </index>
+      </table>
+      <table name="ProductApprovalSubmissions" numRows="0" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="Id" nullable="false" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ProductId" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="Name" nullable="false" remarks="" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="Price" nullable="false" remarks="" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="SubmittedBy" nullable="false" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="SubmittedAt" nullable="false" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="Status" nullable="false" remarks="" size="16" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="DecidedBy" nullable="true" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="DecidedAt" nullable="true" remarks="" size="35" type="timestamptz" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="RejectionReason" nullable="true" remarks="" size="1000" type="varchar" typeCode="12"/>
+         <primaryKey column="Id" sequenceNumberInPK="1"/>
+         <index name="PK_ProductApprovalSubmissions" unique="true">
+            <column ascending="true" name="Id"/>
+         </index>
+         <index name="IX_ProductApprovalSubmissions_ProductId" unique="true">
+            <column ascending="true" name="ProductId"/>
          </index>
       </table>
       <table name="ProductDeletionOutbox" numRows="0" remarks="" schema="public" type="TABLE">
@@ -36,6 +55,8 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="Name" nullable="false" remarks="" size="2147483647" type="text" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="Price" nullable="false" remarks="" size="0" type="numeric" typeCode="2"/>
          <column autoUpdated="false" defaultValue="1" digits="0" id="3" name="Version" nullable="false" remarks="" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="4" name="IsPendingCreation" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="LatestApprovalId" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
          <primaryKey column="Id" sequenceNumberInPK="1"/>
          <index name="PK_Products" unique="true">
             <column ascending="true" name="Id"/>

@@ -1,4 +1,5 @@
 ProductUpdateOutbox
 Products
 ProductDeletionOutbox
+ProductApprovalSubmissions
 __EFMigrationsHistory

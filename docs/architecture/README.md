@@ -71,14 +71,13 @@ graph TB
     _gr3.ImplementationMutations@{ shape: rectangle, label: "Implementation mutation" }
     _gr3.FeatureModels@{ shape: rectangle, label: "Feature model checking" }
   end
-  subgraph _gr4["`Release workflows`"]
-    _gr4.ReleaseChecks@{ shape: rectangle, label: "Release and branch preview probes" }
-    _gr4.MigrationRehearsal@{ shape: rectangle, label: "Hosted draft verification" }
-    _gr4.VerificationDatabase@{ shape: rectangle, label: "Verification PostgreSQL server" }
+  subgraph _gr4["`Live release`"]
+    _gr4.ReleaseChecks@{ shape: rectangle, label: "Live release probes" }
   end
   subgraph _gr2["`Main CI`"]
     _gr2.ArchitectureTests@{ shape: rectangle, label: "Products architecture tests" }
     _gr2.Infrastructure@{ shape: rectangle, label: "Infrastructure checks" }
+    _gr2.ContainerVerification@{ shape: rectangle, label: "Container verification" }
     _gr2.AuthModel@{ shape: rectangle, label: "AUTH-01 model checking" }
     _gr2.Tests@{ shape: rectangle, label: "Products API tests" }
     _gr2.AuthDesign@{ shape: rectangle, label: "Generated test design check" }
@@ -103,10 +102,8 @@ authentication properties`" .-> _gr2.AuthModel
   _gr3.ModelMutations -. "`Challenges update
 and outbox properties`" .-> _gr3.FeatureModels
   _gr3.ImplementationMutations -. "`Reruns selected cases`" .-> _gr2.Tests
-  _gr4.MigrationRehearsal -. "`Resets and verifies
-the dedicated schema`" .-> _gr4.VerificationDatabase
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class _gr1.ArchitectureCheck,_gr2.ArchitectureTests,_gr2.Infrastructure,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr4.ReleaseChecks,_gr4.MigrationRehearsal,_gr3.FeatureModels,_gr4.VerificationDatabase,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#8D8D8D,stroke-dasharray:8 4
+  class _gr1.ArchitectureCheck,_gr2.ArchitectureTests,_gr2.Infrastructure,_gr2.ContainerVerification,_gr3.ModelMutations,_gr3.ImplementationMutations,_gr3.FeatureModels,_gr2.AuthModel,_gr2.Tests,_gr2.AuthDesign,_gr2.UnitAndContract,_gr2.Integration,_gr2.PropertyChecks,_gr2.Concurrency,_gr2.Matrix,_gr4.ReleaseChecks primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
