@@ -174,7 +174,7 @@ jobs:
 
   mutation-scope:
     name: Select affected mutation inputs
-    needs: application
+    needs: [application, infrastructure]
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -197,6 +197,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           config=engineering/PROD-07-bulk-product-update/stryker.json
+          partitions=engineering/PROD-07-bulk-product-update/stryker-shards.json
           [[ "$BASE" =~ ^[0-9a-f]{40}$ && $(git rev-parse HEAD^1) == "$BASE" && $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
           sources_json=$(jq -er '."stryker-config".mutate | select(type == "array" and length > 0) | .[] | ":(glob)Products.Api/" + .' "$config")
           mapfile -t sources <<< "$sources_json"
@@ -225,7 +226,7 @@ jobs:
             isolated_respawn=true
           fi
           comparison=affected
-          if ! git diff --quiet "$BASE" HEAD -- "$config" ':(glob)engineering/*/critical-mutations.json' \
+          if ! git diff --quiet "$BASE" HEAD -- "$config" "$partitions" ':(glob)engineering/*/critical-mutations.json' \
               engineering/verification/StrykerShards.cs global.json Directory.Build.props Directory.Build.targets \
               Directory.Packages.props NuGet.config Products.slnx Products.Api/Products.Api.csproj; then
             comparison=full
@@ -313,6 +314,7 @@ jobs:
           phase 'Mutation campaign' "$RUNNER_TEMP/stryker/dotnet-stryker" --solution ../Products.slnx --config-file "$config" "${since[@]}" \
             --skip-version-check --break-on-initial-test-failure --log-to-file --output "$output"
           test -s "$output/reports/mutation-report.json"
+          printf 'prod07-mutation-%s-attempt-%s\n' "$SHARD" "$GITHUB_RUN_ATTEMPT" > "$output/reports/artifact-name.txt"
       - name: Summarize the mutation attempt
         if: always() && steps.stryker.outcome != 'skipped'
         shell: bash
@@ -351,10 +353,11 @@ jobs:
         if: steps.stryker.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: prod07-mutation-${{ matrix.shard }}
-          path: TestResults/prod07-mutation/reports/mutation-report.json
+          name: prod07-mutation-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: |
+            TestResults/prod07-mutation/reports/mutation-report.json
+            TestResults/prod07-mutation/reports/artifact-name.txt
           if-no-files-found: error
-          overwrite: true
       - name: Retain mutation runner diagnostics
         if: always() && steps.stryker.outcome != 'skipped'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -395,11 +398,12 @@ jobs:
         if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
-          pattern: prod07-mutation-*
+          pattern: prod07-mutation-*-attempt-*
           path: TestResults/mutation-shards
+          digest-mismatch: error
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: needs.mutation-scope.outputs.disposition == 'affected'
         with:
@@ -414,7 +418,7 @@ jobs:
             --critical engineering/PROD-04-reliable-product-update-event-publication/critical-mutations.json \
             --critical engineering/PROD-07-bulk-product-update/critical-mutations.json \
             --critical engineering/PROD-08-product-approval-workflow/critical-mutations.json \
-            --diagnostics TestResults/mutation-diagnostics.json
+            --through-attempt "$GITHUB_RUN_ATTEMPT" --diagnostics TestResults/mutation-diagnostics.json
       - name: Retain attributed mutation diagnostics
         if: always() && steps.merge.outcome != 'skipped'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -435,18 +439,58 @@ jobs:
   api-gate:
     name: Build and test the API
     if: ${{ always() }}
-    needs: [application, mutation, container-verification]
+    needs: [application, infrastructure, mutation, container-verification]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require fast tests and container verification
+      - name: Summarize candidate verification
+        shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          FAST_RESULT: ${{ needs.application.result }}
+          CONTAINER_RESULT: ${{ needs.container-verification.result }}
+          INFRA_RESULT: ${{ needs.infrastructure.result }}
+          MUTATION_RESULT: ${{ needs.mutation.result }}
+          MUTATION_DISPOSITION: ${{ needs.mutation.outputs.disposition }}
+          MUTATION_CAMPAIGN: ${{ needs.mutation.outputs.campaign }}
+          PACKAGE_ID: ${{ needs.application.outputs.package-id }}
+        run: |
+          $mutation = switch ("$env:GITHUB_EVENT_NAME/$env:DRAFT/$env:MUTATION_DISPOSITION") {
+            'pull_request/true/' { 'Deferred until ready for review' }
+            'pull_request/false/out-of-scope' { "Out of scope ($env:MUTATION_RESULT)" }
+            default {
+              if ($env:GITHUB_EVENT_NAME -eq 'push') { "PR-only check ($env:MUTATION_RESULT on main)" }
+              elseif ($env:MUTATION_CAMPAIGN) { "$env:MUTATION_RESULT ($env:MUTATION_CAMPAIGN)" }
+              else { $env:MUTATION_RESULT }
+            }
+          }
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          @(
+            '## Products CI verification'
+            ''
+            "Head $env:HEAD_SHA, base $env:BASE_SHA, tested revision $env:GITHUB_SHA."
+            ''
+            '| Check | Result |'
+            '| --- | --- |'
+            "| Build and API tests | $env:FAST_RESULT |"
+            "| Docker and PostgreSQL | $env:CONTAINER_RESULT |"
+            "| Infrastructure and documentation | $env:INFRA_RESULT |"
+            "| Mutation qualification | $mutation |"
+            ''
+            "CI ZIP artifact $env:PACKAGE_ID. [Jobs and evidence for this attempt]($runUrl)."
+          ) >> $env:GITHUB_STEP_SUMMARY
+      - name: Require fast verification
         shell: bash
         env:
           FAST_RESULT: ${{ needs.application.result }}
           CONTAINER_RESULT: ${{ needs.container-verification.result }}
+          INFRA_RESULT: ${{ needs.infrastructure.result }}
         run: |
           [[ "$FAST_RESULT" == success ]]
           [[ "$CONTAINER_RESULT" == success ]]
+          [[ "$INFRA_RESULT" == success ]]
       - name: Defer merge qualification for drafts
         if: github.event_name == 'pull_request' && github.event.pull_request.draft
         shell: bash
@@ -470,13 +514,27 @@ jobs:
 
   infrastructure:
     name: Validate infrastructure and documentation
-    needs: application
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Validate PowerShell script syntax
+        shell: pwsh
+        run: |
+          $inventory = & git ls-files -z -- '*.ps1' '*.psm1'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $paths = ($inventory -join [Environment]::NewLine) -split '\x00' | Where-Object { $_ }
+          $invalid = foreach ($path in $paths) {
+            $issues = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $path), [ref]$null, [ref]$issues)
+            foreach ($issue in $issues) {
+              "$path at line $($issue.Extent.StartLineNumber). $($issue.Message)"
+            }
+          }
+          if ($invalid) { throw ($invalid -join [Environment]::NewLine) }
       - name: Install Bicep CLI
         run: |
           az bicep install --version v0.49.2
@@ -511,7 +569,7 @@ jobs:
           $config = New-PesterConfiguration
           $config.Run.Path = './azure-stack-tool/tests', './infra/tests/HostedAcceptance.Tests.ps1',
             './infra/tests/Get-ProductsLiveReleaseTarget.Tests.ps1', './infra/tests/Verify-ReleaseTelemetry.Tests.ps1', './infra/tests/AvmFirst.Tests.ps1',
-            './scripts/feedback/tests'
+            './infra/tests/ContainerAttestation.Tests.ps1', './scripts/feedback/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false
           New-Item -ItemType Directory -Force -Path TestResults/infrastructure | Out-Null

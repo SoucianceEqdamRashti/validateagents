@@ -1,0 +1,26 @@
+{
+  "bulk": [
+    "**/Products/BulkUpdate/*.cs",
+    "**/Products/Shared/ProductPreconditions.cs"
+  ],
+  "approval": [
+    "**/Products/Approval/*.cs",
+    "**/Products/Shared/Approval/*.cs",
+    "**/Shared/Configuration/ProductApprovalConfiguration.cs"
+  ],
+  "persistence": [
+    "**/Products/Publish/ProductUpdateOutbox.cs",
+    "**/Shared/Persistence/ProductsDbContext.cs",
+    "**/Products/Update/UpdateProductEndpoint.cs"
+  ],
+  "endpoints": [
+    "**/Products/Add/AddProductEndpoint.cs",
+    "**/Products/Delete/DeleteProductEndpoint.cs",
+    "**/Products/Get/GetProductEndpoint.cs",
+    "**/Products/Shared/ProductEndpoints.cs",
+    "**/Products/Shared/UpdateProductRequest.cs"
+  ],
+  "authentication": [
+    "**/Shared/Authentication/ApiKeyAuthentication*.cs"
+  ]
+}

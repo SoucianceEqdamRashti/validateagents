@@ -171,6 +171,8 @@ jobs:
             pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
               -OutputPath "$RUNNER_TEMP/container-preview.json"
           test -s "$RUNNER_TEMP/container-preview.json"
+          jq --arg attempt "$GITHUB_RUN_ATTEMPT" '. + {containerRunAttempt: $attempt, dockerVerification: "success"}' \
+            "$RUNNER_TEMP/container-package.json" > "$RUNNER_TEMP/container-attestation.json"
 
           {
             echo '## Products container verification'
@@ -189,3 +191,9 @@ jobs:
             ${{ runner.temp }}/container-package.json
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain the successful Docker package attestation
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-container-attestation-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/container-attestation.json
+          if-no-files-found: error

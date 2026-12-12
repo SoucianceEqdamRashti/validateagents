@@ -68,6 +68,7 @@ Describe 'Combined mutation qualification' {
         $original.mutate += '**/Unexpected/*.cs'
         $invalid = Join-Path $TestDrive 'invalid.json'
         $config | ConvertTo-Json -Depth 10 | Set-Content $invalid
+        Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $master) 'stryker-shards.json') -Destination $TestDrive
         $result = Invoke-ShardTool @('plan', $invalid)
         $result.Code | Should -Be 1
         $result.Output | Should -Match 'partition'
@@ -135,6 +136,32 @@ Describe 'Combined mutation qualification' {
         (Invoke-ShardMerge).Output | Should -Match 'different test population'
         Rename-Item -LiteralPath (Join-Path $TestDrive 'prod07-mutation-approval/mutation-report.json') -NewName 'missing.json'
         (Invoke-ShardMerge).Code | Should -Be 1
+    }
+
+    It 'uses the latest eligible immutable report for each shard and retains earlier successful shards' {
+        foreach ($shard in $files.Keys) {
+            Save-Report "$shard-attempt-1" @{ $files[$shard] = @(New-Mutant 1 'Killed') }
+        }
+        Save-Report 'bulk-attempt-2' @{ $files.bulk = @(New-Mutant 1 'Timeout') }
+        Save-Report 'bulk-attempt-3' @{ $files.bulk = @(New-Mutant 1 'Pending') }
+        (Invoke-ShardMerge @('--through-attempt', '2')).Code | Should -Be 0
+        Get-Content $summary -Raw | Should -Match 'prod07-mutation-bulk-attempt-2'
+        Get-Content $summary -Raw | Should -Match 'prod07-mutation-approval-attempt-1'
+        Get-Content $summary -Raw | Should -Not -Match 'prod07-mutation-bulk-attempt-3'
+        (Invoke-ShardMerge @('--through-attempt', '3')).Output | Should -Match 'incomplete'
+    }
+
+    It 'accepts a single configured shard extracted directly by the artifact action' {
+        $configPath = Join-Path $TestDrive 'single.json'
+        Copy-Item -LiteralPath $master -Destination $configPath
+        $settings = (Get-Content $configPath -Raw | ConvertFrom-Json -AsHashtable)['stryker-config']
+        ConvertTo-Json -InputObject @{ all = $settings.mutate } -Depth 4 |
+            Set-Content -LiteralPath (Join-Path $TestDrive 'stryker-shards.json')
+        Save-Report all @{ $files.bulk = @(New-Mutant 1 'Killed') }
+        Copy-Item -LiteralPath (Join-Path $TestDrive 'prod07-mutation-all/mutation-report.json') -Destination $TestDrive
+        'prod07-mutation-all-attempt-2' | Set-Content -LiteralPath (Join-Path $TestDrive 'artifact-name.txt')
+        (Invoke-ShardTool @('merge', $configPath, $TestDrive, $summary, '--through-attempt', '2')).Code | Should -Be 0
+        Get-Content $summary -Raw | Should -Match 'prod07-mutation-all-attempt-2'
     }
 
     It 'detects duplicate variant identity and compares baseline outputs without relying on native IDs' {

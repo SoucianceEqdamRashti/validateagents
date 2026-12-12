@@ -6,18 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-var shards = new Dictionary<string, string[]>(StringComparer.Ordinal)
-{
-    ["bulk"] = ["**/Products/BulkUpdate/*.cs", "**/Products/Shared/ProductPreconditions.cs"],
-    ["approval"] = ["**/Products/Approval/*.cs", "**/Products/Shared/Approval/*.cs",
-        "**/Shared/Configuration/ProductApprovalConfiguration.cs"],
-    ["persistence"] = ["**/Products/Publish/ProductUpdateOutbox.cs", "**/Shared/Persistence/ProductsDbContext.cs",
-        "**/Products/Update/UpdateProductEndpoint.cs"],
-    ["endpoints"] = ["**/Products/Add/AddProductEndpoint.cs", "**/Products/Delete/DeleteProductEndpoint.cs",
-        "**/Products/Get/GetProductEndpoint.cs", "**/Products/Shared/ProductEndpoints.cs",
-        "**/Products/Shared/UpdateProductRequest.cs"],
-    ["authentication"] = ["**/Shared/Authentication/ApiKeyAuthentication*.cs"]
-};
+var shards = new Dictionary<string, string[]>(StringComparer.Ordinal);
 string[] outcomes = ["Killed", "Timeout", "Survived", "NoCoverage"];
 string[] unscored = ["Ignored", "CompileError"];
 var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
@@ -27,9 +16,21 @@ try
     if (args.Length < 2)
         throw new ArgumentException("Use plan <config>, config <config> <shard> <output>, or merge <config> <reports> <summary>.");
     var master = Read(args[1]);
+    var partitionPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "stryker-shards.json");
+    foreach (var (name, value) in Read(partitionPath).AsObject())
+    {
+        if (!Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,39}\z") || value is not JsonArray group || group.Count == 0)
+            throw new InvalidDataException($"Invalid shard name or empty shard in {partitionPath}: {name}.");
+        shards.Add(name, group.Select(pattern => pattern!.GetValue<string>()).ToArray());
+    }
+    if (shards.Count == 0)
+        throw new InvalidDataException("At least one mutation shard is required.");
     var settings = master["stryker-config"]!.AsObject();
     var patterns = settings["mutate"]!.AsArray().Select(value => value!.GetValue<string>()).ToArray();
     var assigned = shards.Values.SelectMany(value => value).ToArray();
+    if (assigned.Any(pattern => !Regex.IsMatch(pattern, @"\A\*\*/(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]*\*?[A-Za-z0-9_.-]*\.cs\z") ||
+        pattern.Split('/').Any(part => part is "." or "..")))
+        throw new InvalidDataException("Shard patterns must start with **/, followed by literal directories and a C# filename with at most one wildcard.");
     if (assigned.Distinct(StringComparer.Ordinal).Count() != assigned.Length ||
         !patterns.Order(StringComparer.Ordinal).SequenceEqual(assigned.Order(StringComparer.Ordinal)))
         throw new InvalidDataException("Shard assignments must partition all configured mutate patterns exactly once.");
@@ -67,6 +68,7 @@ int Merge(int threshold, string artifacts, string summary, string[] options)
     var rules = new List<JsonNode>();
     string? baseline = null;
     string? diagnostics = null;
+    int? throughAttempt = null;
     if (options.Length % 2 != 0)
         throw new ArgumentException("Each merge option needs a path.");
     for (var index = 0; index < options.Length; index += 2)
@@ -76,6 +78,11 @@ int Merge(int threshold, string artifacts, string summary, string[] options)
         {
             case "--baseline": baseline = path; break;
             case "--diagnostics": diagnostics = path; break;
+            case "--through-attempt":
+                if (!int.TryParse(path, NumberStyles.None, CultureInfo.InvariantCulture, out var attempt) || attempt < 1)
+                    throw new ArgumentException("The upper bound for report attempts must be positive.");
+                throughAttempt = attempt;
+                break;
             case "--critical":
                 var declarations = Read(path).AsArray();
                 if (declarations.Count == 0)
@@ -92,10 +99,13 @@ int Merge(int threshold, string artifacts, string summary, string[] options)
         "| --- | ---: | ---: | ---: | ---: | ---: |"
     };
     var evidence = new Dictionary<Variant, Evidence>();
+    var reportAttempts = new List<string>();
     string[]? testInventory = null;
     foreach (var shard in shards.Keys)
     {
-        var path = Path.Combine(artifacts, $"prod07-mutation-{shard}", "mutation-report.json");
+        var artifact = SelectReport(artifacts, shard, throughAttempt);
+        var path = Path.Combine(artifact.Directory, "mutation-report.json");
+        reportAttempts.Add($"- {shard}: {artifact.Name}");
         var report = ReadReport(path, shard);
         if (testInventory is not null && !testInventory.SequenceEqual(report.Tests))
             throw new InvalidDataException($"Shard {shard} discovered a different test population.");
@@ -119,6 +129,7 @@ int Merge(int threshold, string artifacts, string summary, string[] options)
         $"Combined score {Score(detected, scored.Count)}% ({detected}/{scored.Count}), required {threshold}%.",
         $"Score excluding timeout credit {Score(killed, scored.Count)}% ({killed}/{scored.Count})."
     };
+    notes.AddRange(["", "Native reports used:", .. reportAttempts]);
     if (baseline is not null)
     {
         var comparison = ReadReport(baseline, null);
@@ -203,6 +214,36 @@ int Merge(int threshold, string artifacts, string summary, string[] options)
     File.AppendAllText(summary, string.Join('\n', rows.Concat(notes)) + $"\n\n{verdict}\n");
     Console.WriteLine(verdict);
     return passed ? 0 : 1;
+}
+
+static (string Directory, string Name) SelectReport(string artifacts, string shard, int? throughAttempt)
+{
+    var prefix = $"prod07-mutation-{shard}";
+    if (throughAttempt is null)
+        return (Path.Combine(artifacts, prefix), prefix);
+
+    var attemptPrefix = prefix + "-attempt-";
+    var candidates = Directory.EnumerateDirectories(artifacts).Select(path => (Directory: path, Name: Path.GetFileName(path)));
+    // A single artifact is extracted directly into the destination by Actions.
+    var marker = Path.Combine(artifacts, "artifact-name.txt");
+    if (File.Exists(marker))
+        candidates = candidates.Append((artifacts, File.ReadAllText(marker).Trim()));
+    var latest = 0;
+    (string Directory, string Name)? selected = null;
+    foreach (var candidate in candidates)
+    {
+        if (!candidate.Name.StartsWith(attemptPrefix, StringComparison.Ordinal)) continue;
+        var suffix = candidate.Name[attemptPrefix.Length..];
+        if (!int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out var attempt) ||
+            suffix != attempt.ToString(CultureInfo.InvariantCulture) || attempt < 1 || attempt > throughAttempt)
+            continue;
+        if (attempt == latest)
+            throw new InvalidDataException($"More than one {shard} report was found for attempt {attempt}.");
+        if (attempt < latest) continue;
+        selected = candidate;
+        latest = attempt;
+    }
+    return selected ?? throw new InvalidDataException($"No native {shard} report was found through attempt {throughAttempt}.");
 }
 
 Report ReadReport(string path, string? expectedShard)
