@@ -50,6 +50,33 @@ Describe 'Hosted acceptance PowerShell runner' {
         }
     }
 
+    It 'Verifies that HEAD matches the fixture ETag and has no body' -ForEach @(
+        @{ scenario = 'valid'; passed = $true }
+        @{ scenario = 'wrong tag'; passed = $false }
+        @{ scenario = 'unexpected body'; passed = $false }
+    ) {
+        $headCase = '[{"id":"PRODUCT-HEAD","requirement":"PROD-02-HEAD-ETAG","steps":[{"action":"create","status":201},{"action":"read","status":200},{"action":"head","status":200}]}]'
+        $response = switch ($scenario) {
+            'valid' { { @{ StatusCode = 200; RawContentLength = 0; Headers = @{ ETag = '"version-1"' } } } }
+            'wrong tag' { { @{ StatusCode = 200; RawContentLength = 0; Headers = @{ ETag = '"different"' } } } }
+            'unexpected body' { { @{ StatusCode = 200; RawContentLength = 1; Headers = @{ ETag = '"version-1"' } } } }
+        }
+        Mock Invoke-WebRequest $response -ParameterFilter { $Method -eq 'HEAD' }
+
+        if ($passed) {
+            & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $headCase
+        } else {
+            { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $headCase } |
+                Should -Throw '*Hosted acceptance failed*'
+        }
+
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.steps[2].passed | Should -Be $passed
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Method -eq 'HEAD' -and $Uri.AbsolutePath -ceq '/api/products/42'
+        }
+    }
+
     It 'verifies covered creation, invisibility and approval with separate credentials' {
         $script:approved = $false
         $approvalCase = '[{"id":"APPROVAL","requirement":"PROD-08-VISIBILITY","kind":"approval","steps":[{"action":"create","status":202},{"action":"read","status":404},{"action":"approve","status":200},{"action":"read","status":200}]}]'
