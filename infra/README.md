@@ -20,11 +20,11 @@ Store the dedicated telemetry caller key as `PRODUCTS_TELEMETRY_API_KEY` in the 
 
 ### Release sequence
 
-1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the ZIP of the tested build.
-2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies the immutable artifact and digest, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
+1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the tested ZIP, candidate migration SQL and their digests. The Docker job verifies that immutable ZIP and SQL before Main CI can succeed.
+2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies that Docker completed against the exact release ZIP from Main CI before authenticating to Azure. It then verifies the ZIP digest again, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
 3. The workflow publishes the package to the live App Service. API startup applies EF Core migrations. The release then checks PostgreSQL-backed health, exact revision and fresh workbook telemetry.
 
-Download `products-release-test-results` for the tested commit, ZIP digest, source CI run and artifact IDs, live target verification, health and version results. The separate **Verify live workbook telemetry** job reports the telemetry outcome. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
+Download `products-release-test-results` for the tested commit, ZIP digest, source CI run, ZIP and Docker attestation artifact IDs, live target verification, health and version results. The separate **Verify live workbook telemetry** job reports the telemetry outcome. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
 
 ### Update live infrastructure and configuration
 
@@ -34,18 +34,18 @@ For live Bicep, authentication, or application-setting changes, use the [Azure D
 
 | Signal | Next action |
 | --- | --- |
-| The exact CI package is unavailable or fails verification | Check the package artifact and manifest in the triggering Main CI run. Use a full rerun of CI for the current merge when it needs to regenerate the package. |
+| The exact CI package or Docker attestation is unavailable or fails verification | Check the artifacts and the Docker job in the triggering Main CI run. Retry the Docker job if it needs to recheck the same ZIP. Use a full CI rerun if the package needs regeneration. |
 | Live target verification fails | Check the successful deployment stack, its managed App Service and workbook, and the active telemetry caller digest. Use the reviewed live infrastructure procedure for corrections. |
 | Publish or readiness fails | Inspect the App Service startup logs, the application migration result and live `/health`. Rerun the release for the current merge after correcting the cause. |
 | Live telemetry fails after a successful publish | Inspect the verification job and log query. GitHub Actions can rerun the failed job after correcting the cause. It checks that the original commit is still live. |
 
 ### Hosted feature acceptance
 
-Main CI runs the [container verification workflow](../.github/workflows/container-preview.yml) for PRs and merged revisions on `main`. It publishes the tested revision on the runner and runs the API and PostgreSQL on a private Docker network. The API binds to runner loopback. GitHub Actions uses only run-owned credentials, data and containers for these checks.
+Main CI runs the [container verification workflow](../.github/workflows/container-preview.yml) for PRs and merged revisions on `main`. It verifies the CI package digest and runs that package with PostgreSQL on a private Docker network. On main this is the same ZIP selected for Azure publication. The API binds to runner loopback. GitHub Actions uses only run-owned credentials, data and containers for these checks.
 
-1. Declare feature smoke cases in `engineering/<feature>/acceptance.json`. Each case links its requirement and starts by creating and reading its own fixture. Main CI runs the baseline smoke case and changed feature manifests.
+1. Declare feature smoke cases in `engineering/<feature>/acceptance.json`. Each case links its requirement. CRUD cases create and read their own fixtures. The standing approval case creates a covered product, checks invisibility, approves through a second synthetic identity, and verifies the active product. Main CI runs the standing smoke manifests and changed feature manifests.
 2. Main CI applies the exact candidate SQL, checks the API's migration history, health and revision, and exercises authorized and anonymous access. Migration changes also apply the candidate SQL to a separate database built from the exact base SQL. Feature-specific historical data checks remain in the PostgreSQL integration suite.
-3. Link the exact Main CI run in the PR and review its container job summary and `container-preview-results` artifact. The required API gate incorporates container verification.
+3. Link the exact Main CI run in the PR and review its container job summary and per-attempt container results artifact. The required API gate incorporates container verification.
 
 Azure is reserved for the live release of a successful merge to `main`. Existing preview Azure resources remain under their current ownership. Retirement of those resources requires a separate reviewed removal plan.
 
@@ -70,10 +70,10 @@ Main CI fails with `AVM-001` when a local module creates a resource type with a 
 
 All Bicep files in the repository are checked as modules, apart from the reviewed [deployment entry points](../governance/avm-first.json) when run as entry points. A file used as a local module is checked even if it is also a deployment entry point. The check covers unreferenced Bicep files and the declared resources of local ARM JSON templates referenced as modules. It uses the official catalog's published **Available** and **Orphaned** records. A catalog download or Bicep inspection failure fails the check.
 
-Run from the repository root with the Bicep CLI on the path. On Windows, pass `--bicep` with the path to the executable if needed.
+Run from the repository root with the Bicep CLI on the path. On Windows, pass `-Bicep` with the path to the executable if needed.
 
-```sh
-python infra/check-avm-first.py
+```powershell
+./infra/Test-AvmFirst.ps1
 ```
 
 ## Local validation

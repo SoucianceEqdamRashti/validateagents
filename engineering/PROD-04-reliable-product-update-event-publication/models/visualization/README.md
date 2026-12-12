@@ -6,7 +6,7 @@ The pilot narrows the checked-in model to one request and one version and keeps 
 
 ## Rebuild
 
-Use the shared `pstack-statechart` skill from upstream revision `ab87fbc2134ca71833bfb23e44ac4cb398960053`, TLC 2.19, and Pele 1.9.0. The report uses Python 3.12 and browser JavaScript with no runtime package dependencies.
+Use the shared `pstack-statechart` skill from upstream revision `ab87fbc2134ca71833bfb23e44ac4cb398960053`, TLC 2.19, and Pele 1.9.0. The report builder uses .NET and generates an offline HTML report.
 
 1. Copy the model and configuration from `../product-update-outbox/generated/` into separate `pilot` and `full` directories under the ignored `artifacts/outbox-visualization/` directory at the repository root. In the pilot copy, set `Requests == 1..1` and `Versions == 1..1`. Keep both workers and the original configuration. Use the other copy as-is for the full run.
 2. Set `$tlcJar` to the absolute path of the pinned TLC JAR. Run the first command in the `pilot` directory and the second in `full`.
@@ -23,5 +23,5 @@ Use the shared `pstack-statechart` skill from upstream revision `ab87fbc2134ca71
    ```powershell
    $outputs = '../../../../artifacts/outbox-visualization'
    node render-diagrams.mjs $peleModule "$outputs/pilot"
-   python -B build-report.py "$outputs/pilot/pilot.dot" "$outputs/full/full.dot" "$outputs/full/full-tlc.log"
+   dotnet run --file BuildReport.cs -- "$outputs/pilot/pilot.dot" "$outputs/full/full.dot" "$outputs/full/full-tlc.log"
    ```

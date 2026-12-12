@@ -27,11 +27,11 @@ The [test design](models/auth-01/test-plan.json) carries the exact obligation ma
 
 ## Verification commands
 
-From the repository root, use PowerShell 7, Java 17 or later, Python, and Linux Docker for the .NET cases. The first command downloads and verifies the pinned TLC JAR. Use `-UpdateFixture` only for an intentional change to the approved projection.
+From the repository root, use PowerShell 7, .NET, Java 17 or later for TLC, and Linux Docker for the PostgreSQL tests. The first command downloads and verifies the pinned TLC JAR. Use `-UpdateFixture` only for an intentional change to the approved projection.
 
 ```powershell
 ./engineering/AUTH-01-api-key-authentication/models/auth-01/Invoke-Model.ps1
-python engineering/AUTH-01-api-key-authentication/models/auth-01/generate-auth-cases.py --check
+dotnet run --file engineering/AUTH-01-api-key-authentication/models/auth-01/GenerateAuthCases.cs -- --check
 ./engineering/AUTH-01-api-key-authentication/models/auth-01/Test-ModelMutations.ps1 -TlcJar TestResults/auth-01/tla2tools.jar
 dotnet test Products.slnx --filter 'FullyQualifiedName~ProductAuthentication'
 ```

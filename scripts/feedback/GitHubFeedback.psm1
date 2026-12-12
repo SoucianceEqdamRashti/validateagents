@@ -93,6 +93,20 @@ function Get-PullRequestFeedback($Registration, $PullRequest, $Ledger) {
             continue
         }
         if ($run.conclusion -cnotin @('success', 'failure', 'timed_out', 'action_required')) { continue }
+        if ($workflow -ceq 'ci.yml' -and $run.conclusion -ceq 'failure' -and $PullRequest['draft']) {
+            $jobPages = Invoke-GitHubJson "repos/$repo/actions/runs/$($run.id)/attempts/$($run.run_attempt)/jobs?per_page=100"
+            $failedJobs = @(foreach ($page in $jobPages) {
+                foreach ($job in $page['jobs']) {
+                    if ($job.conclusion -cnotin @('success', 'skipped', 'neutral')) { $job }
+                }
+            })
+            if ($failedJobs.Count -eq 1 -and $failedJobs[0].name -ceq 'Build and test the API') {
+                $failedSteps = @($failedJobs[0].steps | Where-Object conclusion -CEQ 'failure')
+                if ($failedSteps.Count -eq 1 -and $failedSteps[0].name -ceq 'Defer merge qualification for drafts') {
+                    continue
+                }
+            }
+        }
         $kind = if ($run.conclusion -ceq 'success') { 'ci-success' } else { 'ci-failure' }
         @{
             key = "ci/$($run.id)/$($run.run_attempt)/$head"

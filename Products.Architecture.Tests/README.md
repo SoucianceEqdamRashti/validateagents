@@ -6,7 +6,7 @@ The xUnit v3 project uses ArchUnitNET against the compiled production assemblies
 dotnet test Products.Architecture.Tests/Products.Architecture.Tests.csproj
 ```
 
-The same tests run in Release in Main CI, branch preview packaging, and release packaging. The [solution test runner](../scripts/test-solution.py) discovers every `*.Tests.csproj` in the solution and keeps its TRX separate. The AUTH-01 workflow continues to use the API suite's own result. No Docker is needed by the architecture project.
+The same tests run in Release in Main CI, branch preview packaging, and release packaging. The [solution test runner](../scripts/Test-Solution.ps1) discovers every `*.Tests.csproj` in the solution and keeps its TRX separate. The AUTH-01 workflow continues to use the API suite's own result. No Docker is needed by the architecture project.
 
 ## Discovery
 

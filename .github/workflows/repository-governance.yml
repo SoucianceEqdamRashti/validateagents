@@ -28,7 +28,15 @@ jobs:
           global-json-file: global.json
           dotnet-version: '10.0.x'
       - name: Test repository workflow scripts
-        run: python3 -B -m unittest discover -s scripts/tests
+        shell: pwsh
+        run: |
+          Install-PSResource -Name Pester -Version 5.7.1 -Repository PSGallery -TrustRepository
+          Import-Module Pester -RequiredVersion 5.7.1
+          $config = New-PesterConfiguration
+          $config.Run.Path = './scripts/tests'
+          $config.Run.Exit = $true
+          $config.TestRegistry.Enabled = $false
+          Invoke-Pester -Configuration $config
       - name: Restore pinned governance tool
         run: dotnet tool restore --configfile .config/nuget-tools.config
       - name: Evaluate repository policy

@@ -2,6 +2,13 @@ name: Products container verification
 
 on:
   workflow_call:
+    inputs:
+      package-id:
+        type: string
+        required: true
+      package-attempt:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -18,6 +25,8 @@ jobs:
       PREVIEW_COMMIT: ${{ github.sha }}
       PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
       PREVIEW_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      PACKAGE_ID: ${{ inputs.package-id }}
+      PACKAGE_ATTEMPT: ${{ inputs.package-attempt }}
       POSTGRES_IMAGE: docker.io/library/postgres:17-alpine@sha256:cdef2be34fbbd163d0d633177c02d228c6c47937b95fdffe1eefb91914dfd47f
       ASPNET_IMAGE: mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a4556ed033fa96f984bb7a8d348851cb2d36b1281dd2420070045f664fbb5f94
     steps:
@@ -26,13 +35,13 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - name: Download the exact CI package
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          global-json-file: global.json
-          dotnet-version: '10.0.x'
-      - name: Publish the exact candidate and prepare migration SQL
-        env:
-          ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
+          artifact-ids: ${{ inputs.package-id }}
+          path: ${{ runner.temp }}/release-package
+          digest-mismatch: error
+      - name: Verify the package, exact candidate and migration SQL
         run: |
           [[ "$PREVIEW_COMMIT" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$PREVIEW_COMMIT" ]]
           [[ "$PREVIEW_BASE" =~ ^[a-f0-9]{40}$ ]]
@@ -40,25 +49,46 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             [[ "$(git rev-parse HEAD^1)" == "$PREVIEW_BASE" && "$(git rev-parse HEAD^2)" == "$PREVIEW_HEAD" ]]
           fi
-          python3 scripts/container-acceptance.py . "$PREVIEW_BASE" "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
-          dotnet publish Products.Api/Products.Api.csproj -c Release -o "$RUNNER_TEMP/products" \
-            -p:ReleaseCommitSha="$PREVIEW_COMMIT"
-          dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
-          "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
-            --configuration Release --no-build --output "$RUNNER_TEMP/preview.sql"
-          test -s "$RUNNER_TEMP/preview.sql"
+          [[ "$PACKAGE_ID" =~ ^[1-9][0-9]*$ && "$PACKAGE_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          (( PACKAGE_ATTEMPT <= GITHUB_RUN_ATTEMPT ))
+          package="$RUNNER_TEMP/release-package"
+          read -r zip_digest sql_digest < <(jq -ser --arg commit "$PREVIEW_COMMIT" --arg run "$GITHUB_RUN_ID" \
+            --arg attempt "$PACKAGE_ATTEMPT" '
+              select(length == 1) | .[0] | select(.commit == $commit and .ciRunId == $run and .ciRunAttempt == $attempt)
+              | [.packageSha256, .candidateSqlSha256] | select(all(.[]; type == "string" and test("^[0-9a-f]{64}$"))) | @tsv
+            ' "$package/manifest.json")
+          printf '%s  %s\n' "$zip_digest" "$package/products.zip" "$sql_digest" "$package/candidate.sql" | sha256sum --check
+          unzip -q "$package/products.zip" -d "$RUNNER_TEMP/products"
+          jq --arg artifact "$PACKAGE_ID" --arg base "$PREVIEW_BASE" \
+            '. + {ciArtifactId: $artifact, baseCommit: $base}' "$package/manifest.json" > "$RUNNER_TEMP/container-package.json"
+          pwsh -NoLogo -NoProfile -File scripts/Get-ContainerAcceptance.ps1 -Base "$PREVIEW_BASE" -Head "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
+      - name: Detect changes requiring a base migration rehearsal
+        id: migration
+        run: |
           if ! git diff --quiet "$PREVIEW_BASE" HEAD -- Products.Api/Shared/Persistence/Migrations/; then
-            baseline=$(mktemp -d "$RUNNER_TEMP/products-base.XXXXXX")
-            git worktree add --quiet --detach "$baseline" "$PREVIEW_BASE"
-            trap 'git worktree remove --force "$baseline"' EXIT
-            (
-              cd "$baseline"
-              dotnet build Products.Api/Products.Api.csproj -c Release
-              "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
-                --configuration Release --no-build --output "$RUNNER_TEMP/baseline.sql"
-            )
-            test -s "$RUNNER_TEMP/baseline.sql"
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.migration.outputs.changed == 'true'
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Generate the exact base migration SQL
+        if: steps.migration.outputs.changed == 'true'
+        env:
+          ConnectionStrings__Products: Host=127.0.0.1;Port=1;Database=products;Username=design-time
+        run: |
+          dotnet tool install dotnet-ef --version 10.0.15 --tool-path "$RUNNER_TEMP/ef"
+          baseline=$(mktemp -d "$RUNNER_TEMP/products-base.XXXXXX")
+          git worktree add --quiet --detach "$baseline" "$PREVIEW_BASE"
+          trap 'git worktree remove --force "$baseline"' EXIT
+          (
+            cd "$baseline"
+            dotnet build Products.Api/Products.Api.csproj -c Release
+            "$RUNNER_TEMP/ef/dotnet-ef" migrations script --idempotent --project Products.Api \
+              --configuration Release --no-build --output "$RUNNER_TEMP/baseline.sql"
+          )
+          test -s "$RUNNER_TEMP/baseline.sql"
       - name: Run the API and PostgreSQL on the runner
         run: |
           start=$(date +%s)
@@ -71,11 +101,18 @@ jobs:
           }
           trap cleanup EXIT
           key=$(openssl rand -hex 32)
+          submitter_key=$(openssl rand -hex 32)
+          approver_key=$(openssl rand -hex 32)
           password=$(openssl rand -hex 24)
           app_password=$(openssl rand -hex 24)
           echo "::add-mask::$key"
+          echo "::add-mask::$submitter_key"
+          echo "::add-mask::$approver_key"
           echo "::add-mask::$password"
           echo "::add-mask::$app_password"
+          submitter_hash=$(printf '%s' "$submitter_key" | sha256sum | cut -d ' ' -f 1)
+          approver_hash=$(printf '%s' "$approver_key" | sha256sum | cut -d ' ' -f 1)
+          candidate_sql="$RUNNER_TEMP/release-package/candidate.sql"
           hash=$(printf '%s' "$key" | sha256sum | cut -d ' ' -f 1)
 
           docker network create "$name" >/dev/null
@@ -89,11 +126,11 @@ jobs:
           migration_mode='fresh database'
           if [[ -s "$RUNNER_TEMP/baseline.sql" ]]; then
             docker exec "$database" createdb -U postgres products_fresh
-            docker exec -i "$database" psql -U postgres -d products_fresh -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/preview.sql"
+            docker exec -i "$database" psql -U postgres -d products_fresh -q -v ON_ERROR_STOP=1 < "$candidate_sql"
             docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/baseline.sql"
             migration_mode='fresh install and base-to-candidate upgrade'
           fi
-          docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/preview.sql"
+          docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 < "$candidate_sql"
           docker exec -i "$database" psql -U postgres -d products_ci -q -v ON_ERROR_STOP=1 -v "app_password=$app_password" <<'SQL'
           CREATE ROLE products_app LOGIN PASSWORD :'app_password';
           GRANT CONNECT ON DATABASE products_ci TO products_app;
@@ -106,7 +143,15 @@ jobs:
             --mount "type=bind,src=$RUNNER_TEMP/products,dst=/app,readonly" --workdir /app \
             -e ASPNETCORE_HTTP_PORTS=8080 -e Database__UseManagedIdentity=false -e Database__VerifyMigrationsOnly=true \
             -e "ConnectionStrings__Products=Host=postgres;Database=products_ci;Username=products_app;Password=$app_password;SSL Mode=Disable" \
-            -e "Authentication__ApiKey__KeyHashes__0=$hash" "$ASPNET_IMAGE" dotnet Products.Api.dll >/dev/null
+            -e "Authentication__ApiKey__KeyHashes__0=$hash" \
+            -e 'Products__Approval__NamePrefixes__0=Review' \
+            -e 'Authentication__ApiKey__Principals__0__Id=ci-submitter' \
+            -e 'Authentication__ApiKey__Principals__0__CanApprove=false' \
+            -e "Authentication__ApiKey__Principals__0__KeyHashes__0=$submitter_hash" \
+            -e 'Authentication__ApiKey__Principals__1__Id=ci-approver' \
+            -e 'Authentication__ApiKey__Principals__1__CanApprove=true' \
+            -e "Authentication__ApiKey__Principals__1__KeyHashes__0=$approver_hash" \
+            "$ASPNET_IMAGE" dotnet Products.Api.dll >/dev/null
           endpoint="http://$(docker port "$api" 8080/tcp)"
           health=''
           for ((attempt=0; attempt<30; attempt++)); do
@@ -116,18 +161,23 @@ jobs:
           done
           if [[ "$health" != Healthy ]]; then docker logs --tail 20 "$api"; exit 1; fi
           curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" |
-            python3 -c 'import json, sys; sys.exit(json.load(sys.stdin) != {"commitSha": sys.argv[1]})' "$PREVIEW_COMMIT"
+            pwsh -NoLogo -NoProfile -Command '$version = ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()) -AsHashtable -NoEnumerate
+            if ($version -isnot [System.Collections.IDictionary] -or $version.Count -ne 1 -or $version.commitSha -isnot [string] -or $version.commitSha -cne $env:PREVIEW_COMMIT) { exit 1 }'
           anonymous=$(curl --noproxy '*' --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$endpoint/api/products/0")
           test "$anonymous" = 401
           CONTAINER_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \
+            PROBE_SUBMITTER_KEY="$submitter_key" PROBE_APPROVER_KEY="$approver_key" \
             PREVIEW_CASES="$(cat "$RUNNER_TEMP/container-cases.json")" \
             pwsh -NoLogo -NoProfile -File scripts/Invoke-HostedAcceptance.ps1 \
               -OutputPath "$RUNNER_TEMP/container-preview.json"
           test -s "$RUNNER_TEMP/container-preview.json"
+          jq --arg attempt "$GITHUB_RUN_ATTEMPT" '. + {containerRunAttempt: $attempt, dockerVerification: "success"}' \
+            "$RUNNER_TEMP/container-package.json" > "$RUNNER_TEMP/container-attestation.json"
 
           {
             echo '## Products container verification'
-            echo "Candidate $PREVIEW_COMMIT against $PREVIEW_BASE."
+            echo "Candidate $PREVIEW_COMMIT against $PREVIEW_BASE. Verified CI ZIP artifact $PACKAGE_ID from attempt $PACKAGE_ATTEMPT."
+            echo "Package SHA-256 $(jq -r .packageSha256 "$RUNNER_TEMP/container-package.json")."
             echo "PostgreSQL verified with $migration_mode."
             echo 'Health, exact revision, and the declared HTTP cases passed.'
             echo "Docker setup and HTTP verification took $(($(date +%s) - start)) seconds."
@@ -135,7 +185,15 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: container-preview-results
-          path: ${{ runner.temp }}/container-preview.json
+          name: container-preview-results-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/container-preview.json
+            ${{ runner.temp }}/container-package.json
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain the successful Docker package attestation
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: products-container-attestation-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/container-attestation.json
+          if-no-files-found: error
