@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PROD-02-HEAD-SMOKE",
+    "requirement": "PROD-02-HEAD-ETAG",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "head", "status": 200 },
+      { "action": "head", "status": 401, "anonymous": true },
+      { "action": "delete", "status": 204, "precondition": "current" },
+      { "action": "head", "status": 404 }
+    ]
+  }
+]

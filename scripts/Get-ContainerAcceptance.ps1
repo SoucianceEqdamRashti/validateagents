@@ -42,7 +42,7 @@ function Assert-Case($Case) {
     foreach ($step in $steps | Select-Object -Skip 2) {
         if ($step -isnot [System.Collections.IDictionary] -or
             ($step.Keys | Where-Object { $_ -cnotin 'action', 'status', 'anonymous', 'precondition' }) -or
-            $step.action -isnot [string] -or $step.action -cnotin 'read', 'update', 'delete' -or $step.status -isnot [long] -or
+            $step.action -isnot [string] -or $step.action -cnotin 'read', 'head', 'update', 'delete' -or $step.status -isnot [long] -or
             ($step.status -notin 200..299 -and $step.status -notin 400..499) -or
             ($step.Contains('anonymous') -and $step.anonymous -isnot [bool]) -or
             ($step.Contains('precondition') -and

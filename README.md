@@ -24,6 +24,7 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 | --- | --- |
 | `POST /api/products` | Accepts `name` and `price`. Returns `201 Created` for an immediately active product or `202 Accepted` for a covered proposal. |
 | `GET /api/products/{id}` | Returns the product and its current strong `ETag` with `200 OK` or returns `404 Not Found`. |
+| `HEAD /api/products/{id}` | Returns `200 OK` with the strong `ETag` of the active version, `404 Not Found` if no active version exists, or `401 Unauthorized` without valid credentials. Each response has an empty body. |
 | `PUT /api/products/{id}` | Requires an active product's current `If-Match`. Returns `204 No Content` for an immediate replacement or `202 Accepted` for a covered proposal. |
 | `DELETE /api/products/{id}` | Removes the product when `If-Match` matches the current version. Returns `204 No Content` after the deletion and its outbox event commit. |
 | `GET /health` | Returns `200 OK` when the application can query PostgreSQL, or `503 Service Unavailable` when the database check fails. |

@@ -18,7 +18,7 @@ if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
 $requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true; NoProxy = $true }
 $cases = @(ConvertFrom-Json -InputObject $CasesJson -AsHashtable -NoEnumerate)
 $cases = @($cases[0])
-$methods = @{ create = 'POST'; read = 'GET'; update = 'PUT'; delete = 'DELETE'; approve = 'POST' }
+$methods = @{ create = 'POST'; read = 'GET'; head = 'HEAD'; update = 'PUT'; delete = 'DELETE'; approve = 'POST' }
 if ($cases.Count -lt 1 -or $cases.Count -gt 12) { throw 'Expected 1 to 12 hosted acceptance cases.' }
 
 $index = 0
@@ -114,6 +114,13 @@ $results = foreach ($case in $cases) {
                         if ($etag -cmatch '^"[!#-~]{1,128}"$' -and $etag -cne $currentTag) {
                             $staleTag = $currentTag
                             $currentTag = $etag
+                        }
+                    } elseif ($action -ceq 'head') {
+                        $tag = [string]($response.Headers['ETag'] | Select-Object -First 1)
+                        if ($response.RawContentLength -ne 0 -or
+                            ($row.observed -eq 200 -and (!$currentTag -or $tag -cne $currentTag)) -or
+                            ($row.observed -ne 200 -and $tag)) {
+                            throw 'HEAD did not match the empty response and ETag contract.'
                         }
                     } elseif ($action -ceq 'update' -and $row.observed -lt 300) {
                         $price = 2
