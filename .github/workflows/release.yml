@@ -71,7 +71,7 @@ jobs:
         run: |
           if ($env:CI_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Invalid triggering CI run.' }
           $index = Join-Path $env:RUNNER_TEMP 'release-artifacts.json'
-          & gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CI_RUN_ID/artifacts?per_page=100" |
+          gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CI_RUN_ID/artifacts?per_page=100" |
             Set-Content -LiteralPath $index
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $inputSet = @{
