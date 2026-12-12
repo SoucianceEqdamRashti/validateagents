@@ -51,23 +51,22 @@ Describe 'Hosted acceptance PowerShell runner' {
     }
 
     It 'verifies covered creation, invisibility and approval with separate credentials' {
-        $script:submission = '2979efe9-bee7-4565-8833-294f809fd82d'
         $script:approved = $false
         $approvalCase = '[{"id":"APPROVAL","requirement":"PROD-08-VISIBILITY","kind":"approval","steps":[{"action":"create","status":202},{"action":"read","status":404},{"action":"approve","status":200},{"action":"read","status":200}]}]'
         Mock Invoke-WebRequest {
             $script:fixtureName = ($Body | ConvertFrom-Json).name
             $result = @{
-                productId = 42; submissionId = $script:submission; name = $script:fixtureName
+                productId = 42; submissionId = '2979efe9-bee7-4565-8833-294f809fd82d'; name = $script:fixtureName
                 status = 'pending'; price = 1; submittedBy = 'ci-submitter'
             }
             @{ StatusCode = 202; Content = ($result | ConvertTo-Json) }
         } -ParameterFilter { $Uri.AbsolutePath -ceq '/api/products' -and $Headers['X-API-Key'] -ceq ('b' * 64) }
         Mock Invoke-WebRequest {
             $script:approved = $true
-            $result = @{ productId = 42; submissionId = $script:submission; status = 'approved'; decidedBy = 'ci-approver' }
+            $result = @{ productId = 42; submissionId = '2979efe9-bee7-4565-8833-294f809fd82d'; status = 'approved'; decidedBy = 'ci-approver' }
             @{ StatusCode = 200; Content = ($result | ConvertTo-Json) }
         } -ParameterFilter {
-            $Uri.AbsolutePath -ceq "/api/products/42/approvals/$script:submission/approve" -and
+            $Uri.AbsolutePath -ceq '/api/products/42/approvals/2979efe9-bee7-4565-8833-294f809fd82d/approve' -and
             $Headers['X-API-Key'] -ceq ('c' * 64)
         }
         Mock Invoke-WebRequest {
@@ -75,7 +74,12 @@ Describe 'Hosted acceptance PowerShell runner' {
             $result = @{ id = 42; name = $script:fixtureName; price = 1 }
             @{ StatusCode = 200; Content = ($result | ConvertTo-Json); Headers = @{ ETag = '"version-1"' } }
         } -ParameterFilter { $Method -ceq 'GET' -and $Uri.AbsolutePath -ceq '/api/products/42' }
-        & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $approvalCase -SubmitterKey ('b' * 64) -ApproverKey ('c' * 64)
+        try {
+            & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $approvalCase -SubmitterKey ('b' * 64) -ApproverKey ('c' * 64)
+        } catch {
+            if (Test-Path -LiteralPath $output) { Get-Content -Raw -LiteralPath $output | Write-Host }
+            throw
+        }
         $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
         $report.steps.Count | Should -Be 4
         @($report.steps | Where-Object { !$_.passed }).Count | Should -Be 0
