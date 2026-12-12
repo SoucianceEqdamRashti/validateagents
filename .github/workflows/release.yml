@@ -29,6 +29,7 @@ jobs:
       pull-requests: read
     outputs:
       eligible: ${{ steps.merge.outputs.eligible }}
+      changed: ${{ steps.inputs.outputs.changed }}
       artifact_id: ${{ steps.package.outputs.artifact_id }}
       artifact_attempt: ${{ steps.package.outputs.artifact_attempt }}
       docker_digest: ${{ steps.attestation.outputs.package_sha }}
@@ -60,8 +61,17 @@ jobs:
         if: steps.merge.outputs.eligible == 'true'
         with:
           ref: ${{ env.RELEASE_SHA }}
-          fetch-depth: 1
+          fetch-depth: 2
           persist-credentials: false
+      - name: Check release inputs in the merge
+        id: inputs
+        if: steps.merge.outputs.eligible == 'true'
+        shell: pwsh
+        run: |
+          $parent = git rev-parse "$env:RELEASE_SHA^1"
+          if ($LASTEXITCODE) { throw 'Could not determine the main parent of the release candidate.' }
+          $changed = ./infra/Test-LiveReleaseInputChange.ps1 -Base $parent -Head $env:RELEASE_SHA
+          "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - name: Locate the immutable package and Docker proof from Main CI
         id: package
         if: steps.merge.outputs.eligible == 'true'
@@ -118,9 +128,64 @@ jobs:
           "package_sha=$digest" >> $env:GITHUB_OUTPUT
           "Docker verified CI ZIP artifact $env:PACKAGE_ID in attempt $env:DOCKER_ATTEMPT." >> $env:GITHUB_STEP_SUMMARY
 
-  release:
+  release-scope:
+    name: Compare release inputs against live
     needs: candidate
-    if: needs.candidate.outputs.eligible == 'true' && needs.candidate.outputs.docker_digest != ''
+    if: >-
+      needs.candidate.outputs.eligible == 'true' && needs.candidate.outputs.docker_digest != '' &&
+      needs.candidate.outputs.changed == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: azure-products
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      publish: ${{ steps.scope.outputs.publish }}
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      STACK_NAME: ${{ vars.AZURE_STACK_NAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+          fetch-tags: false
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Decide whether live publication is needed
+        id: scope
+        shell: pwsh
+        env:
+          PRODUCTS_TELEMETRY_API_KEY: ${{ secrets.PRODUCTS_TELEMETRY_API_KEY }}
+        run: |
+          $target = ./infra/Get-ProductsLiveReleaseTarget.ps1 -Subscription $env:SUBSCRIPTION_ID `
+            -ResourceGroup $env:RESOURCE_GROUP -StackName $env:STACK_NAME
+          $live = ./infra/Find-EquivalentLiveRevision.ps1 -AppUrl $target.AppUrl -Candidate $env:RELEASE_SHA
+          if ($live) {
+            'publish=false' >> $env:GITHUB_OUTPUT
+            "No application or infrastructure inputs changed from deployed commit $live. Azure publication skipped." >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'publish=true' >> $env:GITHUB_OUTPUT
+            'The live revision predates a release-input change. Azure publication is needed.' >> $env:GITHUB_STEP_SUMMARY
+          }
+
+  release:
+    needs: [candidate, release-scope]
+    if: >-
+      !cancelled() && needs.candidate.result == 'success' &&
+      needs.candidate.outputs.eligible == 'true' && needs.candidate.outputs.docker_digest != '' &&
+      ((needs.candidate.outputs.changed == 'true' && needs.release-scope.result == 'skipped') ||
+       (needs.candidate.outputs.changed == 'false' && needs.release-scope.result == 'success' &&
+        needs.release-scope.outputs.publish == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: azure-products
@@ -149,8 +214,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.RELEASE_SHA }}
-          fetch-depth: 0
-          fetch-tags: false
+          fetch-depth: 1
           persist-credentials: false
       - name: Download the tested API package
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -192,18 +256,8 @@ jobs:
           "PRODUCTS_APP_URL=$($target.AppUrl)" >> $env:GITHUB_ENV
           "app_url=$($target.AppUrl)" >> $env:GITHUB_OUTPUT
           "workbook_id=$($target.WorkbookId)" >> $env:GITHUB_OUTPUT
-      - name: Check whether live already has the same application inputs
-        id: release_scope
-        shell: pwsh
-        run: |
-          $live = ./infra/Find-EquivalentLiveRevision.ps1 -AppUrl $env:PRODUCTS_APP_URL -Candidate $env:RELEASE_SHA
-          if ($live) {
-            "commit=$live" >> $env:GITHUB_OUTPUT
-            "Only Products.Api.http changed from deployed commit $live. Azure live remains on that verified revision." >> $env:GITHUB_STEP_SUMMARY
-          }
       - name: Deploy and verify PostgreSQL-backed readiness
         id: app_readiness
-        if: steps.release_scope.outputs.commit == ''
         env:
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
           GH_TOKEN: ${{ github.token }}
@@ -220,7 +274,6 @@ jobs:
           test "$health" = Healthy
       - name: Verify the published API commit
         id: app_version
-        if: steps.app_readiness.outcome == 'success'
         run: |
           version=$(curl --fail --silent --show-error --retry 12 --retry-all-errors \
             --retry-delay 10 --max-time 15 "$PRODUCTS_APP_URL/version")
@@ -240,7 +293,6 @@ jobs:
           PACKAGE_SHA: ${{ steps.verify_package.outputs.package_sha }}
           TARGET_RESULT: ${{ steps.deployed.outcome || 'skipped' }}
           READINESS_RESULT: ${{ steps.app_readiness.outcome || 'skipped' }}
-          EQUIVALENT_LIVE_COMMIT: ${{ steps.release_scope.outputs.commit }}
           VERSION_RESULT: ${{ steps.app_version.outcome || 'skipped' }}
         run: |
           $directory = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'release-test-results')
@@ -257,7 +309,6 @@ jobs:
             verifyLiveTarget = $env:TARGET_RESULT
             publishAndReadiness = $env:READINESS_RESULT
             verifyPublishedCommit = $env:VERSION_RESULT
-            equivalentLiveCommit = $env:EQUIVALENT_LIVE_COMMIT
             endpoint = $env:PRODUCTS_APP_URL
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory.FullName 'live-checks.json')
       - name: Retain release verification reports

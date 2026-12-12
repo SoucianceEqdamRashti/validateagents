@@ -6,21 +6,27 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$classifier = Join-Path $PSScriptRoot '../scripts/Test-ExampleOnlyChange.ps1'
+$classifier = Join-Path $PSScriptRoot 'Test-LiveReleaseInputChange.ps1'
 $parent = & git rev-parse "$Candidate^1"
-if ($LASTEXITCODE -or !(& $classifier -Base $parent -Head $Candidate)) { return }
-if ($AppUrl -cnotmatch '\Ahttps://[a-z0-9-]+\.azurewebsites\.net/?\z') { return }
+if ($LASTEXITCODE) { throw 'Could not determine the main parent of the release candidate.' }
+if (& $classifier -Base $parent -Head $Candidate) { return }
 
+# The release job supplies the host resolved and verified from its protected Azure environment.
+if ($AppUrl -cnotmatch '\Ahttps://[a-z0-9.-]+\.azurewebsites\.net/?\z') {
+    throw 'The managed live endpoint could not be verified for the release comparison.'
+}
+$endpoint = $AppUrl.TrimEnd('/')
 try {
-    # The release job supplies the host resolved and verified from its protected Azure environment.
-    $endpoint = $AppUrl.TrimEnd('/')
-    $health = Invoke-WebRequest -Uri "$endpoint/health" -MaximumRedirection 0 -TimeoutSec 10
     $live = Invoke-RestMethod -Uri "$endpoint/version" -MaximumRedirection 0 -TimeoutSec 10
-    if ($health.StatusCode -eq 200 -and $health.Content -ceq 'Healthy' -and
-        $live.commitSha -is [string] -and $live.commitSha -cne $Candidate -and
-        (& $classifier -Base $live.commitSha -Head $Candidate)) {
-        return $live.commitSha
-    }
 } catch {
-    Write-Warning 'The deployed revision could not be confirmed. The normal release path will run.'
+    throw 'Could not read the deployed revision. Azure publication requires evidence of a release-input change.'
+}
+if ($live.commitSha -isnot [string] -or $live.commitSha -cnotmatch '\A[0-9a-f]{40}\z') {
+    throw 'The deployed revision is unavailable. Azure publication requires evidence of a release-input change.'
+}
+
+# A newer merge can supersede an earlier release. Include any code or infrastructure
+# changes since the deployed revision even when the most recent merge is docs-only.
+if (!(& $classifier -Base $live.commitSha -Head $Candidate)) {
+    return $live.commitSha
 }
