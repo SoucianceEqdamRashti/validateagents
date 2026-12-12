@@ -61,7 +61,7 @@ jobs:
           unzip -q "$package/products.zip" -d "$RUNNER_TEMP/products"
           jq --arg artifact "$PACKAGE_ID" --arg base "$PREVIEW_BASE" \
             '. + {ciArtifactId: $artifact, baseCommit: $base}' "$package/manifest.json" > "$RUNNER_TEMP/container-package.json"
-          python3 scripts/container-acceptance.py . "$PREVIEW_BASE" "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
+          pwsh -NoLogo -NoProfile -File scripts/Get-ContainerAcceptance.ps1 -Base "$PREVIEW_BASE" -Head "$PREVIEW_COMMIT" > "$RUNNER_TEMP/container-cases.json"
       - name: Detect changes requiring a base migration rehearsal
         id: migration
         run: |
@@ -161,7 +161,8 @@ jobs:
           done
           if [[ "$health" != Healthy ]]; then docker logs --tail 20 "$api"; exit 1; fi
           curl --noproxy '*' --silent --fail --max-time 5 "$endpoint/version" |
-            python3 -c 'import json, sys; sys.exit(json.load(sys.stdin) != {"commitSha": sys.argv[1]})' "$PREVIEW_COMMIT"
+            pwsh -NoLogo -NoProfile -Command '$version = ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()) -AsHashtable -NoEnumerate
+            if ($version -isnot [System.Collections.IDictionary] -or $version.Count -ne 1 -or $version.commitSha -isnot [string] -or $version.commitSha -cne $env:PREVIEW_COMMIT) { exit 1 }'
           anonymous=$(curl --noproxy '*' --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$endpoint/api/products/0")
           test "$anonymous" = 401
           CONTAINER_ENDPOINT="$endpoint" PROBE_API_KEY="$key" \

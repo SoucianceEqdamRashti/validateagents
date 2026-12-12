@@ -39,7 +39,7 @@ Assess the scope as critical. Request oracles cover credential shape, product lo
 Use the [local verification workflow](../verification/README.md) with the approved [coverage policy](../../coverage-policy.yaml). Execute all API and architecture tests against real PostgreSQL and record native results.
 
 ```powershell
-python scripts/test-solution.py --results-directory TestResults/v/prod05
+./scripts/Test-Solution.ps1 -ResultsDirectory TestResults/v/prod05
 ```
 
 Use the model's native verification and mutation plans with the existing TLA+ tooling. Run the affected-code Stryker scope with the approved critical threshold, including the inherited dispatcher and update cases. The pull request records campaign scope, native counts, and named critical mutation results.

@@ -28,7 +28,7 @@
     "cases": "Products.Api.Tests/Support/Authentication/Fixtures/deterministic-cases.json",
     "properties": "Products.Api.Tests/Support/Authentication/Fixtures/properties.json",
     "sequences": "engineering/AUTH-01-api-key-authentication/models/auth-01/sequences.json",
-    "generation": "engineering/AUTH-01-api-key-authentication/models/auth-01/generate-auth-cases.py"
+    "generation": "engineering/AUTH-01-api-key-authentication/models/auth-01/GenerateAuthCases.cs"
   },
   "obligations": [
     {

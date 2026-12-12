@@ -7,7 +7,7 @@ Start from the repository root. The [coverage policy](../../coverage-policy.yaml
 Use the SDK selected by [global.json](../../global.json) and a reachable Linux Docker engine for PostgreSQL. Run the full API suite from the repository root with this command.
 
 ```powershell
-python scripts/test-solution.py --results-directory TestResults
+./scripts/Test-Solution.ps1 -ResultsDirectory TestResults
 ```
 
 The [AUTH-01 specification](../AUTH-01-api-key-authentication/verification.md) shows how to verify the formal model, regenerate the fixture, and check the deterministic case design. [Main CI](../../.github/workflows/ci.yml) runs those checks and the API and infrastructure suites. The [infrastructure guide](../../infra/README.md#local-validation) gives the local Bicep commands.
@@ -19,7 +19,7 @@ The [PR build efficiency plan](pr-build-efficiency-plan.md) sequences the mutati
 Draft pushes run build, tests, Docker acceptance and supporting checks. The required API check records that merge qualification is blocked until the PR is marked ready. Review the ready-event run for the current candidate and base. Updates to a ready branch rerun qualification, and strict branch protection requires an updated candidate after the base advances. Mutation configuration or build-input changes qualify the entire configured campaign. Ordinary source changes use Stryker's affected-code comparison. The draft feedback repair watcher stops when the PR is marked ready. Track qualification in the PR checkpoint and Actions run.
 
 1. Select the affected behavior and inherited regressions using the feature requirements and coverage policy. Review the exact cases, affected files, thresholds, and critical outcomes in the PR. The [PROD-04 plan](../PROD-04-reliable-product-update-event-publication/verification.md#mutation-scope) supplies the reusable combined scope.
-2. Use the feature's direct commands for standalone checks. For the combined PROD-04 scope or another reviewed five-column plan, freeze the source in a disposable checkout. Copy the feature's `requirements.md` to that checkout root and put the reviewed plan there as `pr-review.md`, the shared runner's current input filename. Run `verify_run.py` and then `verify_check.py` against the same frozen root and an output directory outside it. Use the ignored `TestResults/v/` directory for local reports, receipts, and checksums. Review formal properties, concurrency schedules, and external evidence separately where the checker cannot interpret them. [Verification governance tooling](https://github.com/SoucianceEqdamRashti/codex-local-config/tree/main/skills/verification-governance)
+2. Use the feature's direct commands for standalone checks. For the combined PROD-04 scope or another reviewed five-column plan, freeze the source in a disposable checkout. Copy the feature's `requirements.md` to that checkout root and put the reviewed plan there as `pr-review.md`, the shared runner's current input filename. Run the native commands in the frozen plan from that checkout and confirm every expected result, tested revision and required gate against the plan. Use PowerShell or .NET to inspect the native reports. Use the ignored `TestResults/v/` directory for local reports, receipts, and checksums. Review formal properties, concurrency schedules, and external evidence separately where the checker cannot interpret them.
 3. Record final scope, results, surviving mutations, and outstanding acceptance in the PR and link its run artifacts. Remove disposable inputs and processes. Release acceptance follows the [release runbook](../../infra/README.md#release-sequence).
 
 Main CI divides the [affected Stryker scope](../PROD-07-bulk-product-update/stryker.json) into five file groups, with authentication separated from the endpoints shard. Every worker uses the same merge commit, base, test filter and timeout settings. The combined check requires every native JSON report and applies the configured threshold once to the total mutant population. The run summary reports per-shard counts.
@@ -27,7 +27,7 @@ Main CI divides the [affected Stryker scope](../PROD-07-bulk-product-update/stry
 To compare a sharding change, use the helper from the tested revision. Download its `prod07-mutation-*` artifacts into one directory with their names intact and supply the unsharded native report from the same source, test selection and timeout settings.
 
 ```powershell
-python engineering/verification/stryker-shards.py merge engineering/PROD-07-bulk-product-update/stryker.json artifacts/shards artifacts/mutation-summary.md --baseline artifacts/unsharded/mutation-report.json
+dotnet run --file engineering/verification/StrykerShards.cs -- merge engineering/PROD-07-bulk-product-update/stryker.json artifacts/shards artifacts/mutation-summary.md --baseline artifacts/unsharded/mutation-report.json
 ```
 
 The comparison matches mutants by source path, location, operation and replacement. Inspect newly timed-out variants before admitting the result as evidence.

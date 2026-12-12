@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_NOLOGO: '1'
+
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('main-ci-pr-{0}', github.event.pull_request.number) || format('main-ci-run-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -62,17 +65,19 @@ jobs:
         run: ./engineering/AUTH-01-api-key-authentication/models/auth-01/Invoke-Model.ps1
       - name: Check the generated AUTH-01 test design
         if: ${{ !cancelled() }}
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir -p TestResults/auth-01
-          python3 engineering/AUTH-01-api-key-authentication/models/auth-01/generate-auth-cases.py \
-            --check --report TestResults/auth-01/design-coverage.json 2>&1 | tee TestResults/auth-01/design-check.log
+          New-Item -ItemType Directory -Force TestResults/auth-01 | Out-Null
+          dotnet run --file engineering/AUTH-01-api-key-authentication/models/auth-01/GenerateAuthCases.cs -- --check --report TestResults/auth-01/design-coverage.json |
+            Tee-Object -FilePath TestResults/auth-01/design-check.log
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Run the solution tests and collect API coverage
         id: integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PRODUCTS_EXPECTED_RELEASE_COMMIT: ${{ github.sha }}
-        run: python3 scripts/test-solution.py --no-build --coverage --results-directory TestResults --github-output "$GITHUB_OUTPUT"
+        shell: pwsh
+        run: ./scripts/Test-Solution.ps1 -NoBuild -Coverage -ResultsDirectory TestResults -GitHubOutput $env:GITHUB_OUTPUT
       - name: Report AUTH-01 verification
         if: always()
         shell: pwsh
@@ -182,6 +187,9 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Identify affected mutation inputs
         id: scope
         shell: bash
@@ -218,7 +226,7 @@ jobs:
           fi
           comparison=affected
           if ! git diff --quiet "$BASE" HEAD -- "$config" ':(glob)engineering/*/critical-mutations.json' \
-              engineering/verification/stryker-shards.py global.json Directory.Build.props Directory.Build.targets \
+              engineering/verification/StrykerShards.cs global.json Directory.Build.props Directory.Build.targets \
               Directory.Packages.props NuGet.config Products.slnx Products.Api/Products.Api.csproj; then
             comparison=full
             echo 'Mutation policy or partition changed. Qualifying the entire configured scope.' >> "$GITHUB_STEP_SUMMARY"
@@ -232,7 +240,7 @@ jobs:
             echo 'Non-C# test inputs changed. Qualifying the entire configured scope.' >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "comparison=$comparison" >> "$GITHUB_OUTPUT"
-          matrix=$(python3 engineering/verification/stryker-shards.py plan "$config")
+          matrix=$(dotnet run --file engineering/verification/StrykerShards.cs -- plan "$config")
           echo 'disposition=affected' >> "$GITHUB_OUTPUT"
           printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
 
@@ -271,7 +279,7 @@ jobs:
           output="$GITHUB_WORKSPACE/TestResults/prod07-mutation"
           mkdir -p "$output"
           config="$output/stryker.json"
-          python3 engineering/verification/stryker-shards.py config \
+          dotnet run --file engineering/verification/StrykerShards.cs -- config \
             engineering/PROD-07-bulk-product-update/stryker.json "$SHARD" "$config"
           scratch=$(mktemp -d "$RUNNER_TEMP/prod07-mutation.XXXXXX")
           trap 'rm -rf -- "$scratch"' EXIT
@@ -392,12 +400,16 @@ jobs:
         with:
           pattern: prod07-mutation-*
           path: TestResults/mutation-shards
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.mutation-scope.outputs.disposition == 'affected'
+        with:
+          global-json-file: global.json
       - name: Enforce the combined mutation score
         id: merge
         if: needs.mutation-scope.outputs.disposition == 'affected'
         shell: bash
         run: |
-          python3 engineering/verification/stryker-shards.py merge \
+          dotnet run --file engineering/verification/StrykerShards.cs -- merge \
             engineering/PROD-07-bulk-product-update/stryker.json TestResults/mutation-shards "$GITHUB_STEP_SUMMARY" \
             --critical engineering/PROD-04-reliable-product-update-event-publication/critical-mutations.json \
             --critical engineering/PROD-07-bulk-product-update/critical-mutations.json \
@@ -486,11 +498,11 @@ jobs:
             --subscription-id aaaa0a0a-bb1b-cc2c-dd3d-eeeeee4e4e4e \
             --resource-group rg-products-snapshot --location swedencentral
       - name: Enforce AVM-first for local infrastructure modules
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir -p TestResults/infrastructure
-          python3 -B -m unittest discover -s infra/tests -p test_avm_first.py -v 2>&1 | tee TestResults/infrastructure/avm-first-tests.log
-          python3 -B infra/check-avm-first.py 2>&1 | tee TestResults/infrastructure/avm-first.log
+          New-Item -ItemType Directory -Force TestResults/infrastructure | Out-Null
+          & ./infra/Test-AvmFirst.ps1 2>&1 | Tee-Object -FilePath TestResults/infrastructure/avm-first.log
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Run mocked infrastructure workflow tests
         shell: pwsh
         run: |
@@ -498,7 +510,7 @@ jobs:
           Import-Module Pester -RequiredVersion 5.7.1
           $config = New-PesterConfiguration
           $config.Run.Path = './azure-stack-tool/tests', './infra/tests/HostedAcceptance.Tests.ps1',
-            './infra/tests/Get-ProductsLiveReleaseTarget.Tests.ps1', './infra/tests/Verify-ReleaseTelemetry.Tests.ps1',
+            './infra/tests/Get-ProductsLiveReleaseTarget.Tests.ps1', './infra/tests/Verify-ReleaseTelemetry.Tests.ps1', './infra/tests/AvmFirst.Tests.ps1',
             './scripts/feedback/tests'
           $config.Run.Exit = $true
           $config.TestRegistry.Enabled = $false

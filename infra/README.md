@@ -70,10 +70,10 @@ Main CI fails with `AVM-001` when a local module creates a resource type with a 
 
 All Bicep files in the repository are checked as modules, apart from the reviewed [deployment entry points](../governance/avm-first.json) when run as entry points. A file used as a local module is checked even if it is also a deployment entry point. The check covers unreferenced Bicep files and the declared resources of local ARM JSON templates referenced as modules. It uses the official catalog's published **Available** and **Orphaned** records. A catalog download or Bicep inspection failure fails the check.
 
-Run from the repository root with the Bicep CLI on the path. On Windows, pass `--bicep` with the path to the executable if needed.
+Run from the repository root with the Bicep CLI on the path. On Windows, pass `-Bicep` with the path to the executable if needed.
 
-```sh
-python infra/check-avm-first.py
+```powershell
+./infra/Test-AvmFirst.ps1
 ```
 
 ## Local validation
