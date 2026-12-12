@@ -178,7 +178,7 @@ static Dictionary<string, string> ReadState(string dotLabel)
 {
     var label = JsonSerializer.Deserialize<string>(dotLabel)!;
     if (label.StartsWith("/\\ ", StringComparison.Ordinal)) label = label[3..];
-    return label.Split(@"\n/\ ").ToDictionary(field => field[..field.IndexOf(" = ", StringComparison.Ordinal)],
+    return label.Split("\n/\\ ").ToDictionary(field => field[..field.IndexOf(" = ", StringComparison.Ordinal)],
         field => Regex.Replace(field[(field.IndexOf(" = ", StringComparison.Ordinal) + 3)..].Trim(), @"\s+", " ")
             .Replace("<< ", "<<").Replace(" >>", ">>"));
 }

@@ -334,7 +334,7 @@
           "engineering/**/manifest.json",
           "engineering/**/specification.md",
           "engineering/**/*.ps1",
-          "engineering/**/*.py",
+          "engineering/**/*.cs",
           "engineering/**/*.mjs",
           "engineering/**/*.mmd"
         ],
@@ -442,7 +442,7 @@
           "**/*.ps1",
           "**/*.psm1",
           "**/*.sh",
-          "**/*.py",
+          "engineering/**/*.cs",
           "**/*.md"
         ],
         "onEmpty": "error"
@@ -478,7 +478,7 @@
           "**/*.ps1",
           "**/*.psm1",
           "**/*.sh",
-          "**/*.py"
+          "engineering/**/*.cs"
         ],
         "onEmpty": "error"
       },

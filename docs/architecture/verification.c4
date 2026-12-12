@@ -14,7 +14,7 @@ model {
   }
 
   authDesign = verificationCheck 'Generated test design check' {
-    technology 'Python'
+    technology '.NET'
     description 'Checks the deterministic authentication case matrix and its coverage report against the reviewed design.'
   }
 
