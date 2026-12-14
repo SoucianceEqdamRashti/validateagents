@@ -22,13 +22,14 @@ Store the dedicated telemetry caller key as `PRODUCTS_TELEMETRY_API_KEY` in the 
 
 1. Merge the reviewed PR to `main` to authorize publication of its live API build. [Main CI](../.github/workflows/ci.yml) verifies the merged revision and retains the tested ZIP, candidate migration SQL and their digests. The Docker job verifies that immutable ZIP and SQL before Main CI can succeed.
 2. [Release Products to Azure](../.github/workflows/release.yml) admits only successful CI from the current merged commit. It verifies that Docker completed against the exact release ZIP from Main CI before authenticating to Azure. It then verifies the ZIP digest again, resolves the existing managed App Service and workbook, and checks the configured probe key. It checks `main` again immediately before publishing.
-3. The workflow publishes the package to the live App Service. API startup applies EF Core migrations. The release then checks PostgreSQL-backed health, exact revision and fresh workbook telemetry.
+3. The workflow records the deployment start time and publishes the package to the live App Service. API startup applies EF Core migrations. The release checks PostgreSQL-backed health and the exact revision.
+4. The post-deployment health job observes that release and fails if Azure reports App Service startup or host failures, application exceptions, error-level logs, or unexpected HTTP responses. The job verifies that Azure received fresh telemetry for its health probes before it can pass.
 
 Pushes to `main` always produce a verified package. Azure publication requires a change to the API project, a shared build input, infrastructure source or the stack scripts. Documentation, HTTP examples, tests, and CI configuration can merge without publishing to Azure. The [release input classifier](Test-LiveReleaseInputChange.ps1) defines the paths.
 
 When a merge has no qualifying changes of its own, the release compares against the revision served by the verified live App Service. This preserves application or infrastructure changes from an earlier merge whose release was superseded. The scope check reads the live target without creating a deployment record and records the live revision when no publication is needed. Infrastructure changes still use the separately reviewed stack apply. If the deployed revision cannot be confirmed, the scope check fails before publication.
 
-For a publication run, download `products-release-test-results` for the tested commit, ZIP digest, source CI run, ZIP and Docker attestation artifact IDs, live target verification, health and version results. The separate **Verify live workbook telemetry** job reports the telemetry outcome. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
+For a publication run, download `products-release-test-results` for the tested commit, ZIP digest, source CI run, ZIP and Docker attestation artifact IDs, deployment start, live target verification, health and version results. The separate **Verify live Azure release health** job records the applicable observation and telemetry outcomes. A partial CI rerun can reuse a successful package from an earlier attempt of the same CI run.
 
 ### Update live infrastructure and configuration
 
@@ -41,7 +42,7 @@ For live Bicep, authentication, or application-setting changes, use the [Azure D
 | The exact CI package or Docker attestation is unavailable or fails verification | Check the artifacts and the Docker job in the triggering Main CI run. Retry the Docker job if it needs to recheck the same ZIP. Use a full CI rerun if the package needs regeneration. |
 | Live target verification fails | Check the successful deployment stack, its managed App Service and workbook, and the active telemetry caller digest. Use the reviewed live infrastructure procedure for corrections. |
 | Publish or readiness fails | Inspect the App Service startup logs, the application migration result and live `/health`. Rerun the release for the current merge after correcting the cause. |
-| Live telemetry fails after a successful publish | Inspect the verification job and log query. GitHub Actions can rerun the failed job after correcting the cause. It checks that the original commit is still live. |
+| Live release health fails after a successful publish | Inspect the reported category counts and the workload workbook for the release window. Investigate failures or restore missing telemetry before treating the release as verified. Rerun the failed job only while the original commit still serves traffic. |
 
 ### Hosted feature acceptance
 
@@ -55,14 +56,18 @@ Azure is reserved for the live release of a successful merge to `main`. Existing
 
 ### Verify the live release
 
-For a live verification without deployment, run the following from the solution directory in PowerShell 7. Use the App Service HTTPS URL and workbook resource ID from the successful release outputs. Supply an authorized caller key from the secret store in the process environment as `PRODUCTS_TELEMETRY_API_KEY`.
+The post-deployment gate queries the deployed App Service and Application Insights resource from the recorded deployment start through a bounded observation window. It checks for startup and host errors, application exceptions, error-level logs, and HTTP `5xx` responses. The gate also requires anonymous `/health` to return `200 Healthy` and `/version` to return `200` with the exact deployed commit. Product `4xx` responses can be ordinary client or domain outcomes. The health verification makes no product API calls.
+
+The verifier observes for two minutes before probing health and version at the end of the window. It allows at least five minutes for ingestion after the window closes and requires fresh Azure Monitor records for its uniquely identified probes. Missing or partial telemetry fails the gate as unverified. The result covers events available in Azure Monitor within the bounded wait. The job reports aggregate log observations. A single HTTP failure may appear in both App Service and Application Insights. Inspect the workbook for individual events.
+
+To recheck a live release without deployment, use PowerShell 7 with Azure read and Log Analytics query access. Download `live-checks.json` from the exact release and supply its recorded endpoint, resource IDs, deployment start and commit.
 
 ```powershell
-Invoke-WebRequest -Uri "$($appUrl.TrimEnd('/'))/health" -TimeoutSec 30
-./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $appUrl -WorkbookResourceId $workbookResourceId
+$release = Get-Content -Raw ./live-checks.json | ConvertFrom-Json
+./infra/Verify-ReleaseTelemetry.ps1 -AppUrl $release.endpoint -WorkbookResourceId $release.workbookResourceId `
+    -AppResourceId $release.appResourceId -InsightsResourceId $release.insightsResourceId `
+    -DeploymentStarted $release.releaseStarted -ExpectedCommit $release.expectedCommit
 ```
-
-Expect HTTP 200 with `Healthy`, followed by fresh API requests, PostgreSQL capacity, and PostgreSQL connection results.
 
 ## Workload workbook
 

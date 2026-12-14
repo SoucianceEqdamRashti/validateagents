@@ -9,6 +9,7 @@ BeforeAll {
     $scope = "/subscriptions/$($targetInputs.Subscription)/resourceGroups/$($targetInputs.ResourceGroup)/providers"
     $appName = 'app-products-dev-live'
     $appId = "$scope/Microsoft.Web/sites/$appName"
+    $insightsId = "$scope/Microsoft.Insights/components/appi-products-dev-live"
     $workbookId = "$scope/Microsoft.Insights/workbooks/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
     $origin = "https://$appName.azurewebsites.net"
     $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
@@ -33,7 +34,11 @@ Describe 'Verify an existing live release target' {
         $liveTargetFixture.Stack = @{
             id = "$scope/Microsoft.Resources/deploymentStacks/$($targetInputs.StackName)"
             provisioningState = 'succeeded'
-            resources = @(@{ id = $appId; status = 'managed' }, @{ id = $workbookId; status = 'managed' })
+            resources = @(
+                @{ id = $appId; status = 'managed' }
+                @{ id = $workbookId; status = 'managed' }
+                @{ id = $insightsId; status = 'managed' }
+            )
             outputs = @{
                 appName = @{ value = $appName }
                 appUrl = @{ value = $origin }
@@ -42,11 +47,13 @@ Describe 'Verify an existing live release target' {
         }
     }
 
-    It 'Resolves the managed app, exact HTTPS origin and workbook' {
+    It 'Resolves the managed app, exact HTTPS origin, workbook and Application Insights component' {
         $result = & $resolver @targetInputs
         $result.AppName | Should -BeExactly $appName
         $result.AppUrl | Should -BeExactly $origin
         $result.WorkbookId | Should -BeExactly $workbookId
+        $result.AppResourceId | Should -BeExactly $appId
+        $result.InsightsResourceId | Should -BeExactly $insightsId
     }
 
     It 'Accepts scalar deployment-stack outputs' {
@@ -60,6 +67,18 @@ Describe 'Verify an existing live release target' {
         $liveTargetFixture.Stack.resources[1].status = 'managed'
         $liveTargetFixture.Stack.provisioningState = 'failed'
         { & $resolver @targetInputs } | Should -Throw '*must manage*'
+    }
+
+    It 'Rejects an Application Insights component outside the verified stack scope' {
+        $liveTargetFixture.Stack.resources[2].id = $insightsId.Replace('/rg-products-live/', '/rg-products-other/')
+
+        { & $resolver @targetInputs } | Should -Throw '*exactly one*Application Insights*'
+    }
+
+    It 'Rejects multiple managed Application Insights components in the verified scope' {
+        $liveTargetFixture.Stack.resources += @{ id = "$scope/Microsoft.Insights/components/another-component"; status = 'managed' }
+
+        { & $resolver @targetInputs } | Should -Throw '*exactly one*Application Insights*'
     }
 
     It 'Rejects a different hostname or child site' {

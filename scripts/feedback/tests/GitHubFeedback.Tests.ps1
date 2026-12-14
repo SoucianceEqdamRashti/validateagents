@@ -258,6 +258,68 @@ Describe 'Local Codex feedback delivery' {
             @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
         }
 
+        It 'verifies the renamed Azure release health job after both live checks succeed' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.conclusion = 'success'
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{
+                    name = 'Verify live Azure release health'; conclusion = 'success'
+                    steps = @(
+                        @{ name = 'Confirm the deployed commit still serves traffic'; conclusion = 'success' }
+                        @{ name = 'Check startup, application logs and HTTP responses'; conclusion = 'success' }
+                    )
+                }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/*/jobs?*' }
+            Mock Get-AzureReleaseReport {
+                @{ expectedCommit = $script:head; publishAndReadiness = 'success'
+                    verifyPublishedCommit = 'success'; verifyLiveTarget = 'success' }
+            }
+
+            (Get-AzureReleaseFeedback $registration $head).kind | Should -Be 'azure-release-success'
+        }
+
+        It 'does not accept the previous workbook step as evidence for the renamed release health job' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.conclusion = 'success'
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{
+                    name = 'Verify live Azure release health'; conclusion = 'success'
+                    steps = @(
+                        @{ name = 'Confirm the deployed commit still serves traffic'; conclusion = 'success' }
+                        @{ name = 'Verify fresh API and PostgreSQL workbook telemetry'; conclusion = 'success' }
+                    )
+                }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/*/jobs?*' }
+            Mock Get-AzureReleaseReport { throw 'Mismatched job and step names do not prove Azure release health' }
+
+            @(Get-AzureReleaseFeedback $registration $head).Count | Should -Be 0
+        }
+
+        It 'attributes a failed Azure release health check to telemetry' {
+            $run.path = '.github/workflows/release.yml'
+            $run.head_branch = 'main'
+            $run.event = 'workflow_run'
+            $run.conclusion = 'failure'
+            Mock Invoke-GitHubJson { ,@(@{ workflow_runs = @($script:run) }) }
+            Mock Invoke-GitHubJson {
+                ,@(@{ jobs = @(@{
+                    name = 'Verify live Azure release health'; conclusion = 'failure'
+                    steps = @(@{ name = 'Check startup, application logs and HTTP responses'; conclusion = 'failure' })
+                }) })
+            } -ParameterFilter { $Endpoint -like '*/attempts/*/jobs?*' }
+            Mock Get-AzureReleaseReport { @{ expectedCommit = $script:head } }
+
+            $item = Get-AzureReleaseFeedback $registration $head
+            $item.kind | Should -Be 'azure-release-failure'
+            $item.stage | Should -Be 'telemetry'
+        }
+
         It 'keeps the existing ledger identity when Azure feedback remains disabled' {
             $before = Get-RegistrationBinding $registration
             $registration.watchAzureRelease = $false
