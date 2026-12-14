@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "PROD-09-KEYED-CREATE-TRANSACTION",
+      "manifest": "idempotent-create/manifest.json",
+      "verificationPlan": "idempotent-create/verification-plan.json",
+      "mutationPlan": "idempotent-create/mutation-plan.json"
+    }
+  ]
+}

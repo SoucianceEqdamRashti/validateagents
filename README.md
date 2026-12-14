@@ -22,7 +22,7 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 
 | Method and route | Behavior |
 | --- | --- |
-| `POST /api/products` | Accepts `name` and `price`. Returns `201 Created` for an immediately active product or `202 Accepted` for a covered proposal. |
+| `POST /api/products` | Accepts `name` and `price`. Returns `201 Created` for an immediately active product or `202 Accepted` for a covered proposal. Immediate creation supports an optional `Idempotency-Key`. |
 | `GET /api/products/{id}` | Returns the product and its current strong `ETag` with `200 OK` or returns `404 Not Found`. |
 | `HEAD /api/products/{id}` | Returns `200 OK` with the strong `ETag` of the active version, `404 Not Found` if no active version exists, or `401 Unauthorized` without valid credentials. Each response has an empty body. |
 | `PUT /api/products/{id}` | Requires an active product's current `If-Match`. Returns `204 No Content` for an immediate replacement or `202 Accepted` for a covered proposal. |
@@ -31,6 +31,8 @@ The development server listens at http://localhost:5090. See [Products.Api.http]
 | `GET /version` | Returns `200 OK` with JSON containing only `commitSha`. GitHub release packages report the full source commit SHA. Local builds without release metadata report `"unknown"`. This endpoint does not query PostgreSQL. |
 
 Names must contain 1–200 characters and cannot be blank. The API trims surrounding whitespace before saving. Prices are nonnegative decimals. Each product receives an integer ID.
+
+For immediate creation retries, send the same lowercase UUID v4 in `Idempotency-Key`. The same normalized input returns the original `201`, product and `Location`, even after the product is changed or deleted. Reusing the key with a different name or price returns `409`. Use a fresh key for a new creation. Approval submissions use the unkeyed flow. [Idempotent creation contract](engineering/PROD-09-idempotent-product-creation/requirements.md)
 
 All Products routes require `X-API-Key`. For local development, obtain a key through your secret store and set `Authentication__ApiKey__KeyHashes__0` to the lowercase SHA-256 digest of its exact ASCII text before starting the app. Use successive indexes for additional keys. Set `PRODUCTS_API_KEY` to the caller key in the HTTP client's process environment before opening the client. Health, version, and development OpenAPI remain anonymous. [AUTH-01](engineering/AUTH-01-api-key-authentication/requirements.md) · [Azure provisioning and rotation](infra/README.md#github-actions-release)
 
@@ -76,6 +78,7 @@ Each feature specifies how correctness is verified. Pull requests record changes
 | [Record and dispatch update events (PROD-04)](engineering/PROD-04-reliable-product-update-event-publication/requirements.md) | [Verification](engineering/PROD-04-reliable-product-update-event-publication/verification.md) |
 | [Delete a product (PROD-05)](engineering/PROD-05-delete-product/requirements.md) | [Verification](engineering/PROD-05-delete-product/verification.md) |
 | [Approve product changes (PROD-08)](engineering/PROD-08-product-approval-workflow/requirements.md) | [Verification](engineering/PROD-08-product-approval-workflow/verification.md) |
+| [Retry product creation (PROD-09)](engineering/PROD-09-idempotent-product-creation/requirements.md) | [Verification](engineering/PROD-09-idempotent-product-creation/verification.md) |
 
 ## Continuous integration
 

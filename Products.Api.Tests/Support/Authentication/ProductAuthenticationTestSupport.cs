@@ -129,7 +129,8 @@ public abstract class ProductAuthenticationTest : ProductEndpointTest
     }
 
     protected static async Task<ObservedResponse> SendAsync(TestServer server, RequestObserver observer, string path,
-        string headerName, string[] values, CancellationToken cancellationToken, byte[]? json = null)
+        string headerName, string[] values, CancellationToken cancellationToken, byte[]? json = null,
+        string? apiKey = null)
     {
         observer.StartRequest();
         using var body = json is null ? null : new MemoryStream(json, writable: false);
@@ -142,6 +143,10 @@ public abstract class ProductAuthenticationTest : ProductEndpointTest
             if (values.Length > 0)
             {
                 request.Headers[headerName] = new StringValues(values);
+            }
+            if (apiKey is not null)
+            {
+                request.Headers["X-API-Key"] = apiKey;
             }
 
             if (body is not null)

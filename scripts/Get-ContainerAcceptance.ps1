@@ -29,6 +29,14 @@ function Assert-Case($Case) {
     }
     $steps = $Case.steps
     if ($Case.Contains('kind')) {
+        if ($Case.kind -is [string] -and $Case.kind -ceq 'keyed-create') {
+            if ($steps.Count -ne 6 -or !(Test-Step $steps[0] create 201) -or !(Test-Step $steps[1] read 200) -or
+                !(Test-Step $steps[2] replay 201) -or !(Test-Step $steps[3] conflict 409) -or
+                !(Test-Step $steps[4] anonymous-replay 401) -or !(Test-Step $steps[5] read 200)) {
+                throw 'Keyed create smoke must create, read, replay, check conflict and anonymous rejection, and read again.'
+            }
+            return
+        }
         if ($Case.kind -isnot [string] -or $Case.kind -cne 'approval' -or $steps.Count -ne 4 -or !(Test-Step $steps[0] create 202) -or
             !(Test-Step $steps[1] read 404) -or !(Test-Step $steps[2] approve 200) -or !(Test-Step $steps[3] read 200)) {
             throw 'Approval smoke must create, check invisibility, approve and read the product.'

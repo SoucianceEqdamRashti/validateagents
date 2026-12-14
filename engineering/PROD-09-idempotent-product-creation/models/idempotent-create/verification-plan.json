@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "module": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.tla",
+  "config": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.cfg",
+  "dependencies": [],
+  "context": [
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/specification.md",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/manifest.json",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/mutation-plan.json",
+    "engineering/PROD-09-idempotent-product-creation/requirements.md",
+    "engineering/PROD-09-idempotent-product-creation/verification.md",
+    "engineering/AUTH-01-api-key-authentication/requirements.md",
+    "engineering/PROD-08-product-approval-workflow/requirements.md"
+  ],
+  "bounds": "Two request slots, two idempotency keys, two distinguishable normalized payloads, four caller or input classes, one host outage and finite product identifiers. TLC explores complete finite reachability and temporal cycles.",
+  "fairness": "Weak fairness of each slot's decision and completion actions and of recovery. Callers need not submit a request.",
+  "assumptions": [
+    "The per-key database claim serializes admissible transaction attempts for a given key.",
+    "Reserved product identifiers are never reused. Committed receipts persist independently of product lifetime.",
+    "The model collapses authentication and input parsing into caller and validity classes and approval policy into a boolean predicate on a normalized payload.",
+    "A single outage interrupts service activity. Ready client work may resume after recovery."
+  ],
+  "properties": [
+    {
+      "id": "PROD-09-AUTH-PROP",
+      "operator": "AuthorizationIsolated",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-AUTH"
+      ],
+      "intentIds": [
+        "PROD-09-AUTH-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-VALIDATE-PROP",
+      "operator": "InvalidRequestsIsolated",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-VALIDATE"
+      ],
+      "intentIds": [
+        "PROD-09-VALIDATE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-COMMIT-PROP",
+      "operator": "AtomicCommit",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-09-COMMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-REPLAY-PROP",
+      "operator": "ExactReplay",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-REPLAY"
+      ],
+      "intentIds": [
+        "PROD-09-REPLAY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-CONFLICT-PROP",
+      "operator": "ConflictIsReadOnly",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-09-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-APPROVAL-PROP",
+      "operator": "ApprovalPrecedence",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-APPROVAL"
+      ],
+      "intentIds": [
+        "PROD-09-APPROVAL-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-RECOVERY-PROP",
+      "operator": "AbortIsReadOnly",
+      "kind": "invariant",
+      "requirementIds": [
+        "PROD-09-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-09-RECOVERY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-SETTLEMENT-PROP",
+      "operator": "EverySubmittedAttemptSettles",
+      "kind": "temporal",
+      "requirementIds": [
+        "PROD-09-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-09-RECOVERY-PI2"
+      ]
+    }
+  ],
+  "deadlockRationale": "TLC deadlock checking is enabled. Idle states permit a policy change. The independent settlement property excludes permanent stalling with waiting requests under the stated fairness assumptions."
+}

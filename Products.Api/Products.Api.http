@@ -5,6 +5,8 @@
 # Copy the value between the ETag's quotes into productVersion. The requests add the quotes.
 @productId = replace-with-created-id
 @productVersion = replace-with-etag-without-quotes
+# Generate a new lowercase UUID v4 for each new keyed create sequence.
+@creationKey = replace-with-new-uuid-v4
 
 # For the approval sequence, set Products__Approval__NamePrefixes__0=Review on the local API.
 # Configure distinct named principals as described in ../README.md under Product approvals.
@@ -27,6 +29,39 @@ Content-Type: application/json
 {
   "name": "Desk Lamp",
   "price": 19.95
+}
+
+### Create an uncovered product with a key (expects 201)
+POST {{baseUrl}}/api/products
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+Idempotency-Key: {{creationKey}}
+Content-Type: application/json
+
+{
+  "name": "Keyed Desk Lamp",
+  "price": 19.95
+}
+
+### Replay the keyed create (expects the original 201, id and Location)
+POST {{baseUrl}}/api/products
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+Idempotency-Key: {{creationKey}}
+Content-Type: application/json
+
+{
+  "name": "Keyed Desk Lamp",
+  "price": 19.95
+}
+
+### Reuse the key with a different price (expects 409)
+POST {{baseUrl}}/api/products
+X-API-Key: {{$processEnv PRODUCTS_API_KEY}}
+Idempotency-Key: {{creationKey}}
+Content-Type: application/json
+
+{
+  "name": "Keyed Desk Lamp",
+  "price": 24.95
 }
 
 ### Get a product and read its ETag
