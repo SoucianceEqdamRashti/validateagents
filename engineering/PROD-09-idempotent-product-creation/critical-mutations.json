@@ -1,0 +1,19 @@
+[
+  {
+    "requirement": "PROD-09-RECOVERY",
+    "file": "Products/Add/AddProductEndpoint.cs",
+    "source": "await transaction.CommitAsync(cancellationToken);",
+    "context": "database.ProductCreationReceipts.Add",
+    "operator": "Statement mutation",
+    "replacement": ";",
+    "test": "ProductIdempotentCreationTests.Given_a_committed_key_When_normalized_input_is_replayed_Then_returns_the_original_creation"
+  },
+  {
+    "requirement": "PROD-09-CONFLICT",
+    "file": "Products/Add/AddProductEndpoint.cs",
+    "source": "receipt.Name == name && receipt.Price == price",
+    "operator": "Logical mutation",
+    "replacement": "receipt.Name == name || receipt.Price == price",
+    "test": "ProductIdempotentCreationTests.Given_a_committed_key_When_the_name_or_price_differs_Then_conflict_preserves_the_creation"
+  }
+]

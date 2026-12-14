@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "modelId": "PROD-09-KEYED-CREATE-TRANSACTION",
+  "illustrative": false,
+  "language": "tla",
+  "specification": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/specification.md",
+  "outputRoot": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated",
+  "requirementsArtifact": "engineering/PROD-09-idempotent-product-creation/requirements.md",
+  "architectureArtifact": "engineering/PROD-09-idempotent-product-creation/verification.md",
+  "generated": [
+    {
+      "path": "ProductCreate.tla",
+      "sha256": "9f58af9c75ef9f86e621f7a28bc328f27712178ca17565fa3b523066551dc883"
+    },
+    {
+      "path": "ProductCreate.cfg",
+      "sha256": "38a8df56314d35cd7fc4acc65ec47dae1ef33c5de05228e37b88b20a305bd909"
+    }
+  ],
+  "requirementIds": [
+    "PROD-09-AUTH",
+    "PROD-09-VALIDATE",
+    "PROD-09-COMMIT",
+    "PROD-09-REPLAY",
+    "PROD-09-CONFLICT",
+    "PROD-09-APPROVAL",
+    "PROD-09-RECOVERY"
+  ],
+  "actions": [
+    {
+      "id": "PROD-09-MODEL-SUBMIT",
+      "symbol": "Submit",
+      "requirementIds": [
+        "PROD-09-AUTH",
+        "PROD-09-VALIDATE",
+        "PROD-09-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-GATE",
+      "symbol": "RejectInput",
+      "requirementIds": [
+        "PROD-09-AUTH",
+        "PROD-09-VALIDATE"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-ADMIT",
+      "symbol": "Admit",
+      "requirementIds": [
+        "PROD-09-COMMIT",
+        "PROD-09-REPLAY",
+        "PROD-09-CONFLICT",
+        "PROD-09-APPROVAL"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-COMMIT",
+      "symbol": "Commit",
+      "requirementIds": [
+        "PROD-09-COMMIT",
+        "PROD-09-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-ABORT",
+      "symbol": "Abort",
+      "requirementIds": [
+        "PROD-09-RECOVERY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-POLICY",
+      "symbol": "ChangePolicy",
+      "requirementIds": [
+        "PROD-09-APPROVAL"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-MODIFY",
+      "symbol": "Modify",
+      "requirementIds": [
+        "PROD-09-REPLAY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-DELETE",
+      "symbol": "Delete",
+      "requirementIds": [
+        "PROD-09-REPLAY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-RESTART",
+      "symbol": "Restart",
+      "requirementIds": [
+        "PROD-09-RECOVERY",
+        "PROD-09-REPLAY"
+      ]
+    },
+    {
+      "id": "PROD-09-MODEL-RECOVER",
+      "symbol": "Recover",
+      "requirementIds": [
+        "PROD-09-RECOVERY",
+        "PROD-09-REPLAY"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "PROD-09-AUTH-PROP",
+      "symbol": "AuthorizationIsolated",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-AUTH-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-VALIDATE-PROP",
+      "symbol": "InvalidRequestsIsolated",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-VALIDATE-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-COMMIT-PROP",
+      "symbol": "AtomicCommit",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-COMMIT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-REPLAY-PROP",
+      "symbol": "ExactReplay",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-REPLAY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-CONFLICT-PROP",
+      "symbol": "ConflictIsReadOnly",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-CONFLICT-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-APPROVAL-PROP",
+      "symbol": "ApprovalPrecedence",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-APPROVAL-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-RECOVERY-PROP",
+      "symbol": "AbortIsReadOnly",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "PROD-09-RECOVERY-PI1"
+      ]
+    },
+    {
+      "id": "PROD-09-SETTLEMENT-PROP",
+      "symbol": "EverySubmittedAttemptSettles",
+      "kind": "temporal",
+      "propertyIntentIds": [
+        "PROD-09-RECOVERY-PI2"
+      ]
+    }
+  ],
+  "scope": "Concurrent immediate keyed creation, receipt-based responses, approval policy ordering, rollback and recovery.",
+  "assumptions": [
+    "The per-key database claim serializes admissible transaction attempts for a given key.",
+    "Reserved product identifiers are never reused. Committed receipts persist independently of product lifetime.",
+    "The model collapses authentication and input parsing into caller and validity classes and approval policy into a boolean predicate on a normalized payload.",
+    "A single outage interrupts service activity. Ready client work may resume after recovery."
+  ],
+  "bounds": {
+    "domain": "Two request slots, two idempotency keys, two distinguishable normalized payloads, four caller or input classes, one host outage and finite product identifiers. TLC explores complete finite reachability and temporal cycles.",
+    "extent": "All states and temporal cycles reachable under the stated finite domain and fairness are explored by TLC."
+  },
+  "observables": [
+    {
+      "id": "PROD-09-HTTP-RESPONSE",
+      "actionIds": [
+        "PROD-09-MODEL-GATE",
+        "PROD-09-MODEL-ADMIT",
+        "PROD-09-MODEL-COMMIT"
+      ],
+      "description": "Observe POST status and the original product representation and Location on replay."
+    },
+    {
+      "id": "PROD-09-DURABLE-STATE",
+      "actionIds": [
+        "PROD-09-MODEL-COMMIT",
+        "PROD-09-MODEL-ABORT",
+        "PROD-09-MODEL-MODIFY",
+        "PROD-09-MODEL-DELETE",
+        "PROD-09-MODEL-RECOVER"
+      ],
+      "description": "Compare product and receipt rows through an independent PostgreSQL session, including after an aborted attempt, subsequent changes and a host restart."
+    },
+    {
+      "id": "PROD-09-POLICY-CHANGE",
+      "actionIds": [
+        "PROD-09-MODEL-POLICY",
+        "PROD-09-MODEL-ADMIT"
+      ],
+      "description": "Restart with newly covered product names and compare outcomes on used and unused keys, including approval submission counts."
+    }
+  ],
+  "verification": {
+    "backend": "tlc",
+    "entrypoint": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.tla",
+    "configuration": [
+      "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.cfg"
+    ],
+    "arguments": [
+      "-tool",
+      "-workers",
+      "1",
+      "-fp",
+      "0"
+    ],
+    "checkMode": "exhaustive-finite"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "00719c133ba61793cab74da1f61327adb14bd148a2890df265c25842c4c52c85",
+    "engineering/PROD-09-idempotent-product-creation/requirements.md": "375b03d600eca6e4e66c0a8fb46f94f8c740295a441e42e15a30e6d18235116b",
+    "engineering/PROD-09-idempotent-product-creation/verification.md": "c47e25dd96d0a82107ab613c80750655894b95f52d42f438dcf31ed1fbb5805d",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/specification.md": "bf46fe80b78a78910039b8c3864a3fe27538ffe910d7f1e112f91bef499eb794",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/verification-plan.json": "2a9cdccbb8deadcd97fa7dac24ba1010c01c7131b8d431af76493c8bcdf30702",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/mutation-plan.json": "11ff2ea9450f8e0421eaef6be7f2110071e574202841d3538b5a3ec5e14ae5dd",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.tla": "9f58af9c75ef9f86e621f7a28bc328f27712178ca17565fa3b523066551dc883",
+    "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/generated/ProductCreate.cfg": "38a8df56314d35cd7fc4acc65ec47dae1ef33c5de05228e37b88b20a305bd909",
+    "engineering/AUTH-01-api-key-authentication/requirements.md": "2e369862a660ef42e09810d63a558498a7b9818e9bbdf833e80e277e8ee7cf90",
+    "engineering/PROD-08-product-approval-workflow/requirements.md": "86c9906fe23015356e15bf5325f3f0bd9a16dea21f4ed90ee9489a5bce6ed750"
+  },
+  "evidence": [],
+  "limitations": [
+    "The two attempts can be distinct clients or one original request and one retry. A single outage abstracts restart; timeouts and unbounded environment faults are excluded.",
+    "Credential lookup, malformed inputs, SQL locking, HTTP serialization and durable state visibility require implementation tests.",
+    "Existing unkeyed approval and its outbox behavior are under PROD-08 and its inherited contracts."
+  ]
+}

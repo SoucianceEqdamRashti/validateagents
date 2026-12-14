@@ -484,6 +484,7 @@ jobs:
             --critical engineering/PROD-04-reliable-product-update-event-publication/critical-mutations.json \
             --critical engineering/PROD-07-bulk-product-update/critical-mutations.json \
             --critical engineering/PROD-08-product-approval-workflow/critical-mutations.json \
+            --critical engineering/PROD-09-idempotent-product-creation/critical-mutations.json \
             --through-attempt "$GITHUB_RUN_ATTEMPT" --diagnostics TestResults/mutation-diagnostics.json
       - name: Retain attributed mutation diagnostics
         if: always() && steps.merge.outcome != 'skipped'

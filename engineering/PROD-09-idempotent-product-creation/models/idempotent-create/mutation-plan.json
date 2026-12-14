@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "engineering/PROD-09-idempotent-product-creation/models/idempotent-create/verification-plan.json",
+  "mutations": [
+    {
+      "id": "allow-overlapping-claim",
+      "category": "claim-serialization",
+      "action": "Admit",
+      "requirementIds": [
+        "PROD-09-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-09-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-COMMIT-PROP"
+      ],
+      "critical": true,
+      "rationale": "Two callers can own one key and each publish an independent product.",
+      "disposition": "run",
+      "before": "/\\ ((covered /\\ prior = EmptyReceipt) \\/\n        (\\A other \\in Attempts : phase[other] = \"claimed\" => request[other].key # key))",
+      "after": "/\\ TRUE"
+    },
+    {
+      "id": "omit-receipt",
+      "category": "partial-commit",
+      "action": "Commit",
+      "requirementIds": [
+        "PROD-09-COMMIT"
+      ],
+      "intentIds": [
+        "PROD-09-COMMIT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-COMMIT-PROP"
+      ],
+      "critical": true,
+      "rationale": "The product is committed without the receipt needed to replay safely.",
+      "disposition": "run",
+      "before": "/\\ receipt' = [receipt EXCEPT ![key] = <<id, data>>]",
+      "after": "/\\ receipt' = receipt"
+    },
+    {
+      "id": "reject-matching-replay",
+      "category": "replay",
+      "action": "Admit",
+      "requirementIds": [
+        "PROD-09-REPLAY"
+      ],
+      "intentIds": [
+        "PROD-09-REPLAY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-REPLAY-PROP"
+      ],
+      "critical": true,
+      "rationale": "An equal normalized payload is rejected instead of replaying the committed response.",
+      "disposition": "run",
+      "before": "THEN IF prior[2] = data THEN \"201\" ELSE \"409\"",
+      "after": "THEN \"409\""
+    },
+    {
+      "id": "accept-conflicting-replay",
+      "category": "conflict",
+      "action": "Admit",
+      "requirementIds": [
+        "PROD-09-CONFLICT"
+      ],
+      "intentIds": [
+        "PROD-09-CONFLICT-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-CONFLICT-PROP"
+      ],
+      "critical": true,
+      "rationale": "A different normalized payload obtains a created response from an earlier request.",
+      "disposition": "run",
+      "before": "THEN IF prior[2] = data THEN \"201\" ELSE \"409\"",
+      "after": "THEN \"201\""
+    },
+    {
+      "id": "approval-before-receipt",
+      "category": "policy-order",
+      "action": "Admit",
+      "requirementIds": [
+        "PROD-09-REPLAY",
+        "PROD-09-CONFLICT",
+        "PROD-09-APPROVAL"
+      ],
+      "intentIds": [
+        "PROD-09-REPLAY-PI1",
+        "PROD-09-CONFLICT-PI1",
+        "PROD-09-APPROVAL-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-REPLAY-PROP",
+        "PROD-09-CONFLICT-PROP",
+        "PROD-09-APPROVAL-PROP"
+      ],
+      "critical": true,
+      "rationale": "A change to approval coverage hides a committed key from subsequent callers.",
+      "disposition": "run",
+      "before": "status == IF prior # EmptyReceipt",
+      "after": "status == IF prior # EmptyReceipt /\\ ~covered"
+    },
+    {
+      "id": "leak-product-on-abort",
+      "category": "partial-abort",
+      "action": "Abort",
+      "requirementIds": [
+        "PROD-09-COMMIT",
+        "PROD-09-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-09-COMMIT-PI1",
+        "PROD-09-RECOVERY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-COMMIT-PROP",
+        "PROD-09-RECOVERY-PROP"
+      ],
+      "critical": true,
+      "rationale": "An aborted claim exposes the product without a durable receipt.",
+      "disposition": "run",
+      "before": "/\\ UNCHANGED <<request, durable, policy, host>> \\* abort preserves durable state",
+      "after": "/\\ catalogue' = [catalogue EXCEPT ![id] = request[id].data]\n    /\\ UNCHANGED <<request, retired, receipt, policy, host>>"
+    },
+    {
+      "id": "forget-receipt-on-recovery",
+      "category": "restart",
+      "action": "Recover",
+      "requirementIds": [
+        "PROD-09-COMMIT",
+        "PROD-09-REPLAY"
+      ],
+      "intentIds": [
+        "PROD-09-COMMIT-PI1",
+        "PROD-09-REPLAY-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-COMMIT-PROP",
+        "PROD-09-REPLAY-PROP"
+      ],
+      "critical": true,
+      "rationale": "Restart loses a durable receipt but leaves its product in the catalogue.",
+      "disposition": "run",
+      "before": "/\\ host' = \"recovered\"\n    /\\ UNCHANGED <<request, phase, durable, decision, policy>>",
+      "after": "/\\ host' = \"recovered\"\n    /\\ receipt' = [key \\in Keys |-> EmptyReceipt]\n    /\\ UNCHANGED <<request, phase, catalogue, retired, decision, policy>>"
+    },
+    {
+      "id": "challenge-altered-for-anonymous",
+      "category": "authorization",
+      "action": "RejectInput",
+      "requirementIds": [
+        "PROD-09-AUTH"
+      ],
+      "intentIds": [
+        "PROD-09-AUTH-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-AUTH-PROP"
+      ],
+      "critical": true,
+      "rationale": "An anonymous caller sees a status other than the inherited challenge.",
+      "disposition": "run",
+      "before": "IF request[id].kind = \"anonymous\" THEN \"401\" ELSE \"400\"",
+      "after": "\"400\""
+    },
+    {
+      "id": "reject-invalid-as-conflict",
+      "category": "validation",
+      "action": "RejectInput",
+      "requirementIds": [
+        "PROD-09-VALIDATE"
+      ],
+      "intentIds": [
+        "PROD-09-VALIDATE-PI1"
+      ],
+      "propertyIds": [
+        "PROD-09-VALIDATE-PROP"
+      ],
+      "critical": true,
+      "rationale": "A rejected body or key receives conflict instead of validation failure.",
+      "disposition": "run",
+      "before": "IF request[id].kind = \"anonymous\" THEN \"401\" ELSE \"400\"",
+      "after": "IF request[id].kind = \"anonymous\" THEN \"401\" ELSE \"409\""
+    },
+    {
+      "id": "never-finish-claim",
+      "category": "settlement",
+      "action": "Finish",
+      "requirementIds": [
+        "PROD-09-RECOVERY"
+      ],
+      "intentIds": [
+        "PROD-09-RECOVERY-PI2"
+      ],
+      "propertyIds": [
+        "PROD-09-SETTLEMENT-PROP"
+      ],
+      "critical": true,
+      "rationale": "An acquired claim can remain active indefinitely after available processing.",
+      "disposition": "run",
+      "before": "Finish(id) == Commit(id, TRUE) \\/ Commit(id, FALSE) \\/ Abort(id)",
+      "after": "Finish(id) == FALSE"
+    }
+  ]
+}

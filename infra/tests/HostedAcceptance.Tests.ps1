@@ -5,6 +5,9 @@ BeforeAll {
     $cases = @'
 [{"id":"AZURE-DELETE","requirement":"PROD-DELETE","steps":[{"action":"create","status":201},{"action":"read","status":200},{"action":"update","status":204,"precondition":"current"},{"action":"read","status":200},{"action":"delete","status":401,"anonymous":true,"precondition":"stale"},{"action":"delete","status":204,"precondition":"current"}]}]
 '@
+    $keyedCase = @'
+[{"id":"KEYED-CREATE","requirement":"PROD-09-REPLAY","kind":"keyed-create","steps":[{"action":"create","status":201},{"action":"read","status":200},{"action":"replay","status":201},{"action":"conflict","status":409},{"action":"anonymous-replay","status":401},{"action":"read","status":200}]}]
+'@
 }
 
 Describe 'Hosted acceptance PowerShell runner' {
@@ -48,6 +51,77 @@ Describe 'Hosted acceptance PowerShell runner' {
             $Method -eq 'DELETE' -and $Headers.ContainsKey('X-API-Key') -and
             $Headers['If-Match'] -ceq '"version-2"' -and $MaximumRedirection -eq 0
         }
+    }
+
+    It 'uses the generated key for creation, replay, conflict and anonymous replay' {
+        Mock Invoke-WebRequest {
+            $payload = $Body | ConvertFrom-Json
+            $requestKey = $Headers['Idempotency-Key']
+            if ($requestKey -cnotmatch '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$') {
+                throw 'Expected a canonical UUID v4.'
+            }
+            if ($null -eq $script:fixtureName) {
+                $script:fixtureName = $payload.name
+                $script:fixtureKey = $requestKey
+            }
+            if ($requestKey -cne $script:fixtureKey -or $payload.name -cne $script:fixtureName) {
+                throw 'Expected the original key and fixture.'
+            }
+            if (!$Headers.ContainsKey('X-API-Key')) { return @{ StatusCode = 401 } }
+            if ($payload.price -eq 2) { return @{ StatusCode = 409 } }
+            $result = @{ id = 42; name = $script:fixtureName; price = 1 }
+            @{ StatusCode = 201; Content = ($result | ConvertTo-Json); Headers = @{ Location = '/api/products/42' } }
+        } -ParameterFilter { $Method -ceq 'POST' -and $Uri.AbsolutePath -ceq '/api/products' }
+        Mock Invoke-WebRequest {
+            $result = @{ id = 42; name = $script:fixtureName; price = 1 }
+            @{ StatusCode = 200; Content = ($result | ConvertTo-Json); Headers = @{ ETag = '"version-1"' } }
+        } -ParameterFilter { $Method -ceq 'GET' -and $Uri.AbsolutePath -ceq '/api/products/42' }
+
+        try {
+            & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $keyedCase
+        } catch {
+            if (Test-Path -LiteralPath $output) { Get-Content -Raw -LiteralPath $output | Write-Host }
+            throw
+        }
+
+        $json = Get-Content -Raw -LiteralPath $output
+        $report = $json | ConvertFrom-Json
+        ($report.steps.observed -join ',') | Should -Be '201,200,201,409,401,200'
+        $json.Contains($script:fixtureKey) | Should -BeFalse
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Method -ceq 'POST' -and !$Headers.ContainsKey('X-API-Key') -and ($Body | ConvertFrom-Json).price -eq 1
+        }
+    }
+
+    It 'fails and records a mismatched replay <mismatch>' -ForEach @(
+        @{ mismatch = 'ID'; replayResponse = {
+            $payload = $Body | ConvertFrom-Json
+            $result = @{ id = 43; name = $payload.name; price = 1 }
+            @{ StatusCode = 201; Content = ($result | ConvertTo-Json); Headers = @{ Location = '/api/products/42' } }
+        } }
+        @{ mismatch = 'Location'; replayResponse = {
+            $payload = $Body | ConvertFrom-Json
+            $result = @{ id = 42; name = $payload.name; price = 1 }
+            @{ StatusCode = 201; Content = ($result | ConvertTo-Json); Headers = @{ Location = '/api/products/43' } }
+        } }
+    ) {
+        Mock Invoke-WebRequest {
+            $payload = $Body | ConvertFrom-Json
+            $script:fixtureName = $payload.name
+            $result = @{ id = 42; name = $payload.name; price = 1 }
+            @{ StatusCode = 201; Content = ($result | ConvertTo-Json); Headers = @{ Location = '/api/products/42' } }
+        } -ParameterFilter { $Method -ceq 'POST' -and $null -eq $script:fixtureName }
+        Mock Invoke-WebRequest $replayResponse -ParameterFilter { $Method -ceq 'POST' -and $null -ne $script:fixtureName }
+
+        { & $runner -OutputPath $output -Endpoint $endpoint -ApiKey $key -CasesJson $keyedCase } |
+            Should -Throw '*Hosted acceptance failed*'
+
+        $report = Get-Content -Raw -LiteralPath $output | ConvertFrom-Json
+        $report.steps[0].passed | Should -BeTrue
+        $report.steps[1].passed | Should -BeTrue
+        $report.steps[2].passed | Should -BeFalse
+        $report.steps[2].observed | Should -Be 'Request or fixture validation failed'
+        $report.steps[3].observed | Should -Be 'Skipped'
     }
 
     It 'Verifies that HEAD matches the fixture ETag and has no body' -ForEach @(

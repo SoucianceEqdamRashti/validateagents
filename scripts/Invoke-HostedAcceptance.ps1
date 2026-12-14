@@ -18,7 +18,10 @@ if ($Endpoint -cnotmatch '\Ahttp://127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or
 $requestOptions = @{ MaximumRedirection = 0; TimeoutSec = 10; SkipHttpErrorCheck = $true; NoProxy = $true }
 $cases = @(ConvertFrom-Json -InputObject $CasesJson -AsHashtable -NoEnumerate)
 $cases = @($cases[0])
-$methods = @{ create = 'POST'; read = 'GET'; head = 'HEAD'; update = 'PUT'; delete = 'DELETE'; approve = 'POST' }
+$methods = @{
+    create = 'POST'; read = 'GET'; head = 'HEAD'; update = 'PUT'; delete = 'DELETE'; approve = 'POST'
+    replay = 'POST'; conflict = 'POST'; 'anonymous-replay' = 'POST'
+}
 if ($cases.Count -lt 1 -or $cases.Count -gt 12) { throw 'Expected 1 to 12 hosted acceptance cases.' }
 
 $index = 0
@@ -27,12 +30,14 @@ $results = foreach ($case in $cases) {
     $index++
     $name = "Hosted acceptance $env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
     $isApproval = $case.kind -ceq 'approval'
+    $isKeyed = $case.kind -ceq 'keyed-create'
+    $idempotencyKey = if ($isKeyed) { [guid]::NewGuid().ToString() }
     if ($isApproval) {
         if ($SubmitterKey -cnotmatch '^[a-f0-9]{64}$' -or $ApproverKey -cnotmatch '^[a-f0-9]{64}$' -or
             $SubmitterKey -ceq $ApproverKey) { throw 'Approval smoke requires distinct submitter and approver keys.' }
         $name = "Review $name"
     }
-    $fixtureId = $submissionId = $currentTag = $staleTag = $null
+    $fixtureId = $submissionId = $currentTag = $staleTag = $creationLocation = $null
     $price = 1
     $failed = $false
     $fixtureDeleted = $false
@@ -51,11 +56,18 @@ $results = foreach ($case in $cases) {
             $failed = $true
             try {
                 if (!$methods.ContainsKey($action)) { throw 'Unsupported acceptance action.' }
+                $isRetry = $action -cin 'replay', 'conflict', 'anonymous-replay'
+                if ($isRetry -and (!$isKeyed -or $null -eq $fixtureId)) {
+                    throw 'Keyed retry requires an established keyed fixture.'
+                }
                 $headers = @{ Accept = 'application/json' }
-                if (!$step.anonymous) {
+                if (!$step.anonymous -and $action -cne 'anonymous-replay') {
                     $headers['X-API-Key'] = if ($action -ceq 'approve' -and $isApproval) { $ApproverKey }
                     elseif ($isApproval -and $action -ceq 'create') { $SubmitterKey }
                     else { $ApiKey }
+                }
+                if ($isRetry -or ($isKeyed -and $action -ceq 'create')) {
+                    $headers['Idempotency-Key'] = $idempotencyKey
                 }
                 if ($step.precondition) {
                     $tag = @{ current = $currentTag; stale = $staleTag }[$step.precondition]
@@ -65,7 +77,7 @@ $results = foreach ($case in $cases) {
                 $path = '/api/products'
                 if ($action -ceq 'create') {
                     if ($null -ne $fixtureId) { throw 'Fixture already created.' }
-                } else {
+                } elseif (!$isRetry) {
                     if ($null -eq $fixtureId) { throw 'Fixture ownership could not be established.' }
                     $path += "/$fixtureId"
                     if ($action -ceq 'approve') {
@@ -74,9 +86,9 @@ $results = foreach ($case in $cases) {
                     }
                 }
                 $request = @{ Uri = "$Endpoint$path"; Method = $methods[$action]; Headers = $headers }
-                if ($action -in 'create', 'update') {
+                if ($isRetry -or $action -cin 'create', 'update') {
                     $request.ContentType = 'application/json'
-                    $request.Body = @{ name = $name; price = 1 + [int]($action -eq 'update') } | ConvertTo-Json -Compress
+                    $request.Body = @{ name = $name; price = 1 + [int]($action -cin 'update', 'conflict') } | ConvertTo-Json -Compress
                 }
                 $response = Invoke-WebRequest @request @requestOptions
                 $row.observed = [int]$response.StatusCode
@@ -105,6 +117,21 @@ $results = foreach ($case in $cases) {
                             throw 'The fixture ID differs from the disposable database sequence.'
                         }
                         $fixtureId = $product.id
+                        if ($isKeyed) {
+                            $creationLocation = [string]($response.Headers['Location'] | Select-Object -First 1)
+                            $fixturePath = "/api/products/$fixtureId"
+                            if ($product.name -cne $name -or $product.price -ne 1 -or
+                                $creationLocation -cnotin $fixturePath, "$Endpoint$fixturePath") {
+                                throw 'Keyed creation did not return the expected product and Location.'
+                            }
+                        }
+                    } elseif ($action -ceq 'replay') {
+                        $product = ConvertFrom-Json $response.Content
+                        $location = [string]($response.Headers['Location'] | Select-Object -First 1)
+                        if ($product.id -isnot [long] -or $product.id -ne $fixtureId -or
+                            $product.name -cne $name -or $product.price -ne 1 -or $location -cne $creationLocation) {
+                            throw 'Keyed replay did not return the original product and Location.'
+                        }
                     } elseif ($action -ceq 'read' -and $row.observed -eq 200) {
                         $product = ConvertFrom-Json $response.Content
                         if ($product.id -ne $fixtureId -or $product.name -cne $name -or $product.price -ne $price) {

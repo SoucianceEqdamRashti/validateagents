@@ -1,0 +1,15 @@
+[
+  {
+    "id": "PROD-09-CONTAINER-KEYED-CREATE",
+    "requirement": "PROD-09-REPLAY",
+    "kind": "keyed-create",
+    "steps": [
+      { "action": "create", "status": 201 },
+      { "action": "read", "status": 200 },
+      { "action": "replay", "status": 201 },
+      { "action": "conflict", "status": 409 },
+      { "action": "anonymous-replay", "status": 401 },
+      { "action": "read", "status": 200 }
+    ]
+  }
+]

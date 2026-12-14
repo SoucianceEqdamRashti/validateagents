@@ -5,7 +5,11 @@ namespace Products.Api.Products;
 
 internal sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> options) : DbContext(options)
 {
+    internal const string ProductCreationReceiptPrimaryKey = "PK_ProductCreationReceipts";
+
     public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<ProductCreationReceipt> ProductCreationReceipts => Set<ProductCreationReceipt>();
 
     public DbSet<ProductUpdateOutboxEntry> ProductUpdateOutbox => Set<ProductUpdateOutboxEntry>();
 
@@ -16,6 +20,12 @@ internal sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> opti
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>().Property(product => product.Version).HasDefaultValue(1L);
+
+        // A receipt preserves the original response independently of the product's lifecycle.
+        var creationReceipts = modelBuilder.Entity<ProductCreationReceipt>();
+        creationReceipts.HasKey(receipt => receipt.IdempotencyKey).HasName(ProductCreationReceiptPrimaryKey);
+        creationReceipts.Property(receipt => receipt.IdempotencyKey).ValueGeneratedNever();
+        creationReceipts.Property(receipt => receipt.Name).HasMaxLength(200);
 
         // History outlives the product, so it deliberately has no product foreign key.
         var submissions = modelBuilder.Entity<ProductApprovalSubmission>();

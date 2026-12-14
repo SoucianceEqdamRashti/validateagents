@@ -198,6 +198,28 @@ namespace Products.Api.Products.Migrations
 
                     b.ToTable("ProductApprovalSubmissions");
                 });
+
+            modelBuilder.Entity("Products.Api.Products.ProductCreationReceipt", b =>
+                {
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("IdempotencyKey")
+                        .HasName("PK_ProductCreationReceipts");
+
+                    b.ToTable("ProductCreationReceipts");
+                });
 #pragma warning restore 612, 618
         }
     }
