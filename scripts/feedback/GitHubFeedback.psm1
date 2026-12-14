@@ -165,6 +165,10 @@ function Get-AzureReleaseReport([string] $Repository, [long] $RunId) {
 
 function Get-AzureReleaseFeedback($Registration, [string] $MergedSha) {
     $repo = $Registration.repository
+    $healthChecks = @(
+        @{ Job = 'Verify live Azure release health'; Step = 'Check startup, application logs and HTTP responses' }
+        @{ Job = 'Verify live workbook telemetry'; Step = 'Verify fresh API and PostgreSQL workbook telemetry' }
+    )
     $pages = Invoke-GitHubJson "repos/$repo/actions/workflows/release.yml/runs?head_sha=$MergedSha&event=workflow_run&branch=main&per_page=100"
     $runs = foreach ($page in $pages) { foreach ($item in $page['workflow_runs']) { $item } }
     $candidates = $runs | Where-Object {
@@ -178,11 +182,18 @@ function Get-AzureReleaseFeedback($Registration, [string] $MergedSha) {
         $jobPages = Invoke-GitHubJson "repos/$repo/actions/runs/$($run.id)/attempts/$($run.run_attempt)/jobs?per_page=100"
         $jobs = foreach ($page in $jobPages) { foreach ($job in $page['jobs']) { $job } }
         if ($run.conclusion -ceq 'success') {
-            $telemetry = $jobs | Where-Object { $null -ne $_ -and $_.name -ceq 'Verify live workbook telemetry' -and $_.conclusion -ceq 'success' } | Select-Object -First 1
-            if (!$telemetry) { continue }
-            $successfulSteps = @($telemetry['steps'] | Where-Object { $_.conclusion -ceq 'success' } | ForEach-Object { $_.name })
-            if ('Confirm the deployed commit still serves traffic' -cnotin $successfulSteps -or
-                'Verify fresh API and PostgreSQL workbook telemetry' -cnotin $successfulSteps) { continue }
+            $healthPassed = $false
+            foreach ($check in $healthChecks) {
+                $job = $jobs | Where-Object { $null -ne $_ -and $_.name -ceq $check.Job -and $_.conclusion -ceq 'success' } |
+                    Select-Object -First 1
+                if (!$job) { continue }
+                $successfulSteps = @($job['steps'] | Where-Object { $_.conclusion -ceq 'success' } | ForEach-Object { $_.name })
+                if ('Confirm the deployed commit still serves traffic' -cin $successfulSteps -and $check.Step -cin $successfulSteps) {
+                    $healthPassed = $true
+                    break
+                }
+            }
+            if (!$healthPassed) { continue }
         }
         # A downstream workflow's head can differ from its release target. The same-run report attests the target.
         $report = Get-AzureReleaseReport $repo $run.id
@@ -217,7 +228,7 @@ function Get-AzureReleaseFeedback($Registration, [string] $MergedSha) {
             elseif ('Wait for the private PostgreSQL role bootstrap' -cin $names) { $stage = 'database-bootstrap' }
             elseif ('Sign in to Azure again before publishing' -cin $names) { $stage = 'azure-sign-in' }
             elseif ('Deploy and verify PostgreSQL-backed readiness' -cin $names -or 'Verify the published API commit' -cin $names) { $stage = 'publish-readiness' }
-            elseif ('Verify fresh API and PostgreSQL workbook telemetry' -cin $names) { $stage = 'telemetry' }
+            elseif (@($failed | Where-Object { $_.name -cin $healthChecks.Job }).Count) { $stage = 'telemetry' }
         }
         return @{
             key = "azure/$($run.id)/$($run.run_attempt)/$MergedSha"

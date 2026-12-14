@@ -74,6 +74,9 @@ Describe 'Products verification and live release scope' {
         @{ path = 'Products.Api/Products.Api.http' }
         @{ path = 'Products.Api.Tests/ProductTests.cs' }
         @{ path = '.github/workflows/ci.yml' }
+        @{ path = '.github/workflows/release.yml' }
+        @{ path = 'infra/Verify-ReleaseTelemetry.ps1' }
+        @{ path = 'infra/Get-ProductsLiveReleaseTarget.ps1' }
         @{ path = 'infra/tests/fixture.json' }
         @{ path = 'infra/bicep-docs-values.json' }
         @{ path = 'infra/products.live.snapshot.json' }
