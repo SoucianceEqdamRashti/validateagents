@@ -36,6 +36,11 @@
     .flow li { border: 1px solid var(--line); background: #fffdf8; padding: .3rem .66rem; border-radius: .2rem; margin: 0; }
     .example { border-left: 3px solid var(--accent); background: var(--panel); padding: .85rem 1.15rem; margin: 1rem 0; }
     .example p { margin: 0; }
+    .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: 1.25rem 0 0; }
+    .stack-grid > div { min-width: 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: #fffdf8; }
+    .stack-grid dt { margin: 0; color: var(--accent); font-weight: 700; }
+    .stack-grid dd { margin: .25rem 0 0; font-size: .94rem; line-height: 1.55; }
+    .stack-grid .sources { margin: .45rem 0 0; font-size: .86rem; }
     .lifecycle-diagram { margin: 1.65rem 0 .8rem; }
     .lifecycle-diagram figcaption { margin-bottom: .65rem; font-size: 1.35rem; font-weight: 650; }
     .lifecycle-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
@@ -100,6 +105,7 @@
     <nav class="contents" aria-label="On this page">
       <strong>On this page</strong>
       <ul>
+        <li><a href="#tech-stack">SDLC Tech Stack</a></li>
         <li><a href="#overview">Software Factory Life Cycle</a></li>
         <li><a href="#human-role">Where human judgment matters</a></li>
         <li><a href="#requirements">Challenge the requirement</a></li>
@@ -114,6 +120,84 @@
       </ul>
     </nav>
     <main id="guide" tabindex="-1">
+      <section id="tech-stack">
+        <h2>SDLC Tech Stack</h2>
+        <p>The tools below support the shared delivery workflow and its Products implementation. Follow the links for official documentation, source code and workload-specific guidance.</p>
+        <dl class="stack-grid">
+          <div>
+            <dt>Requirements and coding agents</dt>
+            <dd>Codex implements changes and runs checks using the repository’s shared agent roles and skills. EARS gives requirements a consistent structure that makes the expected behavior easier to test.
+              <p class="sources"><a href="https://github.com/openai/codex">Codex</a> · <a href="https://alistairmavin.com/ears/">EARS</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/agents">Shared agent roles</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Formal modeling</dt>
+            <dd>Quint and TLA+ describe state transitions and rules. TLC explores models with bounded inputs to find counterexamples before implementation testing.
+              <p class="sources"><a href="https://github.com/quint-co/quint">Quint</a> · <a href="https://github.com/tlaplus/tlaplus">TLA+ and TLC</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Application and data</dt>
+            <dd>C# on .NET 10 and ASP.NET Core Minimal APIs implement the Products slices. EF Core and Npgsql connect those slices to PostgreSQL for persistence and migrations.
+              <p class="sources"><a href="https://dotnet.microsoft.com/en-us/">.NET</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0">Minimal APIs</a> · <a href="https://learn.microsoft.com/en-us/ef/core/">EF Core</a> · <a href="https://www.npgsql.org/efcore/">Npgsql</a> · <a href="https://www.postgresql.org/">PostgreSQL</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Architecture tests</dt>
+            <dd>ArchUnitNET checks compiled .NET dependencies. Products uses it to enforce vertical-slice boundaries and catch forbidden dependencies or cycles during CI.
+              <p class="sources"><a href="https://github.com/TNG/ArchUnitNET">ArchUnitNET</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Unit and property tests</dt>
+            <dd>xUnit v3 runs the .NET tests. FsCheck generates inputs, reproduces seeded runs and shrinks failures to help expose the smallest useful counterexample.
+              <p class="sources"><a href="https://xunit.net/docs/getting-started/v3/getting-started">xUnit v3</a> · <a href="https://fscheck.github.io/FsCheck/">FsCheck</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Integration and concurrency tests</dt>
+            <dd>WebApplicationFactory starts the real API test host. Testcontainers for .NET starts PostgreSQL so tests can observe actual transactions, migrations and concurrent behavior.
+              <p class="sources"><a href="https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0">WebApplicationFactory</a> · <a href="https://dotnet.testcontainers.org/modules/postgres/">Testcontainers for PostgreSQL</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Coverage and mutation analysis</dt>
+            <dd>Coverlet reports which code ran. Stryker.NET injects C# faults to show which changes the tests detect. The workload’s risk policy sets the required scope and thresholds.
+              <p class="sources"><a href="https://github.com/coverlet-coverage/coverlet">Coverlet</a> · <a href="https://stryker-mutator.io/docs/stryker-net/introduction/">Stryker.NET</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/coverage-policy.yaml">Workload coverage policy</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Review and CI qualification</dt>
+            <dd>GitHub pull requests collect reviews through a shared template. GitHub Actions runs checks and verifies the candidate package in Docker. Shared verification tooling ties the evidence to the selected scope and revision.
+              <p class="sources"><a href="https://docs.github.com/en/pull-requests">GitHub pull requests</a> · <a href="https://docs.github.com/en/actions">GitHub Actions</a> · <a href="https://docs.docker.com/">Docker</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/verification-governance/SKILL.md">Shared verification tooling</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Local feedback and scripting</dt>
+            <dd>A PowerShell watcher uses GitHub CLI and Event Streams to reconcile PR activity and queue eligible findings into an existing Codex thread. Pester tests the watcher and delivery scripts.
+              <p class="sources"><a href="https://github.com/PowerShell/PowerShell">PowerShell</a> · <a href="https://cli.github.com/">GitHub CLI</a> · <a href="https://docs.github.com/en/integrations/how-tos/using-github-event-streams">GitHub Event Streams</a> · <a href="https://pester.dev/">Pester</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Azure infrastructure and release</dt>
+            <dd>Bicep and Deployment Stacks declare and manage infrastructure. GitHub Actions uses OIDC to obtain short-lived Azure credentials and publish eligible tested packages to App Service.
+              <p class="sources"><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks">Bicep and Deployment Stacks</a> · <a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure">GitHub OIDC for Azure</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/overview">Azure App Service</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Release observability</dt>
+            <dd>Azure Monitor and Application Insights provide logs, metrics and correlated probe data for deciding whether the deployed revision is healthy.
+              <p class="sources"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/">Azure Monitor</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview">Application Insights</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt>Published engineering documentation</dt>
+            <dd>LikeC4 renders the architecture model. SchemaSpy generates the database schema reference. GitHub Pages serves both alongside this guide.
+              <p class="sources"><a href="https://likec4.dev/">LikeC4</a> · <a href="https://schemaspy.org/">SchemaSpy</a> · <a href="https://docs.github.com/en/pages">GitHub Pages</a></p>
+            </dd>
+          </div>
+        </dl>
+      </section>
       <section id="overview">
         <h2>Software Factory Life Cycle</h2>
         <p>As delivery speeds up, application behavior, architectural decisions, and release evidence can drift apart. Agents can implement a change quickly, while a reviewer still needs to know which behavior was approved, whether important failures were checked, and whether the tested artifact is the one running in production. A software factory makes those answers part of the ordinary delivery path.</p>
