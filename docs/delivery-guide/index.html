@@ -36,11 +36,35 @@
     .flow li { border: 1px solid var(--line); background: #fffdf8; padding: .3rem .66rem; border-radius: .2rem; margin: 0; }
     .example { border-left: 3px solid var(--accent); background: var(--panel); padding: .85rem 1.15rem; margin: 1rem 0; }
     .example p { margin: 0; }
-    .lifecycle-diagram { margin: 1.65rem 0 1.3rem; }
-    .lifecycle-diagram figcaption { font-weight: 650; }
-    .lifecycle-diagram pre { background: #e6eee8; border-color: #b6c8bc; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1.1rem; }
-    .lifecycle-diagram strong { color: #0d5346; }
-    .lifecycle-diagram .return-paths { background: #fffdf8; }
+    .lifecycle-diagram { margin: 1.65rem 0 .8rem; }
+    .lifecycle-diagram figcaption { margin-bottom: .65rem; font-size: 1.35rem; font-weight: 650; }
+    .lifecycle-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+    .lifecycle-panel { min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: .65rem; background: #fffdf8; }
+    .lifecycle-panel h3 { margin: 0 0 .75rem; font-size: 1rem; }
+    .lifecycle-panel ol, .lifecycle-panel ul { margin: 0; padding: 0; list-style: none; }
+    .lifecycle-panel li { margin: 0; }
+    .lifecycle-stages { counter-reset: lifecycle-stage; }
+    .lifecycle-stages li { position: relative; min-height: 3.25rem; padding: .05rem 0 .6rem 2.35rem; counter-increment: lifecycle-stage; }
+    .lifecycle-stages li:last-child { padding-bottom: 0; }
+    .lifecycle-stages li:not(:last-child)::after { content: ""; position: absolute; top: 1.6rem; bottom: 0; left: .72rem; width: 1px; background: #aec4b7; }
+    .lifecycle-stages li::before { content: counter(lifecycle-stage); display: grid; place-items: center; position: absolute; top: 0; left: 0; z-index: 1; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: #fff; font-size: .79rem; font-weight: 700; }
+    .lifecycle-panel li strong, .lifecycle-panel li span { display: block; }
+    .lifecycle-panel li strong { font-size: .98rem; line-height: 1.35; }
+    .lifecycle-panel li span { margin-top: .15rem; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    .lifecycle-feedback { background: var(--panel); }
+    .lifecycle-feedback li { border-top: 1px solid #c6d6cc; padding: .52rem 0; }
+    .lifecycle-feedback li:last-child { padding: .65rem; border: 1px dashed #759889; border-radius: .35rem; margin-top: .3rem; }
+    .lifecycle-export { display: flex; align-items: center; gap: .75rem; width: fit-content; margin: .85rem 0 1.15rem; }
+    .lifecycle-export img { display: block; width: min(105px, 30vw); height: auto; border: 1px solid var(--line); border-radius: .3rem; }
+    .lifecycle-details { margin: 0 0 1.35rem; border-block: 1px solid var(--line); }
+    .lifecycle-details summary { cursor: pointer; color: var(--accent); font-weight: 650; padding: .7rem .1rem; }
+    .lifecycle-details summary:focus-visible { outline: 3px solid #385ba5; outline-offset: 3px; }
+    .lifecycle-details ol { margin: .15rem 0 1.2rem; }
+    .lifecycle-details li { margin-bottom: .8rem; }
+    .lifecycle-details li dl { margin: .15rem 0 0; }
+    .lifecycle-details li dt { display: inline; margin: 0; }
+    .lifecycle-details li dd { display: inline; margin: 0; }
+    .lifecycle-details li dd::after { content: ""; display: block; margin-bottom: .15rem; }
     .sources { color: var(--muted); font-size: .94rem; }
     dt { font-weight: 650; margin-top: .9rem; }
     dd { margin: .15rem 0 .5rem; }
@@ -94,60 +118,49 @@
         <h2>Software Factory Life Cycle</h2>
         <p>As delivery speeds up, application behavior, architectural decisions, and release evidence can drift apart. Agents can implement a change quickly, while a reviewer still needs to know which behavior was approved, whether important failures were checked, and whether the tested artifact is the one running in production. A software factory makes those answers part of the ordinary delivery path.</p>
         <figure class="lifecycle-diagram" id="lifecycle-drawing">
-          <figcaption>Delivery stages, handoffs and return paths</figcaption>
-          <pre><code><strong>01  Decide and clarify                                     [A]</strong>
-    In   User outcome, request, examples and constraints
-    Do   Challenge ambiguity → define EARS obligations and risk
-    Out  Ready requirements, acceptance criteria, property intent
-    ↓
-<strong>02  Design and model                                       [B]</strong>
-    In   Ready requirements, architecture and coverage policy
-    Do   Name state owners → model transitions and failure
-         → check invariants and liveness → inspect counterexamples
-    Out  Architecture decisions and model evidence, or reason to skip
-    ↓
-<strong>03  Design the verification                                [B, C]</strong>
-    In   Requirements, risk profile, model properties and traces
-    Do   Map claims to examples, property generators, replay,
-         controlled schedules and critical mutation obligations
-    Out  Test obligations, expected results and frozen scope
-    ↓
-<strong>04  Implement and verify locally                            [C]</strong>
-    In   Approved scope, test obligations and existing code
-    Do   Reproduce → implement → rerun .NET checks
-         → review targeted mutation results and retained evidence
-    Out  Verified change, native reports, open findings
-    ↓
-<strong>05  Review and qualify the pull request                     [D]</strong>
-    In   Change, common PR template, tested head and base
-    Do   Open draft → fast CI and real-dependency container checks
-         → independent review → ready and required qualification
-    Out  Qualified candidate and reviewed evidence, or a repair signal
-    ↓
-<strong>06  Merge and release                                      [E]</strong>
-    In   Qualified PR and maintainer merge decision
-    Do   Main CI attests the exact merged package and SQL inputs
-         → check current main, Docker attestation and package digest
-         → evaluate release scope → publish eligible package to Azure
-    Out  Deployment record with commit and package identity, or skip
-    ↓
-<strong>07  Observe and learn                                       [E, F]</strong>
-    In   Release record, health probes, logs and metrics
-    Do   Check revision, readiness and telemetry → return the verdict
-    Out  Verified outcome or escalation
-    F    Proposed: review recurring operational, user or agent signals
-         → propose a change to the backlog or shared practice</code></pre>
-          <pre class="return-paths"><code><strong>Return paths</strong>
-<strong>A  01 ↺ 01</strong>  Clarification → revise the requirement → reassess Ready.
-<strong>B  02/03 ↺ 01–03</strong>  Counterexample → refine rule, model or test mapping.
-<strong>C  04 ↺ 03/04</strong>  Failing check or survivor → fix and rerun the scope.
-<strong>D  05 ↺ 04/05</strong>  Eligible CI or review → local Codex → authorized draft
-                repair → recheck. The repair loop ends at Ready.
-<strong>E  07 ↺ 06/04</strong>  Live verdict → Codex and operator → authorized recheck
-                or repair through normal qualification and release.
-<strong>F  07 ↺ 01–05</strong>  Proposed learning loop. Bring recurring user, release
-                or session signals back to planning and shared practice.</code></pre>
+          <figcaption>From request to verified release</figcaption>
+          <div class="lifecycle-map">
+            <div class="lifecycle-panel">
+              <h3>Delivery stages</h3>
+              <ol class="lifecycle-stages" role="list">
+                <li><strong>Clarify the request</strong><span>Ready requirements and acceptance criteria</span></li>
+                <li><strong>Design and model</strong><span>Architecture decisions and model evidence</span></li>
+                <li><strong>Plan the checks</strong><span>Test obligations and expected results</span></li>
+                <li><strong>Implement and verify</strong><span>Verified code and local test reports</span></li>
+                <li><strong>Review the pull request</strong><span>Qualified candidate and reviewed evidence</span></li>
+                <li><strong>Merge and release</strong><span>Tested package and release decision</span></li>
+                <li><strong>Observe the deployment</strong><span>Live verdict or escalation</span></li>
+              </ol>
+            </div>
+            <div class="lifecycle-panel lifecycle-feedback">
+              <h3>Where feedback goes</h3>
+              <ul role="list">
+                <li><strong>Unclear requirement</strong><span>Ask the owner and reassess readiness.</span></li>
+                <li><strong>Model counterexample</strong><span>Revisit the requirement, model or test design.</span></li>
+                <li><strong>Failed test or surviving mutant</strong><span>Refine the code or assertions, then rerun.</span></li>
+                <li><strong>Draft CI or review finding</strong><span>Notify local Codex for authorized repair and recheck.</span></li>
+                <li><strong>Live health or telemetry verdict</strong><span>Notify the operator and optionally Codex for follow-up.</span></li>
+                <li><strong>Learning across releases · Proposed</strong><span>Bring recurring findings back to planning or shared practice.</span></li>
+              </ul>
+            </div>
+          </div>
         </figure>
+        <a class="lifecycle-export" href="software-factory-life-cycle.png">
+          <img src="software-factory-life-cycle.png" alt="" width="832" height="533" loading="lazy">
+          <span>View full-size life cycle PNG</span>
+        </a>
+        <details class="lifecycle-details">
+          <summary>Show inputs, actions and outputs for each stage</summary>
+          <ol>
+            <li><strong>Clarify the request</strong><dl><dt>Input.</dt> <dd>User outcome, examples and constraints.</dd><dt>Action.</dt> <dd>Challenge ambiguity, agree on EARS obligations and classify risk.</dd><dt>Output.</dt> <dd>Ready requirements, acceptance criteria and property intent.</dd></dl></li>
+            <li><strong>Design and model</strong><dl><dt>Input.</dt> <dd>Ready requirements, system context and coverage policy.</dd><dt>Action.</dt> <dd>Name state owners, model transitions and failure, and check invariants and liveness.</dd><dt>Output.</dt> <dd>Architecture decisions and model evidence, or a reason to skip modeling.</dd></dl></li>
+            <li><strong>Plan the checks</strong><dl><dt>Input.</dt> <dd>Requirements, risk profile, and applicable model properties and traces.</dd><dt>Action.</dt> <dd>Identify examples, generated properties, controlled schedules, replay and critical mutants.</dd><dt>Output.</dt> <dd>Test obligations, expected results and an agreed scope.</dd></dl></li>
+            <li><strong>Implement and verify</strong><dl><dt>Input.</dt> <dd>Approved scope, test obligations and existing code.</dd><dt>Action.</dt> <dd>Reproduce the behavior, implement, run targeted .NET checks and review applicable mutation results.</dd><dt>Output.</dt> <dd>Verified change, native reports and any open findings.</dd></dl></li>
+            <li><strong>Review the pull request</strong><dl><dt>Input.</dt> <dd>Change, common PR template, head and base.</dd><dt>Action.</dt> <dd>Open a draft, run fast CI and container checks, get independent review, then qualify the ready PR. Authorized draft repair ends at Ready.</dd><dt>Output.</dt> <dd>Qualified candidate and evidence, or a repair signal.</dd></dl></li>
+            <li><strong>Merge and release</strong><dl><dt>Input.</dt> <dd>Qualified PR and maintainer merge decision.</dd><dt>Action.</dt> <dd>Main CI attests the merged package and SQL. Release checks current main, container attestation, package digest and scope before eligible Azure publication.</dd><dt>Output.</dt> <dd>Deployment record with commit and package identity, or a recorded skip.</dd></dl></li>
+            <li><strong>Observe the deployment</strong><dl><dt>Input.</dt> <dd>Release record, probes, logs and metrics.</dd><dt>Action.</dt> <dd>Verify the revision and health, evaluate telemetry, and return the verdict for follow-up.</dd><dt>Output.</dt> <dd>Verified outcome or escalation. A proposed follow-up can turn recurring operational, user or agent signals into improvements.</dd></dl></li>
+          </ol>
+        </details>
         <p><strong>Benefits.</strong> Repeatable handoffs expose misunderstandings earlier, preserve context across agents and workstations, and make reviews reproducible. A stable requirement ID joins the accepted behavior to its model, test obligations, and hosted checks. The PR head and base identify qualification evidence. The merged revision, package digest, and deployment run identify what shipped.</p>
         <p><strong>Challenges.</strong> Models abstract away real behavior, exhaustive checks can become expensive, and mismatched or stale evidence can look convincing. A uniform template can also become a checklist people satisfy mechanically. Scale the checks to the risk, keep the fastest useful signal near the change, and make exclusions and uncertainty visible at review.</p>
         <p><strong>Feedback.</strong> A signal gives an owner a decision to make and a way to verify the response. A small loop may turn a failed assertion into a repair and a passing rerun. A larger loop uses repeated failures to change the policy, a shared skill, or the release process, then checks whether the change helped future work. Each loop has a stop condition and a route to escalate.</p>
