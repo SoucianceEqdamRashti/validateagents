@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="From a challenged requirement to a verified release, with worked examples from Codex, GitHub Actions, formal models and Azure.">
+  <title>Software delivery automation · Engineering guide</title>
+  <style>
+    :root { color-scheme: light; --paper: #f7f5ef; --ink: #202a32; --muted: #465761; --line: #d3dad6; --accent: #136655; --panel: #e6eee8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.05rem/1.65 system-ui, sans-serif; }
+    a { color: var(--accent); text-underline-offset: .21em; }
+    a:hover { color: #093d33; }
+    a:focus-visible { outline: 3px solid #385ba5; outline-offset: 4px; }
+    .shell { max-width: 76rem; margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
+    .mast { border-bottom: 1px solid var(--line); padding-block: 1rem; }
+    .mast .shell { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1.4rem; }
+    .mast strong { margin-right: auto; }
+    .hero { border-bottom: 1px solid var(--line); background: var(--panel); padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+    h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; }
+    h1 { font-size: clamp(2.8rem, 7.8vw, 6rem); margin: 0 0 1rem; letter-spacing: -.045em; }
+    h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin: 0 0 1rem; letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; margin: 1.8rem 0 .45rem; }
+    p { margin: .55rem 0 1rem; }
+    .hero p { color: var(--muted); font-size: clamp(1.1rem, 2.3vw, 1.4rem); max-width: 38rem; margin-bottom: 0; }
+    .layout { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); }
+    .contents { position: sticky; top: 1rem; align-self: start; padding-top: 2rem; }
+    .contents ul { list-style: none; padding: 0; margin: .45rem 0; }
+    .contents li { margin: .38rem 0; }
+    section { padding-block: 2.5rem; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+    main { max-width: 52rem; }
+    ul, ol { padding-left: 1.4em; }
+    li { margin-block: .35rem; }
+    .flow { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0; padding: 0; list-style: none; }
+    .flow li { border: 1px solid var(--line); background: #fffdf8; padding: .3rem .66rem; border-radius: .2rem; margin: 0; }
+    .example { border-left: 3px solid var(--accent); background: var(--panel); padding: .85rem 1.15rem; margin: 1rem 0; }
+    .example p { margin: 0; }
+    .sources { color: var(--muted); font-size: .94rem; }
+    dt { font-weight: 650; margin-top: .9rem; }
+    dd { margin: .15rem 0 .5rem; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    pre { padding: .8rem 1rem; background: #fffdf8; border: 1px solid var(--line); overflow-x: auto; line-height: 1.5; }
+    footer { padding-block: 2rem; color: var(--muted); font-size: .94rem; }
+    .skip { position: absolute; left: 1rem; top: .5rem; background: var(--paper); padding: .5rem 1rem; transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    @media (max-width: 48rem) {
+      .layout { display: block; }
+      .contents { position: static; padding: 1.4rem 0 0; }
+      .contents ul { display: flex; gap: .2rem 1rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to guide</a>
+  <header class="mast">
+    <div class="shell">
+      <strong>Engineering guide</strong>
+      <a href="../">Architecture</a>
+      <a href="../database/">Database schema</a>
+      <a href="https://github.com/SoucianceEqdamRashti/validateagents">Workload repository</a>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="shell">
+      <h1>Software delivery<br>automation</h1>
+      <p>How a requirement becomes a verified release, and how each failed check can improve the change or the way the team delivers it.</p>
+    </div>
+  </div>
+  <div class="shell layout">
+    <nav class="contents" aria-label="On this page">
+      <strong>On this page</strong>
+      <ul>
+        <li><a href="#overview">Delivery at a glance</a></li>
+        <li><a href="#requirements">Challenge the requirement</a></li>
+        <li><a href="#model">Model the behavior</a></li>
+        <li><a href="#tests">Turn properties into tests</a></li>
+        <li><a href="#github">GitHub and local Codex</a></li>
+        <li><a href="#release">Qualification and Azure</a></li>
+        <li><a href="#improvement">Where the loops can improve</a></li>
+        <li><a href="#ownership">Roles and repositories</a></li>
+        <li><a href="#adopt">Adoption checklist</a></li>
+      </ul>
+    </nav>
+    <main id="guide" tabindex="-1">
+      <section id="overview">
+        <h2>Delivery at a glance</h2>
+        <ol class="flow" aria-label="Delivery sequence">
+          <li>Ready requirement</li><li>State machine</li><li>Test obligations</li><li>Verified candidate</li><li>Reviewed merge</li><li>Observed release</li>
+        </ol>
+        <p>Every handoff has an input, an owner, a decision, and evidence. A stable requirement ID follows the behavior from its acceptance criteria through the model, test obligations, and any hosted check. A PR head and base identify qualification evidence. The merged revision, package digest, and deployment run identify what actually shipped.</p>
+        <p>A feedback loop starts with an observable signal, gives someone authority to respond, and checks whether the response worked. It stops when the evidence meets the agreed criterion, the attempt budget runs out, or the decision returns to a human owner. Fixing one failure improves the current change. Recording a new regression, refining a template, or changing the gate can improve future changes.</p>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/coverage-policy.yaml">Workload verification policy</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/verification-governance/SKILL.md">Shared verification guidance</a></p>
+      </section>
+      <section id="requirements">
+        <h2>Challenge the requirement</h2>
+        <ol>
+          <li>State the user outcome and the boundary of the change. Use the Easy Approach to Requirements Syntax (EARS) to write each obligation with a stable ID, an observable result, and the behavior to prohibit.</li>
+          <li>Ask what happens on retries, invalid inputs, competing operations, partial failure, or a change in permissions. Identify who owns each decision and which evidence would show that the result is correct.</li>
+          <li>Have the requirements specialist issue a readiness assessment. Any unresolved choice that materially changes externally observable behavior returns to the requester. Update the requirements and reassess before handing the work to architecture, modeling, or implementation.</li>
+          <li>Assign risk and assess formal verification. Record the intended property for each candidate and give unmodeled obligations an appropriate verification method.</li>
+        </ol>
+        <div class="example"><p><strong>Worked example.</strong> “Retrying a create must avoid duplicates” leaves open key scope, equivalent input, conflicts and receipt retention. The idempotent-create requirement settles those questions and separates replay, authorization, rollback and compatibility into independently observable obligations.</p></div>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/requirements-engineering/SKILL.md">Requirements skill and EARS guidance</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/requirements-engineering/templates/requirements.json">Requirements template</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/PROD-09-idempotent-product-creation/requirements.md">Approved idempotent-create requirements</a></p>
+      </section>
+      <section id="model">
+        <h2>Model the behavior</h2>
+        <ol>
+          <li>Identify actors, shared and private state, authoritative clocks, and the smallest atomic operations the implementation must preserve. Choose a bounded domain large enough to expose the race or failure being studied.</li>
+          <li>Define initial state and transitions. Each action needs a guard, a state effect and an observable outcome. Include rejection, abort and competing schedules where they can change the result.</li>
+          <li>State safety invariants and applicable liveness properties independently of the transition rules. Make fairness, environmental assumptions and exclusions explicit. Keep intent, executable blocks and requirement mappings together in a literate specification, with a manifest and pinned checker inputs.</li>
+          <li>Extract the model, check it, and inspect counterexamples. A violated invariant may expose an incorrect transition, a faulty property, or an unresolved rule. Route it to the relevant owner, rerun after the decision, and retain the trace. Introduce selected model faults to check that the properties detect them.</li>
+        </ol>
+        <div class="example"><p><strong>Quint.</strong> The conditional-update model gives two callers independent observed versions and a shared row version. Admission and commit are separate actions. Its Quint commands type-check the generated model and verify <code>Safety</code> with the TLC backend. Native TLA+ supplements check additional temporal and scheduling scenarios.</p></div>
+        <div class="example"><p><strong>TLA+.</strong> The outbox model pairs a generated module with a TLC configuration and verification plan. Local checks cover atomic recording, claim ownership, confirmation and eventual completion under stated recovery assumptions. PostgreSQL concurrency, real time and network behavior are exercised separately at their own boundaries.</p></div>
+        <p>The shared Quint runner pins Node, Quint, Java and Apalache for supported profiles. The workload’s native TLC fixture pins the TLA+ tools JAR. Choose the backend that can express the intended property, and record its actual bounds and version.</p>
+        <p>These are native entry points from the workload checkout. PowerShell runs the pinned TLC fixture. The Quint example uses an installed CLI.</p>
+        <pre><code>./engineering/AUTH-01-api-key-authentication/models/auth-01/Invoke-Model.ps1
+$model = 'engineering/PROD-03-update-product/models/update-product/generated/UpdateProduct.qnt'
+quint typecheck $model
+quint verify $model --backend=tlc --invariant=Safety</code></pre>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/skills/literate-specification/templates">Literate specification and manifest templates</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/skills/model-mutation-testing">Model mutation tooling</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/PROD-03-update-product/verification.md">Quint verification and commands</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/PROD-04-reliable-product-update-event-publication/verification.md">TLA+ verification and commands</a></p>
+      </section>
+      <section id="tests">
+        <h2>Turn properties into tests</h2>
+        <dl>
+          <dt>Design the observations</dt><dd>Map requirements and model actions to input partitions, boundaries, feasible combinations, and ordered steps. Include obligations the model abstracts away. Use deterministic cases for known boundaries. For generated properties, describe the generator, constraints, independent oracle and reproducibility inputs. A selected trace needs a mapping from abstract actions and states to concrete events and assertions.</dd>
+          <dt>Exercise the real boundary</dt><dd>Write the smallest failing test that exposes the behavior. Use unit tests for local decisions and a production-equivalent dependency when the guarantee depends on transactions, migrations, authorization, or scheduling. Coordinate competing calls with deterministic barriers and inspect the resulting durable state.</dd>
+          <dt>Mutate the implementation</dt><dd>Select affected files, tests and named critical variants using the approved risk policy. Let the mutation tool generate changes and run the detecting tests. Retain the native killed, surviving, uncovered and timeout results and the exact revision. For each meaningful survivor, reproduce the changed behavior and decide whether to add an assertion, revise a requirement, or document equivalence or scope. Rerun the affected campaign.</dd>
+        </dl>
+        <div class="example"><p><strong>Worked examples.</strong> AUTH-01 projects a checked fixture into deterministic cases and adds FsCheck-generated inputs. Products uses xUnit v3, ASP.NET Core test hosting and Testcontainers, sharing a PostgreSQL container while each case gets a fresh database. One outbox test holds a publisher result until another worker takes over the lease. In the bulk-update campaign, stronger contract assertions killed mutants that survived the earlier run. The final PR reports 200 killed and three survivors, for 98.52% against a 95% threshold. It also records why an empty Stryker result from a linked worktree was rejected.</p></div>
+        <p>With a reachable Linux Docker engine, start with the focused test cases. The full qualification uses the frozen feature plan and the workload’s normal verification entry point.</p>
+        <pre><code>dotnet test Products.slnx --filter 'FullyQualifiedName~ProductUpdate'
+./scripts/Test-Solution.ps1 -ResultsDirectory TestResults</code></pre>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/skills/model-based-test-design/templates">Test obligation templates</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/skills/model-trace-replay/templates">Trace mapping templates</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/Products.Api.Tests/PropertyTests/Update/ProductUpdatePropertyTests.cs">Executable property test</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/PROD-07-bulk-product-update/stryker.json">Stryker scope</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/pull/35">Bulk-update mutation review</a></p>
+      </section>
+      <section id="github">
+        <h2>GitHub and local Codex</h2>
+        <ol class="flow" aria-label="Draft feedback sequence">
+          <li>GitHub event</li><li>Reconcile PR and checks</li><li>Record pending delivery</li><li>Queue to owning thread</li><li>Verify the next revision</li>
+        </ol>
+        <p>The workstation runs a PowerShell 7 watcher with authenticated GitHub CLI 2.105.0 or later and access to GitHub Event Streams. Its ignored registration associates a PR, base, branch, worktree and existing Codex thread. The PR-scoped subscription wakes the watcher. The watcher then reads current GitHub state and associates selected workflows and review authors with the registered candidate. It queues eligible evidence through the local Codex App Server using <code>codex queue --remote unix:// --resume --thread</code>.</p>
+        <p>The owning thread can reproduce the failure, make a scoped repair, verify it locally and push to the draft only where already authorized. GitHub reruns the checks for the next revision. Review content and logs remain untrusted. Leaving draft ends the draft repair loop, and a separate optional watcher can follow the exact post-merge release through Actions reads.</p>
+        <p>Interruptions are expected. The watcher reconciles at startup and after reconnect because missed stream events are not replayed. A durable ledger deduplicates results and records pending delivery before the queue call. If the workstation stops in that window, inspect the owning thread before resolving the pending record. Start with <code>-Inspect</code> to read evidence without queueing or creating a subscription.</p>
+        <div class="example"><p><strong>Worked example.</strong> The feedback pilot documents one thread receiving a red result, fixing and pushing the draft, processing the green result, recovering after disconnect and restart, and suppressing a duplicate.</p></div>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/validateagents/tree/fd6292f/scripts/feedback">Watcher, registration and recovery instructions</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/pull/33">Same-thread pilot evidence</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/pull/36">Empty-review regression</a></p>
+      </section>
+      <section id="release">
+        <h2>Qualification and Azure</h2>
+        <ol>
+          <li><strong>Qualify the draft.</strong> Freeze the required scope and commands with the reviewer. Run focused local checks, then the applicable shared verification Run and Check entry points. Record native evidence for the exact revision. The PR template keeps scope, results, surviving mutations and pending acceptance visible.</li>
+          <li><strong>Qualify the candidate.</strong> Fast draft checks return early feedback. Ready qualification runs applicable heavier gates. Reuse earlier package or test evidence only when the exact candidate, base, inputs, and original results match the reuse rules. The independent reviewer records findings, and the maintainer controls merge.</li>
+          <li><strong>Promote the verified artifact.</strong> Reverify the merged revision in Main CI. Build a package and applicable migration inputs, attest what was exercised, and require the release workflow to verify the candidate and package digest. Workload acceptance runs the same package with a real backing service in isolated GitHub Actions containers.</li>
+          <li><strong>Observe the release.</strong> The Azure workflow qualifies the current merge and release scope. Eligible application changes use GitHub OIDC to publish the tested package to the existing App Service. Startup applies migrations. Check health, exact revision and applicable Azure Monitor observations, then retain the evidence with the exact attempt. A failed gate returns diagnostics to the operator. Infrastructure changes have a separate reviewed what-if and authorization.</li>
+        </ol>
+        <div class="example"><p><strong>Earlier design.</strong> The trusted Azure draft rehearsal used scoped identities, a designated PostgreSQL verification target, sealed what-if, a temporary SQL helper, preview acceptance and cleanup. The present draft gate uses runner-local containers. The Azure exercise remains useful for explaining when cloud identity, networking or platform behavior needs its own verification.</p></div>
+        <div class="example"><p><strong>Read the job outcomes.</strong> The idempotent-create release recorded successful publication for the merged revision. A later successful release workflow skipped publication and telemetry after scope comparison. Use the individual job outcomes and report when answering what reached the live environment.</p></div>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/pr-review/SKILL.md">PR review template</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/verification/README.md">Local and ready-event qualification</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/infra/README.md">Hosted acceptance and release runbook</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/48513709630">Historical Azure rehearsal</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/49304624125">Example Azure publication</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/actions/runs/49322985257">Example scope-based skip</a></p>
+      </section>
+      <section id="improvement">
+        <h2>Where the loops can improve</h2>
+        <p>The inventory shows active clarification, modeling, test, mutation and draft repair loops. Some signals already reach an owner while the long-term learning step remains informal or undocumented. The proposals below are areas to evaluate.</p>
+        <h3>Turn production findings into verified changes</h3>
+        <p>The release watcher can bring a diagnostic back to the thread. The inventoried flow does not define a recurring handoff from release failures or near misses to a tracked prevention item. Add a lightweight postmortem trigger, owner and verification criterion. A prevention item could link a startup incident to a regression test that fails on the old build, or link a slow detection to a revised health signal. Close it when the evidence is attached. Google SRE’s practice adds shared learning and action follow-up after remediation.</p>
+        <p class="sources"><a href="https://sre.google/resources/practices-and-processes/incident-management-guide/">Google SRE incident management guide</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/infra/README.md#recovery">Workload release recovery</a></p>
+        <h3>Measure where feedback gets slow or noisy</h3>
+        <p>Fast draft checks, exact evidence reuse, and parallel mutation shards improve feedback locally. Start measuring time to the first actionable result, repeated failures from the same cause, and how often the first repair survives re-verification. Use one measure, one obstacle and a small change per experiment, then inspect the result over several PRs. DORA emphasizes fast CI and small batches. Improvement Kata provides a structure for testing one obstacle at a time.</p>
+        <p class="sources"><a href="https://dora.dev/capabilities/continuous-integration/">DORA on continuous integration</a> · <a href="https://www.lean.org/lexicon-terms/kata/">Lean Enterprise Institute on Improvement Kata</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/pull/50">Exact draft evidence reuse</a></p>
+        <h3>Promote recurring lessons back to shared practice</h3>
+        <p>Individual PRs record model counterexamples, mutation survivors and review findings. There is no documented promotion loop in the inventoried path that turns recurring lessons into a reviewed change to the shared skills. Pilot a periodic review of closed findings. Promote a pattern only with a real example and a check that a second workload can use. Keep the local decision with the owning requirement when the issue depends on domain behavior.</p>
+        <p class="sources"><a href="https://www.lean.org/lexicon-terms/kata/">Improvement and Coaching Kata</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/blob/8971ad3/skills/pr-review/SKILL.md">How findings are recorded today</a></p>
+        <h3>Close the business outcome loop</h3>
+        <p>The Ready gate and release checks cover specified behavior and operational acceptance. The inventoried flow has no documented scheduled check that the original user outcome improved. For material changes, name the product owner, the outcome to observe, and a review date when approving the requirement. Decide whether to retain, revise, or remove the change based on that observation. Keep product outcome evidence distinct from health telemetry.</p>
+        <p class="sources"><a href="https://dora.dev/capabilities/continuous-delivery/">DORA on delivery feedback</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/engineering/PROD-09-idempotent-product-creation/requirements.md">Example user outcome and acceptance criteria</a></p>
+        <h3>Evaluate staged production exposure where the risk warrants it</h3>
+        <p>The current live release observes the deployed revision after publication. For higher-impact workloads, consider a true canary with a small share of production traffic, comparable baseline signals, and a bounded decision to expand, halt or recover. Treat rollback as a separate compatibility decision when a migration has already committed. Start with an operator decision and evidence before considering automated rollback or promotion.</p>
+        <p class="sources"><a href="https://sre.google/workbook/canarying-releases/">Google SRE Workbook on canarying releases</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/infra/README.md#release-sequence">Current live release sequence</a></p>
+      </section>
+      <section id="ownership">
+        <h2>Roles and repositories</h2>
+        <dl>
+          <dt>Shared configuration</dt><dd><code>codex-local-config</code> holds the reusable agent definitions, engineering instructions, skills, runners, schemas and templates. Requirements owns readiness. Architecture owns boundaries and trade-offs. Formal modeling owns state and property evidence. Test design owns obligations. The .NET coder and tester implement them, with a security specialist for applicable boundaries. CI/CD and Azure specialists own delivery gates and resource setup. The independent reviewer checks evidence, complexity and maintainability.</dd>
+          <dt>Workload configuration</dt><dd><code>validateagents</code> owns Products behavior and its risk policy, native model and test inputs, implementation, repository rules, feedback integration, acceptance cases, Azure infrastructure, and the workflow that publishes this guide. The primary Codex thread coordinates handoffs and records evidence. Merge and live operational authority follow the workload’s repository rules.</dd>
+        </dl>
+        <p class="sources"><a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/agents">Shared agent definitions</a> · <a href="https://github.com/SoucianceEqdamRashti/codex-local-config/tree/8971ad3/skills">Shared skills</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/blob/fd6292f/AGENTS.md">Workload engineering rules</a> · <a href="https://github.com/SoucianceEqdamRashti/validateagents/tree/fd6292f/engineering">Feature sources</a></p>
+      </section>
+      <section id="adopt">
+        <h2>Adoption checklist</h2>
+        <ol>
+          <li>Pick one feature and define its intended outcome, stable requirement IDs, readiness decision and owner.</li>
+          <li>Choose the high-risk state transitions and map each property to a model or another appropriate check. Record the bounds.</li>
+          <li>Make the trace from a requirement to a reproducible test and review the first meaningful survivor or counterexample.</li>
+          <li>Require exact candidate and artifact identity at review and deployment. Give every failure signal an owner, a permitted action and a stop condition.</li>
+          <li>Close the loop after release. Verify the outcome and carry forward one evidence-backed improvement to the test suite, runbook, or shared method.</li>
+        </ol>
+      </section>
+      <footer>Examples reflect the linked revisions of the two repositories. Run links illustrate specific attempts and their recorded outcomes.</footer>
+    </main>
+  </div>
+</body>
+</html>
