@@ -9,6 +9,7 @@ Products API is a demo catalog where clients can create, look up, update, and de
 - **Understand the system.** See the [interactive architecture diagrams](https://soucianceeqdamrashti.github.io/validateagents/), [Markdown diagrams](https://github.com/SoucianceEqdamRashti/validateagents/blob/architecture-docs/docs/architecture/README.md), and [database schema](https://soucianceeqdamrashti.github.io/validateagents/database/).
 - **Try it yourself.** [Run the API locally](#run-locally) and follow [a product update](#walkthrough-of-a-concurrent-product-update).
 - **Review the evidence.** Find the [feature verification index](#feature-verification-index) and see how releases are approved in the [Azure release runbook](infra/README.md#release-sequence).
+- **Follow the delivery workflow.** Read the [software delivery automation guide](https://soucianceeqdamrashti.github.io/validateagents/delivery-guide/).
 
 ## Run locally
 
