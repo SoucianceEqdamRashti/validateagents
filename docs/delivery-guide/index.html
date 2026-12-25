@@ -36,6 +36,11 @@
     .flow li { border: 1px solid var(--line); background: #fffdf8; padding: .3rem .66rem; border-radius: .2rem; margin: 0; }
     .example { border-left: 3px solid var(--accent); background: var(--panel); padding: .85rem 1.15rem; margin: 1rem 0; }
     .example p { margin: 0; }
+    .lifecycle-diagram { margin: 1.65rem 0 1.3rem; }
+    .lifecycle-diagram figcaption { font-weight: 650; }
+    .lifecycle-diagram pre { background: #e6eee8; border-color: #b6c8bc; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1.1rem; }
+    .lifecycle-diagram strong { color: #0d5346; }
+    .lifecycle-diagram .return-paths { background: #fffdf8; }
     .sources { color: var(--muted); font-size: .94rem; }
     dt { font-weight: 650; margin-top: .9rem; }
     dd { margin: .15rem 0 .5rem; }
@@ -88,9 +93,61 @@
       <section id="overview">
         <h2>Software Factory Life Cycle</h2>
         <p>As delivery speeds up, application behavior, architectural decisions, and release evidence can drift apart. Agents can implement a change quickly, while a reviewer still needs to know which behavior was approved, whether important failures were checked, and whether the tested artifact is the one running in production. A software factory makes those answers part of the ordinary delivery path.</p>
-        <ol class="flow" aria-label="Delivery sequence">
-          <li>Ready requirement</li><li>State machine</li><li>Test obligations</li><li>Verified candidate</li><li>Reviewed merge</li><li>Observed release</li>
-        </ol>
+        <figure class="lifecycle-diagram" id="lifecycle-drawing">
+          <figcaption>Delivery stages, handoffs and return paths</figcaption>
+          <pre><code><strong>01  Decide and clarify                                     [A]</strong>
+    In   User outcome, request, examples and constraints
+    Do   Challenge ambiguity → define EARS obligations and risk
+    Out  Ready requirements, acceptance criteria, property intent
+    ↓
+<strong>02  Design and model                                       [B]</strong>
+    In   Ready requirements, architecture and coverage policy
+    Do   Name state owners → model transitions and failure
+         → check invariants and liveness → inspect counterexamples
+    Out  Architecture decisions and model evidence, or reason to skip
+    ↓
+<strong>03  Design the verification                                [B, C]</strong>
+    In   Requirements, risk profile, model properties and traces
+    Do   Map claims to examples, property generators, replay,
+         controlled schedules and critical mutation obligations
+    Out  Test obligations, expected results and frozen scope
+    ↓
+<strong>04  Implement and verify locally                            [C]</strong>
+    In   Approved scope, test obligations and existing code
+    Do   Reproduce → implement → rerun .NET checks
+         → review targeted mutation results and retained evidence
+    Out  Verified change, native reports, open findings
+    ↓
+<strong>05  Review and qualify the pull request                     [D]</strong>
+    In   Change, common PR template, tested head and base
+    Do   Open draft → fast CI and real-dependency container checks
+         → independent review → ready and required qualification
+    Out  Qualified candidate and reviewed evidence, or a repair signal
+    ↓
+<strong>06  Merge and release                                      [E]</strong>
+    In   Qualified PR and maintainer merge decision
+    Do   Main CI attests the exact merged package and SQL inputs
+         → check current main, Docker attestation and package digest
+         → evaluate release scope → publish eligible package to Azure
+    Out  Deployment record with commit and package identity, or skip
+    ↓
+<strong>07  Observe and learn                                       [E, F]</strong>
+    In   Release record, health probes, logs and metrics
+    Do   Check revision, readiness and telemetry → return the verdict
+    Out  Verified outcome or escalation
+    F    Proposed: review recurring operational, user or agent signals
+         → propose a change to the backlog or shared practice</code></pre>
+          <pre class="return-paths"><code><strong>Return paths</strong>
+<strong>A  01 ↺ 01</strong>  Clarification → revise the requirement → reassess Ready.
+<strong>B  02/03 ↺ 01–03</strong>  Counterexample → refine rule, model or test mapping.
+<strong>C  04 ↺ 03/04</strong>  Failing check or survivor → fix and rerun the scope.
+<strong>D  05 ↺ 04/05</strong>  Eligible CI or review → local Codex → authorized draft
+                repair → recheck. The repair loop ends at Ready.
+<strong>E  07 ↺ 06/04</strong>  Live verdict → Codex and operator → authorized recheck
+                or repair through normal qualification and release.
+<strong>F  07 ↺ 01–05</strong>  Proposed learning loop. Bring recurring user, release
+                or session signals back to planning and shared practice.</code></pre>
+        </figure>
         <p><strong>Benefits.</strong> Repeatable handoffs expose misunderstandings earlier, preserve context across agents and workstations, and make reviews reproducible. A stable requirement ID joins the accepted behavior to its model, test obligations, and hosted checks. The PR head and base identify qualification evidence. The merged revision, package digest, and deployment run identify what shipped.</p>
         <p><strong>Challenges.</strong> Models abstract away real behavior, exhaustive checks can become expensive, and mismatched or stale evidence can look convincing. A uniform template can also become a checklist people satisfy mechanically. Scale the checks to the risk, keep the fastest useful signal near the change, and make exclusions and uncertainty visible at review.</p>
         <p><strong>Feedback.</strong> A signal gives an owner a decision to make and a way to verify the response. A small loop may turn a failed assertion into a repair and a passing rerun. A larger loop uses repeated failures to change the policy, a shared skill, or the release process, then checks whether the change helped future work. Each loop has a stop condition and a route to escalate.</p>
